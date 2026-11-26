@@ -2,7 +2,7 @@
 // 사용: const 참셈 = require('./chamsem/load.js')();  참셈.run('골든실행()')
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
-const 순서 = ['engine.js', 'data/창고.js', 'data/단가표.js', 'data/공시.js', 'golden.js'];
+const 순서 = ['engine.js', 'data/창고.js', 'data/단가표.js', 'data/공시.js', 'data/요금제.js', 'golden.js'];
 
 module.exports = function 불러오기(추가 = []) {
   const ctx = vm.createContext({ console, Date, Math, JSON, Intl });

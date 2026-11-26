@@ -231,6 +231,7 @@ svg text{font-family:inherit}
 <script src="data/창고.js"></script>
 <script src="data/단가표.js"></script>
 <script src="data/공시.js"></script>
+<script src="data/요금제.js"></script>
 <script src="golden.js"></script>
 <script>
 "use strict";
@@ -255,7 +256,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function addPerson(p){
   p = p||{이름:"사람"+(상태.사람.length+1), 요금제정가:69000, 나이:"", 선약:true,
           월할부금:0, 할부잔액:0, 선약경과월:"", 약정개월:24, 공시지원금:"", 지원금사용일수:"", 약정시작:"",
-          유예:"모름", 유예금액:"", 유예기존약정시작:""};
+          유예:"모름", 유예금액:"", 유예기존약정시작:"", 월데이터GB:""};
   상태.사람.push(p); drawPeople();
 }
 function delPerson(i){ 상태.사람.splice(i,1); drawPeople(); }
@@ -270,6 +271,9 @@ function drawPeople(){
         <option value="1" ${p.선약?"selected":""}>걸려 있음</option><option value="0" ${!p.선약?"selected":""}>안 걸림</option></select></div>
       <div><label>월 할부금</label><input type="number" value="${p.월할부금||0}" oninput="상태.사람[${i}].월할부금=+this.value"></div>
       <div><label>할부 잔액</label><input type="number" value="${p.할부잔액||0}" oninput="상태.사람[${i}].할부잔액=+this.value"></div>
+      <div><label>한 달 데이터 (GB)</label><input type="number" step="0.5" placeholder="3개월 평균" value="${p.월데이터GB==null?"":p.월데이터GB}" oninput="상태.사람[${i}].월데이터GB=this.value===''?'':+this.value"></div>
+      <div><label>폰 망</label><select onchange="상태.사람[${i}].기기망=this.value">
+        <option value="" ${!p.기기망?"selected":""}>5G 폰 (보통)</option><option value="LTE" ${p.기기망==="LTE"?"selected":""}>LTE 전용 폰</option></select></div>
     </div>
     <details><summary>위약금·약정 (알면 넣습니다 — 모르면 비워 두십시오)</summary>
       <div class="row" style="margin-top:8px">

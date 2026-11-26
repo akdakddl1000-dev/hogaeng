@@ -23,6 +23,13 @@ print('\n'.join(끝))
 if r.returncode != 0 or '전부 통과' not in r.stdout:
     실패.append('창고 검사')
 
+# 1-2. 요금제.js가 원본(carriers.json · mvno.json)과 같은지
+제목('1-2. 요금제 데이터 동기화')
+r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'build_data.py'), '--check'], capture_output=True, text=True)
+print(r.stdout.strip())
+if r.returncode != 0:
+    실패.append('요금제 데이터 동기화')
+
 # 2. 골든 15 — node(엔진만) + 브라우저(손님이 보는 화면)
 제목('2-1. 골든 15 — 엔진 (node)')
 r = subprocess.run(['node', '-e', "const c=require('./chamsem/load.js')();const T=c.run('골든실행()');"
@@ -83,6 +90,40 @@ for f in sorted(glob.glob(os.path.join(ROOT, '정답지', '*.json'))):
         print(f"   {'✔' if ok else '✘'} {이름}: {나온} (기대 {기대})")
         if not ok:
             실패.append(f'{os.path.basename(f)} {이름}')
+
+# 4. 교차검사 — 유심만 이동: 엔진이 고른 요금제 = 원본 요금표에서 파이썬으로 따로 고른 것
+제목('4. 교차검사 — 유심만 이동 요금제 고르기')
+C = json.load(open(os.path.join(ROOT, 'data', 'carriers.json'), encoding='utf-8'))
+M = json.load(open(os.path.join(ROOT, 'skill_1124', 'mvno.json'), encoding='utf-8'))
+def 파이썬고르기(대상, gb, 개월=24):
+    if 대상 == '알뜰':
+        후 = []
+        for p in M['plans']:
+            if p.get('gb') is None or p['gb'] < gb: continue
+            n = min(p.get('promo_months') or 0, 개월)
+            후.append((round(((p.get('promo_fee') or 0) * n + p['fee'] * (개월 - n)) / 개월), p['fee'], 0, p['name']))
+    else:
+        후 = [(p['fee'] - (p.get('sel25') or 0), p['fee'], 0 if p.get('net') == '5G' else 1, p['name']) for p in C['plans'][대상.lower()]
+             if p.get('fee') and p.get('group') and '성인' in p['group'] and (p.get('unlimited') or (p.get('gb') is not None and p['gb'] >= gb))]
+    return min(후)[-1] if 후 else None
+경우 = [(지금, gb) for 지금 in ('SK', 'KT', 'LG', '알뜰') for gb in (0.5, 3, 7, 10, 15, 40, 100, 200)]
+js = ("const c=require('./chamsem/load.js')();const out=[];for(const [지금,gb] of " + json.dumps(경우, ensure_ascii=False) + "){"
+      "c.ctx.__in={통신사:지금,결합:null,기간:24,추가할인:[],유선:{있음:false,속도:500,요금:0,iptv:0},개통방식:'공통지원금',할부개월:'24',"
+      "사람:[{이름:'본인',요금제정가:69000,나이:40,선약:false,월할부금:0,할부잔액:0,약정개월:24,유예:'없음',월데이터GB:gb}]};"
+      "const R=c.run('갈래들(__in)');for(const x of [...R.계산됨,...R.못함]) if(x.이름.startsWith('유심만 이동')) out.push([지금,gb,x.이름,x.요금제?x.요금제[0].요금제:null]);}"
+      "console.log(JSON.stringify(out))")
+r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+try:
+    결과 = json.loads(r.stdout); 틀림 = 0
+    for 지금, gb, 이름, 고른 in 결과:
+        대상 = 이름.split('→ ')[1].replace('알뜰폰', '알뜰')
+        기대 = 파이썬고르기(대상, gb)
+        if 고른 != 기대:
+            틀림 += 1; print(f'   ✘ {지금}→{대상} {gb}GB: 엔진 {고른} / 파이썬 {기대}')
+    print(f'{len(결과)}건 중 틀림 {틀림}')
+    if 틀림 or not 결과: 실패.append('유심만 이동 교차검사')
+except Exception:
+    print(r.stderr[-800:]); 실패.append('유심만 이동 교차검사')
 
 제목('결과')
 if 실패:
