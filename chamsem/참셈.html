@@ -993,6 +993,11 @@ function drawCal(입력, R){
     if(Y.상태==="있음" && Y.소멸일)
       rows += `<tr><td class="g-warn"><b>★${p.이름} 유예 소멸</b></td><td class="mono">${Y.소멸일}</td><td class="mono">${남은일(Y.소멸일)}일 남음</td><td class="note">이 날 전에 타사로 가시면 ${won(Y.부채[0].금액)} 청구 — 기존 약정 시작일 기준</td></tr>`;
   });
+  if(R) R.계산됨.filter(x=>x.유지).slice(0,3).forEach(x=>{
+    const u=x.유지;
+    rows += `<tr><td>(가정) 오늘 <b>${x.이름}</b> → 요금제 하향 가능</td><td class="mono">${u.하향가능일}</td><td class="mono">${남은일(u.하향가능일)}일 뒤</td><td class="note">${u.하향규칙}</td></tr>`;
+    rows += `<tr><td>(가정) 오늘 <b>${x.이름}</b> → 회선 유지 끝</td><td class="mono">${u.회선유지끝}</td><td class="mono">${남은일(u.회선유지끝)}일 뒤</td><td class="note">${u.회선규칙} — 이날까지 해지·정지·명의변경 안 됨</td></tr>`;
+  });
   const c = 입력.통신사, 환 = 창고.환수기간[c];
   let h = `<div class="card"><h2>앞으로의 달력 — 답과 날짜는 같이 나갑니다 <span class="note">기준일 ${기준일}</span></h2>`;
   h += rows ? `<div class="wrap"><table><tr><th>무엇</th><th>날짜</th><th>남음</th><th>근거</th></tr>${rows}</table></div>`

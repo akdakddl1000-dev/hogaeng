@@ -125,6 +125,37 @@ try:
 except Exception:
     print(r.stderr[-800:]); 실패.append('유심만 이동 교차검사')
 
+# 5. 교차검사 — 날짜 규칙: 엔진 유지기간() = skill_1124/rules.py compute()
+제목('5. 교차검사 — 하향일 · 회선 유지 (엔진 vs rules.py)')
+from datetime import date as _d, timedelta as _td
+날들 = set()
+t = _d(2025, 1, 1)
+while t <= _d(2028, 12, 31):
+    날들.add(t); t += _td(days=5)
+for y in range(2025, 2029):
+    for m in range(1, 13):
+        첫 = _d(y, m, 1); 날들.update([첫, 첫 - _td(days=1), 첫 - _td(days=2)])
+날들.update([_d(2028, 2, 28), _d(2028, 2, 29), _d(2027, 2, 28), _d(2026, 11, 26), _d(2026, 8, 31), _d(2026, 12, 31)])
+날들 = sorted(x.isoformat() for x in 날들)
+경우 = [(c, u, d, s) for c in ('SKT', 'KT', 'LG') for u in ('신규', 'MNP', '기변', '유심') for s in ('subsidy', 'selfpay') for d in 날들]
+js = ("const c=require('./chamsem/load.js')();let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{"
+      "const 경우=JSON.parse(t);console.log(JSON.stringify(경우.map(a=>{c.ctx.__a=a;const x=c.run('유지기간(...__a)');"
+      "return [x.하향가능일,x.회선유지끝,x.기기변경가능끝,x.하향까지일수,x.하향규칙,x.회선제목]})))})")
+r = subprocess.run(['node', '-e', js], cwd=ROOT, input=json.dumps(경우, ensure_ascii=False), capture_output=True, text=True)
+try:
+    엔진 = json.loads(r.stdout); 틀림 = 0
+    for (c, u, d, s), e in zip(경우, 엔진):
+        p = rules.compute(c, u, d, s)
+        기대 = [p['plan_from'].isoformat(), p['line_until'].isoformat(), p['device_change_until'].isoformat(),
+               p['plan_days_after'], p['plan_rule'], p['line_title']]
+        if e != 기대:
+            틀림 += 1
+            if 틀림 <= 5: print(f'   ✘ {c} {u} {d} {s}: 엔진 {e} / rules.py {기대}')
+    print(f'{len(경우)}건 중 틀림 {틀림}')
+    if 틀림 or len(엔진) != len(경우): 실패.append('날짜 규칙 교차검사')
+except Exception:
+    print(r.stderr[-800:]); 실패.append('날짜 규칙 교차검사')
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)

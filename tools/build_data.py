@@ -21,6 +21,7 @@ def build():
         '취득일': c['_meta']['built'],
         '통신사': {k.upper(): [{x: p.get(x) for x in 키} for p in v] for k, v in c['plans'].items()},
         '알뜰': {'취득일': m['checked'], '메모': m['note'], '목록': m['plans']},
+        '정책': c['policy'],
     }
     return ('"use strict";\n/* 자동 생성 — 직접 고치지 마십시오. python3 tools/build_data.py */\n'
             'const 요금제DB = ' + json.dumps(db, ensure_ascii=False, separators=(',', ':')) + ';\n')
