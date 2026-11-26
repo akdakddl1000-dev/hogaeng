@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 8mm 8mm 6mm 8mm; }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family:"Noto Sans CJK KR",sans-serif; color:#1a1d21; font-size:10.2pt; line-height:1.38;
+         -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .head { display:flex; align-items:center; gap:11px; border-bottom:3px solid #8C2B22; padding-bottom:6px; margin-bottom:8px; }
+  .lg { height:50px; width:auto; flex:none; }
+  .lgs { height:33px; width:auto; vertical-align:bottom; margin-bottom:-4px; }
+  .head .t { flex:1; }
+  .head h1 { font-size:20pt; font-weight:900; letter-spacing:-0.8px; line-height:1.15; }
+  .head h1 span { color:#8C2B22; }
+  .head .tag { font-size:8.6pt; color:#8a7d78; margin-top:1px; letter-spacing:0.4px; }
+  .head .sub { font-size:8.6pt; color:#666; text-align:right; line-height:1.45; flex:none; }
+  .row { display:flex; gap:7px; }
+  .card { border:1px solid #ddd8d6; border-radius:7px; padding:9px 12px; margin-bottom:8px; flex:1; }
+  .card h2 { font-size:12pt; font-weight:800; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+  .num { display:inline-flex; width:16px; height:16px; border-radius:5px; background:#8C2B22; color:#fff;
+         font-size:8.6pt; align-items:center; justify-content:center; font-weight:800; flex:none; }
+  .cap { font-weight:500; font-size:8.4pt; color:#8a8280; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { padding:5px 5px; border-bottom:1px solid #f0eceb; vertical-align:middle; }
+  th { text-align:left; color:#8a8280; font-weight:600; font-size:9.5pt; }
+  td.r, th.r { text-align:right; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  .big { font-weight:800; white-space:nowrap; }
+  .red { color:#8C2B22; font-weight:800; }
+  .gray { color:#a09896; text-decoration:line-through; }
+  .zero { font-size:12.5pt; font-weight:900; color:#8C2B22; }
+  .hl { background:#FAF1EF; border:1px solid #E6CFC9; border-radius:5px; padding:7px 10px; margin-top:5px; font-size:9.9pt; }
+  .note { font-size:9pt; color:#6b6360; margin-top:4px; line-height:1.45; }
+  ul { list-style:none; }
+  li { padding-left:11px; position:relative; margin-bottom:4px; }
+  li:before { content:"\25CF"; position:absolute; left:1px; font-size:5.5pt; top:3.4px; color:#8C2B22; }
+  .tlwrap { display:flex; gap:6px; margin-top:3px; }
+  .step { flex:1; border:1.4px solid #ddd8d6; border-radius:7px; overflow:hidden; text-align:center; }
+  .step.now { border-color:#8C2B22; }
+  .step .when { background:#F2EDEC; color:#5a5250; font-size:9.8pt; font-weight:800; padding:3.5px 2px; }
+  .step.now .when { background:#8C2B22; color:#fff; }
+  .step .amt { font-size:21pt; font-weight:900; color:#8C2B22; padding:5px 2px 1px; letter-spacing:-1px; }
+  .step .amt small { font-size:9.5pt; font-weight:800; }
+  .step .brk { font-size:9.2pt; color:#6b6360; padding:0 5px 7px; line-height:1.45; }
+  .step .brk b { color:#1a1d21; }
+  .arrow { align-self:center; font-size:13pt; color:#c9bfbc; font-weight:900; flex:none; }
+  .cmp { width:100%; border-collapse:collapse; margin-top:2px; }
+  .cmp th { background:#2B2F36; color:#fff; font-size:8.6pt; padding:4.5px 5px; text-align:center; border:none; font-weight:700; line-height:1.3; }
+  .cmp th.win { background:#8C2B22; }
+  .cmp td { text-align:center; padding:3.6px 5px; border-bottom:1px solid #eae6e5; font-size:9pt; white-space:nowrap; }
+  .cmp td:first-child { text-align:left; font-weight:700; color:#5a5250; }
+  .cmp tr.sum td { font-weight:900; font-size:10pt; background:#faf8f8; }
+  .cmp tr.sum td.hit { color:#8C2B22; background:#FAF1EF; }
+  .cmp td.dim { color:#a09896; }
+  .totbox { border:1.6px solid #8C2B22; background:#FAF1EF; border-radius:6px; padding:6px 10px 7px; text-align:center; margin:2px 0 6px; }
+  .totbox .tl { font-size:9.2pt; font-weight:700; color:#5a5250; letter-spacing:0.3px; }
+  .totbox .tv { font-size:23pt; font-weight:900; color:#8C2B22; line-height:1.1; letter-spacing:-1px; }
+  .totbox .tv small { font-size:10.5pt; font-weight:800; }
+  .totbox .tn { font-size:8.8pt; color:#6b6360; margin-top:1px; }
+  .warn { border:1px solid #ddd8d6; border-left:3.5px solid #2B2F36; border-radius:5px;
+          padding:9px 12px; font-size:9.3pt; color:#3a4048; line-height:1.55; }
+  .warn b { color:#8C2B22; }
+  .pg2 { page-break-before: always; }
+  .c-head { display:flex; align-items:center; gap:10px; border-bottom:2.5px solid #8C2B22; padding-bottom:4px; margin-bottom:6px; }
+  .c-head .lg { height:44px; }
+  .c-head h1 { font-size:17.5pt; font-weight:900; letter-spacing:-0.6px; }
+  .c-head h1 span { color:#8C2B22; }
+  .c-head .sub { font-size:8.2pt; color:#666; text-align:right; line-height:1.4; margin-left:auto; }
+  .c-head .dfield { font-size:10pt; font-weight:700; color:#3a4048; white-space:nowrap; }
+  .c-head .dfield .box { display:inline-block; width:135px; border:1.3px solid #8a8280; border-radius:3px;
+                         height:22px; vertical-align:middle; margin-left:5px; }
+
+  .cinfo { width:100%; border-collapse:collapse; margin-bottom:6px; font-size:9.5pt; }
+  .pg2 td, .pg2 th { padding:3px 8px; font-size:9.2pt; }
+  .pg2 .mini td, .pg2 .mini th { padding:3.6px; }
+  .pg2 .cinfo td, .pg2 .cinfo th { padding:3px 8px; }
+  .cinfo td, .cinfo th { border:1px solid #d8d2d0; padding:2.4px 8px; }
+  .cinfo th { background:#F5F1F0; color:#5a5250; font-weight:700; width:11%; text-align:center; }
+  .item { display:flex; gap:8px; border:1px solid #ddd8d6; border-radius:5px; padding:6px 9px; margin-bottom:5px; align-items:flex-start; }
+  .item .no { flex:none; width:17px; height:17px; border-radius:4px; background:#8C2B22; color:#fff; font-size:8.4pt;
+              font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .item .tx { flex:1; font-size:8.7pt; line-height:1.45; }
+  .pg2 .item { padding:3.4px 10px; margin-bottom:2px; }
+  .pg2 { font-size:9.4pt; }
+  .pg2 .item .tx { font-size:9.1pt; line-height:1.38; }
+  .pg2 .item .tx .ttl { font-size:10.4pt; margin-bottom:1px; }
+  .item .tx .ttl { font-weight:800; display:block; margin-bottom:2px; font-size:9.8pt; letter-spacing:-0.3px; }
+  .item.key { background:#FAF1EF; border-color:#8C2B22; border-width:1.4px; }
+  .chips { display:flex; gap:5px; margin:4px 0 3px; flex-wrap:wrap; line-height:1.8; }
+  .chip { flex:none; border:1.2px solid #8C2B22; border-radius:4px; padding:3px 9px; font-size:9.2pt; font-weight:800; color:#8C2B22; background:#fff; white-space:nowrap; }
+  .chip.no { border-color:#2B2F36; color:#2B2F36; }
+  .acts { display:grid; grid-template-columns:repeat(3,1fr); gap:3.5px; margin:4px 0 3.5px; }
+  .act { border:1px solid #D9C6C2; border-radius:4px; padding:3px 5px; font-size:8.9pt;
+         font-weight:700; text-align:center; background:#fff; color:#2B2F36; white-space:nowrap; }
+  .mini { width:100%; border-collapse:collapse; margin:4px 0 3px; }
+  .mini th { background:#2B2F36; color:#fff; font-size:8.9pt; padding:3.2px 5px; text-align:center; font-weight:700; border:none; }
+  .mini th:first-child { text-align:left; }
+  .mini td { text-align:center; padding:3px; font-size:9.4pt; font-weight:800; border-bottom:1px solid #E6CFC9; background:#fff; }
+  .mini td:first-child { text-align:left; font-weight:600; color:#5a5250; font-size:9.2pt; }
+  .mini tr:last-child td { border-bottom:none; }
+  .dateline { border:1.6px solid #8C2B22; border-radius:4px; padding:4px 9px; text-align:center;
+              font-size:10.2pt; font-weight:800; color:#5a5250; background:#fff; margin:5px 0 4px; }
+  .dateline b { color:#8C2B22; font-size:12.5pt; }
+  .stamp { display:inline-block; width:27px; height:27px; border:1.8px solid #8C2B22; border-radius:50%;
+           color:#8C2B22; font-size:5.6pt; font-weight:900; line-height:1.08; text-align:center;
+           padding-top:5px; transform:rotate(-7deg); margin-bottom:-2px; }
+  .sgbar { width:100%; border-collapse:collapse; border:1.4px solid #2B2F36; border-radius:5px; margin-top:4px; }
+  .sgbar td { border:none; padding:7px 3px 8px; vertical-align:bottom; font-size:9.8pt; line-height:1.2; white-space:nowrap; }
+  .sgbar td.dt { font-weight:800; font-size:10.4pt; padding-left:12px; letter-spacing:0.3px; }
+  .sgbar td.lb { font-weight:700; color:#3a4048; padding-left:16px; padding-right:5px; }
+  .sgbar td.ln { width:15%; }
+  .sgbar td.fv { font-weight:700; color:#1a1d21; padding-left:6px; padding-right:4px; }
+  .sgbar td.sl { padding-left:4px; padding-right:4px; color:#5a5250; font-size:9pt; text-align:center; }
+  .bl { display:inline-block; border-bottom:1px solid #8a8280; height:13px; }
+  .sgbar .bl { display:inline-block; border-bottom:1px solid #8a8280; height:13px; margin:0 2px; width:100%; }
+  .sgt { width:100%; border-collapse:collapse; margin-top:2px; }
+  .sgt td { border:none; padding:0 0 2px; height:29px; vertical-align:bottom; font-size:8.9pt; line-height:1.2; }
+  .sgt td.lb { width:54px; font-weight:600; white-space:nowrap; color:#3a4048; }
+  .sgt td.ln { border-bottom:1px solid #8a8280; }
+  .etct { width:100%; border-collapse:collapse; margin-top:3px; }
+  .etct td { border:none; padding:0 0 2px; height:29px; vertical-align:bottom; font-size:9pt; line-height:1.2; }
+  .etct td.lb { width:104px; padding-right:8px; font-weight:600; white-space:nowrap; color:#3a4048; }
+  .etct td.ln { border-bottom:1px solid #8a8280; width:150px; }
+  .etct td.sp { width:auto; border:none; }
+  .etct td.un { width:34px; text-align:right; padding-left:6px; color:#3a4048; }
+  .etct tr.tot td { font-weight:800; color:#8C2B22; }
+  .etct tr.tot td.ln { border-bottom:1.6px solid #8C2B22; }
+  .sgt td.sl { width:40px; text-align:center; font-size:8.4pt; color:#5a5250; padding-left:5px; }
+  .conseq { background:#8C2B22; color:#fff; border-radius:4px; padding:4px 9px; font-weight:800;
+            font-size:10pt; text-align:center; margin:6px 0 5px; }
+  .item .tx b { color:#8C2B22; }
+  .item .ck { flex:none; width:56px; text-align:center; font-size:9pt; color:#5a5250; font-weight:700;
+              border:1.2px solid #8C2B22; border-radius:4px; padding:5px 2px; align-self:center; }
+  .blank { display:inline-block; min-width:62px; border-bottom:1px solid #8a8280; }
+  .sign { display:flex; gap:9px; margin-top:7px; align-items:flex-end; }
+  .sign .etc { flex:1; border:1px solid #ddd8d6; border-radius:5px; padding:7px 10px; font-size:9pt; line-height:2.0; }
+  .sign .etc .ttl { font-weight:800; font-size:9pt; margin-bottom:3px; color:#8C2B22; }
+  .sign .sg { flex:none; width:210px; border:1px solid #2B2F36; border-radius:5px; padding:7px 9px; font-size:8.8pt; line-height:2.1; }
+  .sign .sg .d { text-align:center; font-weight:700; margin-bottom:3px; }
+  .agree { margin:2px 0 3px; text-align:center; font-size:9.4pt; font-weight:800; border:1.5px solid #8C2B22;
+           border-radius:5px; padding:4.5px; background:#FAF1EF; }
+  .pv { border:1.3px solid #2B2F36; border-radius:5px; padding:5px 9px 6px; margin:4px 0 3px; }
+  .pv .pvh { font-weight:800; font-size:9.4pt; color:#2B2F36; margin-bottom:3px; letter-spacing:-0.3px; }
+  .pvt { width:100%; border-collapse:collapse; }
+  .pvt th { background:#F2EDEC; color:#5a5250; font-weight:700; font-size:8.1pt; text-align:center;
+            padding:2.4px 5px; border:1px solid #e0dad8; white-space:nowrap; width:11%; }
+  .pvt td { font-size:8.3pt; padding:2.4px 6px; border:1px solid #e0dad8; line-height:1.35; color:#3a4048; }
+  .pvc { display:flex; gap:10px; margin-top:4px; font-size:8.8pt; }
+  .pvc span.c { flex:1; border:1.2px solid #8C2B22; border-radius:4px; padding:3px 8px; font-weight:700; color:#3a4048; }
+  .pvc span.c.o { border-color:#8a8280; }
+  .pvc b.req { color:#8C2B22; }
+  .pvc .opt { font-weight:500; color:#8a8280; font-size:8pt; }
+  .foot { margin-top:6px; text-align:center; font-size:8.6pt; color:#a09896; }
+</style>
+</head>
+<body>
+<div class="head">
+  <img class="lg" src="data:image/png;base64,(로고 이미지 생략 — assets/logo.png)" alt="호갱약방">
+  <div class="t">
+    <h1>변민우 고객님 <span>처방전</span></h1>
+    <div class="tag">호갱 없는 정직한 통신 처방 · 호갱약방</div>
+  </div>
+  <div class="sub">인터넷 · TV · 홈상품 &nbsp;|&nbsp; LG U+<br>호갱약방(의정부 가능) &nbsp;010-2543-0190</div>
+</div>
+
+<div class="card" style="border-color:#8C2B22;">
+  <h2><span class="num">1</span>매달 내는 돈 &mdash; 두 번 내려갑니다 <span class="cap">(인터넷 + TV + 셋톱박스, VAT 포함)</span></h2>
+  <div class="tlwrap">
+    <div class="step now">
+      <div class="when">모바일 결합 없을 때</div>
+      <div class="amt">51,700<small>원</small></div>
+      <div class="brk">인터넷 27,500 · TV 19,800<br>셋톱 4,400원</div>
+    </div>
+    <div class="arrow">&#9654;</div>
+    <div class="step">
+      <div class="when">모바일 결합 있을 때</div>
+      <div class="amt">40,700<small>원</small></div>
+      <div class="brk">U+투게더결합 <b>11,000원</b> 할인</div>
+    </div>
+    <div class="arrow">&#9654;</div>
+    <div class="step">
+      <div class="when">TV 요금 내린 뒤</div>
+      <div class="amt">34,100<small>원</small></div>
+      <div class="brk">TV를 <b>실속형</b>으로 하향<br>19,800 &rarr; 13,200원 (2027.11.25~)</div>
+    </div>
+  </div>
+  <div class="note">※ 첫 달 요금은 설치일부터 <b>사용 일수만큼만</b> 계산됩니다.</div>
+</div>
+
+<div class="row">
+  <div class="card" style="flex:1.3">
+    <h2><span class="num">2</span>가입하신 상품</h2>
+    <table>
+      <tr><th>항목</th><th>상품</th><th class="r">정가</th><th class="r">실납부</th></tr>
+      <tr><td class="big">인터넷</td><td>와이파이기본 기가Slim안심 500M<br><span style="font-size:8.3pt;color:#6b6360">기가 WIFI6 무료</span></td><td class="r" style="color:#a09896">33,000원</td><td class="r big">27,500원</td></tr>
+      <tr><td class="big">TV</td><td>기본형 방송패스<br><span style="font-size:8.3pt;color:#6b6360">12개월차에 실속형으로 하향</span></td><td class="r" style="color:#a09896">22,000원</td><td class="r big">19,800원</td></tr>
+      <tr><td class="big">셋톱박스</td><td>4K UHD4 셋톱</td><td class="r" style="color:#a09896">4,400원</td><td class="r big">4,400원</td></tr>
+      <tr><td class="big">합계</td><td></td><td class="r" style="color:#a09896">59,400원</td><td class="r red" style="font-size:12pt">51,700원</td></tr>
+    </table>
+    <div class="note">인터넷과 TV를 함께 쓰시기 때문에 <b>7,700원</b>이 먼저 깎였습니다 (인터넷 −5,500 · TV −2,200).</div>
+  </div>
+
+  <div class="card" style="flex:1">
+    <h2><span class="num">3</span>휴대폰과 묶어서 받는 할인</h2>
+    <table>
+      <tr><td>결합 없이 쓰셨다면</td><td class="r big">51,700원</td></tr>
+      <tr><td>U+투게더결합 적용</td><td class="r red" style="font-size:12pt">40,700원</td></tr>
+      <tr><td class="big">매달 차이</td><td class="r red">11,000원</td></tr>
+    </table>
+    <div class="hl"><b>3년이면 396,000원</b>입니다. 유선 요금에서 가장 큰 할인입니다.</div>
+    <div class="note">※ 휴대폰이 빠지면 이 할인도 사라져 월 51,700원으로 돌아갑니다.</div>
+  </div>
+
+</div>
+
+<div class="row">
+  <div class="card" style="flex:1">
+    <h2><span class="num">4</span>1년 뒤 TV 요금 내리기</h2>
+    <ul>
+      <li><b>기본형 방송패스 → 실속형</b>으로 내리면 19,800원 &rarr; <b>13,200원</b></li>
+      <li>매달 <b>6,600원</b> · 남은 24개월 동안 <b>158,400원</b> 절약</li>
+      <li>인터넷 속도와 셋톱박스는 그대로입니다</li>
+    </ul>
+    <div class="hl">때가 되면 <b>매장에서 먼저 연락드립니다.</b> 그때 바꾸시면 됩니다.</div>
+  </div>
+
+  <div class="card" style="flex:1.3">
+    <h2><span class="num">5</span>3년 동안 내실 총액 <span class="cap">(VAT 포함)</span></h2>
+    <div class="totbox">
+      <div class="tl">약정 36개월 동안 내시는 돈 전부</div>
+      <div class="tv">1,306,800<small>원</small></div>
+      <div class="tn">40,700원 &times; 12개월 + 34,100원 &times; 24개월</div>
+    </div>
+    <table>
+      <tr><th>구분</th><th class="r">월 요금</th><th class="r">3년 총액</th></tr>
+      <tr><td style="white-space:nowrap">모바일 결합 없을 때</td><td class="r" style="color:#a09896">51,700원</td><td class="r" style="color:#a09896">1,861,200원</td></tr>
+      <tr><td class="big">고객님 조건</td><td class="r big">40,700 &rarr; 34,100원</td><td class="r big">1,306,800원</td></tr>
+      <tr><td class="big">아끼시는 금액</td><td class="r"></td><td class="r red" style="font-size:13pt">554,400원</td></tr>
+    </table>
+    <div class="note">U+투게더결합 <b>11,000원</b> + 12개월차 TV 하향 <b>6,600원</b>이 쌓인 결과입니다. (인터넷·TV 결합 7,700원은 이미 51,700원에 반영)
+    <br>여기에 <b>지원금 90만원</b>(상품권 7만 + 현금 83만)이 따로 나갑니다.</div>
+  </div>
+</div>
+
+<div class="warn">
+  <b>잊지 마세요</b> &nbsp; 매달 내는 금액이 두 번 내려갑니다. <b>U+투게더결합</b>과 <b>12개월차 TV 하향</b> &mdash; 두 가지 모두 <b>때가 되면 매장에서 먼저 연락</b>드립니다. &nbsp;
+  &nbsp;※ 약정·유지기간·설치비 등 자세한 조건은 <b>뒷장 「가입 확인서」</b>에서 확인해 주세요.
+</div>
+
+<div class="foot">본 처방전은 2026.11.17 접수 내용을 기준으로 작성되었으며, 실제 청구금액은 결합 조건·사용 내역에 따라 달라질 수 있습니다. &nbsp;|&nbsp; 호갱약방 010-2543-0190</div>
+
+<div class="pg2">
+<div class="c-head">
+  <img class="lg" src="data:image/png;base64,(로고 이미지 생략 — assets/logo.png)" alt="호갱약방">
+  <div>
+    <h1>인터넷·TV·홈상품[유선] <span>가입 확인서</span></h1>
+  </div>
+</div>
+
+<table class="cinfo">
+  <tr>
+    <th>고객명</th><td style="width:14%">변민우</td>
+    <th>통신사</th><td style="width:21%;white-space:nowrap">LG U+ (KT에서 이동)</td>
+    <th>약정</th><td>3년 (36개월)</td>
+  </tr>
+  <tr>
+    <th>인터넷</th><td style="white-space:nowrap">기가Slim안심 500M</td>
+    <th>TV</th><td>기본형 방송패스 1대</td>
+    <th>셋톱박스</th><td>4K UHD4 1대</td>
+  </tr>
+  <tr>
+    <th>지원금</th><td colspan="5">상품권 <b>7</b> 만원 &nbsp;·&nbsp; 현금 <b>83</b> 만원 &nbsp;·&nbsp; <b>총 90 만원</b></td>
+  </tr>
+  <tr>
+    <th>지급 예정일</th><td>2026년 12월 31일</td>
+    <th>입금 계좌</th><td colspan="3"><span class="bl" style="width:88%"></span></td>
+  </tr>
+</table>
+
+<div class="item key"><div class="no">1</div><div class="tx"><span class="ttl">세 가지 기간을 지켜주세요</span>
+<table class="mini">
+  <tr><th>구분</th><th>SKT</th><th>KT</th><th>LG U+</th></tr>
+  <tr><td>회선 유지기간</td><td>365일 <span style="font-weight:500;color:#8a8280">(약 12개월)</span></td><td>360일 <span style="font-weight:500;color:#8a8280">(약 12개월)</span></td><td>363일 <span style="font-weight:500;color:#8a8280">(약 12개월)</span></td></tr>
+  <tr><td>상품 변경 가능</td><td>인터넷 120일 / TV 270일</td><td>360일 <span style="font-weight:500;color:#8a8280">(약 12개월)</span></td><td>273일 <span style="font-weight:500;color:#8a8280">(약 9개월)</span></td></tr>
+</table>
+<div class="dateline">TV 상품 변경 가능일 &nbsp; <b>설치일로부터 364일 뒤</b> <span style="font-size:9pt;font-weight:700">(약 12개월 뒤 · 2027년 11월 25일)</span></div>
+<div style="font-size:8.6pt;color:#6b6360;margin:-1px 0 3px">통신사 기준 273일 뒤면 변경되지만, <b>회선 유지기간(363일)</b>이 지나야 지원금 환수가 없어 위 날짜로 안내드립니다.</div>
+<b>1년 안에 아래 중 하나라도 하시면</b>
+<div class="acts">
+  <span class="act">해지</span><span class="act">일시정지</span><span class="act">명의변경</span>
+  <span class="act">상품 하향</span><span class="act">복지할인 등록</span><span class="act">지로납부 변경</span>
+</div>
+<div class="conseq">받으신 지원금을 전액 돌려내셔야 합니다</div>
+약정 <b>3년(36개월)</b> 안에 해지하시면 <b>할인반환금과 해지 철거비</b>가 따로 청구됩니다.
+<br>유지기간은 <b>실제 사용한 날</b> 기준이라, 정지해 두신 기간은 빠집니다.
+<br><b>바꾸실 일이 생기면 매장에 먼저 연락해 주세요.</b> 시점을 조정하면 안 내셔도 되는 경우가 많습니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">2</div><div class="tx"><span class="ttl">지원금은 이렇게 드립니다</span>
+위에 적어드린 <b>지급 예정일</b>에 <b>입금 계좌</b>로 넣어드립니다.
+<br>예정일이 지나도 <b>입금이 없거나 금액이 다르면 반드시 매장으로 연락</b>해 주세요.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">3</div><div class="tx"><span class="ttl">기존 인터넷 해지 &mdash; 두 가지 중 하나입니다</span>
+<b>&#9634; 원스톱으로 신청</b> &nbsp;&rarr;&nbsp; 새 설치가 끝나면 기존 인터넷이 <b>자동으로 해지</b>됩니다. 따로 하실 것 없습니다.
+<br><b>&#9634; 원스톱이 아닌 경우</b> &nbsp;&rarr;&nbsp; 설치 후 <b>직접 해지 신청</b>하셔야 하며, 안 하시면 <b>양쪽 요금이 청구</b>됩니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">4</div><div class="tx"><span class="ttl">최근 해지 이력이 있으면 가입이 제한됩니다</span>
+설치 장소 또는 다른 장소에 <b>본인·가족 명의</b>로 최근 해지 이력이 있으면
+가입이 제한되거나, 가입되더라도 지원금이 환수됩니다.
+<br>KT · SKYLIFE <b>10개월</b> / LG헬로비전 <b>6개월</b> / SK <b>4개월</b> / LG U+ <b>3개월</b> 이내 해당.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">5</div><div class="tx"><span class="ttl">상품 변경과 결합은 직접 하셔야 합니다</span>
+TV 상품 하향은 <b>114 또는 통신사 앱</b>에서 본인이 신청하셔야 하며, 자동으로 바뀌지 않습니다.
+<br>결합할인 신청·변경은 <b>통신사 고객센터에서만 가능</b>하며, <b>매장에서 대신 해드릴 수 없습니다.</b></div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">6</div><div class="tx"><span class="ttl">설치비와 VOD는 따로 청구됩니다</span>
+설치비는 <b>주중 56,100원 / 주말 70,120원</b>이며, 첫 달에 1회만 청구됩니다.
+<br>주중은 <b>평일 09~19시</b> 기준이며, 야간·주말·공휴일은 주말 요금이 적용됩니다.
+<br>TV 유료 VOD 결제분은 실제 사용액이 별도로 추가 청구됩니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="pv">
+  <div class="pvh">개인정보 수집·이용 동의</div>
+  <table class="pvt">
+    <tr><th>수집 항목</th><td>성명 · 연락처 · 설치 주소 · 가입 상품 및 요금</td>
+        <th>보유 기간</th><td>설치일부터 <b>5년</b> · 미설치 시 즉시 파기</td></tr>
+    <tr><th>이용 목적</th><td>설치 처리 · 지원금 지급 · <b>상품 변경 시점 안내 문자</b> · 사후 관리</td>
+        <th>동의 거부</th><td>거부 가능 · 이 경우 접수 제한</td></tr>
+  </table>
+  <div class="pvc">
+    <span class="c">&#9634;&nbsp; 위 개인정보 수집·이용에 <b>동의합니다</b> <b class="req">(필수)</b></span>
+    <span class="c o">&#9634;&nbsp; 약정 만료·혜택 안내 <b>광고 문자 수신 동의</b> <span class="opt">(선택)</span></span>
+  </div>
+</div>
+<div class="agree">위 사항을 충분히 안내받고 이해하였으며, 이에 동의하여 가입합니다.</div>
+
+<table class="sgbar">
+  <tr>
+    <td class="dt">2026 년 11 월 17 일</td>
+    <td class="lb">전화번호</td><td class="fv">010-1234-1234</td>
+    <td class="lb">명의자</td><td class="fv">변민우</td><td class="sl">(인)</td>
+    <td class="lb">상담사</td><td class="fv">김민우</td><td class="sl"><img class="lgs" src="data:image/png;base64,(로고 이미지 생략 — assets/logo.png)" alt="호갱약방"></td>
+  </tr>
+</table>
+
+<div style="margin-top:4px;text-align:center;font-size:7.7pt;color:#a09896;line-height:1.45">
+본 확인서는 <b style="color:#8a8280">잠금장치가 있는 장소</b>에 보관하며, 보유기간이 지나면 <b style="color:#8a8280">파쇄 방식으로 파기</b>합니다. 설치가 진행되지 않은 경우 즉시 파기합니다.<br>
+호갱약방은 한국정보통신진흥협회(KAIT) <b style="color:#8a8280">사전승낙을 받은 판매점</b>입니다. &nbsp; 사전승낙번호 <span style="display:inline-block;min-width:92px;border-bottom:1px solid #d8d2d0">&nbsp;</span> &nbsp;|&nbsp; 개인정보 관리책임자 김민우 (010-2543-0190)
+</div>
+</div>
+
+</body>
+</html>

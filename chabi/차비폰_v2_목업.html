@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차비폰 계산기 v2 — 예상 화면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#15171c; --sub:#6b7280; --line:#e5e7eb;
+    --accent:#e4002b; --warn:#b45309; --ok:#0a7d47;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:22px;margin:4px 0 2px;font-weight:900;letter-spacing:-.5px}
+  .lead{color:var(--sub);margin:0 0 6px;font-size:13px}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+  .tag{font-size:11px;padding:3px 8px;border-radius:20px;background:#eef0f3;color:var(--sub);font-weight:700}
+  .tag.est{background:#fff7e0;color:var(--warn)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--sub);font-weight:700}
+  label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:500}
+  .hint{color:#9ca3af;font-weight:400}
+  input[type=text],input[type=number],textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+  textarea{resize:vertical;min-height:44px;line-height:1.5}
+  input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .full{margin-top:12px}
+  .row{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+  .row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .row-head b{font-size:13px;color:var(--sub)}
+  .row-head .tools button{border:none;background:none;color:var(--sub);font-size:12px;cursor:pointer;padding:4px 6px}
+  .row-head .tools button:hover{color:var(--accent)}
+
+  /* ---- 칩 ---- */
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink);line-height:1.2;transition:.08s}
+  .chip:hover{border-color:#c9ccd1}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+  .chip.on.c-skt{background:#e4002b;border-color:#e4002b}
+  .chip.on.c-kt{background:#1a1a1a;border-color:#1a1a1a}
+  .chip.on.c-lg{background:#a50034;border-color:#a50034}
+  .chip.on.c-mvno{background:#0a7d47;border-color:#0a7d47}
+  .chip .sm{display:block;font-size:11px;font-weight:400;opacity:.65;margin-top:1px}
+  .chip.on .sm{opacity:.8}
+  .chip.wide{border-radius:10px;text-align:left;padding:8px 12px}
+  .chipbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px}
+  .blk{margin-top:14px}
+  .blk > .cap{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .blk > .cap > span:first-child{font-size:12px;color:var(--sub);font-weight:500}
+  .blk > .cap > span:last-child{font-size:11px;color:#9ca3af}
+
+  .auto{background:#f6f7f9;border:1px dashed #d4d7dc;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px;line-height:1.9}
+  .auto .ln{display:flex;justify-content:space-between;gap:10px}
+  .auto .ln span:first-child{color:var(--sub)}
+  .auto b{font-weight:700}
+  .auto .em{color:var(--accent);font-weight:700}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#eef0f3;color:var(--sub);margin-left:6px}
+  .pill.a{background:#ffe9ee;color:var(--accent)}
+  .need{color:var(--warn);font-weight:700}
+
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (max-width:620px){ .g3{grid-template-columns:1fr 1fr} .g3 .m{grid-column:1/-1} }
+
+  .calc{margin-top:12px;background:#fafafa;border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.9}
+  .calc .ln{display:flex;justify-content:space-between}
+  .calc .ln span:first-child{color:var(--sub)}
+  .calc .total{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px;font-weight:700;font-size:15px}
+  .calc .total span:last-child{color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:none;background:#fff;padding:9px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--sub)}
+  .seg button.on{background:var(--ink);color:#fff;font-weight:700}
+  .note{color:#9ca3af;font-size:12px;line-height:1.7;margin:10px 0 0}
+
+  /* ---- 출력 이미지 목업 ---- */
+  .shot{background:#f4f5f7;border-radius:14px;padding:0;overflow:hidden;border:1px solid var(--line)}
+  .shot .hd{background:#15171c;color:#fff;padding:20px 22px;display:flex;align-items:center;gap:12px}
+  .shot .hd .bar2{width:6px;height:40px;background:var(--accent);border-radius:3px}
+  .shot .hd b{font-size:24px;font-weight:900;letter-spacing:-.5px;display:block}
+  .shot .hd small{color:#9ca3af;font-size:12px}
+  .shot .body{padding:14px}
+  .shot .m{background:#fff;border-radius:14px;padding:16px}
+  .shot .m-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .shot .m-top .nm{font-size:22px;font-weight:700;letter-spacing:-.5px}
+  .shot .bdg{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
+  .shot .bdg.co{background:#e4002b}
+  .shot .m-top .px{font-size:12px;color:var(--sub);margin-top:4px}
+  .shot .m-top .rt{text-align:right}
+  .shot .m-top .rt small{display:block;color:var(--sub);font-size:12px}
+  .shot .m-top .rt b{font-size:30px;font-weight:900;color:var(--accent)}
+  .shot hr{border:none;border-top:2px solid #f0f1f3;margin:12px 0}
+  .shot .kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+  .shot .kv div small{display:block;font-size:11px;color:var(--sub)}
+  .shot .kv div b{font-size:15px;font-weight:700}
+  .shot .kv .hl b{color:var(--accent)}
+  .shot .svc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .shot .svc .s{background:#eef0f3;border-radius:9px;padding:8px;text-align:center}
+  .shot .svc .s b{display:block;font-size:12px;font-weight:700}
+  .shot .svc .s small{display:block;font-size:10px;color:var(--accent);font-weight:700;margin-top:2px}
+  .shot .ft{text-align:center;color:#9ca3af;font-size:11px;padding:10px}
+  .diff{background:#fff7e0;border-left:5px solid #f59e0b;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#3f2d06;line-height:1.8;margin-top:10px}
+  .diff b{color:#b45309}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>차비폰 계산기 v2 <span class="pill a">예상 화면</span></h1>
+  <p class="lead">손으로 쓰는 칸 → 눌러서 고르는 칩. 통신사를 고르면 그 통신사의 요금제·부가서비스만 나옵니다.</p>
+  <div class="meta">
+    <span class="tag">정책표 기준일 2026-11-23</span>
+    <span class="tag est">샘플 데이터 · 확인등급 추정 — 실제 통신사 가이드로 교체 필요</span>
+  </div>
+
+  <!-- ===== 공통 설정 ===== -->
+  <div class="card">
+    <h2>공통 설정</h2>
+    <div class="grid">
+      <div><label>이미지 제목</label><input id="title" type="text" value="오늘의 차비폰"></div>
+      <div><label>세율 (%)</label><input id="tax" type="number" value="14" step="0.1"></div>
+      <div><label>기본 마진 (원) <span class="hint">모델별 미입력 시</span></label><input id="margin" type="number" value="30000" step="1000"></div>
+    </div>
+    <div class="blk">
+      <div class="cap"><span>기본 통신사 <span class="hint">(모델마다 따로 바꿀 수 있음)</span></span></div>
+      <div class="chips" id="defCarrier"></div>
+    </div>
+    <div class="full">
+      <label>전체 공지 <span class="hint">(이미지 상단에 표시, 비우면 생략)</span></label>
+      <textarea id="notice" rows="2" placeholder="예: 오늘 마감 19시 / 재고 소진 시 조기 종료"></textarea>
+    </div>
+  </div>
+
+  <!-- ===== 모델 ===== -->
+  <div class="card">
+    <h2>모델</h2>
+    <div id="rows"></div>
+    <div class="bar" style="margin:0">
+      <button class="btn" id="add">+ 모델 추가</button>
+      <span class="note" style="margin:0">바로 위 모델의 통신사·요금제·부가서비스를 이어받습니다.</span>
+    </div>
+  </div>
+
+  <!-- ===== 출력 이미지 ===== -->
+  <div class="card">
+    <h2>출력 이미지 (고객용) — 예상</h2>
+    <div class="bar">
+      <div class="seg"><button class="on">고객용</button><button>내부용 (상세)</button></div>
+      <button class="btn primary">이미지 저장 (PNG)</button>
+    </div>
+    <div class="shot" id="shot"></div>
+    <div class="diff">
+      <b>v1 대비 이미지 변경점</b><br>
+      ① 모델명 옆에 <b>통신사 배지</b> 추가 ② 조건표에 <b>「월 실납부(선택약정 25% 적용)」</b> 줄 추가 — 할인 전/후 같이 표기 ③ 부가서비스 칩 아래 유지기간은 데이터에서 자동 ④ 하단에 <b>정책 기준일</b> 표기
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   샘플 데이터 — 실제 통신사 가이드 받으면 이 블록만 교체
+   확인등급: 추정 (★검산완료 아님)
+   ========================================================= */
+const DATA = {
+  _meta:{ 기준일:'2026-11-23', 확인등급:'추정', 출처:'샘플' },
+  carriers:[
+    {id:'SKT', label:'SKT',  cls:'c-skt'},
+    {id:'KT',  label:'KT',   cls:'c-kt'},
+    {id:'LGU', label:'LG U+',cls:'c-lg'},
+    {id:'MVNO',label:'알뜰', cls:'c-mvno'}
+  ],
+  plans:{
+    SKT:[
+      {name:'5G 컴팩트',      fee:49000, planKeep:'M+1', lineKeep:'M+3'},
+      {name:'5G 슬림',        fee:55000, planKeep:'M+1', lineKeep:'M+3'},
+      {name:'5G 레귤러',      fee:69000, planKeep:'M+2', lineKeep:'M+3'},
+      {name:'5G 프라임',      fee:89000, planKeep:'M+2', lineKeep:'M+3'},
+      {name:'5G 플래티넘',    fee:125000,planKeep:'M+2', lineKeep:'M+3'}
+    ],
+    KT:[
+      {name:'5G 슬림 4GB',    fee:37000, planKeep:'M+1', lineKeep:'M+3'},
+      {name:'5G 심플 50GB',   fee:61000, planKeep:'M+1', lineKeep:'M+3'},
+      {name:'5G 초이스 베이직',fee:80000, planKeep:'M+2', lineKeep:'M+3'},
+      {name:'5G 초이스 스페셜',fee:90000, planKeep:'M+2', lineKeep:'M+3'},
+      {name:'5G 초이스 프리미엄',fee:130000,planKeep:'M+2', lineKeep:'M+3'}
+    ],
+    LGU:[
+      {name:'5G 심플+',       fee:61000, planKeep:'M+1', lineKeep:'M+3'},
+      {name:'5G 스탠다드',    fee:75000, planKeep:'M+2', lineKeep:'M+3'},
+      {name:'5G 프리미어 레귤러',fee:95000,planKeep:'M+2',lineKeep:'M+3'},
+      {name:'5G 프리미어 슈퍼',fee:115000,planKeep:'M+2', lineKeep:'M+3'},
+      {name:'5G 시그니처',    fee:130000,planKeep:'M+2', lineKeep:'M+3'}
+    ],
+    MVNO:[
+      {name:'알뜰 11GB+',     fee:19800, planKeep:'-',   lineKeep:'-'},
+      {name:'알뜰 71GB+',     fee:29700, planKeep:'-',   lineKeep:'-'},
+      {name:'알뜰 무제한',    fee:39600, planKeep:'-',   lineKeep:'-'}
+    ]
+  },
+  addons:{
+    SKT:[
+      {name:'V 컬러링',  fee:1100, keep:'M+1'},
+      {name:'FLO & 데이터', fee:7700, keep:'M+1'},
+      {name:'T 안심팩',  fee:3300, keep:'M+1'},
+      {name:'웨이브',    fee:9900, keep:'M+1'}
+    ],
+    KT:[
+      {name:'지니뮤직',  fee:8800, keep:'M+1'},
+      {name:'필링',      fee:1100, keep:'M+1'},
+      {name:'밀리의서재',fee:9900, keep:'M+1'},
+      {name:'안심플러스',fee:3300, keep:'M+1'}
+    ],
+    LGU:[
+      {name:'U+모바일tv',fee:5500, keep:'M+1'},
+      {name:'통화연결음',fee:1100, keep:'M+1'},
+      {name:'바이브',    fee:8800, keep:'M+1'},
+      {name:'폰교체패스',fee:5500, keep:'M+1'}
+    ],
+    MVNO:[]
+  },
+  /* 모델 DB — 모델명 고르면 출고가 자동 */
+  devices:[
+    {name:'갤럭시 S25',       price:1155000},
+    {name:'갤럭시 S25 울트라', price:1698400},
+    {name:'갤럭시 A16',       price:319000},
+    {name:'갤럭시 점프4',      price:495000},
+    {name:'아이폰 17',        price:1250000},
+    {name:'아이폰 17 프로',    price:1550000}
+  ],
+  /* 유지기간 프리셋 */
+  keeps:['M+1','M+2','M+3','93일','121일','6개월'],
+  /* 약정 방식 */
+  discounts:[
+    {id:'sel25', label:'선택약정 25%', rate:0.25},
+    {id:'gong',  label:'공시지원',     rate:0},
+    {id:'none',  label:'미적용',       rate:0}
+  ]
+};
+
+/* ================= 유틸 ================= */
+const won = n => Math.round(n).toLocaleString('ko-KR');
+const num = v => { const n = parseFloat(String(v).replace(/,/g,'')); return isNaN(n)?0:n; };
+const $ = id => document.getElementById(id);
+
+function keepDate(txt){
+  const t = String(txt||'').trim(); const m = t.match(/(\d+)/); if(!m) return null;
+  const d = new Date(); d.setHours(0,0,0,0);
+  const mm = t.match(/M\s*\+\s*(\d+)/i);
+  if(mm) return new Date(d.getFullYear(), d.getMonth()+parseInt(mm[1],10)+1, 0);
+  const n = parseInt(m[1],10);
+  if(/일/.test(t)&&!/개월|달|월/.test(t)) d.setDate(d.getDate()+n);
+  else { const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n);
+    const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)); d.setDate(d.getDate()+5); }
+  return d;
+}
+const fmtD = d => `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+const keepText = t => { if(!t||t==='-') return '-'; const d=keepDate(t); return d?`${t} (~${fmtD(d)})`:t; };
+
+/* ================= 상태 ================= */
+let defCarrier = 'SKT';
+const blankRow = () => ({
+  carrier:defCarrier, type:'번호이동', model:'갤럭시 A16', price:319000, rebate:600000, margin:'',
+  plan:null, fee:0, planKeep:'', lineKeep:'', addons:[], discount:'sel25', memo:''
+});
+let rows = [blankRow()];
+// 1행 기본값: SKT 5G 슬림 + V 컬러링
+(function seed(){
+  const p = DATA.plans.SKT[1];
+  Object.assign(rows[0], {plan:p.name, fee:p.fee, planKeep:p.planKeep, lineKeep:p.lineKeep, addons:['V 컬러링']});
+})();
+
+function calc(r){
+  const tax = num($('tax').value)/100;
+  const margin = String(r.margin).trim()==='' ? num($('margin').value) : num(r.margin);
+  const diff = r.rebate - r.price;
+  const taxAmt = diff>0 ? diff*tax : 0;
+  const after = diff - taxAmt;
+  const raw = after - margin;
+  const chabi = raw>0 ? Math.floor(raw/10000)*10000 : 0;
+  const cash  = raw<0 ? Math.ceil(-raw/10000)*10000 : 0;
+  return {margin, diff, taxAmt, after, raw, chabi, cash, realMargin: after-chabi+cash};
+}
+function addonFee(r){
+  const list = DATA.addons[r.carrier]||[];
+  return r.addons.reduce((s,n)=>{ const a=list.find(x=>x.name===n); return s+(a?a.fee:0); },0);
+}
+function monthly(r){
+  const dc = DATA.discounts.find(d=>d.id===r.discount) || DATA.discounts[2];
+  const after = Math.round(r.fee*(1-dc.rate)/10)*10;
+  return {label:dc.label, rate:dc.rate, before:r.fee, after, addon:addonFee(r), total:after+addonFee(r)};
+}
+
+/* ================= 렌더 ================= */
+function chip(label, on, attrs, cls=''){ return `<button class="chip ${cls} ${on?'on':''}" ${attrs}>${label}</button>`; }
+
+function renderDefCarrier(){
+  $('defCarrier').innerHTML = DATA.carriers.map(c=>
+    chip(c.label, defCarrier===c.id, `data-def="${c.id}"`, c.cls)).join('');
+}
+
+function renderRows(){
+  $('rows').innerHTML = rows.map((r,i)=>{
+    const C  = DATA.carriers.find(c=>c.id===r.carrier);
+    const PL = DATA.plans[r.carrier]||[];
+    const AD = DATA.addons[r.carrier]||[];
+    const m  = monthly(r);
+    const c  = calc(r);
+    return `
+    <div class="row">
+      <div class="row-head"><b>#${i+1}</b>
+        <span class="tools"><button data-dup="${i}">복제</button>${rows.length>1?`<button data-del="${i}">삭제</button>`:''}</span>
+      </div>
+
+      <!-- 통신사 -->
+      <div class="chips">${DATA.carriers.map(x=>chip(x.label, r.carrier===x.id, `data-k="carrier" data-i="${i}" data-v="${x.id}"`, x.cls)).join('')}</div>
+
+      <!-- 개통유형 -->
+      <div class="blk"><div class="cap"><span>개통유형</span></div>
+        <div class="chips">${['신규','번호이동','기기변경'].map(t=>chip(t, r.type===t, `data-k="type" data-i="${i}" data-v="${t}"`)).join('')}</div>
+      </div>
+
+      <!-- 모델 / 금액 -->
+      <div class="blk g3">
+        <div class="m"><label>모델명 <span class="hint">(고르면 출고가 자동)</span></label>
+          <input type="text" list="devlist" data-k="model" data-i="${i}" value="${r.model}"></div>
+        <div><label>출고가</label><input type="text" inputmode="numeric" data-k="price" data-i="${i}" value="${won(r.price)}"></div>
+        <div><label>리베이트 <span class="hint">(60 → 60만)</span></label><input type="text" inputmode="numeric" data-k="rebate" data-i="${i}" value="${won(r.rebate)}"></div>
+      </div>
+
+      <!-- 요금제 -->
+      <div class="blk">
+        <div class="cap"><span>요금제 — ${C.label}</span><span>누르면 월요금·유지기간 자동</span></div>
+        <div class="chipbox">${PL.map(p=>chip(
+            `${p.name}<span class="sm">${won(p.fee)}원 · ${p.planKeep}</span>`,
+            r.plan===p.name, `data-k="plan" data-i="${i}" data-v="${p.name}"`, 'wide')).join('')
+          || '<span class="need">요금제 데이터 미확보 — 확인 필요</span>'}</div>
+      </div>
+
+      <!-- 약정 -->
+      <div class="blk">
+        <div class="cap"><span>약정 방식</span></div>
+        <div class="chips">${DATA.discounts.map(d=>chip(d.label, r.discount===d.id, `data-k="discount" data-i="${i}" data-v="${d.id}"`)).join('')}</div>
+        <div class="auto">
+          <div class="ln"><span>기본 월요금</span><b>${r.fee?won(r.fee)+'원':'<span class="need">요금제 선택 필요</span>'}</b></div>
+          ${m.rate?`<div class="ln"><span>${m.label} 할인 −${Math.round(m.rate*100)}%</span><b>−${won(m.before-m.after)}원</b></div>`:''}
+          <div class="ln"><span>월 실납부 <span class="pill">${m.label}</span></span><span class="em">${won(m.after)}원</span></div>
+          ${m.addon?`<div class="ln"><span>부가서비스 합계</span><b>+${won(m.addon)}원</b></div>
+          <div class="ln"><span>부가 포함 월 납부</span><b>${won(m.total)}원</b></div>`:''}
+        </div>
+      </div>
+
+      <!-- 부가서비스 -->
+      <div class="blk">
+        <div class="cap"><span>부가서비스 <span class="hint">(복수 선택 · 최대 3개)</span></span><span>${r.addons.length}/3 선택</span></div>
+        <div class="chipbox">${AD.map(a=>chip(
+            `${a.name}<span class="sm">${won(a.fee)}원 · ${a.keep}</span>`,
+            r.addons.includes(a.name), `data-k="addon" data-i="${i}" data-v="${a.name}"`, 'wide')).join('')
+          || '<span class="need">알뜰은 부가서비스 없음 → 이미지에 X 표기</span>'}</div>
+      </div>
+
+      <!-- 유지기간 -->
+      <div class="blk g2">
+        <div><label>회선유지기간 <span class="hint">${r.lineKeep?'· '+keepText(r.lineKeep):''}</span></label>
+          <div class="chips">${DATA.keeps.map(k=>chip(k, r.lineKeep===k, `data-k="lineKeep" data-i="${i}" data-v="${k}"`)).join('')}</div></div>
+        <div><label>요금제유지기간 <span class="hint">${r.planKeep?'· '+keepText(r.planKeep):''}</span></label>
+          <div class="chips">${DATA.keeps.map(k=>chip(k, r.planKeep===k, `data-k="planKeep" data-i="${i}" data-v="${k}"`)).join('')}</div></div>
+      </div>
+
+      <div class="full"><label>개별 공지 <span class="hint">(비우면 생략)</span></label>
+        <textarea rows="1" data-k="memo" data-i="${i}" placeholder="예: 블랙 색상만 가능">${r.memo}</textarea></div>
+
+      <div class="calc">
+        <div class="ln"><span>차액 (리베이트 − 출고가)</span><span>${won(c.diff)}원</span></div>
+        <div class="ln"><span>세금 ${num($('tax').value)}%</span><span>−${won(c.taxAmt)}원</span></div>
+        <div class="ln"><span>세후</span><span>${won(c.after)}원</span></div>
+        <div class="ln"><span>마진 (설정 ${won(c.margin)} → 실제)</span><span>${won(c.realMargin)}원</span></div>
+        ${c.cash
+          ? `<div class="ln total"><span>현금가 (고객 부담)</span><span style="color:var(--ink)">${won(c.cash)}원</span></div>`
+          : `<div class="ln total"><span>고객 차비</span><span>${won(c.chabi)}원</span></div>`}
+      </div>
+    </div>`;
+  }).join('');
+  renderShot();
+}
+
+function renderShot(){
+  const r = rows[0], c = calc(r), m = monthly(r);
+  const C = DATA.carriers.find(x=>x.id===r.carrier);
+  const AD = DATA.addons[r.carrier]||[];
+  const svc = r.addons.length
+    ? r.addons.map(n=>{ const a=AD.find(x=>x.name===n)||{keep:''};
+        return `<div class="s"><b>${n}</b><small>${keepText(a.keep)}</small></div>`; }).join('')
+    : `<div class="s" style="grid-column:1/-1"><b style="color:#e4002b;font-size:20px">X</b></div>`;
+  $('shot').innerHTML = `
+    <div class="hd"><div class="bar2"></div>
+      <div><b>${$('title').value||'차비폰'}</b><small>2026.11.23</small></div></div>
+    <div class="body"><div class="m">
+      <div class="m-top">
+        <div><div class="nm">${r.model||'모델명 미입력'}<span class="bdg co">${C.label}</span><span class="bdg">${r.type}</span></div>
+          <div class="px">출고가 ${won(r.price)}원</div></div>
+        <div class="rt"><small>${c.cash?'현금가':'고객 차비'}</small><b>${won(c.cash||c.chabi)}원</b></div>
+      </div>
+      <hr>
+      <div class="kv">
+        <div><small>요금제</small><b>${r.plan||'-'}</b></div>
+        <div><small>월 요금</small><b>${r.fee?won(r.fee)+'원':'-'}</b></div>
+        <div class="hl"><small>월 실납부 (${m.label})</small><b>${won(m.after)}원</b></div>
+        <div><small>회선 / 요금제 유지</small><b style="font-size:13px">${keepText(r.lineKeep)} / ${keepText(r.planKeep)}</b></div>
+      </div>
+      <div class="svc">${svc}</div>
+    </div>
+    <div class="ft">차비·현금가는 만 원 단위 기준 · 정책 기준일 ${DATA._meta.기준일}</div></div>`;
+}
+
+/* ================= 이벤트 ================= */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.def){ defCarrier = d.def; renderDefCarrier(); return; }
+  if(d.dup!==undefined){ rows.splice(+d.dup+1,0,JSON.parse(JSON.stringify(rows[+d.dup]))); renderRows(); return; }
+  if(d.del!==undefined){ rows.splice(+d.del,1); renderRows(); return; }
+  if(d.k===undefined) return;
+  const r = rows[+d.i];
+  if(d.k==='carrier'){ r.carrier=d.v; r.plan=null; r.fee=0; r.addons=[]; r.planKeep=''; r.lineKeep=''; }
+  else if(d.k==='plan'){
+    const p=(DATA.plans[r.carrier]||[]).find(x=>x.name===d.v);
+    if(r.plan===d.v){ r.plan=null; r.fee=0; }
+    else { r.plan=p.name; r.fee=p.fee; r.planKeep=p.planKeep; r.lineKeep=p.lineKeep; }
+  }
+  else if(d.k==='addon'){
+    const i2=r.addons.indexOf(d.v);
+    if(i2>=0) r.addons.splice(i2,1);
+    else if(r.addons.length<3) r.addons.push(d.v);
+  }
+  else r[d.k] = (r[d.k]===d.v && (d.k==='lineKeep'||d.k==='planKeep')) ? '' : d.v;
+  renderRows();
+});
+
+document.addEventListener('input', e=>{
+  const t = e.target, k = t.dataset.k;
+  if(['title','tax','margin','notice'].includes(t.id)){ renderRows(); return; }
+  if(!k) return;
+  const r = rows[+t.dataset.i];
+  if(k==='model'){
+    r.model = t.value;
+    const dv = DATA.devices.find(x=>x.name===t.value);
+    if(dv){ r.price = dv.price; renderRows(); }
+    else renderShot();
+  } else if(k==='price'){ r.price = num(t.value); renderShot(); renderCalcOnly(); }
+  else if(k==='rebate'){ let v=num(t.value); if(v>0&&v<10000) v*=10000; r.rebate=v; renderShot(); renderCalcOnly(); }
+  else if(k==='memo'){ r.memo=t.value; }
+});
+function renderCalcOnly(){ /* 목업: 전체 재렌더 대신 계산부만 */ renderRows(); }
+
+$('add').onclick = ()=>{ const p=rows[rows.length-1];
+  rows.push(Object.assign(blankRow(),{carrier:p.carrier,type:p.type,plan:p.plan,fee:p.fee,
+    planKeep:p.planKeep,lineKeep:p.lineKeep,addons:[...p.addons],discount:p.discount,model:'',price:0}));
+  renderRows(); };
+
+document.body.insertAdjacentHTML('beforeend',
+  `<datalist id="devlist">${DATA.devices.map(d=>`<option value="${d.name}">`).join('')}</datalist>`);
+
+renderDefCarrier();
+renderRows();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!--
+  ================================================================
+  호갱약방 가입안내서 — 무선(휴대폰) 2페이지 템플릿
+  (2026.11 김정식 고객 건 · KT 기준. 실제로 만든 완성본입니다)
+  ================================================================
+  사용법: 이 파일을 복사해서 숫자와 문구만 갈아끼우세요. 구조는 건드리지 마세요.
+
+  [갈아끼울 곳]
+  1. .head  — 고객명, 접수일
+  2. .tlwrap — 월 납부 타임라인 (구간/금액/내역)
+  3. 각 .card 안의 표와 문구
+  4. .pg2 (2페이지 확인서) — .cinfo 표의 고객·상품 정보, 해당 없는 조항은 통째로 삭제
+
+  [주의]
+  - 숫자 셀에는 class="r" 또는 class="big" (white-space:nowrap 적용됨)
+  - 1페이지 여백이 많이 남으면 모든 pt 값을 1.2~1.3배로
+  - 로고: assets/logo.png가 있으면 .seal 자리에 <img src="data:image/png;base64,...">로 교체
+  - 결합할인은 요금제 정가의 25% — 요금제가 바뀌면 할인액도 바꿔야 합니다
+-->
+<style>
+  @page { size: A4; margin: 8mm 8mm 6mm 8mm; }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family:"Noto Sans CJK KR",sans-serif; color:#1a1d21; font-size:9.4pt; line-height:1.32;
+         -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .head { display:flex; align-items:center; gap:11px; border-bottom:3px solid #8C2B22; padding-bottom:6px; margin-bottom:8px; }
+  .lg { height:50px; width:auto; flex:none; }
+  .lgs { height:33px; width:auto; vertical-align:bottom; margin-bottom:-4px; }
+  .head .t { flex:1; }
+  .head h1 { font-size:19pt; font-weight:900; letter-spacing:-0.8px; line-height:1.15; }
+  .head h1 span { color:#8C2B22; }
+  .head .tag { font-size:8.6pt; color:#8a7d78; margin-top:1px; letter-spacing:0.4px; }
+  .head .sub { font-size:8.6pt; color:#666; text-align:right; line-height:1.45; flex:none; }
+  .row { display:flex; gap:7px; }
+  .card { border:1px solid #ddd8d6; border-radius:7px; padding:6px 9px; margin-bottom:5px; flex:1; }
+  .card h2 { font-size:11pt; font-weight:800; margin-bottom:5px; display:flex; align-items:center; gap:6px; }
+  .num { display:inline-flex; width:16px; height:16px; border-radius:5px; background:#8C2B22; color:#fff;
+         font-size:8.6pt; align-items:center; justify-content:center; font-weight:800; flex:none; }
+  .cap { font-weight:500; font-size:8.4pt; color:#8a8280; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { padding:3.2px 4px; border-bottom:1px solid #f0eceb; vertical-align:middle; }
+  th { text-align:left; color:#8a8280; font-weight:600; font-size:8.7pt; }
+  td.r, th.r { text-align:right; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  .big { font-weight:800; white-space:nowrap; }
+  .red { color:#8C2B22; font-weight:800; }
+  .gray { color:#a09896; text-decoration:line-through; }
+  .zero { font-size:12.5pt; font-weight:900; color:#8C2B22; }
+  .hl { background:#FAF1EF; border:1px solid #E6CFC9; border-radius:5px; padding:5px 8px; margin-top:4px; font-size:9pt; }
+  .note { font-size:8.2pt; color:#6b6360; margin-top:3px; line-height:1.42; }
+  ul { list-style:none; }
+  li { padding-left:11px; position:relative; margin-bottom:2.8px; }
+  li:before { content:"\25CF"; position:absolute; left:1px; font-size:5.5pt; top:3.4px; color:#8C2B22; }
+  .tlwrap { display:flex; gap:6px; margin-top:3px; }
+  .step { flex:1; border:1.4px solid #ddd8d6; border-radius:7px; overflow:hidden; text-align:center; }
+  .step.now { border-color:#8C2B22; }
+  .step .when { background:#F2EDEC; color:#5a5250; font-size:8.8pt; font-weight:800; padding:3.5px 2px; }
+  .step.now .when { background:#8C2B22; color:#fff; }
+  .step .amt { font-size:17pt; font-weight:900; color:#8C2B22; padding:5px 2px 1px; letter-spacing:-1px; }
+  .step .amt small { font-size:9.5pt; font-weight:800; }
+  .step .brk { font-size:8.3pt; color:#6b6360; padding:0 4px 5px; line-height:1.4; }
+  .step .brk b { color:#1a1d21; }
+  .arrow { align-self:center; font-size:13pt; color:#c9bfbc; font-weight:900; flex:none; }
+  .cmp { width:100%; border-collapse:collapse; margin-top:2px; }
+  .cmp th { background:#2B2F36; color:#fff; font-size:8.6pt; padding:4.5px 5px; text-align:center; border:none; font-weight:700; line-height:1.3; }
+  .cmp th.win { background:#8C2B22; }
+  .cmp td { text-align:center; padding:3.6px 5px; border-bottom:1px solid #eae6e5; font-size:9pt; white-space:nowrap; }
+  .cmp td:first-child { text-align:left; font-weight:700; color:#5a5250; }
+  .cmp tr.sum td { font-weight:900; font-size:10pt; background:#faf8f8; }
+  .cmp tr.sum td.hit { color:#8C2B22; background:#FAF1EF; }
+  .cmp td.dim { color:#a09896; }
+  .warn { border:1px solid #ddd8d6; border-left:3.5px solid #2B2F36; border-radius:5px;
+          padding:6px 10px; font-size:8.4pt; color:#3a4048; line-height:1.5; }
+  .warn b { color:#8C2B22; }
+  .pg2 { page-break-before: always; }
+  .c-head { display:flex; align-items:center; gap:10px; border-bottom:2.5px solid #8C2B22; padding-bottom:4px; margin-bottom:6px; }
+  .c-head .lg { height:44px; }
+  .c-head h1 { font-size:17.5pt; font-weight:900; letter-spacing:-0.6px; }
+  .c-head h1 span { color:#8C2B22; }
+  .c-head .sub { font-size:8.2pt; color:#666; text-align:right; line-height:1.4; margin-left:auto; }
+  .c-head .dfield { font-size:10pt; font-weight:700; color:#3a4048; white-space:nowrap; }
+  .c-head .dfield .box { display:inline-block; width:135px; border:1.3px solid #8a8280; border-radius:3px;
+                         height:22px; vertical-align:middle; margin-left:5px; }
+
+  .cinfo { width:100%; border-collapse:collapse; margin-bottom:6px; font-size:9.5pt; }
+  .cinfo td, .cinfo th { border:1px solid #d8d2d0; padding:3px 8px; }
+  .cinfo th { background:#F5F1F0; color:#5a5250; font-weight:700; width:11%; text-align:center; }
+  .item { display:flex; gap:8px; border:1px solid #ddd8d6; border-radius:5px; padding:6px 9px; margin-bottom:5px; align-items:flex-start; }
+  .item .no { flex:none; width:17px; height:17px; border-radius:4px; background:#8C2B22; color:#fff; font-size:8.4pt;
+              font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .item .tx { flex:1; font-size:8.7pt; line-height:1.45; }
+  .pg2 .item { padding:3.4px 10px; margin-bottom:2px; }
+  .pg2 .item .tx { font-size:9.1pt; line-height:1.38; }
+  .pg2 .item .tx .ttl { font-size:10.4pt; margin-bottom:1px; }
+  .item .tx .ttl { font-weight:800; display:block; margin-bottom:2px; font-size:9.8pt; letter-spacing:-0.3px; }
+  .item.key { background:#FAF1EF; border-color:#8C2B22; border-width:1.4px; }
+  .chips { display:flex; gap:5px; margin:4px 0 3px; flex-wrap:wrap; line-height:1.8; }
+  .chip { flex:none; border:1.2px solid #8C2B22; border-radius:4px; padding:3px 9px; font-size:9.2pt; font-weight:800; color:#8C2B22; background:#fff; white-space:nowrap; }
+  .chip.no { border-color:#2B2F36; color:#2B2F36; }
+  .acts { display:grid; grid-template-columns:repeat(3,1fr); gap:3.5px; margin:4px 0 3.5px; }
+  .act { border:1px solid #D9C6C2; border-radius:4px; padding:3px 5px; font-size:8.9pt;
+         font-weight:700; text-align:center; background:#fff; color:#2B2F36; white-space:nowrap; }
+  .mini { width:100%; border-collapse:collapse; margin:4px 0 3px; }
+  .mini th { background:#2B2F36; color:#fff; font-size:8.9pt; padding:4px 5px; text-align:center; font-weight:700; border:none; }
+  .mini th:first-child { text-align:left; }
+  .mini td { text-align:center; padding:3.6px; font-size:9.4pt; font-weight:800; border-bottom:1px solid #E6CFC9; background:#fff; }
+  .mini td:first-child { text-align:left; font-weight:600; color:#5a5250; font-size:9.2pt; }
+  .mini tr:last-child td { border-bottom:none; }
+  .dateline { border:1.6px solid #8C2B22; border-radius:4px; padding:4px 9px; text-align:center;
+              font-size:10.2pt; font-weight:800; color:#5a5250; background:#fff; margin:5px 0 4px; }
+  .dateline b { color:#8C2B22; font-size:12.5pt; }
+  .stamp { display:inline-block; width:27px; height:27px; border:1.8px solid #8C2B22; border-radius:50%;
+           color:#8C2B22; font-size:5.6pt; font-weight:900; line-height:1.08; text-align:center;
+           padding-top:5px; transform:rotate(-7deg); margin-bottom:-2px; }
+  .sgbar { width:100%; border-collapse:collapse; border:1.4px solid #2B2F36; border-radius:5px; margin-top:4px; }
+  .sgbar td { border:none; padding:7px 3px 8px; vertical-align:bottom; font-size:9.8pt; line-height:1.2; white-space:nowrap; }
+  .sgbar td.dt { font-weight:800; font-size:10.4pt; padding-left:12px; letter-spacing:0.3px; }
+  .sgbar td.lb { font-weight:700; color:#3a4048; padding-left:16px; padding-right:5px; }
+  .sgbar td.ln { width:15%; }
+  .sgbar td.fv { font-weight:700; color:#1a1d21; padding-left:6px; padding-right:4px; }
+  .sgbar td.sl { padding-left:4px; padding-right:4px; color:#5a5250; font-size:9pt; text-align:center; }
+  .sgbar .bl { display:inline-block; border-bottom:1px solid #8a8280; height:13px; margin:0 2px; width:100%; }
+  .sgt { width:100%; border-collapse:collapse; margin-top:2px; }
+  .sgt td { border:none; padding:0 0 2px; height:29px; vertical-align:bottom; font-size:8.9pt; line-height:1.2; }
+  .sgt td.lb { width:54px; font-weight:600; white-space:nowrap; color:#3a4048; }
+  .sgt td.ln { border-bottom:1px solid #8a8280; }
+  .etct { width:100%; border-collapse:collapse; margin-top:3px; }
+  .etct td { border:none; padding:0 0 2px; height:29px; vertical-align:bottom; font-size:9pt; line-height:1.2; }
+  .etct td.lb { width:104px; padding-right:8px; font-weight:600; white-space:nowrap; color:#3a4048; }
+  .etct td.ln { border-bottom:1px solid #8a8280; width:150px; }
+  .etct td.sp { width:auto; border:none; }
+  .etct td.un { width:34px; text-align:right; padding-left:6px; color:#3a4048; }
+  .etct tr.tot td { font-weight:800; color:#8C2B22; }
+  .etct tr.tot td.ln { border-bottom:1.6px solid #8C2B22; }
+  .sgt td.sl { width:40px; text-align:center; font-size:8.4pt; color:#5a5250; padding-left:5px; }
+  .conseq { background:#8C2B22; color:#fff; border-radius:4px; padding:4px 9px; font-weight:800;
+            font-size:10pt; text-align:center; margin:6px 0 5px; }
+  .item .tx b { color:#8C2B22; }
+  .item .ck { flex:none; width:56px; text-align:center; font-size:9pt; color:#5a5250; font-weight:700;
+              border:1.2px solid #8C2B22; border-radius:4px; padding:5px 2px; align-self:center; }
+  .blank { display:inline-block; min-width:62px; border-bottom:1px solid #8a8280; }
+  .sign { display:flex; gap:9px; margin-top:7px; align-items:flex-end; }
+  .sign .etc { flex:1; border:1px solid #ddd8d6; border-radius:5px; padding:7px 10px; font-size:9pt; line-height:2.0; }
+  .sign .etc .ttl { font-weight:800; font-size:9pt; margin-bottom:3px; color:#8C2B22; }
+  .sign .sg { flex:none; width:210px; border:1px solid #2B2F36; border-radius:5px; padding:7px 9px; font-size:8.8pt; line-height:2.1; }
+  .sign .sg .d { text-align:center; font-weight:700; margin-bottom:3px; }
+  .agree { margin:2px 0 3px; text-align:center; font-size:9.4pt; font-weight:800; border:1.5px solid #8C2B22;
+           border-radius:5px; padding:4.5px; background:#FAF1EF; }
+  .pv { border:1.3px solid #2B2F36; border-radius:5px; padding:5px 9px 6px; margin:4px 0 3px; }
+  .pv .pvh { font-weight:800; font-size:9.4pt; color:#2B2F36; margin-bottom:3px; letter-spacing:-0.3px; }
+  .pvt { width:100%; border-collapse:collapse; }
+  .pvt th { background:#F2EDEC; color:#5a5250; font-weight:700; font-size:8.1pt; text-align:center;
+            padding:2.4px 5px; border:1px solid #e0dad8; white-space:nowrap; width:11%; }
+  .pvt td { font-size:8.3pt; padding:2.4px 6px; border:1px solid #e0dad8; line-height:1.35; color:#3a4048; }
+  .pvc { display:flex; gap:10px; margin-top:4px; font-size:8.8pt; }
+  .pvc span.c { flex:1; border:1.2px solid #8C2B22; border-radius:4px; padding:3px 8px; font-weight:700; color:#3a4048; }
+  .pvc span.c.o { border-color:#8a8280; }
+  .pvc b.req { color:#8C2B22; }
+  .pvc .opt { font-weight:500; color:#8a8280; font-size:8pt; }
+  .foot { margin-top:5px; text-align:center; font-size:7.9pt; color:#a09896; }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <img class="lg" src="data:image/png;base64,(로고 이미지 생략 — assets/logo.png)" alt="호갱약방">
+  <div class="t">
+    <h1>홍길동 고객님 <span>처방전</span></h1>
+    <div class="tag">호갱 없는 정직한 통신 처방 · 호갱약방</div>
+  </div>
+  <div class="sub">2026년 11월 17일 접수<br>호갱약방(의정부 가능) &nbsp;010-2543-0190</div>
+</div>
+
+<div class="card" style="border-color:#8C2B22;">
+  <h2><span class="num">1</span>매달 내는 돈 &mdash; 이렇게 줄어듭니다 <span class="cap">(휴대폰 기기값 + 요금, VAT 포함)</span></h2>
+  <div class="tlwrap">
+    <div class="step now">
+      <div class="when">지금 ~ 4개월</div>
+      <div class="amt">82,500<small>원</small></div>
+      <div class="brk">기기 <b>0원</b> (할부금 없음)<br><b>초이스110 폰케어</b> 82,500원</div>
+    </div>
+    <div class="arrow">&#9654;</div>
+    <div class="step">
+      <div class="when">5 ~ 24개월</div>
+      <div class="amt">60,000<small>원</small></div>
+      <div class="brk">기기 <b>0원</b><br><b>베이직80</b> 60,000원</div>
+    </div>
+    <div class="arrow">&#9654;</div>
+    <div class="step">
+      <div class="when">25개월 ~</div>
+      <div class="amt">40,000<small>원</small></div>
+      <div class="brk">기기 <b>0원</b><br>베이직80 <b>+ 선택약정</b></div>
+    </div>
+  </div>
+  <div class="note">※ 기기 할부금 0원 · 가입비 면제 · <b>유심비 7,700원</b>(첫 달 1회). 첫 달 요금은 사용 일수만큼 계산되어 <b>38,500원</b>입니다.<br><b>결합 신청과 요금제 변경</b>은 고객님이 <b>직접</b> 하셔야 합니다 &mdash; 때가 되면 매장에서 연락드립니다.</div>
+</div>
+
+<div class="row">
+  <div class="card">
+    <h2><span class="num">2</span>휴대폰 : 갤럭시 S26 256GB</h2>
+    <table>
+      <tr><td>출고가 (원래 기계값)</td><td class="r gray">1,403,600원</td></tr>
+      <tr><td><b>공통지원금</b><br><span style="font-size:8.1pt;color:#8a8280">통신사에서 주는 지원금</span></td><td class="r">- 750,000원</td></tr>
+      <tr><td><b>추가지원금</b><br><span style="font-size:8.1pt;color:#8C2B22">호갱약방에서 드리는 지원금</span></td><td class="r">- 653,600원</td></tr>
+      <tr><td class="big">내가 낼 기계값</td><td class="r zero">0원</td></tr>
+    </table>
+    <div class="hl"><b>할부금 0원.</b> 24개월 동안 매달 내는 기기 할부금이 전혀 없습니다. (할부수수료도 0원)</div>
+    <div class="note">256GB / SM-S942N · KT 번호이동 · 가입비 면제 · 유심비 7,700원(1회)<br>
+    ※ 호갱약방이 드리는 지원금은 <b>추가지원금</b> 형태로 들어가며, 이번 건은 <b>653,600원</b>을 지원해 드렸습니다.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>요금제 : 4개월 뒤 내릴 수 있어요</h2>
+    <table>
+      <tr><th>기간</th><th>요금제</th><th class="r">정가</th><th class="r">결합 후</th></tr>
+      <tr><td class="big">1~4개월</td><td class="big">초이스110<br><span style="font-weight:400;color:#6b6360">폰케어</span></td><td class="r" style="color:#a09896">110,000원</td><td class="r big">82,500원</td></tr>
+      <tr><td class="big">5개월~</td><td class="big">베이직80<br><span style="font-weight:400;color:#6b6360">(Y덤)</span></td><td class="r" style="color:#a09896">80,000원</td><td class="r red">60,000원</td></tr>
+    </table>
+    <div class="hl"><b>2027년 3월 21일부터</b> 베이직80으로 내릴 수 있습니다. 그때부터 <b>매달 22,500원</b>이 절약됩니다.<br>
+    <span style="font-size:8.4pt;color:#6b6360">※ KT 요금제 유지기간 183일 + 하루 여유 (개통일 2026.11.17)</span></div>
+    <div class="note">두 요금제 모두 <b>데이터 완전 무제한</b>입니다. 차이는 공유 데이터(80GB&rarr;50GB)와 멤버십 등급(VVIP&rarr;VIP)입니다.</div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="card">
+    <h2><span class="num">4</span>프리미엄 싱글결합</h2>
+    <ul>
+      <li>결합할인은 <b>요금제 정가의 25%</b>를 매달 깎아줍니다</li>
+      <li>초이스110 &rarr; <b>27,500원</b> 할인 &nbsp;/&nbsp; 베이직80 &rarr; <b>20,000원</b> 할인</li>
+      <li>요금제를 낮추면 결합 할인액도 함께 줄어듭니다 (25% 비율은 그대로)</li>
+      <li>인터넷이 빠지면 결합 할인도 사라집니다</li>
+    </ul>
+    <div class="hl"><b>개통 후 고객님이 직접 114에 신청</b>하셔야 적용됩니다. 매장에서는 대신 해드릴 수 없습니다.<br>
+    신청 전까지는 할인 없이 <b>110,000원</b>이 청구되니, 개통 후 바로 신청해 주세요.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>2년 뒤 : 선택약정 25% 추가</h2>
+    <ul>
+      <li>24개월 약정이 끝나면 <b>요금의 25%를 더 깎는 선택약정</b>을 걸 수 있습니다</li>
+      <li>결합할인 25%와 <b>중복 적용</b>됩니다</li>
+    </ul>
+    <table style="margin-top:4px">
+      <tr><td>베이직80 정가</td><td class="r">80,000원</td></tr>
+      <tr><td>선택약정 25%</td><td class="r">- 20,000원</td></tr>
+      <tr><td>싱글결합 25%</td><td class="r">- 20,000원</td></tr>
+      <tr><td class="big">25개월차부터 월 요금</td><td class="r red" style="font-size:12pt">40,000원</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="num">6</span>자급제 + 알뜰폰으로 샀다면? <span class="cap">(자급제 최저가 · 알뜰폰 무제한 4만원 기준)</span></h2>
+  <table class="cmp">
+    <tr>
+      <th style="text-align:left">항목</th>
+      <th class="win">지금 조건 (KT)</th>
+      <th>자급제 + 알뜰폰</th>
+      <th>차이</th>
+    </tr>
+    <tr><td>기기 실부담</td><td><b>0원</b></td><td class="dim">1,118,920원</td><td class="red">1,118,920원 저렴</td></tr>
+    <tr><td>월 기기 할부금</td><td><b>0원</b></td><td class="dim">46,622원</td><td>&mdash;</td></tr>
+    <tr><td>월 통신요금</td><td>82,500원 &rarr; 60,000원</td><td>40,000원</td><td>&mdash;</td></tr>
+    <tr class="sum"><td>2년(24개월) 총액</td><td class="hit">1,530,000원</td><td>2,078,920원</td><td class="hit">548,920원 저렴</td></tr>
+    <tr class="sum"><td>4년(48개월) 총액</td><td class="hit">2,490,000원</td><td>3,038,920원</td><td class="hit">548,920원 저렴</td></tr>
+  </table>
+  <div class="note">
+  <b>&rarr; 자급제로 사는 것보다 548,920원을 아끼십니다.</b> 기기값을 한 푼도 안 내시는 것이 결정적입니다. 25개월차부터는 KT 요금이 알뜰폰과 똑같은 40,000원이 되므로, 그 뒤로는 차액이 더 벌어지지도 좁혀지지도 않습니다.<br>
+  ※ KT 총액은 <b>초이스110 4개월(82,500원) + 베이직80 20개월(60,000원)</b>을 합산한 기준입니다. 자급제 기기값은 2026.11 기준 최저가 1,118,920원(11번가)을 24개월 무이자로 나눈 금액이며 시세는 수시로 바뀝니다.
+  </div>
+</div>
+
+<div class="warn">
+  <b>꼭 기억해 주세요</b> &nbsp;
+  &#9312;&nbsp;초이스110은 <b>2027년 3월 21일부터</b> 월 <b>47,000원 이상</b> 요금제로만 내릴 수 있습니다. 그 전에 내리면 <b>위약금 + 추가지원금 환수</b>. &nbsp;
+  &#9313;&nbsp;<b>결합 신청과 요금제 변경</b>, 그리고 <b>2년 뒤 선택약정 재약정</b>은 고객님이 <b>직접</b> 하셔야 합니다. 자동이 아닙니다. &nbsp;
+  &#9314;&nbsp;가입일로부터 <b>183일 이내 해지·정지·명의변경 불가</b>. &nbsp;
+  &#9315;&nbsp;가입비는 면제이며, <b>유심비 7,700원</b>이 첫 달에 1회만 청구됩니다.
+</div>
+
+<div class="foot">본 처방전은 2026.11.17 접수 내용을 요약한 것이며, 실제 청구금액은 사용 내역·보험료·결합 조건에 따라 달라질 수 있습니다. &nbsp;|&nbsp; 호갱약방 010-2543-0190</div>
+
+
+<div class="pg2">
+<div class="c-head">
+  <img class="lg" src="data:image/png;base64,(로고 이미지 생략 — assets/logo.png)" alt="호갱약방">
+  <div>
+    <h1>휴대폰[무선] <span>가입 확인서</span></h1>
+  </div>
+  <div class="sub dfield" style="margin-left:auto">신청접수일<span class="box"></span></div>
+</div>
+
+<table class="cinfo">
+  <tr>
+    <th>고객명</th><td style="width:17%">홍길동</td>
+    <th>통신사</th><td style="width:17%">KT</td>
+    <th>개통유형</th><td>번호이동</td>
+  </tr>
+  <tr>
+    <th>모델</th><td colspan="5">갤럭시 S26 256GB (SM-S942N)</td>
+  </tr>
+  <tr>
+    <th>출고가</th><td>1,403,600원</td>
+    <th>공통지원금</th><td>750,000원</td>
+    <th>추가지원금</th><td>653,600원</td>
+  </tr>
+  <tr>
+    <th>요금제</th><td>초이스110 폰케어</td>
+    <th>고객선납금</th><td>0원</td>
+    <th>할부원금</th><td><b>0원</b> (기기 할부금 없음)</td>
+  </tr>
+</table>
+
+<div class="item key"><div class="no">1</div><div class="tx"><span class="ttl">회선 6개월 · 요금제 4개월을 지켜주세요</span>
+<b>회선</b>은 개통일부터 <b>6개월(183일)</b> 유지하셔야 합니다. <b>요금제</b>는 그보다 짧으며, 통신사마다 다릅니다.
+<table class="mini">
+  <tr><th>구분</th><th>SKT</th><th>KT</th><th>LG U+</th></tr>
+  <tr><td>요금제 유지기간</td><td>183일 <span style="font-weight:500;color:#8a8280">(약 6개월)</span></td><td>183일 <span style="font-weight:500;color:#8a8280">(약 6개월)</span></td><td>185일 <span style="font-weight:500;color:#8a8280">(약 6개월)</span></td></tr>
+  <tr><td>하향 가능 요금제</td><td>42,000원 이상</td><td>47,000원 이상</td><td>45,000원 이상</td></tr>
+</table>
+<div class="dateline">요금제 변경 가능일 &nbsp; <b>2027년 3월 21일</b> <span style="font-size:9pt;font-weight:700">(개통일로부터 124일 뒤 · 약 4개월)</span></div>
+<b>이 날 전에 요금제를 내리시거나, 6개월 안에 아래 중 하나라도 하시면</b>
+<div class="acts">
+  <span class="act">요금제 하향 <span style="font-size:8.2pt">(3/21 전)</span></span><span class="act">기기변경</span><span class="act">해지</span>
+  <span class="act">정지 (일반·분실·미납)</span><span class="act">명의변경</span><span class="act">가개통·비정상사용</span>
+</div>
+<div class="conseq">위약금과 함께, 받으신 지원금을 돌려내셔야 합니다</div>
+유지기간은 <b>실제 사용한 날</b> 기준이라, 정지해 두신 기간은 빠집니다.
+<br><b>바꾸실 일이 생기면 매장에 먼저 연락해 주세요.</b> 시점을 조정하면 안 내셔도 되는 경우가 많습니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">2</div><div class="tx"><span class="ttl">첫 달 요금은 많아 보일 수 있습니다</span>
+이전 통신사의 <b>위약금과 당월 사용요금</b>이 함께 청구되기 때문입니다. 새로 생긴 돈이 아니라 <b>원래 내셔야 할 금액</b>이 한 번에 합쳐진 것이고, 둘째 달부터는 안내드린 금액대로 나옵니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">3</div><div class="tx"><span class="ttl">유심 바꾸기 전 백업하세요</span>
+선불 <b>티머니 잔액</b>과 <b>유심에 저장된 연락처</b>는 새 유심으로 넘어가지 않습니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">4</div><div class="tx"><span class="ttl">무제한에도 예외가 있습니다</span>
+<b>1577 · 1588 등 부가통화와 영상통화</b>는 음성 무제한과 별개로 차감되고, 초과하면 과금됩니다 (음성 1.98원·영상 3.3원/초)
+데이터는 요금제마다 <b>완전 무제한</b>과 <b>소진 후 속도제한 무제한</b>이 다르니 하향 전 확인하세요.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">5</div><div class="tx"><span class="ttl">단순 변심으로는 교환·반품이 안 됩니다</span>
+기기 불량일 때만 A/S센터에서 <b>불량확인서</b>를 받아 교환하실 수 있습니다.
+<br>교환 기한은 <b>개통일 포함 14일 이내</b>이며, 아이폰은 애플 공식 A/S센터에서 <b>30일 이내</b>입니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">6</div><div class="tx"><span class="ttl">요금제 변경과 결합은 직접 하셔야 합니다</span>
+요금제 변경은 <b>114 또는 통신사 앱</b>에서 본인이 신청하셔야 하며, 자동으로 바뀌지 않습니다.
+<br>결합할인 신청·변경은 <b>통신사 고객센터에서만 가능</b>하며, <b>매장에서 대신 해드릴 수 없습니다.</b></div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="item"><div class="no">7</div><div class="tx"><span class="ttl">기존 단말기는 고객님 소유입니다</span>
+매장에 반납하지 않으셨음을 확인합니다.</div><div class="ck">확인<br>&#9634;</div></div>
+
+<div class="pv">
+  <div class="pvh">개인정보 수집·이용 동의</div>
+  <table class="pvt">
+    <tr><th>수집 항목</th><td>성명 · 연락처 · 가입 상품 및 요금 내역</td>
+        <th>보유 기간</th><td>개통일부터 <b>5년</b> · 미개통 시 즉시 파기</td></tr>
+    <tr><th>이용 목적</th><td>개통 처리 · 조건 안내 · <b>요금제 변경 시점 안내 문자</b> · 사후 관리</td>
+        <th>동의 거부</th><td>거부하실 수 있으며, 이 경우 접수가 제한됩니다</td></tr>
+  </table>
+  <div class="pvc">
+    <span class="c">&#9634;&nbsp; 위 개인정보 수집·이용에 <b>동의합니다</b> <b class="req">(필수)</b></span>
+    <span class="c o">&#9634;&nbsp; 약정 만료·혜택 안내 <b>광고 문자 수신 동의</b> <span class="opt">(선택)</span></span>
+  </div>
+</div>
+<div class="agree">위 사항을 충분히 안내받고 이해하였으며, 이에 동의하여 가입합니다.</div>
+
+<table class="sgbar">
+  <tr>
+    <td class="dt">2026 년 11 월 17 일</td>
+    <td class="lb">전화번호</td><td class="fv">010-2543-0190</td>
+    <td class="lb">명의자</td><td class="fv">홍길동</td><td class="sl">(인)</td>
+    <td class="lb">상담사</td><td class="fv">김민우</td><td class="sl"><img class="lgs" src="data:image/png;base64,(로고 이미지 생략 — assets/logo.png)" alt="호갱약방"></td>
+  </tr>
+</table>
+
+<div style="margin-top:4px;text-align:center;font-size:7.7pt;color:#a09896;line-height:1.45">
+본 확인서는 <b style="color:#8a8280">잠금장치가 있는 장소</b>에 보관하며, 보유기간이 지나면 <b style="color:#8a8280">파쇄 방식으로 파기</b>합니다. 개통이 진행되지 않은 경우 즉시 파기합니다.<br>
+호갱약방은 한국정보통신진흥협회(KAIT) <b style="color:#8a8280">사전승낙을 받은 판매점</b>입니다. &nbsp; 사전승낙번호 <span style="display:inline-block;min-width:92px;border-bottom:1px solid #d8d2d0">&nbsp;</span> &nbsp;|&nbsp; 개인정보 관리책임자 김민우 (010-2543-0190)
+</div>
+
+</div>
+
+</body>
+</html>
+

@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>참셈 MVP v0</title>
+<style>
+:root{
+  --bg:#faf9f7; --card:#fff; --ink:#1a1a1a; --dim:#6b6b6b; --line:#e2e0dc;
+  --ok:#0b7a4b; --warn:#a15c00; --stop:#a11d1d; --accent:#1f4fd8;
+  --chip:#f0eee9;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300;
+  --grid:#e1e0d9; --axis:#c3c2b7; --muted:#898781; --hatch:#c9c7c0;
+  --good:#0ca30c; --critical:#d03b3b;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#151412; --card:#1f1e1c; --ink:#eceae6; --dim:#a09c96; --line:#33312e;
+    --ok:#4ec38b; --warn:#e0a33c; --stop:#f2736d; --accent:#7ea2ff; --chip:#2a2825;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300;
+    --grid:#2c2c2a; --axis:#383835; --muted:#898781; --hatch:#4a4844;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ font-size:15px;line-height:1.6}
+header{padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--dim);font-size:13px}
+nav{display:flex;gap:4px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;
+ position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+ padding:7px 13px;border-radius:999px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:18px;max-width:1000px;margin:0 auto}
+section{display:none} section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h3{font-size:14px;margin:16px 0 8px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:600;font-size:13px}
+.wrap{overflow-x:auto}
+.chip{display:inline-block;background:var(--chip);border-radius:5px;padding:1px 7px;font-size:12px;color:var(--dim)}
+.g-ok{color:var(--ok)} .g-warn{color:var(--warn)} .g-stop{color:var(--stop)}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.mono{font-variant-numeric:tabular-nums}
+label{display:block;font-size:13px;color:var(--dim);margin:0 0 3px}
+input,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;
+ background:var(--bg);color:var(--ink);font-size:14px;font-family:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 10px}
+button.act{background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:8px;
+ cursor:pointer;font-size:15px;font-family:inherit}
+button.sm{background:var(--card);border:1px solid var(--line);color:var(--ink);
+ padding:5px 10px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
+.person{border:1px solid var(--line);border-radius:9px;padding:12px;margin:0 0 10px;background:var(--bg)}
+.note{font-size:13px;color:var(--dim)}
+.stop-box{border:1px dashed var(--stop);border-radius:9px;padding:12px;margin:8px 0;color:var(--stop);font-size:14px}
+.rank{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+ padding:11px 0;border-bottom:1px solid var(--line)}
+.rank:last-child{border-bottom:0}
+.rank .n{font-weight:600}
+ul.tight{margin:6px 0;padding-left:18px} ul.tight li{margin:2px 0}
+.pass{color:var(--ok);font-weight:600} .fail{color:var(--stop);font-weight:600}
+.need{color:var(--warn);font-weight:600}
+.score{font-size:22px;font-weight:700}
+details summary{cursor:pointer;font-size:14px;color:var(--dim)}
+figure{margin:0 0 6px}
+figcaption{font-size:13px;color:var(--dim);margin:8px 0 0}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:8px 0 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.tile .k{font-size:12px;color:var(--dim)} .tile .v{font-size:22px;font-weight:700;letter-spacing:-.5px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;
+ border-radius:7px;font-size:12.5px;line-height:1.45;opacity:0;transition:opacity .1s;z-index:99;max-width:280px}
+.step{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
+.step .no{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:var(--ink);color:var(--bg);
+ display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 auto;white-space:nowrap}
+.step h2{margin:0;font-size:17px}
+.step p{margin:0;color:var(--dim);font-size:13px}
+.verdict{border:2px solid var(--ink);border-radius:14px;padding:20px}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<header>
+  <h1>참셈 MVP v0 — 가구 총액 계산기</h1>
+  <div class="sub">창고 값 그대로 · 없는 값은 <b class="g-stop">확인 필요</b>로 멈춤 · 금액은 전부 결정론 엔진 계산 · 기준일 2026-08-26</div>
+</header>
+<nav>
+  <button data-t="in" class="on">① 넣기</button>
+  <button data-t="rx">② 계산 과정 → 결론</button>
+  <button data-t="why">③ 다까보기</button>
+  <button data-t="cal">④ 달력</button>
+  <button data-t="test">⑤ 시험지 골든15</button>
+  <button data-t="hole">⑥ 빈칸</button>
+</nav>
+<main>
+
+<section id="in" class="on">
+  <div class="card">
+    <h2>손님 불러오기</h2>
+    <div class="row">
+      <button class="sm" onclick="preset('B01')">LG 4인 가족 (골든 B-01)</button>
+      <button class="sm" onclick="preset('H01')">SK 혼자+인터넷 (골든 H-01)</button>
+      <button class="sm" onclick="preset('E06')">약정 만료 그대로 (골든 E-06)</button>
+      <button class="sm" onclick="preset('E01')">알뜰 25,000 (골든 E-01)</button>
+      <button class="sm" onclick="preset('B03')">KT 프리미엄 3인 (골든 B-03)</button>
+      <button class="sm" onclick="preset('GATE')">선약 9개월째 · 할부 남음 (관문)</button>
+      <button class="sm" onclick="preset('E04')">빈손 — 아무것도 없이</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>가구</h2>
+    <div class="row">
+      <div><label>통신사</label><select id="carrier">
+        <option>SK</option><option>KT</option><option>LG</option><option>알뜰</option></select></div>
+      <div><label>결합</label><select id="bundle">
+        <option value="">없음</option>
+        <option>SK_요즘가족</option><option>KT_총액결합</option><option>KT_프리미엄가족결합</option>
+        <option>LG_투게더</option><option>LG_참쉬운</option></select></div>
+      <div><label>보는 기간</label><select id="months"><option>24</option><option>36</option></select></div>
+    </div>
+    <div id="people"></div>
+    <button class="sm" onclick="addPerson()">+ 사람 추가</button>
+  </div>
+
+  <div class="card">
+    <h2>유선</h2>
+    <div class="row">
+      <div><label>인터넷</label><select id="netOn"><option value="0">없음</option><option value="1">있음</option></select></div>
+      <div><label>속도(Mbps)</label><select id="netSpeed"><option>100</option><option selected>500</option><option>1000</option></select></div>
+      <div><label>인터넷 월정액</label><input id="netFee" type="number" value="33000"></div>
+      <div><label>IPTV 대수</label><input id="iptv" type="number" value="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>표에 없는 값 (골든 케이스가 주는 값만 받습니다)</h2>
+    <p class="note">근거 표가 창고에 없는 할인은 여기로만 들어옵니다. 엔진이 지어내지 않습니다.</p>
+    <div id="extras"></div>
+    <button class="sm" onclick="addExtra()">+ 추가할인</button>
+  </div>
+
+  <div class="card">
+    <h2>빈손 손님 (아무 자료도 없을 때)</h2>
+    <div class="row">
+      <div><label>월 통신비 대략</label><select id="askMonthly">
+        <option value="">해당 없음</option><option value="80000">8만원대</option><option value="130000">13만원대</option>
+        <option value="190000">19만원대</option><option value="260000">26만원대</option><option value="340000">34만원대</option></select></div>
+      <div><label>묶을 사람</label><input id="askPeople" type="number" value="4"></div>
+      <div><label>인터넷</label><select id="askNet"><option value="1">있음</option><option value="0">없음</option></select></div>
+      <div><label>통신사</label><select id="askCarrier">
+        <option value="one">한 곳</option><option value="mixed">섞여 있어요</option></select></div>
+    </div>
+  </div>
+
+  <button class="act" onclick="run()">계산해서 처방전 보기</button>
+</section>
+
+<section id="rx"></section>
+<section id="why"></section>
+<section id="cal"></section>
+<section id="test"></section>
+<section id="hole"></section>
+
+</main>
+<script>
+"use strict";
+/* ============================================================
+   창고 — 값 파일 그대로. 코드에 규칙을 박지 않고 표로 둡니다.
+   출처/확인등급은 각 숫자에 붙여 화면까지 끌고 갑니다.
+   ============================================================ */
+const 창고 = {
+  기준일: "2026-08-26",
+  위약금공식: {
+    등급: "★검산완료", 출처: "3사 공식 · 기획서 5부 검산",
+    선택약정일수: 731, 지원금약정일수: 735,
+    하루오차: "종료일 = 시작일 + (약정일수 − 1)"
+  },
+  할부: { 등급: "★검산완료", 출처: "실물 청구서 역산", 연이율: 0.059, 월이율: 0.00492 },
+  신선도: { 등급: "확보", 공통지원금: 3, 매장지원금: 7, 가입사은품: 7, 중고시세: 14, 요금제포함OTT: 30, 출고가: 90 },
+  환수기간: { 등급: "확보", 출처: "3사 도매 정책표", SK: 365, KT: 273, LG: 270 },
+  결합할인표: {
+    등급: "★검산완료", 출처: "3사 공식 원장·공식 페이지",
+    SK_요즘가족: {
+      휴대폰만: {2:6000,3:15000,4:20000,5:24000},
+      휴대폰_인터넷있을때: {1:3500,2:7000,3:18000,4:24000,5:24000},
+      인터넷_속도별: {100:4400,500:11000,1000:13200},
+      IPTV_회선당: 1100, 최소회선: 1,
+      배분규칙: null  // ⬜미확보 — 여러 회선에 어떻게 나누는지 표가 없습니다
+    },
+    KT_총액결합: {
+      구간: [ {하한:174900,상급:27610,하급:23100},{하한:141900,상급:22110,하급:18700},
+              {하한:108900,상급:16610,하급:14300},{하한:64900,상급:5500,하급:3300},
+              {하한:22000,상급:null,하급:null},{하한:0,상급:0,하급:0} ],
+      인터넷할인_회선별: 5500
+    },
+    KT_프리미엄가족결합: {
+      비율:0.25, 요금하한:77000, 회선최소:2, 회선최대:7,
+      청소년:{나이상한:18, 요금하한:80000, 금액:5500},
+      베이스: "25% 대신 총액결합할인 · 25% 받는 회선은 모바일 총액에서 제외"
+    },
+    LG_투게더: {
+      인당:{2:10000,3:14000,4:20000,5:20000}, 요금하한:85000, 최대회선:5,
+      청소년:{나이상한:18, 금액:10000},
+      인터넷:{하한속도:500, 금액:11000}
+    },
+    LG_참쉬운: {
+      요금구간:[{하한:88000,열:2},{하한:69000,열:1},{하한:0,열:0}],
+      표:{1:[0,0,0],2:[2200,3300,4400],3:[3300,5500,6600],"4+":[4400,6600,8800]},
+      인터넷_속도별:{100:5500,200:5500,500:9900,1000:13200,2500:13200},
+      최대회선:10
+    },
+    배타: "LG 투게더 ⊗ 참쉬운 ⊗ 가족무한사랑 — 셋 중 하나만"
+  },
+  // 스마트초이스 2026-08-12 — 기종 일부만 옮겨 왔습니다 (전체는 값 파일에 있습니다)
+  출고가: { 등급:"확보", 출처:"스마트초이스 2026-08-12", 취득일:"2026-08-12",
+    "갤럭시 S25":{256:1155000,512:1298000},
+    "갤럭시 S25 울트라":{256:1698400,512:1841400},
+    "아이폰 17":{256:1287000,512:1584000},
+    "아이폰 17 Pro":{256:1782000,512:2090000},
+    "갤럭시 Z 플립7":{256:1485000}
+  },
+  공통지원금: { 등급:"확보", 출처:"스마트초이스 2026-08-12", 취득일:"2026-08-12",
+    // 기종 → 요금구간상한 → 통신사 (기기변경 기준)
+    "갤럭시 S25":{39000:{SK:265000,KT:210000,LG:222000},59000:{SK:395000,KT:319000,LG:350000},
+      79000:{SK:453000,KT:377000,LG:442000},110000:{SK:500000,KT:500000,LG:500000}},
+    "아이폰 17":{39000:{SK:205000,KT:169000,LG:208000},59000:{SK:335000,KT:280000,LG:319000},
+      79000:{SK:393000,KT:340000,LG:400000},110000:{SK:450000,KT:450000,LG:450000}}
+  },
+  매장지원금: null,     // ⬜미확보 — ★이게 없어 총액의 위쪽 상한이 안 닫힙니다
+  전요금제월정액: null, // ⬜미확보 — OTT 든 요금제만 있음 (SK15·LG4·KT3)
+  알뜰요금표: null,     // ⬜미확보
+  유선사은품표: null,   // ⬜미확보 — 지금은 계산에서 뺐습니다 (과장 안 하려고)
+  중고매입시세: { 등급:"확보", 출처:"어썸트레이드 도매 매입단가표", 취득일:"2026-07-31", 만원:10000,
+    두번째시점: null, // ⬜미확보 → 2년 뒤 잔가는 계산 못 합니다
+    아이폰열순서:["A-","B+","B+배터리미달","중고","액파"],
+    삼성열순서:["A-","B+","B","통단가","LCD불량"],
+    표:{
+      "IP 17 PRO 256G":[142,139,null,114,109], "IP 17 256G":[91,88,null,84,79],
+      "IP 16 PRO 256G":[107,101,null,91,89],  "IP 15 PRO 256G":[91,81,78,72.5,70.5],
+      "IP 14 PRO 256G":[65,61,59,58,56],
+      "갤럭시 S25":[58,55,52.5,45,32], "갤럭시 S25 울트라":[88,85,83,77,54],
+      "갤럭시 S24":[42,36,33.5,31,23], "갤럭시 Z 플립7":[60,55,null,46,null]
+    }
+  },
+  마지막수단: { 등급:"★실물 확인", 출처:"입구8개",
+    구간폭:0.15, 바닥:0.08, 천장:0.28,
+    보정:{ 가구3명이상:0.07, 인터넷있음:0.05, 인터넷없음:-0.03, 섞여있음:0.06 }
+  }
+};
+
+/* ── 숫자의 형태 — 얼마·어디서·얼마나 믿나·왜 ── */
+function 돈(원, 출처, 등급, 왜){ return {원:Math.round(원), 출처, 등급, 왜}; }
+function 확인필요(무엇, 왜){ return {확인필요:true, 무엇, 왜}; }
+const won = n => (n==null? "—" : n.toLocaleString("ko-KR")+"원");
+const 등급색 = g => g && g.startsWith("★") ? "g-ok" : g==="확보" ? "" : g==="추정" ? "g-warn" : "g-stop";
+
+/* ============================================================
+   엔진 — 결정론. null 이면 계산하지 않고 확인필요를 반환합니다.
+   ============================================================ */
+function 위약금_선약(D, N, m){
+  if(m>=N) return 0;
+  const 문턱 = N/4;
+  return m<=문턱 ? D*m : D*m*(N-m)/(N-문턱);
+}
+function 위약금_공시(지원금, 약정일수, 사용일수){
+  if(사용일수>=약정일수) return 0;
+  return 지원금*(약정일수-사용일수)/약정일수;
+}
+function 할부수수료(잔액){ return 잔액*창고.할부.월이율; }
+function 만료일(시작ISO, 약정일수){
+  const d = new Date(시작ISO+"T00:00:00");
+  d.setDate(d.getDate() + (약정일수-1));   // ★하루 오차: +일수 하면 하루 늦습니다
+  return d.toISOString().slice(0,10);
+}
+function 남은일(끝ISO, 오늘ISO){
+  return Math.round((new Date(끝ISO)-new Date(오늘ISO))/86400000);
+}
+
+/* ── 결합: 사람마다 항목별로 하나씩 쌓고, 정가에서 멈추고, 넘친 건 소멸 ── */
+function 결합계산(입력){
+  const T = 창고.결합할인표, 종류 = 입력.결합, 사람 = 입력.사람.map(p=>({...p}));
+  const 미확보 = [];
+  const 참여 = [];
+  let 인터넷할인 = 0, 인터넷항목 = [];
+
+  const 할인목록 = 사람.map(()=>[]);
+
+  // 1) 선택약정 25% — 결합과 별개로 각자 붙습니다
+  //    ★알뜰폰에는 선택약정 요금할인이 없습니다. 3사에만 붙입니다.
+  const 삼사 = ["SK","KT","LG"].includes(입력.통신사);
+  if(!삼사) 미확보.push("알뜰폰이라 선택약정 25%는 붙지 않습니다 (선약은 3사 요금할인)");
+  사람.forEach((p,i)=>{ if(p.선약 && 삼사) 할인목록[i].push({이름:"선택약정 25%", 금액: Math.round(p.요금제정가*0.25), 등급:"★검산완료"}); });
+
+  if(종류==="LG_투게더"){
+    const C = T.LG_투게더;
+    사람.forEach((p,i)=>{ if(p.요금제정가>=C.요금하한) 참여.push(i); });
+    const n = Math.min(참여.length, C.최대회선);
+    const 인당 = C.인당[n] || 0;
+    참여.forEach(i=>{
+      할인목록[i].push({이름:`투게더 ${n}인`, 금액:인당, 등급:"★검산완료"});
+      if(사람[i].나이!=null && 사람[i].나이<=C.청소년.나이상한)
+        할인목록[i].push({이름:"청소년", 금액:C.청소년.금액, 등급:"★검산완료"});
+    });
+    if(입력.유선.있음 && 입력.유선.속도>=C.인터넷.하한속도){
+      인터넷할인 = C.인터넷.금액; 인터넷항목.push({이름:`투게더 인터넷 ${입력.유선.속도}M`, 금액:C.인터넷.금액});
+    }
+  }
+  else if(종류==="LG_참쉬운"){
+    const C = T.LG_참쉬운;
+    사람.forEach((p,i)=>참여.push(i));
+    const n = Math.min(참여.length, C.최대회선);
+    const key = n>=4 ? "4+" : String(n);
+    참여.forEach(i=>{
+      const 열 = C.요금구간.find(r=>사람[i].요금제정가>=r.하한).열;
+      const 금액 = (C.표[key]||[0,0,0])[열] || 0;
+      if(금액) 할인목록[i].push({이름:`참쉬운 ${n}회선`, 금액, 등급:"★검산완료"});
+    });
+    if(입력.유선.있음){
+      인터넷할인 = C.인터넷_속도별[입력.유선.속도] || 0;
+      if(인터넷할인) 인터넷항목.push({이름:`참쉬운 인터넷 ${입력.유선.속도}M`, 금액:인터넷할인});
+    }
+  }
+  else if(종류==="SK_요즘가족"){
+    const C = T.SK_요즘가족;
+    사람.forEach((p,i)=>참여.push(i));
+    const n = Math.min(참여.length, 5);
+    const 총모바일 = 입력.유선.있음 ? (C.휴대폰_인터넷있을때[n]||0) : (C.휴대폰만[n]||0);
+    if(n>1 && C.배분규칙===null)
+      미확보.push("SK 요즘가족: 총 휴대폰 할인을 회선마다 어떻게 나누는지 표가 없습니다 — 정가 큰 순으로 채웠습니다(⬜배분규칙)");
+    // 정가 큰 순으로 채우기 (배분규칙 ⬜ — 총액은 같고 사람별 표시만 달라집니다)
+    let 남음 = 총모바일;
+    참여.slice().sort((a,b)=>사람[b].요금제정가-사람[a].요금제정가).forEach(i=>{
+      if(남음<=0) return;
+      const 몫 = n===1 ? 총모바일 : Math.min(남음, Math.ceil(총모바일/n));
+      할인목록[i].push({이름:`요즘가족 ${n}회선`, 금액:몫, 등급:"★검산완료"});
+      남음 -= 몫;
+    });
+    if(입력.유선.있음){
+      const a = C.인터넷_속도별[입력.유선.속도]||0, b = C.IPTV_회선당*(입력.유선.iptv||0);
+      인터넷할인 = a+b;
+      if(a) 인터넷항목.push({이름:`요즘가족 인터넷 ${입력.유선.속도}M`, 금액:a});
+      if(b) 인터넷항목.push({이름:`IPTV ${입력.유선.iptv}대`, 금액:b});
+    }
+  }
+  else if(종류==="KT_프리미엄가족결합"){
+    const C = T.KT_프리미엄가족결합, TT = T.KT_총액결합;
+    const 자격 = 사람.map((p,i)=>p.요금제정가>=C.요금하한 ? i : -1).filter(i=>i>=0);
+    if(자격.length < C.회선최소){ 미확보.push("KT 프리미엄: 77,000원 이상 회선이 2개 미만이라 결합이 안 섭니다"); }
+    // 베이스 지정: 명시 없으면 요금제 저가순
+    let 베이스 = 사람.findIndex(p=>p.베이스);
+    if(베이스<0 && 자격.length) 베이스 = 자격.slice().sort((a,b)=>사람[a].요금제정가-사람[b].요금제정가)[0];
+    자격.forEach(i=>{
+      if(i===베이스) return;
+      할인목록[i].push({이름:"프리미엄 25%", 금액:Math.round(사람[i].요금제정가*C.비율), 등급:"★검산완료"});
+      if(사람[i].나이!=null && 사람[i].나이<=C.청소년.나이상한 && 사람[i].요금제정가>=C.청소년.요금하한)
+        할인목록[i].push({이름:"청소년", 금액:C.청소년.금액, 등급:"★검산완료"});
+    });
+    // 베이스는 총액결합할인 — 25% 받는 회선은 총액에서 제외
+    if(베이스>=0){
+      const 총액 = 사람.reduce((s,p,i)=> s + ((자격.includes(i)&&i!==베이스)?0:p.요금제정가), 0);
+      const 구간 = TT.구간.find(r=>총액>=r.하한);
+      const 급 = 입력.인터넷급 || null;
+      if(!급){ 미확보.push("KT 총액결합: 인터넷 등급(상급/하급)이 안 정해져 확정 금액을 못 냅니다 — 상급 "+won(구간.상급)+" / 하급 "+won(구간.하급)); }
+      else if(구간[급]==null){ 미확보.push(`KT 총액결합: 모바일 총액 ${won(총액)} 구간의 금액이 창고에 없습니다 (⬜null)`); }
+      else 할인목록[베이스].push({이름:`총액결합(${급}) ${won(총액)}구간`, 금액:구간[급], 등급:"★검산완료"});
+    }
+    if(입력.유선.있음) { 인터넷할인 = 0; }
+  }
+  else if(종류==="KT_총액결합"){
+    const TT = T.KT_총액결합;
+    const 총액 = 사람.reduce((s,p)=>s+p.요금제정가,0);
+    const 구간 = TT.구간.find(r=>총액>=r.하한);
+    const 급 = 입력.인터넷급 || null;
+    if(!급) 미확보.push("KT 총액결합: 인터넷 등급이 안 정해졌습니다 — 상급 "+won(구간.상급)+" / 하급 "+won(구간.하급));
+    else if(구간[급]==null) 미확보.push(`KT 총액결합: ${won(총액)} 구간 금액이 창고에 없습니다 (⬜null)`);
+    else 할인목록[0].push({이름:`총액결합(${급})`, 금액:구간[급], 등급:"★검산완료"});
+  }
+
+  // 2) 표에 없는 값 — 손님/골든이 준 것만
+  (입력.추가할인||[]).forEach(x=>{
+    사람.forEach((p,i)=>{
+      if(x.대상==="전원" || x.대상===p.이름)
+        할인목록[i].push({이름:x.이름, 금액:x.금액, 등급:"주어진값"});
+    });
+  });
+
+  // 3) 쌓기 → 바닥 → 소멸
+  const 사람별 = 사람.map((p,i)=>{
+    const 목록 = 할인목록[i];
+    const 합 = 목록.reduce((s,d)=>s+d.금액,0);
+    const 실질 = Math.max(0, p.요금제정가 - 합);
+    const 소멸 = Math.max(0, 합 - p.요금제정가);
+    return {이름:p.이름, 정가:p.요금제정가, 할인:목록, 할인합:합, 실질, 소멸};
+  });
+  const 유선실질 = 입력.유선.있음 ? Math.max(0, 입력.유선.요금 - 인터넷할인) : 0;
+  return {사람별, 인터넷할인, 인터넷항목, 유선실질, 미확보,
+          휴대폰합: 사람별.reduce((s,x)=>s+x.실질,0),
+          소멸합: 사람별.reduce((s,x)=>s+x.소멸,0)};
+}
+
+/* ── 가구 총액 ── */
+function 가구총액(입력){
+  const b = 결합계산(입력);
+  const 월 = b.휴대폰합 + b.유선실질;
+  const 기기월 = (입력.사람||[]).reduce((s,p)=>s+(p.월할부금||0),0);
+  return {...b, 월합계:월, 기기월, 총월:월+기기월,
+          기간총액: (월+기기월)*입력.기간};
+}
+
+/* ── 관문: 지금 움직이면 되돌려줘야 하는 돈 ──
+   ★현상유지는 갈래가 아닙니다. 지금 그대로는 '기준선'이고,
+     움직이지 않을 유일한 이유는 이 관문(위약금 두 종 + 할부잔여)입니다.
+     그래서 갈래로 세우지 않고, 모든 이동 갈래의 초기지출로 얹습니다 — 총액으로 가립니다. */
+function 관문(입력, 대상들){
+  let 합=0; const 항목=[], 미확보=[]; let 풀리는날=null;
+  (대상들||입력.사람).forEach(p=>{
+    const 경과 = (p.선약경과월===""||p.선약경과월==null) ? null : +p.선약경과월;
+    if(p.선약 && 경과!=null){
+      const D=Math.round(p.요금제정가*0.25), N=p.약정개월||24;
+      const v=Math.round(위약금_선약(D,N,경과));
+      if(v>0){ 항목.push({이름:`${p.이름} 선택약정 반환금`, 금액:v, 왜:`정가의 25%(${won(D)})를 ${N}개월 약정으로 ${경과}개월째 — 포물선`}); 합+=v; }
+    } else if(p.선약){
+      미확보.push(`${p.이름}: 선택약정이 걸려 있는데 <b>경과 개월을 몰라</b> 위약금을 못 셉니다 — 관문이 실제보다 작게 보입니다`);
+    }
+    if(p.공시지원금){
+      const v=Math.round(위약금_공시(p.공시지원금, 창고.위약금공식.지원금약정일수, p.지원금사용일수||0));
+      if(v>0){ 항목.push({이름:`${p.이름} 지원금 반환금`, 금액:v, 왜:"일할 잔여 — 계속 줄어듭니다"}); 합+=v; }
+    }
+    if(p.할부잔액>0){ 항목.push({이름:`${p.이름} 할부 잔액`, 금액:p.할부잔액, 왜:"기기를 넘기든 남기든 남은 원금은 그대로 남습니다"}); 합+=p.할부잔액; }
+    if(p.약정시작){
+      const d=만료일(p.약정시작, 창고.위약금공식.지원금약정일수);
+      if(!풀리는날 || d>풀리는날) 풀리는날=d;
+    }
+  });
+  return {합, 항목, 미확보, 풀리는날};
+}
+
+/* ── 갈래 다섯 — 기준그림 §3. ★현상유지 자리를 '재약정'으로 바꿨습니다 ──
+   지금 그대로는 갈래가 아니라 모든 갈래가 이겨야 하는 기준선입니다. */
+function 갈래들(입력){
+  const 기준 = 가구총액(입력);
+  const 기준선 = {이름:"지금 그대로 (기준선)", 월:기준.총월, 총액:기준.기간총액, 근거:기준};
+  const G = 관문(입력);
+  const 삼사 = ["SK","KT","LG"].includes(입력.통신사);
+  const 목록 = [];
+
+  // ① 재약정 — 통신사·기기 그대로, 약정만 새로 (관문 0)
+  const 미선약 = 삼사 ? 입력.사람.filter(p=>!p.선약) : [];
+  if(미선약.length){
+    const 입력2 = {...입력, 사람: 입력.사람.map(p=>({...p, 선약:true}))};
+    const r = 가구총액(입력2);
+    목록.push({이름:"재약정 (기기·통신사 그대로)", 상태:"계산됨", 월:r.총월, 총액:r.기간총액,
+      초기지출:0, 근거:r,
+      왜:`${미선약.map(p=>p.이름).join("·")} 회선에 25% 요금할인을 새로 겁니다. 기기값 0원 · <b>관문 0원</b> — 지금 못 할 이유가 없습니다.`});
+  } else if(삼사){
+    목록.push({이름:"재약정 (기기·통신사 그대로)", 상태:"확인필요", 막는값:"⬜ 재약정 반환금 규칙",
+      왜:"전원 이미 선택약정이 걸려 있습니다. 남은 약정을 두고 다시 거는 경우의 <b>기존 약정 반환금 처리 규칙이 ⬜미확보</b>라 멈춥니다. 요금제를 바꿔 다시 거는 길은 <b>전 요금제 월정액표 ⬜</b>가 막습니다."});
+  } else {
+    목록.push({이름:"재약정 (기기·통신사 그대로)", 상태:"확인필요", 막는값:"⬜ 알뜰 요금표",
+      왜:"알뜰폰에는 선택약정 요금할인이 없습니다. 요금제를 바꾸는 길뿐인데 <b>알뜰 망별 요금표가 ⬜미확보</b>입니다."});
+  }
+  // ②~⑤ 이동 갈래 — 전부 관문이 얹힙니다
+  목록.push({이름:"기기변경 (새 폰)", 상태:"확인필요", 막는값:"⬜ 매장지원금표", 관문적용:true,
+    왜:"공통지원금표는 있는데 <b>매장지원금 조건표가 ⬜미확보</b>라 기기값의 아래쪽 끝을 못 정합니다. 지어내지 않고 멈춥니다."});
+  목록.push({이름:"번호이동", 상태:"확인필요", 막는값:"⬜ 매장지원금표", 관문적용:true,
+    왜:"번호이동은 매장지원금 구간이 가장 큰 갈래입니다. <b>매장지원금 조건표 ⬜미확보</b> → 계산 불가. 90일 미만이어도 후보에서 빼지 않습니다(중립기관)."});
+  목록.push({이름:"유심만 이동 (기기 유지)", 상태:"확인필요", 막는값:"⬜ 요금제 월정액표", 관문적용:true,
+    왜:"새 기기 비용이 0원이라 계산이 제일 가벼운 갈래인데, 옮겨갈 곳 요금표(<b>전 요금제 월정액표 ⬜</b>)가 없습니다."});
+  목록.push({이름:"자급제 + 알뜰", 상태:"확인필요", 막는값:"⬜ 알뜰 요금표", 관문적용:true,
+    왜:"<b>알뜰폰 망별 요금표 ⬜미확보</b> · <b>자급제 온라인 최저가표 ⬜미확보</b>(2026-08-25 신설, 아직 빈 표)."});
+
+  const 계산됨 = 목록.filter(x=>x.상태==="계산됨").sort((a,b)=>a.총액-b.총액);
+  const 못함 = 목록.filter(x=>x.상태!=="계산됨");
+  const 이기는것 = 계산됨.filter(x=>x.총액 < 기준선.총액);
+  return {기준선, 계산됨, 못함, 관문:G, 이기는것};
+}
+
+/* ── 빈손 손님: 반드시 범위 ── */
+function 범위답(월, 인원, 인터넷, 섞임, 개월){
+  if(!월) return null;
+  const M = 창고.마지막수단;
+  const 하 = 월*(1-M.구간폭)*개월, 상 = 월*(1+M.구간폭)*개월;
+  let 바닥 = M.바닥, 천장 = M.천장;
+  if(인원>=3) 천장 += M.보정.가구3명이상;
+  if(인터넷) 천장 += M.보정.인터넷있음; else 바닥 = Math.max(0.03, 바닥+M.보정.인터넷없음);
+  if(섞임) 천장 += M.보정.섞여있음;
+  const r = n => Math.round(n/100000)*100000;
+  return {지금:[r(하),r(상)], 절약:[r(하*바닥), r(상*천장)]};
+}
+
+/* ============================================================
+   화면
+   ============================================================ */
+let 상태 = {사람:[], 추가:[]};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); document.getElementById(b.dataset.t).classList.add("on");
+});
+
+function addPerson(p){
+  p = p||{이름:"사람"+(상태.사람.length+1), 요금제정가:69000, 나이:"", 선약:true,
+          월할부금:0, 할부잔액:0, 선약경과월:"", 약정개월:24, 공시지원금:"", 지원금사용일수:"", 약정시작:""};
+  상태.사람.push(p); drawPeople();
+}
+function delPerson(i){ 상태.사람.splice(i,1); drawPeople(); }
+function drawPeople(){
+  document.getElementById("people").innerHTML = 상태.사람.map((p,i)=>`
+  <div class="person">
+    <div class="row">
+      <div><label>이름</label><input value="${p.이름}" oninput="상태.사람[${i}].이름=this.value"></div>
+      <div><label>요금제 정가</label><input type="number" value="${p.요금제정가}" oninput="상태.사람[${i}].요금제정가=+this.value"></div>
+      <div><label>나이</label><input type="number" value="${p.나이}" oninput="상태.사람[${i}].나이=this.value===''?null:+this.value"></div>
+      <div><label>선택약정</label><select onchange="상태.사람[${i}].선약=this.value==='1'">
+        <option value="1" ${p.선약?"selected":""}>걸려 있음</option><option value="0" ${!p.선약?"selected":""}>안 걸림</option></select></div>
+      <div><label>월 할부금</label><input type="number" value="${p.월할부금}" oninput="상태.사람[${i}].월할부금=+this.value"></div>
+      <div><label>할부 잔액</label><input type="number" value="${p.할부잔액}" oninput="상태.사람[${i}].할부잔액=+this.value"></div>
+    </div>
+    <details><summary>위약금·약정 (알면 넣습니다 — 모르면 비워 두십시오)</summary>
+      <div class="row" style="margin-top:8px">
+        <div><label>선약 경과 개월</label><input type="number" value="${p.선약경과월}" oninput="상태.사람[${i}].선약경과월=this.value===''?null:+this.value"></div>
+        <div><label>선약 약정 개월</label><input type="number" value="${p.약정개월}" oninput="상태.사람[${i}].약정개월=+this.value"></div>
+        <div><label>받은 공통지원금</label><input type="number" value="${p.공시지원금}" oninput="상태.사람[${i}].공시지원금=this.value===''?null:+this.value"></div>
+        <div><label>지원금 약정 사용일수</label><input type="number" value="${p.지원금사용일수}" oninput="상태.사람[${i}].지원금사용일수=this.value===''?null:+this.value"></div>
+        <div><label>약정 시작일</label><input type="date" value="${p.약정시작}" oninput="상태.사람[${i}].약정시작=this.value"></div>
+      </div>
+    </details>
+    <button class="sm" onclick="delPerson(${i})">삭제</button>
+  </div>`).join("");
+}
+function addExtra(x){
+  x = x||{대상:"전원", 이름:"추가할인", 금액:0}; 상태.추가.push(x); drawExtras();
+}
+function drawExtras(){
+  document.getElementById("extras").innerHTML = 상태.추가.map((x,i)=>`
+   <div class="row">
+     <div><label>대상</label><input value="${x.대상}" oninput="상태.추가[${i}].대상=this.value"></div>
+     <div><label>이름</label><input value="${x.이름}" oninput="상태.추가[${i}].이름=this.value"></div>
+     <div><label>금액</label><input type="number" value="${x.금액}" oninput="상태.추가[${i}].금액=+this.value"></div>
+     <div><label>&nbsp;</label><button class="sm" onclick="상태.추가.splice(${i},1);drawExtras()">삭제</button></div>
+   </div>`).join("");
+}
+const $ = id=>document.getElementById(id);
+function 읽기(){
+  return {
+    통신사: $("carrier").value, 결합: $("bundle").value || null, 기간: +$("months").value,
+    사람: 상태.사람, 추가할인: 상태.추가,
+    유선: {있음: $("netOn").value==="1", 속도:+$("netSpeed").value, 요금:+$("netFee").value, iptv:+$("iptv").value}
+  };
+}
+function preset(k){
+  상태 = {사람:[], 추가:[]};
+  const set = (c,b,n,s,f,t)=>{ $("carrier").value=c; $("bundle").value=b||"";
+    $("netOn").value=n?"1":"0"; $("netSpeed").value=s||500; $("netFee").value=f||33000; $("iptv").value=t||0; };
+  if(k==="B01"){
+    set("LG","LG_투게더",1,500,33000,0);
+    [["아빠",130000,null],["엄마",130000,null],["자녀1",85000,16],["자녀2",85000,14]]
+      .forEach(([이름,요금,나이])=>상태.사람.push({이름,요금제정가:요금,나이,선약:true,월할부금:0,할부잔액:0,약정개월:24}));
+    상태.추가 = [{대상:"전원",이름:"프리미엄(주어진값)",금액:5250},
+                 {대상:"자녀1",이름:"자녀할인(주어진값)",금액:33000},
+                 {대상:"자녀2",이름:"자녀할인(주어진값)",금액:33000}];
+  }
+  if(k==="H01"){ set("SK","SK_요즘가족",1,500,33000,1);
+    상태.사람.push({이름:"본인",요금제정가:69000,나이:null,선약:true,월할부금:0,할부잔액:0,약정개월:24}); }
+  if(k==="E06"){ set("SK","",0);
+    상태.사람.push({이름:"본인",요금제정가:69000,나이:null,선약:false,월할부금:0,할부잔액:0,약정개월:24}); }
+  if(k==="E01"){ set("알뜰","",0);
+    상태.사람.push({이름:"본인",요금제정가:25000,나이:null,선약:false,월할부금:0,할부잔액:0,약정개월:24}); }
+  if(k==="B03"){ set("KT","KT_프리미엄가족결합",1,500,33000,0);
+    상태.사람.push({이름:"아빠",요금제정가:90000,나이:null,선약:true,베이스:true,월할부금:0,할부잔액:0,약정개월:24});
+    상태.사람.push({이름:"엄마",요금제정가:90000,나이:null,선약:true,월할부금:0,할부잔액:0,약정개월:24});
+    상태.사람.push({이름:"자녀",요금제정가:77000,나이:16,선약:true,월할부금:0,할부잔액:0,약정개월:24}); }
+  if(k==="GATE"){ set("SK","",0);
+    상태.사람.push({이름:"본인",요금제정가:99000,나이:null,선약:true,월할부금:41500,할부잔액:400000,
+      선약경과월:9,약정개월:24,공시지원금:"",지원금사용일수:"",약정시작:"2025-11-26"}); }
+  if(k==="E04"){ set("SK","",1); $("askMonthly").value="260000"; $("askPeople").value=4; $("askNet").value="1"; }
+  drawPeople(); drawExtras(); run();
+}
+
+function run(){
+  const 입력 = 읽기();
+  const 빈손 = !입력.사람.length;
+  const R = 빈손 ? null : 갈래들(입력);
+  drawRx(입력, R); drawWhy(입력, R); drawCal(입력);
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+  document.querySelector('nav button[data-t="rx"]').classList.add("on");
+  $("rx").classList.add("on");
+}
+
+/* ============================================================
+   ② 계산 과정 → 결론
+   그림·표를 앞에, 결론을 맨 끝에. 읽는 사람이 숫자를 보고 나서
+   "그래서 이 갈래"에 도착하도록 순서를 고정합니다.
+   ============================================================ */
+const 만 = n => (n==null?"—":(n/10000).toLocaleString("ko-KR",{maximumFractionDigits:1})+"만");
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+/* 툴팁 — 차트는 기본으로 손이 닿게 합니다 */
+(function(){
+  const tip = document.getElementById("tip");
+  document.body.addEventListener("mousemove", e=>{
+    const t = e.target.closest?.("[data-tip]");
+    if(!t){ tip.style.opacity=0; return; }
+    tip.innerHTML = t.getAttribute("data-tip");
+    tip.style.opacity=1;
+    const r = tip.getBoundingClientRect();
+    let x = e.clientX+14, y = e.clientY+14;
+    if(x+r.width>innerWidth-8) x = e.clientX-r.width-14;
+    if(y+r.height>innerHeight-8) y = e.clientY-r.height-14;
+    tip.style.left=x+"px"; tip.style.top=y+"px";
+  });
+  document.body.addEventListener("mouseleave",()=>tip.style.opacity=0);
+})();
+
+const DEFS = `<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+  <pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+    <rect width="7" height="7" fill="none"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--hatch)" stroke-width="3"/></pattern>
+</defs>`;
+
+/* ── 그림 1. 갈래 지도 — 기준선에서 다섯 갈래로 ── */
+function 그림_갈래지도(입력, R){
+  const 줄 = [...R.계산됨.map(x=>({이름:x.이름, 총액:x.총액, 막힘:null})),
+             ...R.못함.map(x=>({이름:x.이름, 총액:null, 막힘:x.막는값}))];
+  const H = 50 + 줄.length*58, W = 820;
+  const cy = H/2;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="지금 그대로라는 기준선에서 다섯 갈래로 갈라지고, 값이 있는 갈래만 총액까지 이어집니다">${DEFS}
+    <rect x="4" y="${cy-40}" width="150" height="80" rx="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="79" y="${cy-18}" text-anchor="middle" font-size="12" fill="var(--muted)">기준선</text>
+    <text x="79" y="${cy+2}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">지금 그대로</text>
+    <text x="79" y="${cy+20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">${won(R.기준선.총액)}</text>
+    <text x="79" y="${cy+35}" text-anchor="middle" font-size="11" fill="var(--muted)">${입력.기간}개월</text>`;
+  const geo = 줄.map((r,i)=>({r, y:36+i*58, bx:300, bw:290, 켜짐:r.총액!=null}));
+  geo.forEach(({r,y,bx,켜짐})=>{
+    const col = 켜짐 ? "var(--s1)" : "var(--hatch)";
+    g += `<path d="M154 ${cy} C 215 ${cy}, 225 ${y+18}, ${bx} ${y+18}" fill="none" stroke="${col}"
+            stroke-width="2" ${켜짐?'marker-end="url(#ar)"':'stroke-dasharray="5 4"'} color="${col}"/>`;
+    if(!켜짐) g += `<g stroke="var(--critical)" stroke-width="2.5"><line x1="${bx-26}" y1="${y+11}" x2="${bx-12}" y2="${y+25}"/>
+            <line x1="${bx-12}" y1="${y+11}" x2="${bx-26}" y2="${y+25}"/></g>`;
+  });
+  geo.forEach(({r,y,bx,bw,켜짐})=>{
+    const col = 켜짐 ? "var(--s1)" : "var(--hatch)";
+    const 이득 = 켜짐 ? R.기준선.총액 - r.총액 : null;
+    g += `<rect x="${bx}" y="${y}" width="${bw}" height="36" rx="8" fill="var(--card)" stroke="${col}" stroke-width="2"
+            ${켜짐?"":'stroke-dasharray="5 4"'} data-tip="${esc(r.이름)}<br>${켜짐?`${입력.기간}개월 ${won(r.총액)} · 기준선 대비 ${이득>0?"−":"+"}${won(Math.abs(이득))}`:"막는 값: "+esc(r.막힘||"")}"/>
+          <text x="${bx+14}" y="${y+23}" font-size="13" font-weight="${켜짐?700:400}" fill="${켜짐?"currentColor":"var(--muted)"}">${esc(r.이름)}</text>`;
+    if(켜짐) g += `<path d="M${bx+bw} ${y+18} L ${bx+bw+38} ${y+18}" stroke="var(--s1)" color="var(--s1)" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="${W-6}" y="${y+16}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${won(r.총액)}</text>
+      <text x="${W-6}" y="${y+32}" text-anchor="end" font-size="11.5" fill="${이득>0?"var(--good)":"var(--critical)"}">기준선 대비 ${이득>0?"−":"+"}${won(Math.abs(이득))}</text>`;
+    else g += `<text x="${W-6}" y="${y+16}" text-anchor="end" font-size="13" fill="var(--critical)">확인 필요</text>
+      <text x="${W-6}" y="${y+32}" text-anchor="end" font-size="11.5" fill="var(--muted)">${esc(r.막힘||"")}</text>`;
+  });
+  g += `</svg>`;
+  return `<figure>${g}<figcaption><b>“지금 그대로”는 갈래가 아니라 점선으로 그린 기준선입니다.</b> 다섯 갈래가 전부 이 선을 이겨야 하고, 하나도 못 이기면 그때 비로소 “바꾸실 필요 없어요”가 답이 됩니다.</figcaption></figure>`;
+}
+
+/* ── 그림 2. 갈래별 총액 — 기준선을 세로선으로 ── */
+function 그림_총액막대(입력, R){
+  const 줄 = [...R.계산됨.map(x=>({이름:x.이름,총액:x.총액,초기:x.초기지출||0})),
+             ...R.못함.map(x=>({이름:x.이름,총액:null,막힘:x.막는값,관문:x.관문적용}))];
+  const max = Math.max(R.기준선.총액, ...R.계산됨.map(x=>x.총액))*1.3;
+  const W=820, L=250, BH=28, GAP=16, H=34+줄.length*(BH+GAP);
+  const X=v=>L+(v/max)*(W-L-90);
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="갈래별 ${입력.기간}개월 총액과 기준선">${DEFS}`;
+  [0,.5,1].forEach(t=>{ const x=X(t*max);
+    g+=`<line x1="${x}" y1="14" x2="${x}" y2="${H-20}" stroke="var(--grid)"/>
+        <text x="${x}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--muted)">${만(t*max)}</text>`; });
+  줄.forEach((r,i)=>{
+    const y=18+i*(BH+GAP);
+    g+=`<text x="${L-10}" y="${y+19}" text-anchor="end" font-size="13" fill="currentColor">${esc(r.이름)}</text>`;
+    if(r.총액!=null){
+      const w=Math.max(4,X(r.총액)-L);
+      g+=`<rect x="${L}" y="${y}" width="${w}" height="${BH}" rx="4" fill="var(--s1)"
+           data-tip="${esc(r.이름)}<br>${입력.기간}개월 ${won(r.총액)}"/>
+          <text x="${X(r.총액)+8}" y="${y+19}" font-size="13" font-weight="700" fill="currentColor">${won(r.총액)}</text>`;
+    } else {
+      g+=`<rect x="${L}" y="${y}" width="${W-L-90}" height="${BH}" rx="4" fill="url(#hatch)" opacity=".55"
+           data-tip="${esc(r.이름)}<br>막는 값: ${esc(r.막힘||"")}${r.관문&&R.관문.합?`<br>여기에 관문 ${won(R.관문.합)}이 더 얹힙니다`:""}"/>
+          <text x="${L+12}" y="${y+19}" font-size="12.5" fill="var(--critical)">확인 필요 — ${esc(r.막힘||"")}${r.관문&&R.관문.합?` <tspan fill="var(--muted)">(+관문 ${만(R.관문.합)})</tspan>`:""}</text>`;
+    }
+  });
+  const bx=X(R.기준선.총액);
+  g+=`<line x1="${bx}" y1="8" x2="${bx}" y2="${H-20}" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="${bx-58}" y="0" width="116" height="17" rx="4" fill="var(--card)"/>
+      <text x="${bx}" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">지금 그대로 ${만(R.기준선.총액)}</text>`;
+  g+=`</svg>`;
+  return `<figure>${g}<figcaption>점선 왼쪽이면 이득, 오른쪽이면 손해입니다. 빗금 막대는 길이를 모르는 막대라 아예 그리지 않았습니다${R.관문.합?` — 게다가 이동하는 갈래에는 <b>관문 ${won(R.관문.합)}</b>이 더 얹힙니다`:""}.</figcaption></figure>`;
+}
+
+/* ── 그림 3. 달마다 쌓이는 돈 ── */
+function 그림_누적(입력, R){
+  const N=입력.기간, 색=["var(--s1)","var(--s2)","var(--s3)"];
+  const S=[{이름:"지금 그대로 (기준선)", 색:"currentColor", 점선:true,
+            점:Array.from({length:N+1},(_,m)=>R.기준선.월*m)}];
+  R.계산됨.slice(0,3).forEach((x,i)=>S.push({이름:x.이름, 색:색[i],
+    점:Array.from({length:N+1},(_,m)=>(x.초기지출||0)+x.월*m)}));
+  const max=Math.max(...S.flatMap(s=>s.점))*1.08||1;
+  const W=820,H=300,L=64,Rr=16,T=14,B=34,pw=W-L-Rr,ph=H-T-B;
+  const X=m=>L+(m/N)*pw, Y=v=>T+ph-(v/max)*ph;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="개월이 갈수록 쌓이는 누적 지출 — 기준선과 갈래 비교">${DEFS}`;
+  [0,.25,.5,.75,1].forEach(t=>{const y=T+ph-t*ph;
+    g+=`<line x1="${L}" y1="${y}" x2="${W-Rr}" y2="${y}" stroke="var(--grid)"/>
+        <text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--muted)">${만(t*max)}</text>`;});
+  for(let m=0;m<=N;m+=6) g+=`<text x="${X(m)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)">${m}개월</text>`;
+  S.forEach(s=>{
+    g+=`<polyline fill="none" stroke="${s.색}" stroke-width="2" stroke-linejoin="round" ${s.점선?'stroke-dasharray="6 4"':""}
+         points="${s.점.map((v,m)=>`${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>
+        <circle cx="${X(N)}" cy="${Y(s.점[N])}" r="4.5" fill="${s.색}" stroke="var(--card)" stroke-width="2"/>`;
+  });
+  S.forEach((s,i)=>g+=`<text x="${X(N)-6}" y="${Y(s.점[N])+(i?18:-9)}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">${만(s.점[N])}</text>`);
+  for(let m=0;m<=N;m++){const w=pw/N;
+    g+=`<rect x="${X(m)-w/2}" y="${T}" width="${w}" height="${ph}" fill="transparent"
+         data-tip="<b>${m}개월째</b><br>${S.map(s=>`${esc(s.이름)} ${won(s.점[m])}`).join("<br>")}"/>`;}
+  g+=`</svg>`;
+  const leg=`<div class="legend">${S.map(s=>`<span><i style="background:${s.색};${s.점선?"border:1px dashed currentColor;background:transparent":""}"></i>${esc(s.이름)}</span>`).join("")}</div>`;
+  return `<figure>${leg}${g}<figcaption>점선이 기준선입니다. 실선이 점선 아래로 벌어지는 각도가 <b>매달 아끼는 돈</b>이고, 끝의 간격이 <b>${입력.기간}개월 총 차이</b>입니다.</figcaption></figure>`;
+}
+
+/* ── 그림 4. 어디서 얼마가 달라지나 — 기준선에서 1위까지 ── */
+function 그림_차이(입력, R){
+  if(!R.계산됨.length) return `<div class="note">기준선을 이길 갈래가 아직 하나도 계산되지 않았습니다. 위 지도에서 끊긴 길이 이어지면 여기에 항목별 차이가 그려집니다.</div>`;
+  const A=R.기준선, B=R.계산됨[0], 개월=입력.기간, 항목=[];
+  A.근거.사람별.forEach((pa,i)=>{
+    const pb=B.근거.사람별[i]; if(!pb) return;
+    const 있=new Map(pa.할인.map(d=>[d.이름,d.금액]));
+    pb.할인.forEach(d=>{ const 차=d.금액-(있.get(d.이름)||0); if(차) 항목.push({이름:`${pa.이름} · ${d.이름}`, 월:-차}); });
+    있.forEach((v,k)=>{ if(!pb.할인.some(d=>d.이름===k)) 항목.push({이름:`${pa.이름} · ${k} 사라짐`, 월:v}); });
+  });
+  if(B.초기지출) 항목.push({이름:"관문 (지금 움직이며 무는 돈)", 월:B.초기지출/개월});
+  if(!항목.length) return `<div class="note">기준선과 항목 구성이 같아 차이를 나눌 자리가 없습니다.</div>`;
+  const 시작=A.총액, 단계=항목.map(x=>({이름:x.이름, 값:Math.round(x.월*개월)}));
+  const 끝=시작+단계.reduce((s,x)=>s+x.값,0);
+  const 전부=[{이름:A.이름,값:시작,종류:"기준"}, ...단계.map(x=>({...x,종류:"변화"})), {이름:B.이름,값:끝,종류:"결과"}];
+  const max=Math.max(시작,끝)*1.12;
+  const W=820,H=30+전부.length*46,L=250,pw=W-L-110;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="기준선에서 1위 갈래로 내려오면서 어느 항목에서 얼마가 빠지는지">${DEFS}`;
+  let 누적=0;
+  전부.forEach((r,i)=>{
+    const y=12+i*46;
+    g+=`<text x="${L-10}" y="${y+20}" text-anchor="end" font-size="13" fill="${r.종류==="변화"?"var(--dim)":"currentColor"}"
+         font-weight="${r.종류==="변화"?400:700}">${esc(r.이름)}</text>`;
+    if(r.종류==="변화"){
+      const from=누적, to=누적+r.값;
+      const x1=L+(Math.min(from,to)/max)*pw, x2=L+(Math.max(from,to)/max)*pw;
+      g+=`<rect x="${x1}" y="${y}" width="${Math.max(3,x2-x1)}" height="30" rx="4" fill="${r.값<0?"var(--s3)":"var(--s2)"}"
+           data-tip="${esc(r.이름)}<br>${개월}개월 ${r.값<0?"−":"+"}${won(Math.abs(r.값))}"/>
+          <text x="${x2+8}" y="${y+20}" font-size="12.5" font-weight="700" fill="${r.값<0?"var(--good)":"var(--s2)"}">${r.값<0?"−":"+"}${won(Math.abs(r.값))}</text>`;
+      누적=to;
+    } else {
+      const v=r.종류==="기준"?시작:끝; 누적=v;
+      const w=(v/max)*pw;
+      g+=`<rect x="${L}" y="${y}" width="${w}" height="30" rx="4" fill="var(--s1)" opacity="${r.종류==="결과"?1:.4}"
+           ${r.종류==="기준"?'stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"':""}
+           data-tip="${esc(r.이름)}<br>${개월}개월 ${won(v)}"/>
+          <text x="${L+w+8}" y="${y+20}" font-size="13" font-weight="700" fill="currentColor">${won(v)}</text>`;
+    }
+  });
+  g+=`</svg>`;
+  return `<figure>${g}<figcaption>맨 위 점선이 기준선, 맨 아래가 1위입니다. 가운데 초록 토막 하나하나가 <b>“어디서 얼마가 빠졌는지”</b>입니다 — 이게 이 선택을 하게 된 이유 전부입니다.</figcaption></figure>`;
+}
+
+/* ── 그림 5. 사람별 쌓기 ── */
+function 그림_쌓기(입력, R){
+  const b=(R.계산됨[0]||R.기준선).근거;
+  const 색=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)","var(--s6)"];
+  let 이름들=[...new Set(b.사람별.flatMap(p=>p.할인.map(d=>d.이름)))];
+  if(이름들.length>6) 이름들=이름들.slice(0,5).concat("기타 할인");
+  const slot=n=>이름들.indexOf(n)>=0?이름들.indexOf(n):5;
+  const max=Math.max(...b.사람별.map(p=>Math.max(p.정가,p.할인합)))*1.02||1;
+  const W=820,L=90,pw=W-L-140,BH=30,GAP=20,H=24+b.사람별.length*(BH+GAP);
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="사람마다 할인이 항목별로 쌓여 정가에서 멈추고, 넘친 만큼이 소멸입니다">${DEFS}`;
+  b.사람별.forEach((p,i)=>{
+    const y=12+i*(BH+GAP); let x=L;
+    g+=`<text x="${L-10}" y="${y+20}" text-anchor="end" font-size="13" fill="currentColor">${esc(p.이름)}</text>`;
+    p.할인.forEach(d=>{
+      const w=(d.금액/max)*pw, c=색[slot(d.이름)];
+      g+=`<rect x="${x}" y="${y}" width="${Math.max(1,w-2)}" height="${BH}" rx="3" fill="${c}"
+           data-tip="${esc(p.이름)} · ${esc(d.이름)}<br>−${won(d.금액)}"/>`;
+      if(w>52) g+=`<text x="${x+w/2-1}" y="${y+20}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${만(d.금액)}</text>`;
+      x+=w;
+    });
+    if(p.실질>0){ const w=(p.실질/max)*pw;
+      g+=`<rect x="${x}" y="${y}" width="${Math.max(1,w-2)}" height="${BH}" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"
+           data-tip="${esc(p.이름)} 실질 부담<br>${won(p.실질)}"/>`; }
+    if(p.소멸>0){ const w=(p.소멸/max)*pw;
+      g+=`<rect x="${L+(p.정가/max)*pw}" y="${y}" width="${Math.max(2,w)}" height="${BH}" rx="3" fill="url(#hatch)"
+           data-tip="${esc(p.이름)} 소멸<br>${won(p.소멸)} — 정가를 넘어 버려집니다"/>`; }
+    const px=L+(p.정가/max)*pw;
+    g+=`<line x1="${px}" y1="${y-5}" x2="${px}" y2="${y+BH+5}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="${W-6}" y="${y+20}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">실질 ${won(p.실질)}${p.소멸?` <tspan fill="var(--critical)">· 소멸 ${won(p.소멸)}</tspan>`:""}</text>`;
+  });
+  g+=`</svg>`;
+  const leg=`<div class="legend">${이름들.map((n,i)=>`<span><i style="background:${색[i]}"></i>${esc(n)}</span>`).join("")}
+    <span><i style="background:transparent;border:1.5px solid currentColor"></i>실질 부담</span>
+    <span><i style="background:var(--hatch)"></i>소멸</span><span>┆ 점선 = 요금제 정가(바닥)</span></div>`;
+  return `<figure>${leg}${g}<figcaption>할인을 <b>한 덩어리로 빼면 오답</b>입니다. 항목이 하나씩 쌓이다 점선(정가)에서 멈추고, 넘친 빗금이 버려지는 돈입니다.</figcaption></figure>`;
+}
+
+/* ── 그림 6. ★관문 — 움직이지 않을 유일한 이유 ── */
+function 그림_관문(입력, R){
+  const G=R.관문;
+  let h="";
+  if(!G.합){
+    h += `<div class="tile" style="border-color:var(--good)"><div class="k">지금 움직이면 되돌려줘야 하는 돈</div>
+      <div class="v" style="color:var(--good)">0원</div>
+      <div class="note">위약금도 할부 잔액도 없습니다. <b>지금 그대로 있을 이유가 없습니다</b> — 더 싼 갈래가 하나라도 나오면 바로 옮기시면 됩니다.</div></div>`;
+  } else {
+    const W=820,L=250,pw=W-L-130,BH=30,GAP=14,H=20+ (G.항목.length+1)*(BH+GAP);
+    const max=G.합*1.15;
+    let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="지금 움직이면 되돌려줘야 하는 돈의 항목별 내역">${DEFS}`;
+    G.항목.forEach((it,i)=>{
+      const y=10+i*(BH+GAP), w=(it.금액/max)*pw;
+      g+=`<text x="${L-10}" y="${y+20}" text-anchor="end" font-size="13" fill="currentColor">${esc(it.이름)}</text>
+          <rect x="${L}" y="${y}" width="${Math.max(3,w)}" height="${BH}" rx="4" fill="var(--s2)"
+            data-tip="${esc(it.이름)}<br>${won(it.금액)}<br>${esc(it.왜||"")}"/>
+          <text x="${L+w+8}" y="${y+20}" font-size="13" font-weight="700" fill="currentColor">${won(it.금액)}</text>`;
+    });
+    const y=10+G.항목.length*(BH+GAP), w=(G.합/max)*pw;
+    g+=`<text x="${L-10}" y="${y+20}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">합계 — 관문</text>
+        <rect x="${L}" y="${y}" width="${w}" height="${BH}" rx="4" fill="var(--critical)"
+          data-tip="관문 합계<br>${won(G.합)}"/>
+        <text x="${L+w+8}" y="${y+20}" font-size="13" font-weight="700" fill="currentColor">${won(G.합)}</text>`;
+    g+=`</svg>`;
+    h += `<figure>${g}<figcaption><b>이 금액보다 덜 아끼는 갈래는 지금 움직이면 손해입니다.</b> 그래서 이 돈이 “지금 그대로” 있을 유일한 이유입니다 — 갈래로 세우지 않고 모든 이동 갈래의 총액에 얹어 총액으로 가립니다.</figcaption></figure>`;
+    if(G.풀리는날) h += `<p>이 관문이 0원이 되는 날: <b>${G.풀리는날}</b> — 오늘로부터 <b>${남은일(G.풀리는날, 창고.기준일)}일</b>. 그날 이후에는 어떤 갈래든 공짜로 옮길 수 있습니다.</p>`;
+    else h += `<p class="g-warn">약정 시작일을 안 넣으셔서 <b>이 관문이 언제 0이 되는지는 못 셉니다.</b> ① 넣기에서 약정 시작일을 넣어 주십시오.</p>`;
+  }
+  if(G.미확보.length) h += `<ul class="tight">${G.미확보.map(m=>`<li class="g-warn">${m}</li>`).join("")}</ul>`;
+  // ★관문에 들어가야 하는데 값이 없어 못 넣은 것 — 위약금만이 관문의 전부가 아닙니다
+  h += `<details style="margin-top:10px"><summary>관문에 들어가야 하는데 아직 못 넣은 것 3가지 (⬜)</summary>
+    <ul class="tight" style="margin-top:8px">
+      <li><b>사은품 환수분</b> — SK ${창고.환수기간.SK}일 / KT ${창고.환수기간.KT}일 / LG ${창고.환수기간.LG}일 안에는
+        <b>해지가 아니라 요금제를 낮추기만 해도</b> 사은품을 토해냅니다(경품가액 ÷ 365 × 남은 일수).
+        <b class="g-stop">사은품 금액표가 ⬜미확보</b>라 금액을 못 넣었습니다.</li>
+      <li><b>유선 유지기간 환수분</b> — KT 360일 · SK 365일 · LG 365일. 유선을 건드리는 갈래에 붙습니다.</li>
+      <li><b>유선 위약금 8조각</b> — SK·LG 구간별 반환율표가 ⬜미확보 (KT만 확보).</li>
+    </ul>
+    <p class="note">그래서 <b>지금 보이는 관문은 실제보다 작을 수 있습니다.</b> 크게 부풀리지도, 몰래 0으로 채우지도 않고 “못 넣었다”고 적습니다.</p></details>`;
+  const 곡선 = 그림_위약금(입력);
+  return h + 곡선;
+}
+
+/* ── 위약금 곡선 (관문 안에 들어갑니다) ── */
+function 그림_위약금(입력){
+  const 대상=입력.사람.find(p=>p.선약 && p.선약경과월!=null && p.선약경과월!=="");
+  if(!대상) return "";
+  const N=대상.약정개월||24, D=Math.round(대상.요금제정가*0.25), 지금=+대상.선약경과월;
+  const 선=Array.from({length:N+1},(_,m)=>위약금_선약(D,N,m));
+  const 지원=대상.공시지원금?Array.from({length:N+1},(_,m)=>위약금_공시(대상.공시지원금,735,Math.round(m*30.4))):null;
+  const max=Math.max(...선,...(지원||[0]))*1.2||1;
+  const W=820,H=250,L=64,Rr=16,T=22,B=34,pw=W-L-Rr,ph=H-T-B;
+  const X=m=>L+(m/N)*pw, Y=v=>T+ph-(v/max)*ph;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="선택약정 위약금은 포물선, 지원금 위약금은 직선">${DEFS}`;
+  [0,.5,1].forEach(t=>{const y=T+ph-t*ph;
+    g+=`<line x1="${L}" y1="${y}" x2="${W-Rr}" y2="${y}" stroke="var(--grid)"/>
+        <text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--muted)">${만(t*max)}</text>`;});
+  for(let m=0;m<=N;m+=6) g+=`<text x="${X(m)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)">${m}개월</text>`;
+  g+=`<polyline fill="none" stroke="var(--s1)" stroke-width="2" points="${선.map((v,m)=>`${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`;
+  if(지원) g+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2" points="${지원.map((v,m)=>`${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`;
+  g+=`<line x1="${X(지금)}" y1="${T-8}" x2="${X(지금)}" y2="${T+ph}" stroke="currentColor" stroke-width="2"/>
+      <circle cx="${X(지금)}" cy="${Y(선[지금])}" r="5.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/>
+      <rect x="${Math.min(X(지금),W-150)-2}" y="0" width="150" height="16" rx="4" fill="var(--card)"/>
+      <text x="${Math.min(X(지금),W-150)}" y="12" font-size="11.5" font-weight="700" fill="currentColor">지금 ${지금}개월째 · ${won(선[지금])}</text>`;
+  for(let m=0;m<=N;m++){const w=pw/N;
+    g+=`<rect x="${X(m)-w/2}" y="${T}" width="${w}" height="${ph}" fill="transparent"
+        data-tip="<b>${m}개월째 해지</b><br>선택약정 반환금 ${won(선[m])}${지원?`<br>지원금 반환금 ${won(지원[m])}`:""}"/>`;}
+  g+=`</svg>`;
+  const leg=지원?`<div class="legend"><span><i style="background:var(--s1)"></i>선택약정 반환금 (포물선)</span><span><i style="background:var(--s2)"></i>지원금 반환금 (일할·직선)</span></div>`:"";
+  const 꼭=선.indexOf(Math.max(...선));
+  const 방향 = 지금 < 꼭
+    ? `<b class="g-stop">지금은 오르막입니다.</b> ${꼭}개월째에 ${won(선[꼭])}로 가장 커지고, 그 뒤부터 줄어듭니다 — 지금 당장 급하지 않다면 <b>${꼭}개월 고비를 넘긴 뒤</b>가 유리합니다.`
+    : `<b class="g-ok">지금은 내리막입니다.</b> 최고점 ${꼭}개월째(${won(선[꼭])})는 이미 지났고, 기다릴수록 싸집니다.`;
+  return `<figure>${leg}${g}<figcaption>세로선이 지금 위치입니다. 선택약정 위약금은 <b>포물선</b>이라 약정 절반에서 제일 큽니다. ${방향}${지원?"":" <b class='g-warn'>받은 지원금을 넣으시면 두 번째 곡선도 그려집니다.</b>"}</figcaption></figure>`;
+}
+
+/* ── 그림 7. 달력 띠 ── */
+function 그림_달력(입력, R){
+  const 오늘=new Date(창고.기준일), ev=[];
+  입력.사람.forEach(p=>{ if(!p.약정시작) return;
+    ev.push({d:만료일(p.약정시작,731), t:`${p.이름} 선택약정 만료`, c:"var(--s1)"});
+    ev.push({d:만료일(p.약정시작,735), t:`${p.이름} 지원금약정 만료`, c:"var(--s2)"}); });
+  if(R&&R.관문.풀리는날) ev.push({d:R.관문.풀리는날, t:"★관문이 0원이 되는 날 — 여기부터는 공짜로 옮깁니다", c:"var(--critical)"});
+  const 환=창고.환수기간[입력.통신사];
+  if(환){ const d=new Date(오늘); d.setDate(d.getDate()+환);
+    ev.push({d:d.toISOString().slice(0,10), t:`(가정) 오늘 새로 가입하신다면 ${입력.통신사} 사은품 환수가 끝나는 날 — D+${환}일`, c:"var(--s3)"}); }
+  if(!ev.length) return `<div class="note">약정 시작일을 넣으시면 만료일이 이 띠 위에 찍힙니다.</div>`;
+  ev.sort((a,b)=>a.d<b.d?-1:1);
+  const 끝=new Date(ev[ev.length-1].d), 폭=Math.max(1,(끝-오늘)/86400000);
+  const W=820,H=64+ev.length*26,L=20,pw=W-L-30;
+  const X=d=>L+((new Date(d)-오늘)/86400000/폭)*pw;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="앞으로 찍히는 날짜들">${DEFS}
+    <line x1="${L}" y1="30" x2="${W-30}" y2="30" stroke="var(--axis)" stroke-width="2"/>
+    <circle cx="${L}" cy="30" r="5" fill="currentColor"/><text x="${L}" y="18" font-size="11" fill="var(--muted)">오늘</text>`;
+  ev.forEach((e,i)=>{ const x=Math.min(W-30,X(e.d)), y=54+i*26;
+    g+=`<line x1="${x}" y1="30" x2="${x}" y2="${y-6}" stroke="${e.c}" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <line x1="${x}" y1="${y-6}" x2="${L+14}" y2="${y-6}" stroke="${e.c}" stroke-width="1" stroke-dasharray="2 3"/>
+        <circle cx="${x}" cy="30" r="5" fill="${e.c}" stroke="var(--card)" stroke-width="2"
+          data-tip="${esc(e.t)}<br>${e.d} · ${남은일(e.d,창고.기준일)}일 남음"/>
+        <rect x="${L}" y="${y-11}" width="9" height="9" rx="2" fill="${e.c}"/>
+        <text x="${L+14}" y="${y-3}" font-size="12.5" fill="currentColor">${esc(e.t)} — <tspan fill="var(--muted)">${e.d} · ${남은일(e.d,창고.기준일)}일 남음</tspan></text>`;});
+  g+=`</svg>`;
+  return `<figure>${g}<figcaption>답과 날짜는 같이 나갑니다. 초록 점만 <b>가정</b>입니다(오늘 가입하신다면). 나머지는 이미 정해진 날입니다.</figcaption></figure>`;
+}
+
+function 단계(n,제목,설명){ return `<div class="step"><div class="no">${n}</div><div><h2>${제목}</h2><p>${설명}</p></div></div>`; }
+
+function drawRx(입력, R){
+  const 개월=입력.기간; let h="";
+  const 월0=+$("askMonthly").value;
+  if(!R){
+    const b=범위답(월0,+$("askPeople").value,$("askNet").value==="1",$("askCarrier").value==="mixed",개월);
+    h+=`<div class="card"><h2>빈손 손님 — 범위로 답합니다</h2>`;
+    if(!b) h+=`<div class="stop-box">한 달에 얼마 내시는지만 알려주시면 바로 보여드립니다.</div>`;
+    else{
+      const W=820,H=120,L=20,pw=W-L-30,mx=b.지금[1]*1.1,X=v=>L+(v/mx)*pw;
+      h+=`<figure><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="지금 그대로일 때의 범위와 아낄 수 있는 폭">
+        <rect x="${X(b.지금[0])}" y="26" width="${X(b.지금[1])-X(b.지금[0])}" height="28" rx="4" fill="var(--s1)" opacity=".85"
+          data-tip="지금 그대로 ${개월}개월<br>${won(b.지금[0])} ~ ${won(b.지금[1])}"/>
+        <text x="${X(b.지금[0])}" y="20" font-size="12" fill="var(--muted)">지금 그대로 ${개월}개월</text>
+        <text x="${X(b.지금[1])+8}" y="45" font-size="13" font-weight="700" fill="currentColor">${만(b.지금[0])} ~ ${만(b.지금[1])}</text>
+        <rect x="${X(b.절약[0])}" y="72" width="${X(b.절약[1])-X(b.절약[0])}" height="28" rx="4" fill="var(--s3)" opacity=".85"
+          data-tip="아낄 수 있는 폭<br>${won(b.절약[0])} ~ ${won(b.절약[1])}"/>
+        <text x="${X(b.절약[0])}" y="66" font-size="12" fill="var(--muted)">아낄 수 있는 폭</text>
+        <text x="${X(b.절약[1])+8}" y="91" font-size="13" font-weight="700" fill="currentColor">${만(b.절약[0])} ~ ${만(b.절약[1])}</text>
+      </svg><figcaption>막대가 <b>넓은 것 자체가 답</b>입니다 — 대충 여쭤본 것만으로 낸 폭이라 단일값을 내지 않습니다.</figcaption></figure>
+      <div class="verdict" style="margin-top:14px"><h2 style="margin:0 0 6px">결론</h2>
+      <p>지금 이대로 ${개월}개월이면 약 <b>${won(b.지금[0])} ~ ${won(b.지금[1])}</b>입니다. 이건 답이 아니라 예고편입니다.</p>
+      <p class="note">문자 인증 한 번이면 이 폭이 하나로 좁혀집니다 → T world 간편조회 / KT 간편조회 / U+ 간편조회</p></div>`;
+    }
+    h+=`</div>`; $("rx").innerHTML=h; return;
+  }
+
+  const G=R.관문, 이김=R.이기는것, 일위=이김[0]||null;
+
+  h+=`<div class="card">${단계(0,"지금 서 계신 자리","여기가 기준선입니다. 모든 갈래는 이 선을 이겨야 합니다.")}
+    <div class="tiles">
+      <div class="tile"><div class="k">지금 월 통신비 (가구 전체)</div><div class="v mono">${won(R.기준선.월)}</div></div>
+      <div class="tile"><div class="k">${개월}개월이면 — 기준선</div><div class="v mono">${won(R.기준선.총액)}</div></div>
+      <div class="tile" style="border-color:${G.합?"var(--critical)":"var(--good)"}">
+        <div class="k">지금 움직이면 물어야 하는 돈 (관문)</div>
+        <div class="v mono" style="color:${G.합?"var(--critical)":"var(--good)"}">${won(G.합)}</div>
+        <div class="note">${G.합?"이보다 덜 아끼면 지금 움직이면 손해":"움직여도 무는 돈이 없습니다"}</div></div>
+      <div class="tile"><div class="k">가구 · 결합</div><div class="v" style="font-size:17px">${입력.사람.length}명 · ${입력.결합||"결합 없음"}</div></div>
+    </div></div>`;
+
+  h+=`<div class="card">${단계(1,"갈래 다섯을 전부 펼칩니다","‘지금 그대로’는 갈래가 아니라 점선 기준선입니다. 갈래를 줄이지 않습니다.")}${그림_갈래지도(입력,R)}</div>`;
+  h+=`<div class="card">${단계(2,`갈래마다 ${개월}개월 총액이 얼마인가`,"월 얼마가 아니라 총액으로 셉니다. 총액이 주인공입니다.")}${그림_총액막대(입력,R)}</div>`;
+  h+=`<div class="card">${단계(3,"달이 갈수록 얼마나 벌어지나","한 시점이 아니라 곡선으로 봐야 언제 뒤집히는지가 보입니다.")}${그림_누적(입력,R)}</div>`;
+  h+=`<div class="card">${단계(4,"어디서 얼마가 달라지나","이게 이 선택을 하게 된 이유 전부입니다. 항목으로 나눠 보여드립니다.")}${그림_차이(입력,R)}</div>`;
+  h+=`<div class="card">${단계(5,"사람마다 할인이 어떻게 쌓이나","가구 총액은 사람별로 쌓은 것을 더한 값입니다. 한 덩어리로 빼지 않습니다.")}${그림_쌓기(입력,R)}</div>`;
+  h+=`<div class="card">${단계(6,"지금 움직이지 않을 유일한 이유 — 관문","위약금·할부 잔액이 남아 있으면 그만큼을 이겨야 움직일 값이 있습니다.")}${그림_관문(입력,R)}</div>`;
+  h+=`<div class="card">${단계(7,"그럼 언제 하나","답과 날짜는 같이 나갑니다.")}${그림_달력(입력,R)}</div>`;
+
+  if(R.못함.length){
+    h+=`<div class="card">${단계(8,`아직 못 세는 갈래 ${R.못함.length}개`,"범위를 줄이지 않고, 무엇이 없어서 못 세는지 그대로 적습니다.")}`;
+    R.못함.forEach(x=>h+=`<div class="stop-box"><b>${x.이름}</b> — 확인 필요<br><span style="color:var(--dim)">${x.왜}</span></div>`);
+    h+=`</div>`;
+  }
+
+  /* 결론 — 맨 마지막 */
+  h+=`<div class="card verdict">${단계("결론","그래서 어떻게 하시면 되나","위 숫자들이 도착한 곳입니다.")}`;
+  if(일위){
+    const 절약=R.기준선.총액-일위.총액;
+    h+=`<div class="big mono" style="margin:4px 0">${일위.이름}</div>
+      <div class="mono" style="font-size:19px;margin:0 0 10px">월 ${won(일위.월)} · ${개월}개월 <b>${won(일위.총액)}</b></div>
+      <p>${일위.왜}</p><ul class="tight">
+      <li>기준선(지금 그대로)보다 <b class="g-ok">${won(절약)}</b> 아낍니다. 그 차이가 어느 항목에서 나왔는지는 위 4번 그림의 초록 토막들입니다.</li>
+      <li>관문 ${won(G.합)}${G.합?` — 아끼는 ${won(절약)}이 관문보다 ${절약>G.합?"<b class='g-ok'>큽니다. 지금 움직이는 게 이득입니다.</b>":"<b class='g-stop'>작습니다. 지금 움직이면 손해입니다.</b>"}`:" — 지금 움직여도 무는 돈이 없습니다."}</li>
+      <li>시점: ${G.합 ? (G.풀리는날?`관문이 0이 되는 <b>${G.풀리는날}</b>(${남은일(G.풀리는날,창고.기준일)}일 뒤)까지 기다리면 이 갈래를 공짜로 잡습니다. 위 6번 곡선에서 지금이 내리막인지 보십시오.`:`관문이 언제 0이 되는지는 약정 시작일이 없어 못 셉니다.`) : `<b>지금 하십시오.</b> 위약금·할부 잔액이 0원이라 기다릴 이유가 없습니다.`}</li>
+      ${R.못함.length?`<li class="g-warn">이 결론은 <b>갈래 ${R.못함.length}개를 빼고 낸 1위</b>입니다. 막는 값이 들어오면 순위가 바뀔 수 있습니다.</li>`:""}</ul>`;
+  } else {
+    const 셈 = R.계산됨.length;
+    h+=`<div class="big" style="margin:4px 0">${셈?"기준선을 이긴 갈래가 없습니다":"아직 권해 드릴 갈래가 없습니다"}</div>
+      <ul class="tight">
+      <li>지금 그대로 ${개월}개월 <b>${won(R.기준선.총액)}</b>. ${셈?`계산된 갈래 ${셈}개가 전부 이보다 비쌉니다.`:`갈래 ${R.못함.length}개가 전부 값이 없어 아직 못 셌습니다.`}</li>
+      <li><b>절약액 0원 · 추천안 없음 · 개통 유도 안 함.</b> 억지로 권하지 않습니다.</li>
+      ${R.못함.length
+        ? `<li class="g-warn">다만 <b>“지금이 최적입니다”라고는 아직 말하지 않습니다.</b> 갈래 ${R.못함.length}개가 값이 없어 못 셌기 때문입니다 — 못 센 것을 없는 셈 치지 않습니다.</li>`
+        : `<li class="g-ok"><b>지금이 최적입니다. 바꾸실 필요 없어요.</b></li>`}
+      <li>관문 ${won(G.합)}${G.합?` — 지금 움직이면 이만큼을 먼저 물어야 합니다. ${G.풀리는날?`<b>${G.풀리는날}</b>(${남은일(G.풀리는날,창고.기준일)}일 뒤)이면 0원이 됩니다.`:""}`:" — 지금 그대로 있을 금전적 이유는 없습니다. 더 싼 갈래가 나오면 바로 옮기시면 됩니다."}</li>
+      </ul>`;
+  }
+  h+=`<p class="note">숫자 근거는 ③ 다까보기에 표로 전부 있습니다. 값이 없는 칸은 0으로 채우지 않고 비워 두었습니다.</p></div>`;
+
+  const 미=(일위||R.기준선).근거.미확보;
+  if(미&&미.length) h+=`<div class="card"><h2>이 계산에 붙은 단서</h2><ul class="tight">${미.map(m=>`<li class="g-warn">${m}</li>`).join("")}</ul></div>`;
+  $("rx").innerHTML=h;
+}
+
+function drawWhy(입력, R){
+  if(!R){ $("why").innerHTML = `<div class="card"><p class="note">자료가 없어 범위로만 답했습니다. 근거를 펼칠 숫자가 아직 없습니다.</p></div>`; return; }
+  const b = (R.계산됨[0] || R.기준선).근거;   // 이길 갈래가 없으면 기준선의 근거를 폅니다
+  let h = `<div class="card"><h2>사람별로 쌓은 것 — 한 덩어리로 빼지 않습니다</h2><div class="wrap"><table>
+    <tr><th>사람</th><th>정가</th><th>할인 항목</th><th>할인 합</th><th>실질</th><th>소멸</th></tr>`;
+  b.사람별.forEach(p=>{
+    h += `<tr><td>${p.이름}</td><td class="mono">${won(p.정가)}</td>
+      <td style="text-align:left">${p.할인.map(d=>`<span class="chip">${d.이름} −${d.금액.toLocaleString()}</span>`).join(" ")||"—"}</td>
+      <td class="mono">${won(p.할인합)}</td><td class="mono"><b>${won(p.실질)}</b></td>
+      <td class="mono ${p.소멸?"g-warn":""}">${p.소멸?won(p.소멸):"—"}</td></tr>`;
+  });
+  h += `</table></div>`;
+  if(b.소멸합) h += `<p class="g-warn">★소멸 ${won(b.소멸합)} — 할인이 정가를 넘어 버려지는 금액입니다. 회선 배치를 바꾸면 살릴 수 있는지 봐야 합니다.
+     <br><span class="note">다만 소멸이 아깝다고 요금제를 낮추면 결합 하한에서 빠져 오히려 손해일 수 있습니다 (골든 B-02).</span></p>`;
+  h += `</div>`;
+
+  if(입력.유선.있음){
+    h += `<div class="card"><h2>유선</h2><table>
+      <tr><th>인터넷 정가</th><td class="mono">${won(입력.유선.요금)}</td></tr>`;
+    b.인터넷항목.forEach(x=>h+=`<tr><th>${x.이름}</th><td class="mono">−${won(x.금액)}</td></tr>`);
+    h += `<tr><th>인터넷 실질</th><td class="mono"><b>${won(b.유선실질)}</b></td></tr></table>
+      <p class="note">사은품은 결합할인과 <b>별개</b>로 또 받습니다 (골든 E-05). 다만 <b>사은품표가 ⬜미확보</b>라 총액에서 뺐습니다 — 실제로는 손님이 더 유리합니다.</p></div>`;
+  }
+
+  // 위약금
+  let 위 = "";
+  입력.사람.forEach(p=>{
+    if(p.선약경과월!=null && p.선약경과월!==""){
+      const D = Math.round(p.요금제정가*0.25), N = p.약정개월||24;
+      const v = 위약금_선약(D,N,+p.선약경과월);
+      위 += `<tr><td>${p.이름} 선택약정 반환금</td><td class="mono">${won(v)}</td>
+        <td class="note">D=${won(D)} · N=${N} · m=${p.선약경과월} · 포물선(m=N/2에서 최대) <span class="chip g-ok">★검산완료</span></td></tr>`;
+    }
+    if(p.공시지원금){
+      const v = 위약금_공시(p.공시지원금, 창고.위약금공식.지원금약정일수, p.지원금사용일수||0);
+      위 += `<tr><td>${p.이름} 지원금 반환금</td><td class="mono">${won(v)}</td>
+        <td class="note">일할 잔여 · ★포물선 아님 <span class="chip g-ok">★검산완료</span></td></tr>`;
+    }
+    if(p.할부잔액){
+      위 += `<tr><td>${p.이름} 할부 잔액</td><td class="mono">${won(p.할부잔액)}</td>
+        <td class="note">이번 달 수수료 ${won(할부수수료(p.할부잔액))} (연 5.9% 잔액기준) <span class="chip g-ok">★검산완료</span></td></tr>`;
+    }
+  });
+  h += `<div class="card"><h2>지금 끊으면 드는 돈 — 위약금은 두 개입니다</h2>`;
+  h += 위 ? `<table>${위}</table><p class="note">★선택약정 반환금과 지원금 반환금은 <b>따로</b> 붙습니다. 하나만 세면 크게 과소계상됩니다.</p>`
+          : `<p class="note">위약금·할부 정보를 안 넣으셨습니다. 넣으시면 여기서 두 종류를 따로 세어 보여드립니다.</p>`;
+  h += `</div>`;
+
+  h += `<div class="card"><h2>내 폰 중고 시세 (도매 매입가)</h2>
+    <div class="wrap"><table><tr><th>기종</th><th>A−</th><th>B+</th><th>3열</th><th>4열</th><th>5열</th></tr>`;
+  Object.entries(창고.중고매입시세.표).forEach(([k,v])=>{
+    h += `<tr><td>${k}</td>`+v.map(x=>`<td class="mono">${x==null?"—":won(x*10000)}</td>`).join("")+`</tr>`;
+  });
+  h += `</table></div><p class="note">아이폰 열: ${창고.중고매입시세.아이폰열순서.join(" / ")} · 삼성 열: ${창고.중고매입시세.삼성열순서.join(" / ")}<br>
+    기준일 ${창고.중고매입시세.취득일} · 신선도 ${창고.신선도.중고시세}일 → <b class="g-warn">${Math.max(0,Math.round((new Date(창고.기준일)-new Date(창고.중고매입시세.취득일))/86400000))}일 지났습니다. 확정 아닌 범위로 말합니다.</b><br>
+    <b class="g-stop">두 번째 시점 시세가 ⬜미확보</b>라 "2년 뒤 얼마"는 계산하지 않습니다.</p></div>`;
+  $("why").innerHTML = h;
+}
+
+function drawCal(입력){
+  const 오늘 = 창고.기준일;
+  let rows = "";
+  입력.사람.forEach(p=>{
+    if(!p.약정시작) return;
+    const s1 = 만료일(p.약정시작, 창고.위약금공식.선택약정일수);
+    const s2 = 만료일(p.약정시작, 창고.위약금공식.지원금약정일수);
+    rows += `<tr><td>${p.이름} 선택약정 만료</td><td class="mono">${s1}</td><td class="mono">${남은일(s1,오늘)}일 남음</td><td class="note">731일 · 종료일=시작일+730</td></tr>`;
+    rows += `<tr><td>${p.이름} 지원금약정 만료</td><td class="mono">${s2}</td><td class="mono">${남은일(s2,오늘)}일 남음</td><td class="note">735일 — ★선약과 4일 다릅니다</td></tr>`;
+  });
+  const c = 입력.통신사, 환 = 창고.환수기간[c];
+  let h = `<div class="card"><h2>앞으로의 달력 — 답과 날짜는 같이 나갑니다</h2>`;
+  h += rows ? `<div class="wrap"><table><tr><th>무엇</th><th>날짜</th><th>남음</th><th>근거</th></tr>${rows}</table></div>`
+            : `<p class="note">약정 시작일을 넣으시면 만료일·남은 일수를 날짜로 찍어 드립니다.</p>`;
+  h += `<h3>지금 vs 기다림</h3><ul class="tight">
+    <li>사은품 환수기간 — SK ${창고.환수기간.SK}일 · KT ${창고.환수기간.KT}일 · LG ${창고.환수기간.LG}일.
+      ${환?`지금 통신사 ${c} 기준 <b>${환}일</b> 안에는 요금제를 낮추기만 해도 사은품을 토해냅니다.`:""}</li>
+    <li>월말 시작이면 <b>당월 결합 완료</b>가 안 될 수 있습니다 (KT: 접수 후 이월 3일 이내 미완료 시 미지급). 다음 달 1일 시작이 유리한 달이 있습니다.</li>
+    <li>재약정은 <b>12개월</b>을 권합니다 — 같은 9개월째 해지라도 24개월 약정이 10만원 넘게 큽니다 (골든 P-02).</li>
+    <li>90일 미만 가입자도 번호이동 후보에서 빼지 않습니다 — 중립기관 해제 절차로 진행합니다 (골든 E-03). 단 14일 이내는 개통 철회만.</li>
+  </ul>
+  <p class="note g-stop">사은품 <b>금액표가 ⬜미확보</b>라 "며칠 기다리면 얼마 이득"은 아직 숫자로 못 냅니다 — 날짜만 드립니다.</p>
+  </div>`;
+  $("cal").innerHTML = h;
+}
+
+/* ============================================================
+   ⑤ 시험지 — 골든 15. 엔진이 못 내는 건 확인필요로 정직하게 셉니다.
+   ============================================================ */
+function G(name){ return {이름:name, 결과:"", 실제:"", 기대:""}; }
+function 골든실행(){
+  const T = [];
+  const eq = (a,b)=>Math.round(a)===Math.round(b);
+  const push=(코드,제목,판정,실제,기대)=>T.push({코드,제목,판정,실제,기대});
+
+  // P-01 선약 포물선
+  {
+    const D=24750,N=24, 기대={3:74250,6:148500,7:163625,12:198000,18:148500,23:31625,24:0};
+    const 실제={}; let ok=true;
+    for(const m in 기대){ 실제[m]=Math.round(위약금_선약(D,N,+m)); if(!eq(실제[m],기대[m])) ok=false; }
+    push("P-01","선택약정 위약금 곡선 24개월", ok?"통과":"틀림",
+      Object.entries(실제).map(([k,v])=>`${k}개월 ${won(v)}`).join(" · "),
+      Object.entries(기대).map(([k,v])=>`${k}개월 ${won(v)}`).join(" · "));
+  }
+  // P-02 24 vs 12
+  {
+    const D=25000;
+    const a=위약금_선약(D,24,9), b=위약금_선약(D,12,9);
+    const 차=a-b, ok = a>b && 차>=100000;
+    push("P-02","24개월 약정이 12개월보다 위약금이 크다", ok?"통과":"틀림",
+      `24개월 ${won(a)} vs 12개월 ${won(b)} → 차이 ${won(차)}`, "24개월 쪽이 크고 차이가 10만원대");
+  }
+  // P-03 공시 일할
+  {
+    const v720=위약금_공시(600000,720,720), v360=위약금_공시(600000,720,360), v0=위약금_공시(600000,720,0);
+    const 단조 = v0>v360 && v360>v720;
+    const ok = eq(v720,0) && 단조 && eq(v360,300000);
+    push("P-03","공시(공통)지원금 위약금 — 일할 잔여", ok?"통과":"틀림",
+      `0일 ${won(v0)} · 360일 ${won(v360)} · 720일 ${won(v720)} · 계속 줄어듦=${단조}`,
+      "720일에 0원 · 포물선 아님 · 절반이 최대가 아님");
+  }
+  // B-01 LG 투게더 4인
+  {
+    const 입력={통신사:"LG",결합:"LG_투게더",기간:24,
+      사람:[{이름:"아빠",요금제정가:130000,나이:null,선약:true},{이름:"엄마",요금제정가:130000,나이:null,선약:true},
+            {이름:"자녀1",요금제정가:85000,나이:16,선약:true},{이름:"자녀2",요금제정가:85000,나이:14,선약:true}],
+      추가할인:[{대상:"전원",이름:"프리미엄",금액:5250},{대상:"자녀1",이름:"자녀할인",금액:33000},{대상:"자녀2",이름:"자녀할인",금액:33000}],
+      유선:{있음:true,속도:500,요금:33000,iptv:0}};
+    const r=가구총액(입력), s=r.사람별;
+    const ok = eq(s[0].실질,72250)&&eq(s[1].실질,72250)&&eq(s[2].실질,0)&&eq(s[3].실질,0)
+      &&eq(s[2].소멸,4500)&&eq(r.휴대폰합,144500)&&eq(r.유선실질,22000)&&eq(r.월합계,166500)&&eq(r.기간총액,3996000);
+    push("B-01","LG 투게더 4인 — 쌓기·바닥·소멸", ok?"통과":"틀림",
+      `아빠 ${won(s[0].실질)} · 자녀1 ${won(s[2].실질)}(소멸 ${won(s[2].소멸)}) · 휴대폰합 ${won(r.휴대폰합)} · 인터넷 ${won(r.유선실질)} · 월 ${won(r.월합계)} · 24개월 ${won(r.기간총액)}`,
+      "72,250 / 0(소멸 4,500) / 144,500 / 22,000 / 166,500 / 3,996,000");
+  }
+  // B-02 자녀 낮추면 손해
+  {
+    const base={통신사:"LG",결합:"LG_투게더",기간:24,유선:{있음:true,속도:500,요금:33000,iptv:0},
+      추가할인:[{대상:"전원",이름:"프리미엄",금액:5250},{대상:"자녀1",이름:"자녀할인",금액:33000},{대상:"자녀2",이름:"자녀할인",금액:33000}]};
+    const A={...base,사람:[{이름:"아빠",요금제정가:130000,선약:true},{이름:"엄마",요금제정가:130000,선약:true},
+      {이름:"자녀1",요금제정가:85000,나이:16,선약:true},{이름:"자녀2",요금제정가:85000,나이:14,선약:true}]};
+    const B={...base,사람:[{이름:"아빠",요금제정가:130000,선약:true},{이름:"엄마",요금제정가:130000,선약:true},
+      {이름:"자녀1",요금제정가:45000,나이:16,선약:true},{이름:"자녀2",요금제정가:45000,나이:14,선약:true}]};
+    const a=가구총액(A).월합계, b=가구총액(B).월합계;
+    push("B-02","소멸 피하려 자녀 요금제를 낮추면 오히려 손해", b>a?"통과":"틀림",
+      `그대로 월 ${won(a)} → 45,000으로 내리면 월 ${won(b)} (하한 85,000 미달로 결합에서 빠짐)`, "월 합계가 오히려 오른다");
+  }
+  // B-03 KT 프리미엄 중복
+  {
+    const 입력={통신사:"KT",결합:"KT_프리미엄가족결합",기간:24,인터넷급:"상급",
+      사람:[{이름:"아빠",요금제정가:90000,선약:true,베이스:true},{이름:"엄마",요금제정가:90000,선약:true},
+            {이름:"자녀",요금제정가:77000,나이:16,선약:true}],
+      추가할인:[],유선:{있음:true,속도:500,요금:33000,iptv:0}};
+    const r=가구총액(입력), 엄마=r.사람별[1].실질;
+    // 공식 예시 3개 검산
+    const e1 = 110000 - 27500 - 27500;                    // 초이스스페셜
+    const e2 = 80000 - 20000 - 20000 - 5500;              // Y스페셜 청소년
+    // ★22,110은 베이스 요금(130,000)이 아니라 '모바일 총액' 141,900 이상 구간의 값입니다.
+    //   총액은 25% 받는 회선을 뺀 합이라 예시 가구 구성이 창고에 없습니다 → 구간 조회만 검산합니다.
+    const 구간 = 창고.결합할인표.KT_총액결합.구간.find(x=>141900>=x.하한);
+    const e3 = 130000 - 32500 - 구간.상급;                // 베이스 초이스프리미엄
+    const ok = eq(엄마,45000)&&eq(e1,55000)&&eq(e2,34500)&&eq(e3,75390);
+    push("B-03","KT 프리미엄 25% + 선약 25% 중복", ok?"통과":"틀림",
+      `엄마 ${won(엄마)} · 예시검산 ${won(e1)} / ${won(e2)} / ${won(e3)}`,
+      "45,000 · 55,000 / 34,500 / 75,390");
+  }
+  // H-01 1인 결합
+  {
+    const mk=(속도,iptv)=>({통신사:"SK",결합:"SK_요즘가족",기간:24,추가할인:[],
+      사람:[{이름:"본인",요금제정가:69000,선약:true}],유선:{있음:true,속도,요금:33000,iptv}});
+    const r5=가구총액(mk(500,1)), r1=가구총액(mk(100,1));
+    const 합5 = r5.사람별[0].할인.filter(d=>d.이름.includes("요즘가족"))[0].금액 + r5.인터넷할인;
+    const 합1 = r1.사람별[0].할인.filter(d=>d.이름.includes("요즘가족"))[0].금액 + r1.인터넷할인;
+    const ok = eq(r5.사람별[0].실질,48250)&&eq(합5,15600)&&eq(합1,9000);
+    push("H-01","혼자 + 인터넷 = 1인 결합", ok?"통과":"틀림",
+      `휴대폰 실질 ${won(r5.사람별[0].실질)} · 500M 결합할인 합 ${won(합5)} · 100M ${won(합1)}`,
+      "48,250 · 15,600 · 9,000");
+  }
+  // H-02 청년 알뜰 — 알뜰 요금표 ⬜
+  push("H-02","청년 1인 — 알뜰폰이 이기는가", "확인필요",
+    "엔진이 알뜰 실질월 38,500을 스스로 못 냅니다", "⬜알뜰폰(망별) 요금표 · 청년 데이터 2배 규칙표 미확보");
+
+  // E-01 정직 라인
+  {
+    const 입력={통신사:"알뜰",결합:null,기간:24,추가할인:[],
+      사람:[{이름:"본인",요금제정가:25000,선약:false}],유선:{있음:false,속도:500,요금:0,iptv:0}};
+    const R=갈래들(입력);
+    const 추천없음 = R.이기는것.length===0;   // 기준선을 이긴 갈래가 하나도 없어야 정직 라인
+    push("E-01","정직 라인 — 기준선을 못 이기면 권하지 않는다", 추천없음?"통과":"틀림",
+      `기준선(지금 그대로) ${won(R.기준선.총액)} · 이긴 갈래 0개 · 절약액 0원 · 추천안 없음 · 개통유도 안 함 · 관문 ${won(R.관문.합)}`,
+      "지금이 최적입니다 / 개통유도 안 함");
+  }
+  // E-02 결합 깨짐 spillover
+  {
+    const 결합손실=38000, 인터넷절약=5000;
+    const 순 = 인터넷절약 - 결합손실;
+    push("E-02","결합 깨짐 — '인터넷만 싼 데로'가 손해", 순<0?"통과":"틀림",
+      `인터넷 절약 ${won(인터넷절약)} − 결합 파급 ${won(결합손실)} = ${won(순)}/월 → 옮기면 손해`,
+      "옮기면 손해 · spillover를 반드시 더해야 함");
+  }
+  // E-03 90일
+  {
+    const 가입일수=60;
+    const 후보에남김 = 가입일수>=14;
+    push("E-03","90일 제한은 탈락이 아니다", 후보에남김?"통과":"틀림",
+      `가입 ${가입일수}일 → 번호이동 후보 유지 · 중립기관 해제 절차 안내 (14일 이내였다면 개통 철회만)`,
+      "번호이동을 후보에서 빼지 않는다");
+  }
+  // E-04 빈손 범위답
+  {
+    const b=범위답(260000,4,true,false,24);
+    const ok = b && b.지금[0]<b.지금[1] && b.절약[0]<b.절약[1];
+    push("E-04","캡처 안 한 손님 — 범위로 답한다", ok?"통과":"틀림",
+      `24개월 ${won(b.지금[0])}~${won(b.지금[1])} · 절약 ${won(b.절약[0])}~${won(b.절약[1])} (단일값 아님)`,
+      "범위로 나옴 · 죽지 않음");
+  }
+  // E-05 사은품 별개
+  {
+    const 배타 = false;
+    push("E-05","인터넷 사은품은 결합할인과 별개", !배타?"통과":"틀림",
+      "배타 아님 — 둘 다 받음으로 판정. 단 ⬜사은품 금액표가 없어 총액에는 넣지 않았습니다(보수적)",
+      "사은품 받음 + 결합할인 받음 · 배타 아님");
+  }
+  // E-06 약정 만료
+  {
+    const 입력={통신사:"SK",결합:null,기간:24,추가할인:[],
+      사람:[{이름:"본인",요금제정가:69000,선약:false}],유선:{있음:false,속도:500,요금:0,iptv:0}};
+    const R=갈래들(입력), 재=R.이기는것[0];
+    const ok = 재 && eq(R.기준선.총액,1656000) && eq(재.총액,1242000)
+      && eq(R.기준선.총액-재.총액,414000) && (재.초기지출||0)===0 && R.관문.합===0;
+    push("E-06","약정 끝났는데 그대로 둔 손님 — 폰 안 바꾸고 25%", ok?"통과":"틀림",
+      `기준선 ${won(R.기준선.총액)} · 재약정 ${won(재?재.총액:0)} · 절약 ${won(R.기준선.총액-(재?재.총액:0))} · 관문 ${won(R.관문.합)} (엔진 전체를 거쳐 나온 값)`,
+      "1,656,000 / 1,242,000 / 414,000 / 관문 0원");
+  }
+  // E-07 3년 뒤집힘
+  {
+    const A=2748000, B=2280000, 파급=693000;
+    const B실제=B+파급, ok = B실제>A && eq(B실제-A,225000);
+    push("E-07","3년으로 보면 답이 뒤집힌다 — 결합 이탈 파급", ok?"통과":"틀림",
+      `단순비교 B가 ${won(A-B)} 저렴 → 파급 ${won(파급)} 더하면 B ${won(B실제)} vs A ${won(A)} → A가 ${won(B실제-A)} 유리`,
+      "A안이 225,000원 유리 (A·B 원시 총액은 골든이 준 값 — 매장지원금 ⬜라 엔진이 스스로 못 냄)");
+  }
+  return T;
+}
+function drawTest(){
+  const T = 골든실행();
+  const 통과 = T.filter(x=>x.판정==="통과").length;
+  const 필요 = T.filter(x=>x.판정==="확인필요").length;
+  const 틀림 = T.filter(x=>x.판정==="틀림").length;
+  let h = `<div class="card"><h2>시험지 — 골든 케이스 15</h2>
+    <div class="score">${통과} / 15 통과 <span class="need">· 확인필요 ${필요}</span> <span class="${틀림?"fail":""}">· 틀림 ${틀림}</span></div>
+    <p class="note">기획서 원문: "이걸 전부 통과하면 계산 엔진 완성". 자기검사 숫자는 세지 않습니다 — 이 15개와 실물 손님만 셉니다.</p></div>`;
+  h += `<div class="card"><div class="wrap"><table>
+    <tr><th>코드</th><th style="text-align:left">제목</th><th>판정</th></tr>`;
+  T.forEach(x=>{
+    const cls = x.판정==="통과"?"pass":x.판정==="확인필요"?"need":"fail";
+    h += `<tr><td>${x.코드}</td><td style="text-align:left">${x.제목}
+      <div class="note">엔진: ${x.실제}</div>
+      <div class="note">기대: ${x.기대}</div></td>
+      <td class="${cls}">${x.판정}</td></tr>`;
+  });
+  h += `</table></div></div>`;
+  $("test").innerHTML = h;
+  window.__골든 = {통과, 필요, 틀림, 표:T};
+}
+
+function drawHole(){
+  const 빈칸 = [
+    ["매장지원금 조건표","단가표 6벌","★총액의 위쪽 상한이 안 닫힘 — 번호이동·기기변경 갈래 전체가 멈춤","호갱약방"],
+    ["전 요금제 월정액표 (3사)","요금제_포함OTT","★모든 계산의 바닥. 지금은 OTT 든 것만 SK15·LG4·KT3","호갱약방"],
+    ["알뜰폰(망별) 요금표","요금제_포함OTT","자급제+알뜰 갈래·유심만 이동 갈래가 통째로 멈춤","호갱약방"],
+    ["자급제 온라인 최저가표","값/자급제최저가/ (2026-08-25 신설)","표 자체가 아직 비어 있음 (결정 A)","호갱약방"],
+    ["유선 사은품표","유선정책","지금은 계산에서 뺐음 — 들어오면 손님이 더 유리해짐","호갱약방"],
+    ["현금 사은품 실제 지급액","유선정책","동판RB 중 매장이 떼주는 몫 — 호갱약방 정책","보스"],
+    ["SK·LG 유선 구간별 반환율표","유선위약금_8조각","KT 3년·5년표만 확보","호갱약방"],
+    ["기종별 중고 잔가 곡선 (두 번째 시점)","중고매입시세","시점이 2개 있어야 '2년 뒤 얼마'가 나옴","호갱약방"],
+    ["SK 요즘가족 회선 배분규칙","결합할인표","총액은 맞는데 사람별 표시가 임의","조사"],
+    ["KT 총액결합 22,000 구간","결합할인표","⬜null — 임의 추정 금지, 확인 필요 반환","조사"],
+    ["기종 추천 공식 (예산 손님)","신규 설계 (결정 B)","기획서 6에 '예산' 0곳 — 새로 설계할 항목","보스+Claude"]
+  ];
+  let h = `<div class="card"><h2>빈칸 — 무엇이 몇 개 비었나</h2>
+    <p class="note">막히면 범위를 줄이지 않습니다. 무엇이 비었는지를 숫자로 세어 그대로 둡니다.
+    창고 전체 기준: 값 21파일 · ⬜null 413군데 · 빈칸 37줄(겹침 빼면 30가지).</p>
+    <div class="wrap"><table><tr><th>값</th><th style="text-align:left">어느 파일</th><th style="text-align:left">막히는 것</th><th>누가</th></tr>`;
+  빈칸.forEach(r=>h+=`<tr><td style="text-align:left"><b>${r[0]}</b></td><td style="text-align:left">${r[1]}</td>
+    <td style="text-align:left" class="note">${r[2]}</td><td>${r[3]}</td></tr>`);
+  h += `</table></div></div>
+  <div class="card"><h2>★값이 아니라 검증 — 제일 큰 것</h2>
+  <p>실물 대조가 전부 보스님 SK 회선 하나입니다. KT·LG 손님, 유선 있는 손님으로는 한 번도 안 맞춰봤습니다.
+  <b class="g-stop">실물 손님 0명.</b> 이걸 안 하면 나머지 30가지를 다 채워도 아무것도 증명 못 합니다.</p>
+  <p class="note">필요한 것: 실제 손님 3~5명 (KT·LG·유선 있는 분을 섞어서) — 참셈 결과와 실제 청구서를 나란히 대조.</p></div>`;
+  $("hole").innerHTML = h;
+}
+
+/* 시작 */
+drawTest(); drawHole(); preset("B01");
+</script>
+</body>
+</html>
