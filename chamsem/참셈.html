@@ -82,6 +82,8 @@ svg text{font-family:inherit}
 .step p{margin:0;color:var(--dim);font-size:13px}
 .verdict{border:2px solid var(--ink);border-radius:14px;padding:20px}
 .bossonly{border:1px dashed var(--accent);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:13px}
+span.bossonly{display:inline-block;padding:2px 8px;margin:2px 0}
+body:not(.boss) .bossonly{display:none !important}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;
  border-bottom:1px solid var(--line);background:var(--chip);font-size:13px}
 
@@ -115,6 +117,7 @@ svg text{font-family:inherit}
   <input type="file" id="tabfile" accept=".json" multiple style="display:none">
   <button class="sm" onclick="window.print()">처방전 인쇄</button>
   <button class="sm" onclick="손님저장()">이 손님 저장</button>
+  <button class="sm" id="보스보기" onclick="document.body.classList.toggle('boss');this.textContent=document.body.classList.contains('boss')?'보스 보기 끄기':'보스 보기'">보스 보기</button>
   <select id="손님목록" style="width:auto;display:inline-block" onchange="손님불러오기(this.value)"><option value="">저장된 손님</option></select>
   <span id="끼운표" class="note"></span>
 </div>
@@ -909,26 +912,25 @@ function drawWhy(입력, R){
   h += `<p class="note">결합할인표 <span class="chip g-ok">${창고.결합할인표.등급}</span> 취득일 ${창고.결합할인표.취득일} · 약관 기반이라 단가표처럼 매일 바뀌지 않습니다</p></div>`;
 
   /* 기기값 유도 — 손님 화면 + 보스 전용 칸 */
-  if(일위 && 일위.기기){
-    const K = 일위.기기;
-    h += `<div class="card"><h2>기기값은 이렇게 나왔습니다 — ${esc(입력.기종)}</h2>
+  // 기기값 설명은 1위가 아니어도 보여 줍니다 — 새 폰을 원하는 손님에게는 유심만 이동이 1위여도 기기값 근거가 필요합니다
+  const 기기갈래 = R.계산됨.find(x=>x.기기);
+  if(기기갈래){
+    const K = 기기갈래.기기;
+    h += `<div class="card"><h2>기기값은 이렇게 나왔습니다 — ${esc(입력.기종)} <span class="note">(${esc(기기갈래.이름)} 기준)</span></h2>
       <table>
         <tr><th>출고가</th><td class="mono">${won(K.출고가)} <span class="chip">${K.출고가출처}</span></td></tr>
         ${K.공통지원금?`<tr><th>공통지원금 (이통사)</th><td class="mono">−${won(K.공통지원금)} <span class="chip">${K.공통출처}</span>${K.공통범위&&K.공통범위[0]!==K.공통범위[1]?`<br><span class="note">요금제별 ${won(K.공통범위[0])} ~ ${won(K.공통범위[1])}</span>`:""}</td></tr>`:""}
         <tr><th>매장지원금 (호갱약방)</th><td class="mono">−${won(K.매장지원금)}</td></tr>
         <tr><th><b>손님이 낼 기기값</b></th><td class="mono"><b>${won(K.기기값)}</b></td></tr>
-        ${K.여유?`<tr><th class="g-ok">기기값 0원 만들고 남는 돈</th><td class="mono g-ok"><b>${won(K.여유)}</b> — 현금 사은품으로 더 드릴 여력</td></tr>`:""}
       </table>
-      <p class="note" style="margin-top:8px">★보스 결정(2026-08-07)에 따라 <b>마진까지 공개</b>합니다 —
-        매장지원금 ${won(K.매장지원금)}은 저희가 통신사에서 받는 수수료에서 <b>호갱약방 마진 ${won(K.마진)}</b>만 남기고 나머지를 전부 손님께 돌려드린 금액입니다.</p>
+      <p class="note" style="margin-top:8px">매장지원금은 호갱약방이 손님께 드리는 지원금입니다. 참셈은 매장 수익을 갈래 순위에 반영하지 않습니다.</p>
       ${K.공통주의?`<p class="g-warn">${K.공통주의}</p>`:""}
       ${K.내역.length?`<h3>오늘 정책으로 더하고 뺀 것</h3><table>${K.내역.map(c=>`<tr><td>${esc(c.이름)}</td><td class="mono ${c.금액<0?"g-stop":"g-ok"}">${c.금액<0?"−":"+"}${won(Math.abs(c.금액))}</td><td class="note" style="text-align:left">${esc(c.메모||"")}</td></tr>`).join("")}</table>`:""}
       <p class="note">${esc(K.경로)} ${신선도배지(K.취득일, 창고.신선도.단가표, "단가표")}</p>
-      <div class="stop-box">★이 금액은 <b>검산필요</b> 등급입니다. 단가표 리베이트 − 마진 공식으로 셌고,
-        <b>실물 개통 1건과 대조하기 전까지 손님께 확정으로 말하지 않습니다.</b></div>
-      <div class="bossonly"><b>보스 전용</b> — 도매RB ${won(K.RB)} · 마진 ${won(K.마진)}${K.여유?` · <b>역마진 여유 ${won(K.여유)}</b>`:""}
+      <div class="stop-box">★이 금액은 <b>검산필요</b> 등급입니다. <b>통신사별 실물 개통과 대조하기 전까지 확정으로 말하지 않습니다.</b></div>
+      <div class="bossonly"><b>보스 전용</b> — 도매RB ${won(K.RB)} · 마진 ${won(K.마진)}${K.여유?` · <b>기기값 0원 만들고 남는 돈 ${won(K.여유)}</b> (현금 사은품 여력)`:""}
         <br>${K.매장지원금유도}
-        <br><span class="note">도매 계약상 RB는 손님 화면에 안 보입니다. 이 칸은 인쇄에서도 빠집니다.</span></div>
+        <br><span class="note">마진·RB는 손님께 공개하지 않습니다 (2026-11-26 보스 결정). 이 칸은 「보스 보기」를 켰을 때만 보이고, 인쇄에서는 항상 빠집니다.</span></div>
     </div>`;
   }
 
