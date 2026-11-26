@@ -163,28 +163,36 @@ try:
     크롬 = next((p for p in ['/usr/bin/google-chrome', '/usr/bin/chromium',
                              r'C:\Program Files\Google\Chrome\Application\chrome.exe',
                              '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'] if os.path.exists(p)), None)
-    준비 = """(()=>{ $('carrier').value='LG'; 폼다시그리기(false); $('bundle').value=''; $('netOn').value='0'; 상태.추가=[]; drawExtras();
+    준비 = """(()=>{ $('carrier').value='알뜰'; 폼다시그리기(false); $('bundle').value=''; $('netOn').value='0'; 상태.추가=[]; drawExtras();
       상태.사람=[]; addPerson({이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,선약경과월:'',약정개월:24,공시지원금:'',
       지원금사용일수:'',약정시작:'',유예:'없음',유예금액:'',유예기존약정시작:'',월데이터GB:10});
-      $('want').value='S26'; $('band').value='115'; $('wantPath').value='공통지원금'; $('wantMonths').value='24'; run(); })()"""
-    금지 = ['RB', '990,000', '236,000', '사은품 여력', '마진 100']
+      $('want').value='갤럭시 S26'; 폼다시그리기(true); $('wantPath').value='공통지원금'; $('wantMonths').value='24'; run();
+      const R=갈래들(읽기()); return R.계산됨.filter(x=>x.기기).map(x=>x.기기.RB.toLocaleString('ko-KR')); })()"""
+    import re as _re
+    # 숫자만으로는 판단하지 않습니다 (RB와 같은 금액이 총액·중고시세에 우연히 나올 수 있음).
+    # ①보스 전용 칸이 실제로 화면에 보이는 개수 ②RB·마진 금액 표시 글자
+    금지 = [r'RB', r'사은품 여력', r'마진\s*[\d,]+\s*원', r'남는 돈']
+    보이는보스칸 = "[...document.querySelectorAll('.bossonly')].filter(e=>e.offsetParent!==null||e.getClientRects().length).length"
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=크롬) if 크롬 else p.chromium.launch()
         pg = b.new_page()
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(800)
-        pg.evaluate(준비)
+        RB들 = pg.evaluate(준비)
         보인것 = {}
         for 탭 in ['rx', 'why', 'cal']:
             pg.click(f'nav button[data-t="{탭}"]'); pg.wait_for_timeout(200)
-            보인것[탭] = pg.inner_text('body')
-        새는것 = sorted({(탭, w) for 탭, t in 보인것.items() for w in 금지 if w in t})
+            보인것[탭] = (pg.inner_text('body'), pg.evaluate(보이는보스칸))
+        새는것 = sorted({(탭, w) for 탭, (t, n) in 보인것.items() for w in 금지 if _re.search(w, t)} |
+                       {(탭, f'보스 칸 {n}개 보임') for 탭, (t, n) in 보인것.items() if n})
         pg.click('#보스보기'); 보스 = ''
         for 탭 in ['rx', 'why']:
             pg.click(f'nav button[data-t="{탭}"]'); pg.wait_for_timeout(200); 보스 += pg.inner_text('body')
         b.close()
     print('보스 보기 꺼짐: ' + ('새는 곳 없음' if not 새는것 else '✘ ' + str(새는것)))
-    print('보스 보기 켜짐: ' + ('RB 보임' if '990,000' in 보스 else '✘ RB가 안 보임'))
-    if 새는것 or '990,000' not in 보스: 실패.append('마진·RB 비공개')
+    보임 = bool(RB들) and any(x in 보스 for x in RB들)
+    print(f'번호이동 갈래 RB {RB들}')
+    print('보스 보기 켜짐: ' + ('RB 보임' if 보임 else '✘ RB가 안 보임'))
+    if 새는것 or not 보임: 실패.append('마진·RB 비공개')
 except ImportError:
     print('건너뜀 — playwright 없음')
 

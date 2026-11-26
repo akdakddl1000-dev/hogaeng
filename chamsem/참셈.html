@@ -184,8 +184,8 @@ body:not(.boss) .bossonly{display:none !important}
     <p class="note">기종·구간을 고르면 오늘 단가표로 매장지원금이 계산됩니다. <b>출고가·공통지원금은 KT·SK 단가표에 없으니 보스가 넣어 주십시오.</b></p>
     <div class="row">
       <div><label>기종</label><select id="want"><option value="">정하지 않음 / 폰 안 바꿈</option></select></div>
-      <div><label>요금제 구간</label><select id="band"></select></div>
-      <div id="chWrap" style="display:none"><label>채널</label><select id="chan"></select></div>
+      <div><label>요금제 구간 <span class="note">(지금 통신사 · 기기변경용 — 번호이동은 통신사별 자동)</span></label><select id="band"></select></div>
+      <div id="chWrap" style="display:none"><label>SK 채널 <span class="note">(SK 기변 · SK로 번호이동)</span></label><select id="chan"></select></div>
       <div><label>개통 방식</label><select id="wantPath">
         <option value="공통지원금">공통지원금</option><option value="선택약정">선택약정 25%</option></select></div>
       <div><label>할부 개월</label><select id="wantMonths"><option>24</option><option>30</option><option>36</option><option value="0">일시불</option></select></div>
@@ -334,7 +334,7 @@ function 폼다시그리기(구간유지){
   const c = $("carrier").value;
   const 기존기종 = $("want").value, 기존구간 = $("band").value, 기존채널 = $("chan").value;
 
-  const ms = 기종목록값(c);
+  const ms = 공통기종목록();   // 세 통신사 단가표의 기종을 공통 이름(스마트초이스 이름)으로 합친 목록
   $("want").innerHTML = `<option value="">정하지 않음 / 폰 안 바꿈</option>` +
     ms.map(m=>`<option${m===기존기종?" selected":""}>${esc(m)}</option>`).join("");
 
@@ -344,13 +344,16 @@ function 폼다시그리기(구간유지){
   $("band").innerHTML = gs.map(g=>`<option value="${g.코드}"${g.코드===고를구간?" selected":""}>${esc(g.이름)}${g.하한!=null?` (${(g.하한/10000)}만원↑)`:""}${g.등급==="추정"?" ·추정":""}${g.등급==="□"?" ·경계미확보":""}</option>`).join("")
     || `<option value="">구간 없음</option>`;
 
-  const chs = 채널목록(c);
+  const chs = 채널목록("SK");   // SK 기변 · SK로 번호이동 둘 다 SK 채널이 필요합니다
   $("chWrap").style.display = chs.length ? "" : "none";
   $("chan").innerHTML = chs.map(x=>`<option${x===기존채널?" selected":""}>${esc(x)}</option>`).join("");
 
-  const T = 단가표고르기(c), v = T && T.표.값;
-  const 기종 = $("want").value;
-  const SC = 기종 ? 공시찾기(c, 기종) : null;
+  const 기종공통 = $("want").value;
+  // 안내 문구는 지금 통신사 기준 — 지금 통신사 단가표에 없으면(알뜰 등) 이 기종이 있는 첫 통신사로
+  const hc = (기종공통 && 단가표기종찾기(c, 기종공통)) ? c : (["SK","KT","LG"].find(x=>기종공통 && 단가표기종찾기(x, 기종공통)) || c);
+  const 기종 = 기종공통 ? 단가표기종찾기(hc, 기종공통) : null;
+  const T = 단가표고르기(hc), v = T && T.표.값;
+  const SC = 기종 ? 공시찾기(hc, 기종) : null;
   const 출 = (v && v.출고가 && 기종 && v.출고가[기종]!=null) ? v.출고가[기종] : (SC && SC.출고가) || null;
   const 출처 = (v && v.출고가 && 기종 && v.출고가[기종]!=null) ? "단가표" : (SC&&SC.출고가?`스마트초이스 ${SC.공시일} 공시`:null);
   $("shipHint").innerHTML = !T ? `<b class="g-stop">단가표 없음</b>` : !기종 ? ``
@@ -373,7 +376,8 @@ function 폼다시그리기(구간유지){
   // 정책 체크박스
   const 유형들 = ["MNP","기변"];
   const pol = [];
-  유형들.forEach(유 => 정책목록(c, 기종, $("band").value, 유, $("wantPath").value).forEach(r=>{
+  const 기종c = 기종공통 ? 단가표기종찾기(c, 기종공통) : null;   // 정책 체크는 지금 통신사(기기변경) 것만 — 번호이동 쪽은 「안 켜면 차감」만 자동 적용
+  유형들.forEach(유 => 정책목록(c, 기종c, $("band").value, 유, $("wantPath").value).forEach(r=>{
     if(!pol.some(x=>x.id===r.id)) pol.push({...r, 유형표시:r.유형.join("·")});
   }));
   $("policies").innerHTML = pol.length ? pol.map(r=>`
@@ -437,7 +441,7 @@ function 손님불러오기(k){
   if(!d) return;
   상태 = d.상태; const g = d.가구||{};
   ["carrier","bundle","months","netGrade","netOn","netSpeed","netFee","iptv"].forEach(id=>{ if(g[id]!=null) $(id).value=g[id]; });
-  if(g.want!=null){ $("wantPath").value=g.wantPath||"공통지원금"; $("wantMonths").value=g.wantMonths||"24"; 폼다시그리기(true); $("want").value=g.want; if(g.band)$("band").value=g.band; if(g.chan)$("chan").value=g.chan; $("shipPrice").value=g.ship||""; $("subsidy").value=g.sub||""; 폼다시그리기(true); }
+  if(g.want!=null){ $("wantPath").value=g.wantPath||"공통지원금"; $("wantMonths").value=g.wantMonths||"24"; 폼다시그리기(true); $("want").value=공통기종(g.통신사||$("carrier").value, g.want); if(g.band)$("band").value=g.band; if(g.chan)$("chan").value=g.chan; $("shipPrice").value=g.ship||""; $("subsidy").value=g.sub||""; 폼다시그리기(true); }
   drawPeople(); drawExtras(); run();
 }
 
