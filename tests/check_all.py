@@ -84,6 +84,18 @@ for f in sorted(glob.glob(os.path.join(ROOT, '정답지', '*.json'))):
                             encoding='utf-8'))['값']['정책']['MARGIN']['mobile']
         기기값 = max(0, e['출고가'] - e['공통지원금'] - (d['실제_도매RB'] - 마진))
         결과.append(('기기값 (실제 RB)', 기기값, e['출고가'] - e['공통지원금'] - e['추가지원금']))
+    if d.get('참셈'):
+        q = d['참셈']
+        js = ("const c=require('./chamsem/load.js')();c.ctx.__in=" + json.dumps(q['입력'], ensure_ascii=False) +
+              ";c.run('기준일=" + json.dumps(q['기준일']) + "');const R=c.run('갈래들(__in)');const x=R.계산됨.find(g=>g.이름===" + json.dumps(q['갈래'], ensure_ascii=False) + ");"
+              "console.log(JSON.stringify(x?[x.유지.하향가능일,x.하향?x.하향.이름:null,x.근거.하향?x.근거.하향.개월:null,x.기기.기기값,x.총액-x.초기지출]:null))")
+        rr = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+        try: 엔진 = json.loads(rr.stdout)
+        except Exception: 엔진 = None; print(rr.stderr[-400:])
+        k = q['기대']
+        for 이름, i, 기대값 in [('참셈 하향 가능일', 0, k['하향가능일']), ('참셈 하향 요금제', 1, k['하향요금제']),
+                              ('참셈 고가 개월', 2, k['고개월']), ('참셈 기기값', 3, k['기기값']), ('참셈 2년 총액', 4, k['2년총액'])]:
+            결과.append((이름, 엔진[i] if 엔진 else None, 기대값))
     print(f"· {os.path.basename(f)}")
     for 이름, 나온, 기대 in 결과:
         ok = 나온 == 기대
