@@ -23,8 +23,18 @@ print('\n'.join(끝))
 if r.returncode != 0 or '전부 통과' not in r.stdout:
     실패.append('창고 검사')
 
-# 2. 골든 15 (참셈 v1, 브라우저)
-제목('2. 골든 15 — 참셈 v1')
+# 2. 골든 15 — node(엔진만) + 브라우저(손님이 보는 화면)
+제목('2-1. 골든 15 — 엔진 (node)')
+r = subprocess.run(['node', '-e', "const c=require('./chamsem/load.js')();const T=c.run('골든실행()');"
+                    "console.log(JSON.stringify({통과:T.filter(x=>x.판정==='통과').length,틀림:T.filter(x=>x.판정==='틀림').length}))"],
+                   cwd=ROOT, capture_output=True, text=True)
+try:
+    g = json.loads(r.stdout); print(f"통과 {g['통과']} · 틀림 {g['틀림']}")
+    if g['틀림'] or g['통과'] < 14: 실패.append('골든 15 (node)')
+except Exception:
+    print(r.stderr[-500:]); 실패.append('골든 15 (node)')
+
+제목('2-2. 골든 15 — 화면 (브라우저)')
 try:
     from playwright.sync_api import sync_playwright
     크롬 = next((p for p in ['/usr/bin/google-chrome', '/usr/bin/chromium',
@@ -34,13 +44,13 @@ try:
         b = p.chromium.launch(executable_path=크롬) if 크롬 else p.chromium.launch()
         pg = b.new_page(); 오류 = []
         pg.on('pageerror', lambda e: 오류.append(str(e)))
-        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈_매장_v1.html').replace('\\', '/'))
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/'))
         pg.wait_for_timeout(1500)
         g = pg.evaluate('(()=>{const g=window.__골든||{};return {통과:g.통과,필요:g.필요,틀림:g.틀림}})()')
         b.close()
     print(f"통과 {g['통과']} · 확인필요 {g['필요']} · 틀림 {g['틀림']} · 화면 오류 {len(오류)}")
     if g['틀림'] or 오류 or (g['통과'] or 0) < 14:
-        실패.append('골든 15')
+        실패.append('골든 15 (화면)')
 except ImportError:
     print('건너뜀 — playwright가 없습니다 (pip install playwright && playwright install chromium)')
 
