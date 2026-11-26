@@ -28,7 +28,7 @@ if r.returncode != 0 or '전부 통과' not in r.stdout:
 r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'build_data.py'), '--check'], capture_output=True, text=True)
 print(r.stdout.strip())
 if r.returncode != 0:
-    실패.append('요금제 데이터 동기화')
+    실패.append('데이터 동기화 (요금제.js · 중고.js)')
 
 # 2. 골든 15 — node(엔진만) + 브라우저(손님이 보는 화면)
 제목('2-1. 골든 15 — 엔진 (node)')
@@ -233,6 +233,33 @@ for 이름, (입력, 식, 기대) in 경우.items():
     ok = 나온 == 기대
     print(f"   {'✔' if ok else '✘'} {이름}: {나온} (기대 {기대})")
     if not ok: 실패.append('9-05 ' + 이름)
+
+# 8. 교차검사 — 지금 폰 중고값: 엔진 중고가() = 파이썬이 시세표에서 직접 찾은 값
+제목('8. 교차검사 — 지금 폰 중고값 (엔진 vs 시세표)')
+G = json.load(open(os.path.join(ROOT, 'chamsem', '창고', '값', '중고매입시세.json'), encoding='utf-8'))['값']
+열 = {'아이폰': {'A-': 0, 'B+': 1, 'B': 3, '액파': 4}, '삼성': {'A-': 0, 'B+': 1, 'B': 2, '액파': 4}, '폴더블': {'A-': 0, 'B+': 1, 'B': 2, '액파': None}}
+기대들 = []
+for n, 용량 in G['아이폰']['표'].items():
+    for g, 줄 in 용량.items(): 기대들.append((f'{n} {g}', '아이폰', 줄))
+for 계 in ('삼성', '폴더블'):
+    for n, x in G[계]['표'].items(): 기대들.append((n, 계, x['등급별']))
+경우 = [(이름, 상태) for 이름, _, _ in 기대들 for 상태 in ('A-', 'B+', 'B', '액파')]
+js = ("const c=require('./chamsem/load.js')();let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{"
+      "console.log(JSON.stringify(JSON.parse(t).map(a=>{c.ctx.__a=a;const r=c.run('중고가(...__a)');return r?r.원:null})))})")
+r = subprocess.run(['node', '-e', js], cwd=ROOT, input=json.dumps(경우, ensure_ascii=False), capture_output=True, text=True)
+try:
+    엔진 = json.loads(r.stdout); 틀림 = 0; i = 0
+    for 이름, 계, 줄 in 기대들:
+        for 상태 in ('A-', 'B+', 'B', '액파'):
+            k = 열[계][상태]; v = None if k is None or k >= len(줄) or 줄[k] is None else round(줄[k] * G['만원단위'])
+            if 엔진[i] != v:
+                틀림 += 1
+                if 틀림 <= 5: print(f'   ✘ {이름} {상태}: 엔진 {엔진[i]} / 시세표 {v}')
+            i += 1
+    print(f'{len(경우)}건 중 틀림 {틀림} (기종 {len(기대들)}개 × 상태 4)')
+    if 틀림: 실패.append('중고값 교차검사')
+except Exception:
+    print(r.stderr[-600:]); 실패.append('중고값 교차검사')
 
 제목('결과')
 if 실패:

@@ -166,6 +166,7 @@ body:not(.boss) .bossonly{display:none !important}
       <div><label>보는 기간</label><select id="months"><option>24</option><option>36</option></select></div>
     </div>
     <div id="people"></div>
+    <datalist id="중고목록"></datalist>
     <button class="sm" onclick="addPerson()">+ 사람 추가</button>
   </div>
 
@@ -235,6 +236,7 @@ body:not(.boss) .bossonly{display:none !important}
 <script src="data/단가표.js"></script>
 <script src="data/공시.js"></script>
 <script src="data/요금제.js"></script>
+<script src="data/중고.js"></script>
 <script src="golden.js"></script>
 <script>
 "use strict";
@@ -275,6 +277,11 @@ function drawPeople(){
       <div><label>월 할부금</label><input type="number" value="${p.월할부금||0}" oninput="상태.사람[${i}].월할부금=+this.value"></div>
       <div><label>할부 잔액</label><input type="number" value="${p.할부잔액||0}" oninput="상태.사람[${i}].할부잔액=+this.value"></div>
       <div><label>한 달 데이터 (GB)</label><input type="number" step="0.5" placeholder="3개월 평균" value="${p.월데이터GB==null?"":p.월데이터GB}" oninput="상태.사람[${i}].월데이터GB=this.value===''?'':+this.value"></div>
+      <div><label>지금 폰</label><input list="중고목록" placeholder="예: IP 15 PRO 256G" value="${p.지금폰||""}" oninput="상태.사람[${i}].지금폰=this.value"></div>
+      <div><label>폰 상태</label><select onchange="상태.사람[${i}].폰상태=this.value">
+        <option value="">모름</option>${폰상태목록.map(x=>`<option value="${x.코드}" ${p.폰상태===x.코드?"selected":""}>${x.말}</option>`).join("")}</select></div>
+      <div><label>새 폰 받으면 지금 폰</label><select onchange="상태.사람[${i}].폰판매=this.value">
+        <option value="" ${!p.폰판매?"selected":""}>모름</option><option value="판다" ${p.폰판매==="판다"?"selected":""}>판다</option><option value="안판다" ${p.폰판매==="안판다"?"selected":""}>안 판다 (가족에게 등)</option></select></div>
       <div><label>폰 망</label><select onchange="상태.사람[${i}].기기망=this.value">
         <option value="" ${!p.기기망?"selected":""}>5G 폰 (보통)</option><option value="LTE" ${p.기기망==="LTE"?"selected":""}>LTE 전용 폰</option></select></div>
     </div>
@@ -902,7 +909,17 @@ function drawWhy(입력, R){
   if(!R){ $("why").innerHTML = `<div class="card"><p class="note">자료가 없어 범위로만 답했습니다. 근거를 펼칠 숫자가 아직 없습니다.</p></div>`; return; }
   const 일위 = R.계산됨[0];
   const b = (일위 || R.기준선).근거;
-  let h = `<div class="card"><h2>사람별로 쌓은 것 — 한 덩어리로 빼지 않습니다</h2><div class="wrap"><table>
+  // 갈래마다 어떻게 셌는지 전부 — 1위만 보여 주지 않습니다 (아무것도 숨기지 않는다)
+  let h = `<div class="card"><h2>갈래마다 이렇게 셌습니다 <span class="note">총액이 낮은 순 · 기준선 ${won(R.기준선.총액)}</span></h2>`;
+  R.계산됨.forEach((x,i)=>{
+    const 차 = R.기준선.총액 - x.총액;
+    h += `<details ${i===0?"open":""} style="margin:8px 0"><summary><b>${esc(x.이름)}</b> · ${입력.기간}개월 <b class="mono">${won(x.총액)}</b>
+      <span class="${차>0?"g-ok":"g-warn"}">(${차>0?`기준선보다 ${won(차)} 아낌`:`기준선보다 ${won(-차)} 더 듦`})</span>
+      ${x.등급?`<span class="chip">${x.등급}</span>`:""}</summary>
+      <div class="note" style="margin:6px 0 0 14px;color:var(--ink)">${x.왜||""}</div></details>`;
+  });
+  h += `</div>`;
+  h += `<div class="card"><h2>사람별로 쌓은 것 — 한 덩어리로 빼지 않습니다</h2><div class="wrap"><table>
     <tr><th>사람</th><th>정가</th><th>할인 항목</th><th>할인 합</th><th>실질</th><th>소멸</th></tr>`;
   b.사람별.forEach(p=>{
     h += `<tr><td>${p.이름}</td><td class="mono">${won(p.정가)}</td>
@@ -1167,6 +1184,7 @@ function drawHole(){
 }
 
 /* 시작 */
+$("중고목록").innerHTML = 중고목록().map(n=>`<option value="${esc(n)}">`).join("");
 기준일설정();
 단가표상태();
 폼다시그리기(false);

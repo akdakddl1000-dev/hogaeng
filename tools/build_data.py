@@ -9,6 +9,7 @@ import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'chamsem', 'data', '요금제.js')
+OUT2 = os.path.join(ROOT, 'chamsem', 'data', '중고.js')
 
 
 def build():
@@ -27,11 +28,17 @@ def build():
             'const 요금제DB = ' + json.dumps(db, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 
+def build_중고():
+    d = json.load(open(os.path.join(ROOT, 'chamsem', '창고', '값', '중고매입시세.json'), encoding='utf-8'))
+    return ('"use strict";\n/* 자동 생성 — 직접 고치지 마십시오. 원본: chamsem/창고/값/중고매입시세.json · python3 tools/build_data.py */\n'
+            'const 중고DB = ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n')
+
+
 if __name__ == '__main__':
-    s = build()
+    짝 = [(OUT, build()), (OUT2, build_중고())]
     if '--check' in sys.argv:
-        ok = os.path.exists(OUT) and open(OUT, encoding='utf-8').read() == s
-        print('요금제.js 원본과 일치' if ok else '✘ 요금제.js가 원본과 다릅니다 — python3 tools/build_data.py 를 돌리십시오')
-        sys.exit(0 if ok else 1)
-    open(OUT, 'w', encoding='utf-8').write(s)
-    print('생성:', OUT, len(s), 'bytes')
+        틀림 = [os.path.basename(o) for o, s in 짝 if not (os.path.exists(o) and open(o, encoding='utf-8').read() == s)]
+        print('요금제.js · 중고.js 원본과 일치' if not 틀림 else f'✘ {틀림}이 원본과 다릅니다 — python3 tools/build_data.py 를 돌리십시오')
+        sys.exit(1 if 틀림 else 0)
+    for o, s in 짝:
+        open(o, 'w', encoding='utf-8').write(s); print('생성:', o, len(s), 'bytes')
