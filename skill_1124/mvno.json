@@ -1,0 +1,12 @@
+{
+ "checked": "2026-11-26",
+ "note": "처방전 ⑥ 비교용 알뜰폰 후보. 실제 처방전에 썼던 요금제만 넣었다 (출처 · 날짜는 각 처방전 각주). 프로모션이 자주 바뀌므로 상담 당일 모요(moyoplan.com)에서 다시 확인하고 checked 를 고친다. 통화 무제한이 기본, 아니면 call_unlimited=false.",
+ "plans": [
+  {"name": "U+유모바일 [평생할인] LTE 15GB+ 통화기본", "net": "LG U+", "data": "15GB 후 1Mbps", "gb": 15, "promo_months": 0, "promo_fee": 0, "fee": 20900, "src": "모요 2026-11-26 (주찬우 건)"},
+  {"name": "kt M모바일 통화맘껏 4.5GB (데이터 초과 종량 22.53원/MB)", "net": "KT", "data": "4.5GB 후 종량", "gb": 4.5, "promo_months": 0, "promo_fee": 0, "fee": 6400, "src": "M모바일 공식 2026-11-26 (주찬우 건, 평생할인으로 안내)"},
+  {"name": "U+유모바일 LTE 4GB 통화 기본 (평생할인)", "net": "LG U+", "data": "4GB", "gb": 4, "promo_months": 7, "promo_fee": 0, "fee": 7500, "src": "모요 2026-11-24 (김용옥 유심 건)"},
+  {"name": "LG헬로모바일 1GB+1Mbps 통화 무제한", "net": "LG U+", "data": "1GB 후 1Mbps", "gb": 1, "promo_months": 7, "promo_fee": 9900, "fee": 13950, "src": "2026-11-20 (김성준 건)"},
+  {"name": "에이모바일 A 스페셜 4.5GB+", "net": "LG U+", "data": "4.5GB 후 1Mbps", "gb": 4.5, "promo_months": 7, "promo_fee": 10, "fee": 11000, "src": "모요 2026-11-24 (김용옥 와이드9 건)"},
+  {"name": "모빙 [L] 데이터 100GB+", "net": "LG U+", "data": "100GB 후 5Mbps", "gb": 100, "promo_months": 24, "promo_fee": 28900, "fee": 53900, "src": "2026-11-20 (김두한 · 김정식 건)"}
+ ]
+}
