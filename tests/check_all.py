@@ -188,6 +188,32 @@ try:
 except ImportError:
     print('건너뜀 — playwright 없음')
 
+# 7. 9-05 결합 정정이 엔진에 반영됐는지 — 기대값은 창고/값/결합할인표/2026-09-05_3사결합.json 원문에서 읽음
+제목('7. 9-05 결합 정정 반영')
+V = json.load(open(os.path.join(ROOT, 'chamsem', '창고', '값', '결합할인표', '2026-09-05_3사결합.json'), encoding='utf-8'))['값']
+투 = V['LG_투게더']; 참 = V['LG_참쉬운']; 총 = V['KT_총액결합']
+사 = lambda 이름, 정가, 선약=True: {'이름': 이름, '요금제정가': 정가, '나이': 40, '선약': 선약, '월할부금': 0, '할부잔액': 0, '유예': '없음'}
+경우 = {
+  '투게더 95,000은 결합 제외 → 3인 인당': ({'통신사': 'LG', '결합': 'LG_투게더', '사람': [사('a', 130000), 사('b', 130000), 사('c', 95000), 사('d', 85000)]},
+                                  "R.사람별.map(x=>(x.할인.find(d=>d.이름.startsWith('투게더'))||{금액:0}).금액)", [투['인당_회선수별']['3']] * 2 + [0, 투['인당_회선수별']['3']]),
+  '참쉬운 구간은 선약 25% 뺀 금액으로': ({'통신사': 'LG', '결합': 'LG_참쉬운', '사람': [사('a', 115000), 사('b', 88000)]},
+                                  "R.사람별.map(x=>(x.할인.find(d=>d.이름.startsWith('참쉬운'))||{금액:0}).금액)", [참['표_회선수x요금구간']['2'][1], 참['표_회선수x요금구간']['2'][0]]),
+  'KT 총액 22,000~64,900 구간 모바일 0 · 인터넷 상급': ({'통신사': 'KT', '결합': 'KT_총액결합', '인터넷급': '상급', '사람': [사('a', 50000)],
+                                  '유선': {'있음': True, '속도': 500, '요금': 33000, 'iptv': 0}},
+                                  "[R.사람별[0].할인.filter(d=>d.이름.startsWith('총액결합')).length, R.인터넷할인, R.미확보.filter(m=>m.includes('null')).length]",
+                                  [0, [r for r in 총['인터넷할인_구간'] if 50000 >= r['하한']][0]['상급'], 0]),
+}
+for 이름, (입력, 식, 기대) in 경우.items():
+    입력 = {'기간': 24, '추가할인': [], '유선': {'있음': False, '속도': 500, '요금': 0, 'iptv': 0}, **입력}
+    js = ("const c=require('./chamsem/load.js')();c.ctx.__in=" + json.dumps(입력, ensure_ascii=False) +
+          ";const R=c.run('결합계산(__in)');c.ctx.R=R;console.log(JSON.stringify(c.run(" + json.dumps(식, ensure_ascii=False) + ")))")
+    r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+    try: 나온 = json.loads(r.stdout)
+    except Exception: 나온 = r.stderr[-300:]
+    ok = 나온 == 기대
+    print(f"   {'✔' if ok else '✘'} {이름}: {나온} (기대 {기대})")
+    if not ok: 실패.append('9-05 ' + 이름)
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)
