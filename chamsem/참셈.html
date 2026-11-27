@@ -213,7 +213,13 @@ button.sm.on{background:var(--ink);color:var(--bg)}
     </div>
     <div class="row">
       <div><label>출고가 <span id="shipHint" class="note"></span></label><input id="shipPrice" type="number" placeholder="단가표에 있으면 자동"></div>
-      <div><label>공통지원금 <span id="subHint" class="note"></span></label><input id="subsidy" type="number" placeholder="공통지원금 개통일 때만"></div>
+      <div><label>공통지원금 — 기기변경 (지금 통신사) <span id="subHint" class="note"></span></label><input id="subsidy" type="number" placeholder="공통지원금 개통일 때만"></div>
+    </div>
+    <h3>오늘 공통지원금 — 번호이동 갈 통신사별 <span class="note">(스마트초이스에서 그 통신사 · 번호이동 값 · <b>비우면 그 번호이동 갈래는 「확인 필요」</b>)</span></h3>
+    <div class="row">
+      <div id="mnpWrap_SK"><label>SK로 번호이동 <span id="mnpHint_SK" class="note"></span></label><input id="mnp_SK" type="number" placeholder="원"></div>
+      <div id="mnpWrap_KT"><label>KT로 번호이동 <span id="mnpHint_KT" class="note"></span></label><input id="mnp_KT" type="number" placeholder="원"></div>
+      <div id="mnpWrap_LG"><label>LG로 번호이동 <span id="mnpHint_LG" class="note"></span></label><input id="mnp_LG" type="number" placeholder="원"></div>
     </div>
     <h3>오늘 정책 — 해당되는 것만 켜십시오 (매장지원금에 더하거나 뺍니다)</h3>
     <div id="policies" class="note">기종과 구간을 고르시면 오늘 쓸 수 있는 정책이 여기 뜹니다.</div>
@@ -352,6 +358,7 @@ function 읽기(){
     채널: $("chan") && $("chan").value || null,
     개통방식: $("wantPath").value, 할부개월: $("wantMonths").value,
     출고가입력: $("shipPrice").value || null, 공통지원금입력: $("subsidy").value || null,
+    공통지원금이동: {SK:$("mnp_SK").value, KT:$("mnp_KT").value, LG:$("mnp_LG").value},
     켜진정책: [...document.querySelectorAll("#policies input[type=checkbox]:checked")].map(x=>x.value),
     사람: 상태.사람, 추가할인: 상태.추가,
     유선: {있음: $("netOn").value==="1", 속도:+$("netSpeed").value, 요금:+$("netFee").value, iptv:+$("iptv").value}
@@ -401,6 +408,20 @@ function 폼다시그리기(구간유지){
     $("subHint").innerHTML = sv ? `<b class="g-warn">단가표 ${won(sv[0])}(번이)/${won(sv[1])}(기변) — ★115군 기준</b>`
       : `<b class="g-stop">어디에도 없습니다 □ — 넣어 주십시오</b>`;
   }
+
+  // 번호이동 공통지원금 칸 — 지금 통신사 칸은 숨김(자기 통신사로 번호이동은 없음) · 지난 스마트초이스 값은 참고로만 보임
+  ["SK","KT","LG"].forEach(x=>{
+    $("mnpWrap_"+x).style.display = x===c ? "none" : "";
+    const 선약 = $("wantPath").value!=="공통지원금";
+    $("mnp_"+x).disabled = 선약;
+    const 표기종x = 기종공통 ? 단가표기종찾기(x, 기종공통) : null;
+    const SCx = 표기종x ? 공시찾기(x, 표기종x) : null;
+    $("mnpHint_"+x).innerHTML = 선약 ? "선택약정이라 안 씁니다"
+      : !기종공통 ? ""
+      : !표기종x ? `<span class="g-warn">${x} 단가표에 이 기종 없음</span>`
+      : SCx ? `참고: ${SCx.공시일} 자료 ${SCx.번이[0]===SCx.번이[1]?won(SCx.번이[1]):won(SCx.번이[0])+"~"+won(SCx.번이[1])} <b class="g-warn">(지난 값 — 오늘 값을 넣으십시오)</b>`
+      : `<span class="g-warn">지난 자료에도 없음</span>`;
+  });
 
   // 정책 체크박스
   const 유형들 = ["MNP","기변"];
@@ -455,7 +476,8 @@ function 손님저장(){
   const d = JSON.parse(localStorage.getItem("참셈손님")||"{}");
   d[이름] = {상태, 가구:{통신사:$("carrier").value,결합:$("bundle").value,기간:$("months").value,인터넷급:$("netGrade").value,
     netOn:$("netOn").value,netSpeed:$("netSpeed").value,netFee:$("netFee").value,iptv:$("iptv").value,
-    want:$("want").value,wantPath:$("wantPath").value,wantMonths:$("wantMonths").value,band:$("band").value,chan:$("chan").value,ship:$("shipPrice").value,sub:$("subsidy").value}, 저장일:기준일};
+    want:$("want").value,wantPath:$("wantPath").value,wantMonths:$("wantMonths").value,band:$("band").value,chan:$("chan").value,ship:$("shipPrice").value,sub:$("subsidy").value,
+    mnp:{SK:$("mnp_SK").value,KT:$("mnp_KT").value,LG:$("mnp_LG").value}}, 저장일:기준일};
   localStorage.setItem("참셈손님", JSON.stringify(d));
   손님목록(); alert("저장했습니다: "+이름);
 }
@@ -470,7 +492,7 @@ function 손님불러오기(k){
   if(!d) return;
   상태 = d.상태; const g = d.가구||{};
   ["carrier","bundle","months","netGrade","netOn","netSpeed","netFee","iptv"].forEach(id=>{ if(g[id]!=null) $(id).value=g[id]; });
-  if(g.want!=null){ $("wantPath").value=g.wantPath||"공통지원금"; $("wantMonths").value=g.wantMonths||"24"; 폼다시그리기(true); $("want").value=공통기종(g.통신사||$("carrier").value, g.want); if(g.band)$("band").value=g.band; if(g.chan)$("chan").value=g.chan; $("shipPrice").value=g.ship||""; $("subsidy").value=g.sub||""; 폼다시그리기(true); }
+  if(g.want!=null){ $("wantPath").value=g.wantPath||"공통지원금"; $("wantMonths").value=g.wantMonths||"24"; 폼다시그리기(true); $("want").value=공통기종(g.통신사||$("carrier").value, g.want); if(g.band)$("band").value=g.band; if(g.chan)$("chan").value=g.chan; $("shipPrice").value=g.ship||""; $("subsidy").value=g.sub||""; ["SK","KT","LG"].forEach(x=>$("mnp_"+x).value=(g.mnp||{})[x]||""); 폼다시그리기(true); }
   drawPeople(); drawExtras(); run();
 }
 
@@ -479,7 +501,7 @@ function preset(k, 탭이동=true){
   const Y = {유예:"모름", 유예금액:"", 유예기존약정시작:""};
   const set = (c,b,n,s,f,t)=>{ $("carrier").value=c; $("bundle").value=b||"";
     $("netOn").value=n?"1":"0"; $("netSpeed").value=s||500; $("netFee").value=f||33000; $("iptv").value=t||0;
-    $("netGrade").value=""; $("shipPrice").value=""; $("subsidy").value=""; 폼다시그리기(false); $("want").value=""; 폼다시그리기(false); };
+    $("netGrade").value=""; $("shipPrice").value=""; $("subsidy").value=""; ["SK","KT","LG"].forEach(x=>$("mnp_"+x).value=""); 폼다시그리기(false); $("want").value=""; 폼다시그리기(false); };
   if(k==="NEW"){ set("SK","",0); drawExtras(); addPerson(); run(탭이동); return; }
   if(k==="B01"){
     set("LG","LG_투게더",1,500,33000,0);
@@ -534,7 +556,7 @@ function 공시신선그리기(){
   const 경과 = Math.max(일수차(취, 오늘), 일수차(취, 기준일));
   $("공시신선").innerHTML = 경과 > 기한
     ? `<div class="warn-box"><b>공통지원금(스마트초이스) ${취} — ${경과}일 지남 (기한 ${기한}일).</b> 기기변경·번호이동 금액은 손님 화면·처방전에 <b>예상</b>으로만 나갑니다.
-       정확히 하려면 상담 당일 스마트초이스 값을 ① 문진의 <b>공통지원금</b> 칸에 넣어 주십시오 (지금 통신사 기기변경에 씁니다).</div>`
+       상담 당일 스마트초이스 값을 ① 문진에 넣어 주십시오 — 기기변경은 「공통지원금」 칸, 번호이동은 「오늘 공통지원금 — 번호이동」의 통신사별 칸 (<b>번호이동 칸은 비우면 그 갈래가 확인 필요로 멈춥니다</b>).</div>`
     : `<div class="ok-box">공통지원금(스마트초이스) ${취} — ${경과}일 지남 (기한 ${기한}일 안)</div>`;
 }
 function 탭열기(t){

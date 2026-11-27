@@ -185,7 +185,8 @@ try:
     준비 = """(()=>{ $('carrier').value='알뜰'; 폼다시그리기(false); $('bundle').value=''; $('netOn').value='0'; 상태.추가=[]; drawExtras();
       상태.사람=[]; addPerson({이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,선약경과월:'',약정개월:24,공시지원금:'',
       지원금사용일수:'',약정시작:'',유예:'없음',유예금액:'',유예기존약정시작:'',월데이터GB:10});
-      $('want').value='갤럭시 S26'; 폼다시그리기(true); $('wantPath').value='공통지원금'; $('wantMonths').value='24'; run();
+      $('want').value='갤럭시 S26'; 폼다시그리기(true); $('wantPath').value='공통지원금'; $('wantMonths').value='24';
+      $('mnp_SK').value='600000'; $('mnp_KT').value='600000'; $('mnp_LG').value='600000'; run();
       const R=갈래들(읽기()); return R.계산됨.filter(x=>x.기기).map(x=>x.기기.RB.toLocaleString('ko-KR')); })()"""
     import re as _re
     # 숫자만으로는 판단하지 않습니다 (RB와 같은 금액이 총액·중고시세에 우연히 나올 수 있음).
@@ -361,7 +362,7 @@ try:
         열림 = pg.eval_on_selector_all('.진단버튼', 'bs=>bs.every(b=>!b.disabled)')
         표 = pg.evaluate("""(()=>{const T=단가표고르기('LG');const 옛=단가표들['LG_오프라인_2026-11-16'].값.RB.유통망;const m=Object.keys(옛);
             return {키:T.키, 첫:T.표.값.RB.유통망[m[0]]['115'], 옛첫:옛[m[0]]['115'], 둘째:T.표.값.RB.유통망[m[1]]['115']}})()""")
-        pg.evaluate("$('carrier').value='KT';폼다시그리기(false);$('want').value='갤럭시 S26';폼다시그리기(true);run()")
+        pg.evaluate("$('carrier').value='KT';폼다시그리기(false);$('want').value='갤럭시 S26';폼다시그리기(true);$('mnp_SK').value='600000';$('mnp_LG').value='600000';run()")
         R = pg.evaluate("(()=>{const R=window.__진단.R;return {lg:[...R.계산됨,...R.못함].find(x=>x.이름==='번호이동 → LG'), sk:[...R.계산됨,...R.못함].find(x=>x.이름==='번호이동 → SK').상태}})()")
         저장됨 = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('참셈_단가표')||'{}'))")
         b.close()
@@ -449,6 +450,64 @@ try:
     for 이름, ok in 줄:
         print(f"   {'✔' if ok else '✘'} {이름}")
         if not ok: 실패.append('CRM ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
+# 14. 번호이동 공통지원금 — 통신사별 칸 (2026-11-27 보스 지시: 그 통신사 칸 값만 · 비우면 확인 필요)
+제목('14. 번호이동 공통지원금 — 통신사별 칸')
+기14 = {**기본, '통신사': 'KT', '구간': '110K', '사람': [{**사람}]}
+js = ("const c=require('./chamsem/load.js')();c.run('기준일=\"2026-11-20\"');c.ctx.__b=" + json.dumps(기14, ensure_ascii=False) + ";"
+      "const 찾=(R,n)=>[...R.계산됨,...R.못함].find(x=>x.이름===n);"
+      "const A=c.run('갈래들({...__b,공통지원금이동:{SK:\"\",KT:\"\",LG:\"500000\"}})');"
+      "const B=c.run('갈래들({...__b,공통지원금이동:{SK:\"\",KT:\"\",LG:\"\"},개통방식:\"선택약정\"})');"
+      "const O=c.run('갈래들(__b)');"
+      "const D=c.run('고객용결과')(c.run('({...__b,공통지원금이동:{SK:\"\",KT:\"\",LG:\"500000\"}})'),A,{오늘:'2026-11-20',공시취득일:'2026-11-16',공시기한:3,단가표:[]});"
+      "const lg=찾(A,'번호이동 → LG'),sk=찾(A,'번호이동 → SK'),dl=D.갈래.find(x=>x.이름==='번호이동 → LG'),dv=D.갈래.find(x=>x.이름==='기기변경 (새 폰)');"
+      "console.log(JSON.stringify({sk:[sk.상태,sk.막는값],lg:[lg.상태,lg.기기&&lg.기기.공통지원금,lg.기기&&lg.기기.공통출처],"
+      "선약:[찾(B,'번호이동 → SK').상태,찾(B,'번호이동 → LG').상태],옛:[찾(O,'번호이동 → LG').상태,찾(O,'번호이동 → LG').기기.공통지원금],"
+      "기변:찾(A,'기기변경 (새 폰)').상태,lg이유:dl.확정아닌이유,기변이유:dv.확정아닌이유}))")
+r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    줄 = [
+        ('SK 칸 비움 → 번호이동 → SK 확인 필요', o['sk'] == ['확인필요', 'SK 오늘 공통지원금']),
+        ('LG 칸 500,000 → 번호이동 → LG가 그 값으로 계산', o['lg'] == ['계산됨', 500000, '직접 입력']),
+        ('선택약정이면 칸을 안 씀 (확인 필요로 멈추지 않음)', o['선약'] == ['계산됨', '계산됨']),
+        ('칸 객체 없는 호출(골든·정답지)은 예전 그대로', o['옛'] == ['계산됨', 600000]),
+        ('기기변경은 영향 없음', o['기변'] == '계산됨'),
+        ('오늘 넣은 값이면 「공통지원금 자료 지남」 예상 사유 없음', not any('공통지원금 자료' in x for x in o['lg이유'])),
+        ('지난 자료를 쓴 기기변경에는 그 사유가 남음', any('공통지원금 자료' in x for x in o['기변이유'])),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('번호이동 공통지원금 ' + 이름)
+except Exception:
+    print(r.stdout[-300:], r.stderr[-800:]); 실패.append('번호이동 공통지원금 (node)')
+try:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        cx = b.new_context(); cx.add_init_script(날짜고정('2026-11-20'))
+        pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e)))
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(600)
+        pg.evaluate("preset('E06',false);$('carrier').value='KT';폼다시그리기(false);$('want').value='갤럭시 S26';폼다시그리기(true)")
+        숨김 = pg.evaluate("[getComputedStyle($('mnpWrap_KT')).display, getComputedStyle($('mnpWrap_SK')).display]")
+        pg.click('nav button[data-t="in"]'); pg.fill('#mnp_LG', '500000'); pg.click('#in .진단버튼'); pg.wait_for_timeout(300)
+        R = pg.evaluate("(()=>{const R=window.__진단.R,f=n=>[...R.계산됨,...R.못함].find(x=>x.이름===n);return [f('번호이동 → SK').상태,f('번호이동 → LG').상태,f('번호이동 → LG').기기.공통지원금]})()")
+        화면 = pg.inner_text('#rx')
+        with cx.expect_page() as 새창: pg.evaluate('고객화면열기()')
+        고 = 새창.value; 고.wait_for_timeout(700); 고.click('.건너뛰기'); 고.wait_for_timeout(400); 고글 = 고.inner_text('body')
+        b.close()
+    줄 = [
+        ('지금 통신사(KT) 칸은 숨김 · 다른 통신사 칸은 보임', 숨김 == ['none', 'block']),
+        ('화면: SK 확인 필요 · LG 500,000으로 계산', R == ['확인필요', '계산됨', 500000]),
+        ('상담사 결과에 「SK 오늘 공통지원금을 넣어 주십시오」', 'SK 오늘 공통지원금을 넣어 주십시오' in 화면),
+        ('고객 화면: 못 센 길에 번호이동 → SK', '번호이동 → SK — 미확보' in 고글 or ('번호이동 → SK' in 고글 and 'SK 오늘 공통지원금' in 고글)),
+        ('화면 오류 0', not 오류),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('번호이동 공통지원금 ' + 이름)
 except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
