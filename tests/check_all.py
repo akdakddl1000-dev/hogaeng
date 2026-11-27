@@ -613,6 +613,9 @@ const 준비2=공.공개_준비({수집시각:'2026-11-27T06:40:00+09:00',값:�
 const 판=k=>(준비2.칸[k]||{}).판정;
 // 키 → 인증 머리
 const 인=k=>읽기.사진읽기_인증들(k).map(a=>a.방식);
+// 세로로 긴 사진은 조각으로 (LG ver.47 4154×7282 → 2조각 · 글자 62% 크기 · 통째면 35%)
+const 조=읽기.사진읽기_조각계획(4154,7282), 조2=읽기.사진읽기_조각계획(2758,2164);
+const 조각본문=읽기.사진읽기_요청(틀,[{b64:'A',사진번호:1,조각:'1/2',파일이름:'L.png'},{b64:'B',사진번호:1,조각:'2/2',파일이름:'L.png'}]);
 console.log(JSON.stringify({모델:본문.model,형식:본문.output_config.format.type,그림:본문.messages[0].content[0].type,
  금액없음:!/"RB"|마진|\b(82|99|88)\b,/.test(JSON.stringify(본문.system).replace(/\d+만원 이상/g,'')),
  A:[A.채운,A.표시],B:B.막힘,C:C.막힘,D:[D.채운,c.run('x=>x')(D0).값.RB.유통망['S26']['115'][0]],풀:풀.비용,큰:큰.문제,
@@ -621,6 +624,7 @@ console.log(JSON.stringify({모델:본문.model,형식:본문.output_config.form
  여럿:{그림:여럿.messages[0].content.filter(x=>x.type==='image').length,최대:여럿.max_tokens,글:여럿.messages[0].content.filter(x=>x.type==='text').map(x=>x.text.slice(0,12))},
  열안내:/이통사지원금/.test(본문.system)&&/출고가/.test(본문.system),스키마:Object.keys(읽기.사진읽기_요청(틀,{b64:'A'}).output_config.format.schema.properties),
  지:{값:지.값.map(v=>[v.기종,v.구간,v.유형,v.값,v.출처]),못:지.못},판:{S26번이:판('공통지원금|LG|갤럭시 S26|~13.5만원|번이'),S26기변:판('공통지원금|LG|갤럭시 S26|~13.5만원|기변'),플립번이:판('공통지원금|LG|갤럭시 Z 플립8|~13.5만원|번이'),폴드번이:판('공통지원금|LG|갤럭시 Z 폴드8|~13.5만원|번이'),폴드기변:판('공통지원금|LG|갤럭시 Z 폴드8|~13.5만원|기변'),S26아래:판('공통지원금|LG|갤럭시 S26|~8.5만원|번이')},
+ 조각:{n:조.length,겹침:조.length===2&&조[1].y<조[0].h,크기:Math.min(1,2576/Math.max(4154,조[0].h)),한장:조2.length,최대:조각본문.max_tokens,조각글:/조각/.test(조각본문.system)&&조각본문.messages[0].content.filter(x=>x.type==='image').length===2},
  인:{usr:인('sk-ant-usr01-x'),api:인('sk-ant-api03-x'),모양:[읽기.사진읽기_키모양('sk-ant-usr01-AbC_9-x'),읽기.사진읽기_키모양('sk-ant-api03-x'),읽기.사진읽기_키모양('sk-proj-x'),읽기.사진읽기_키모양('sk-ant-한글')]}}));
 """
 r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
@@ -639,6 +643,7 @@ try:
         ('이통사지원금 → 공개 정보 「카톡 단가표」 값 (115군 기준 → ~13.5만원 구간)', ['갤럭시 S26', '~13.5만원', '번이', 500000, '카톡 단가표'] in o['지']['값']),
         ('사진에서 같은 기종 값이 둘인데 다르면 대조에 안 씀 (플립8 500,000 / 550,000)', not any(v[0] == '갤럭시 Z 플립8' and v[2] == '번이' for v in o['지']['값']) and any('플립8' in x and '서로 다름' in x for x in o['지']['못'])),
         ('스마트초이스와 같으면 「확인됨」 · 다르면 「다름」 · 한 곳뿐이면 「한곳만」', o['판'] == {'S26번이': '확인됨', 'S26기변': '한곳만', '플립번이': '한곳만', '폴드번이': '확인됨', '폴드기변': '다름', 'S26아래': '한곳만'}),
+        ('[LG ver.47] 세로로 긴 사진은 위→아래 조각(겹침)으로 — 글자 크기 35% → 62% · 한 장 사진이 두 장으로 세지지 않음', o['조각']['n'] == 2 and o['조각']['겹침'] and o['조각']['크기'] > 0.6 and o['조각']['한장'] == 1 and o['조각']['최대'] == 32000 and o['조각']['조각글']),
         ('AI 키: sk-ant-usr… → Bearer 먼저 · sk-ant-api… → x-api-key 먼저 · 「sk-ant-」면 통과', o['인']['usr'][0] == 'Bearer' and 'x-api-key' in o['인']['usr'] and o['인']['api'][0] == 'x-api-key' and o['인']['모양'] == [True, True, False, False]),
         ('사진 날짜가 오늘이 아니면 안 채움', '오늘' in (o['B'] or '')),
         ('다른 통신사 사진이면 안 채움', 'KT' in (o['C'] or '')),
@@ -1195,7 +1200,7 @@ for 이름, ok in 줄:
 실답 = json.load(open(os.path.join(실폴더, '정답.json'), encoding='utf-8'))
 실사진 = [f for f in os.listdir(os.path.join(실폴더, '사진')) if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
 실응답 = os.listdir(os.path.join(실폴더, '응답')) if os.path.isdir(os.path.join(실폴더, '응답')) else []
-print(f"   · 실제 사진 {len(실사진)}/{len(실답['사진'])}장 · AI 응답 {len(실응답)}/6묶음 · 정답 칸 {len(실답['칸'])}개 (보스 확인 LG 5칸 + 대조 저장본에서 더할 것)")
+print(f"   · 실제 사진 {len(실사진)}/{len(실답['사진'])}장 · AI 응답 {len(실응답)}/6묶음 · 정답 칸 {len(실답['칸'])}개 (LG 486칸: 보스 확인 5 + Claude 판독 481)")
 if 실사진 and 실응답:
     끝, o, 글 = _대조(실폴더)
     try: os.remove(os.path.join(실폴더, '_결과.json'))
@@ -1206,7 +1211,26 @@ if 실사진 and 실응답:
     print(f"   {'✔' if ok else '✘'} 실제 사진: 틀린 칸 0 · 사진 분류 틀림 0")
     if not ok: 실패.append('정답지 실제 사진 틀린 칸')
 else:
-    print('   ⚠ 실제 사진 대조는 아직 못 함 — 사진이 저장소에 없거나(드라이브에서 직접 못 가져옴) AI 응답이 없음 (이 작업 환경에 AI 키 없음) → 깃허브 Actions 「단가표 사진 정답지 대조」로')
+    print('   ⚠ 실제 사진 대조는 아직 못 함 — AI 응답 없음 (이 작업 환경에 AI 키 없음) → 저장소 비밀값 ANTHROPIC_API_KEY + Actions 「단가표 사진 정답지 대조」')
+
+# 22. 엔진 로드맵 0단계 — 경우의 수 지도 · 코드 감사(탐침) · 커버리지 2종 · 빈칸 순위 · 현황판 일곱 숫자
+제목('22. 경우의 수 지도 · 커버리지 · 점수판 (엔진 로드맵 0단계)')
+r = subprocess.run(['node', os.path.join(ROOT, 'tools', '지도', '점수판.js'), '--check'], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout.strip().splitlines()[-1]); n = o['숫자']
+    지 = n['지도커버리지']; 손 = n['손님커버리지']
+    print(f"   · 지도 커버리지 {지['점수']*100:.1f}% (칸 {지['전체']}: 계산함 {지['계산함']} · 어림 {지['어림']} · 못함 {지['못함']} · 자료없음 {지['자료없음']})")
+    print(f"   · 손님 커버리지 {손['완전']}/{손['유형']} 완전 · 해당 칸 평균 {손['칸평균']*100:.1f}% · 골든 {n['골든']['통과']}/{n['골든']['전체']} · 빈칸 null {n['창고빈칸']['null']} · 신선도 {n['자료신선도']['싱싱']}/{n['자료신선도']['전체']}")
+    줄 = [
+        (f"탐침 {n['탐침']['칸']}칸 — 엔진을 실제로 돌린 결과가 지도의 상태와 같음", n['탐침']['다름'] == 0 and n['탐침']['칸'] >= 40),
+        ('지도 문서·빈칸 순위·현황판 점수판이 계산과 같음 (node tools/지도/점수판.js)', not o['문제']),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('지도 ' + 이름)
+    for x in o['문제']: print('     ✘ ' + x[:300])
+except Exception as e:
+    print(r.stdout[-500:], r.stderr[-800:]); 실패.append('지도·점수판 (node)')
 
 제목('결과')
 if 실패:

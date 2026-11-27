@@ -199,16 +199,22 @@ function 사진_json넣기(f){
   r.readAsText(f, "utf-8");
 }
 
-/* 사진 → AI가 읽기 좋은 크기(긴 변 2576px 이하)의 jpg로 */
-async function 사진준비(f){
+/* 사진 → AI가 읽기 좋은 크기의 jpg 조각들 (세로로 긴 단가표는 위→아래로 잘라 글자 크기를 지킴 — 사진읽기_조각계획) */
+async function 사진준비(f, 사진번호){
   const 그림 = await createImageBitmap(f);
-  const 비 = Math.min(1, 2576 / Math.max(그림.width, 그림.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(그림.width*비); c.height = Math.round(그림.height*비);
-  c.getContext("2d").drawImage(그림, 0, 0, c.width, c.height);
-  const b = await new Promise(ok=>c.toBlob(ok, "image/jpeg", 0.92));
-  const b64 = await new Promise(ok=>{ const r = new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.readAsDataURL(b); });
-  return {b64, 종류:"image/jpeg", 파일이름:f.name, 크기:[c.width, c.height]};
+  const 계획 = 사진읽기_조각계획(그림.width, 그림.height);
+  const 조각들 = [];
+  for(let i=0;i<계획.length;i++){
+    const {y, h} = 계획[i];
+    const 비 = Math.min(1, 사진읽기_긴변 / Math.max(그림.width, h));
+    const c = document.createElement("canvas");
+    c.width = Math.round(그림.width*비); c.height = Math.round(h*비);
+    c.getContext("2d").drawImage(그림, 0, y, 그림.width, h, 0, 0, c.width, c.height);
+    const b = await new Promise(ok=>c.toBlob(ok, "image/jpeg", 0.92));
+    const b64 = await new Promise(ok=>{ const r = new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.readAsDataURL(b); });
+    조각들.push({b64, 종류:"image/jpeg", 파일이름:f.name, 크기:[c.width, c.height], 사진번호:사진번호||1, 조각:계획.length>1 ? `${i+1}/${계획.length}` : null});
+  }
+  return 조각들;
 }
 
 /* ── 한 장씩 차례로 읽기 ── */
@@ -222,10 +228,11 @@ async function 사진처리(){
       if(!키){ p.상태 = "키없음"; 사진받기그리기(); continue; }
       p.상태 = "읽는중"; 사진받기그리기();
       try{
-        const 이미지 = await 사진준비(p.파일);
+        const 이미지들1 = await 사진준비(p.파일, 1);
+        const 이미지 = 이미지들1[0];
         // 제로노트·공시 캡처 (파일 이름으로 구분) → 공통지원금 표로 읽어 팩트체크 셋째 출처로
         if(/제로|zero|공시/i.test(p.이름) && typeof 공시읽기_요청==="function"){
-          const 풀 = 사진읽기_풀기(await 사진_AI보내기(공시읽기_요청(이미지, 공통기종목록())), {환율:사진_환율()});
+          const 풀 = 사진읽기_풀기(await 사진_AI보내기(공시읽기_요청(이미지들1.length===1 ? 이미지 : 이미지들1, 공통기종목록())), {환율:사진_환율()});
           p.비용 = 풀.비용;
           if(풀.문제){ p.상태 = "오류"; p.오류 = 풀.문제; continue; }
           const r = 공시읽기_값으로(풀.결과, typeof 공개상태!=="undefined" ? 공개상태.준비 : null, p.이름, new Date(Date.now()+9*3600e3).toISOString().replace("Z","+09:00").slice(0,19)+"+09:00");
@@ -239,7 +246,7 @@ async function 사진처리(){
         const 장들 = 키묶 ? 단가사진.목록.filter(x=>x.상태==="대기" && x.url && 사진_묶음키(x.이름)===키묶 && !/제로|zero|공시/i.test(x.이름)) : [];
         const 묶 = [p, ...장들.filter(x=>x!==p)].slice(0, 6);
         묶.forEach(x=>{ x.상태 = "읽는중"; }); 사진받기그리기();
-        const 이미지들 = 묶.length===1 ? 이미지 : [이미지, ...(await Promise.all(묶.slice(1).map(x=>사진준비(x.파일))))];
+        const 이미지들 = [...이미지들1, ...(await Promise.all(묶.slice(1).map((x,i)=>사진준비(x.파일, i+2)))).flat()];
         const 틀 = 사진읽기_틀정보(["SK","KT","LG"].map(c=>{ const T = 단가표고르기(c); return T && T.표; }));
         const 풀린 = 사진읽기_풀기(await 사진_AI보내기(사진읽기_요청(틀, 이미지들, {올해:사진_오늘().slice(0,4)})), {환율:사진_환율()});
         p.비용 = 풀린.비용;

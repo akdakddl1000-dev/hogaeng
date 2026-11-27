@@ -65,7 +65,14 @@ if (옵.정답만들기) {
     if (fs.existsSync(응답파일) && !옵.다시) 응답 = JSON.parse(fs.readFileSync(응답파일, 'utf8'));
     else if (옵.읽기 || 옵.다시) {
       if (!process.env.ANTHROPIC_API_KEY) { console.log('ANTHROPIC_API_KEY가 없습니다 (키는 저장소에 넣지 않습니다)'); process.exit(2); }
-      const 이미지들 = 파일들.map(f => ({ b64: fs.readFileSync(path.join(사진폴더, f)).toString('base64'), 종류: 형(f), 파일이름: f }));
+      // 화면과 같게: 세로로 긴 사진은 조각으로 (tools/사진조각.py · 파이썬 PIL). PIL이 없으면 통째로
+      const 조각 = (f, n) => {
+        const r = require('child_process').spawnSync('python3', [path.join(__dirname, '사진조각.py'), path.join(사진폴더, f)], { encoding: 'utf8', maxBuffer: 1 << 28 });
+        if (r.status === 0) return JSON.parse(r.stdout).map(x => ({ ...x, 파일이름: f, 사진번호: n }));
+        console.log(`⚠ 조각 못 냄 (${f}) — 통째로 보냄: ${(r.stderr || '').slice(-120)}`);
+        return [{ b64: fs.readFileSync(path.join(사진폴더, f)).toString('base64'), 종류: 형(f), 파일이름: f, 사진번호: n }];
+      };
+      const 이미지들 = 파일들.flatMap((f, i) => 조각(f, i + 1));
       const 본문 = 읽기.사진읽기_요청(틀, 이미지들.length === 1 ? 이미지들[0] : 이미지들, { 올해: 오늘.slice(0, 4) });
       const 시작 = Date.now();
       try { 응답 = await 읽기.사진읽기_보내기(본문, { 키: process.env.ANTHROPIC_API_KEY }); }

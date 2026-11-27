@@ -145,7 +145,7 @@ ${목록.map(카드).join('\n')}
 
 <h2>8. (선택) 단가표 사진 정답지 대조</h2>
 <ol class="단계">
-<li>저장소에서 <code>tests/정답지_단가표/2026-11-27/사진</code> 폴더로 들어가 → <span class="클릭">Add file</span> → <span class="클릭">Upload files</span> → 오늘 카톡 사진 12장을 끌어다 놓기 (파일 이름 그대로) → 초록 <span class="클릭">Commit changes</span>.</li>
+<li>11-27 사진 12장은 이미 저장소에 들어 있습니다 (<code>tests/정답지_단가표/2026-11-27/사진</code>). 다른 날 사진을 더할 때만 그 폴더에서 <span class="클릭">Add file → Upload files</span>.</li>
 <li><span class="클릭">▶ Actions</span> → <span class="클릭">단가표 사진 정답지 대조</span> → <span class="클릭">Run workflow</span> → <span class="클릭">Run workflow</span>. 끝나면 그 줄을 눌러 <b>Summary</b>에 칸별 일치율 표가 나옵니다 (한 번에 약 5천 원 · 예상).</li>
 </ol>
 

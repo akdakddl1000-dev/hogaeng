@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: 사진 조각 도구 (PIL)
+        run: python3 -m pip install --quiet pillow
       - name: 사진 읽기 + 대조
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
