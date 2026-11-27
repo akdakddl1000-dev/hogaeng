@@ -955,6 +955,82 @@ try:
 except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
+# 20. AI 상담사 브리핑 — 숫자는 참셈 엔진만 (대본 틀에 숫자 없음 · 자막 숫자는 전부 손님 데이터에 있음) · 한약방 화면 · 목소리
+제목('20. 브리핑 대본 · 한약방 화면 · 목소리 (숫자는 엔진만)')
+js = r"""
+const B=require('./chamsem/브리핑.js');const c=require('./chamsem/load.js')();c.run('기준일=\"2026-11-20\"');
+const 말표=[[0,'영'],[1,'일'],[11,'십일'],[10000,'만'],[15000,'만 오천'],[1080000,'백팔만'],[24353,'이만 사천삼백오십삼'],[110000000,'일억 천만']].map(([n,w])=>B.브리핑_숫자말(n)===w);
+const 틀에숫자=Object.entries(B.브리핑_틀).filter(([k,t])=>/\d/.test(t)).map(([k])=>k);
+const 기=(통,기종,o={})=>({통신사:통,결합:null,기간:24,추가할인:[],유선:{있음:false,속도:500,요금:0,iptv:0},기종,구간:null,채널:'SK-T2',개통방식:'공통지원금',할부개월:'24',켜진정책:[],
+  공통지원금이동:{SK:'600000',KT:'600000',LG:'600000'},공통지원금입력:'600000',사람:[{이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,약정개월:24,유예:'없음',월데이터GB:10,지금폰:'IP 15 PRO 256G',폰상태:'B+'}],...o});
+const 경우=[기('KT','갤럭시 S26'),기('SK','갤럭시 S26 울트라'),기('LG',null),기('알뜰',null,{사람:[{이름:'손님',요금제정가:20000,나이:30,선약:false,월할부금:0,할부잔액:0,약정개월:24,유예:'없음',월데이터:3}]})];
+const 결과=경우.map(입=>{ if(!입.구간 && 입.기종) 입.구간=c.run('구간추정')(입.통신사,115000);
+  const R=c.run('갈래들')(입); const d=c.run('고객용결과')(입,R,{오늘:'2026-11-20',고객명:'홍길동',공시취득일:'2026-11-16',공시기한:3,단가표:[]});
+  const 대=B.브리핑_대본(d); const 글=대.장면.map(s=>s.글).join(' '), 말=대.장면.map(s=>s.말).join(' ');
+  const 데숫자=new Set(); JSON.stringify(d).replace(/\d+/g,m=>{데숫자.add(String(+m));return m;});
+  const 글숫자=(글.match(/\d[\d,]*/g)||[]).map(x=>String(+x.replace(/,/g,'')));
+  const 이름들=[d.기준일,...d.갈래.map(g=>g.이름),...d.갈래.filter(g=>g.기기).map(g=>g.기기.기종)].join(' ');
+  const 남은말=말.replace(/[A-Za-z가-힣]*\d+[A-Za-z]*/g,m=>이름들.includes(m)?'':m);
+  return {장면:대.장면.length, 빠짐:대.장면.flatMap(s=>s.빠짐), 낯선숫자:글숫자.filter(n=>!데숫자.has(n)), 말에숫자:/\d/.test(남은말),
+    걸림:c.run('고객데이터검사')({글,말}), 추천:d.추천, 처방없음:대.장면.some(s=>/처방없음/.test(s.틀)), 처방:대.장면.some(s=>s.틀==='처방')};
+});
+console.log(JSON.stringify({말표,틀에숫자,결과}));
+"""
+r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    rs = o['결과']
+    줄 = [
+        ('숫자를 우리말로 읽기 (영·십일·만 오천·백팔만·일억 천만 …)', all(o['말표'])),
+        ('문장 틀에 숫자가 하나도 없음 — 숫자는 슬롯으로만', not o['틀에숫자']),
+        (f'대본 {len(rs)}가지 손님 · 빈 슬롯 없음', all(not x['빠짐'] for x in rs)),
+        ('자막의 숫자는 전부 엔진이 낸 손님 데이터에 있는 숫자', all(not x['낯선숫자'] for x in rs)),
+        ('목소리 글에는 숫자가 없음 (전부 우리말로 · 기종 이름 빼고)', all(not x['말에숫자'] for x in rs)),
+        ('마진·RB·도매 말 없음', all(not x['걸림'] for x in rs)),
+        ('추천이 있으면 처방 · 없으면 「권해 드릴 갈래가 없습니다」', all((x['추천'] and x['처방']) or (not x['추천'] and x['처방없음']) for x in rs)),
+    ]
+    if not o['말표'] or o['틀에숫자'] or any(x['낯선숫자'] for x in rs): print('   ', o['틀에숫자'], [x['낯선숫자'] for x in rs])
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('브리핑 ' + 이름)
+except Exception:
+    print(r.stdout[-300:], r.stderr[-800:]); 실패.append('브리핑 (node)')
+try:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        cx = b.new_context(viewport={'width': 1280, 'height': 800}); cx.add_init_script(날짜고정('2026-11-20'))
+        cx.add_init_script("window.브리핑목소리={말한것:[],말하기(t){this.말한것.push(t);return new Promise(r=>setTimeout(r,60));},멈춤(){}};")
+        pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e)))
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(400)
+        pg.evaluate("""preset('NEW',false); $('carrier').value='KT'; 폼다시그리기(false); 상태.사람=[];
+          addPerson({이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,선약경과월:'',약정개월:24,공시지원금:'',지원금사용일수:'',약정시작:'',유예:'없음',유예금액:'',유예기존약정시작:'',월데이터GB:10});
+          $('want').value='갤럭시 S26'; 폼다시그리기(true); $('subsidy').value='600000'; $('mnp_SK').value='600000'; $('mnp_LG').value='600000'; $('고객명').value='홍길동'; run();""")
+        with cx.expect_page() as 새창: pg.evaluate('브리핑열기()')
+        w = 새창.value; w.on('pageerror', lambda e: 오류.append(str(e))); w.wait_for_timeout(4500)
+        말한것 = w.evaluate("window.브리핑목소리.말한것"); 장면수 = w.evaluate("대본.장면.length")
+        스크립트 = w.eval_on_selector_all('script[src]', "ss=>ss.map(s=>s.getAttribute('src'))")
+        w.evaluate("멈춤(); 보이기(대본.장면.findIndex(s=>s.그래픽.종류==='약장'))"); w.wait_for_timeout(300)
+        서랍 = w.evaluate("[document.querySelectorAll('.서랍').length, document.querySelectorAll('.서랍.열림').length]")
+        w.evaluate("보이기(대본.장면.findIndex(s=>s.틀==='처방'))"); w.wait_for_timeout(300)
+        인장 = w.evaluate("!!document.querySelector('.인장')")
+        아바타 = w.evaluate("[!!document.querySelector('.액자 .빈아바타'), document.querySelector('.아바타말').innerText]")
+        글 = w.inner_text('body')
+        b.close()
+    줄 = [
+        (f'상담사 「브리핑」 → 장면 {장면수}개를 차례로 · 목소리가 전부 읽음', len(말한것) == 장면수 and 장면수 >= 5),
+        ('브리핑 화면은 손님용 데이터만 (엔진·단가표 안 불러옴)', 스크립트 == ['고객받기.js', '브리핑.js']),
+        ('약장 서랍 — 갈래마다 한 칸 · 지금 갈래만 열림', 서랍[0] >= 3 and 서랍[1] == 1),
+        ('처방 장면 인장(處方)', 인장),
+        ('아바타 자리는 비워 둠 (가상 한의사 영상 준비 중)', 아바타[0] and '가상 한의사' in 아바타[1]),
+        ('화면에 마진·RB·도매 글자 없음 · 화면 오류 0', not any(x in 글 for x in ['마진', 'RB', '도매']) and not 오류),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('브리핑 ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)

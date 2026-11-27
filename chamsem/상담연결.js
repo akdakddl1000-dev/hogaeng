@@ -42,12 +42,12 @@ function 고객데이터만들기(){
   return d;
 }
 
-let 고객창 = null, 처방창 = null;
+let 고객창 = null, 처방창 = null, 브리핑창 = null;
 function 고객화면보내기(){
   const d = 고객데이터만들기();
   if(!d) return null;
   try{ localStorage.setItem("참셈_고객화면", JSON.stringify({데이터:d, 시각:Date.now()})); }catch(e){}
-  [고객창, 처방창].forEach(w=>{ try{ if(w && !w.closed) w.postMessage({종류:"참셈진단", 데이터:d}, "*"); }catch(e){} });
+  [고객창, 처방창, 브리핑창].forEach(w=>{ try{ if(w && !w.closed) w.postMessage({종류:"참셈진단", 데이터:d}, "*"); }catch(e){} });
   return d;
 }
 function 진단먼저(){
@@ -56,6 +56,10 @@ function 진단먼저(){
 }
 function 고객화면열기(){
   고객창 = window.open("고객.html", "참셈고객");
+  if(진단먼저()) setTimeout(고객화면보내기, 600);
+}
+function 브리핑열기(){
+  브리핑창 = window.open("브리핑.html", "참셈브리핑");
   if(진단먼저()) setTimeout(고객화면보내기, 600);
 }
 function 처방전열기(){
