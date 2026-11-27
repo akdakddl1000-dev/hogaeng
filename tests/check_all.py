@@ -416,10 +416,32 @@ except Exception:
 제목('13. CRM 기록 (doPost · 접수고객)')
 import re as _re2
 gs = open(os.path.join(ROOT, 'crm', '호갱약방_대장_캘린더.gs'), encoding='utf-8').read()
-블록 = _re2.findall(r'```javascript\n(.*?)```', open(os.path.join(ROOT, 'crm', '참셈연결_패치.md'), encoding='utf-8').read(), _re2.S)
-붙음 = len(블록) == 6 and all(gs.count(a) == 1 for a in 블록[0::2])
-print(f"   {'✔' if 붙음 else '✘'} 패치 「바꾸기 전」 3줄이 CRM 사본에 정확히 한 번씩 있음")
-if not 붙음: 실패.append('CRM 패치 위치')
+# 패치를 운영 사본에 붙이고 + 참셈문진.gs 를 더해 가짜 Apps Script에서 실제로 돌림 (tests/crm_문진시험.js)
+r = subprocess.run(['node', os.path.join(ROOT, 'tests', 'crm_문진시험.js')], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    줄 = [
+        (f"패치 {o['패치']['블록']}곳이 CRM 사본에 정확히 한 번씩 붙음", o['패치']['블록'] >= 8 and o['패치']['붙음'] == o['패치']['블록']),
+        ('패치 붙인 CRM + 참셈문진.gs 가 돎 (오류 없음)', '오류' not in o),
+        ('?p=munjin → 문진 화면 · 그냥 주소는 예전 그대로', o.get('doGet') == '문진화면|호갱약방 셀프 문진' and '고객대장' in o.get('doGet옛', '')),
+        ('사진: 키 없으면 멈춤 · 동의 없으면 멈춤', '켜지' in (o.get('사진키없음') or '') and '동의' in (o.get('사진동의없음') or '')),
+        ('사진: 서버가 AI 부름 (Opus 5.5 · 키는 서버에만 · 주민번호 칸 없음)', o.get('사진읽음') == 'KT/1' and o.get('AI요청', {}).get('모델') == 'claude-opus-5-5' and o['AI요청']['주민칸없음']),
+        ('사진 비용은 손님에게 안 보내고 「문진사진기록」에만', o.get('사진비용숨김') and o.get('비용기록') and o['비용기록'][4] == round((2400 * 4 + 1800 * 20) / 1e6 * 1450)),
+        ('손님 한 명 사진 3장까지', '3장' in (o.get('사진4장째') or '')),
+        ('동의 없이 제출 안 됨', o.get('동의없이제출') is False),
+        ('제출 → 접수고객 「접수」 · 동의 Y/N · 문진표 요약', o.get('제출') and o['접수줄']['상태'] == '접수' and o['접수줄']['개인정보동의'] == 'Y' and o['접수줄']['혜택안내동의'] == 'N' and o['접수줄']['문진표'].startswith('셀프 문진')),
+        ('손님이 보낸 모르는 칸은 버림', o.get('이상한키버림')),
+        ('대기 손님 목록 (토큰 틀리면 거절)', o.get('틀린토큰') is False and o.get('목록') and o['목록'][0][0] == '홍길동' and o['목록'][0][2]),
+        ('문진 확정 → 「상담」 · 목록에서 빠짐', o.get('확정') == [True, '상담', 0]),
+        ('참셈 「CRM 저장」 진단 데이터도 남음', o.get('진단저장') == [True, True]),
+        ('밤 정리: 확정 안 한 「접수」도 잠재고객으로', o.get('밤정리') == {'접수고객남음': 0, '잠재고객': 2}),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('CRM ' + 이름)
+    if o.get('오류'): print('   ' + o['오류'])
+except Exception:
+    print(r.stdout[-500:], r.stderr[-800:]); 실패.append('CRM 패치 실행')
 try:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
@@ -642,6 +664,98 @@ import re as _re3
 for 이름, ok in 줄:
     print(f"   {'✔' if ok else '✘'} {이름}")
     if not ok: 실패.append('최신판 받기 ' + 이름)
+
+# 17. 셀프 문진 — 만든 파일 동기화 · 손님 폰 화면(아이폰·갤럭시) · 상담사 대기 손님 → 불러오기 → 같이 채우기 → 문진 확정 → 진단
+제목('17. 셀프 문진 (손님 폰 → CRM 「접수」 → 상담사 확정)')
+r = subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_munjin.js'), '--check'], cwd=ROOT, capture_output=True, text=True)
+print('   ' + r.stdout.strip())
+if r.returncode != 0: 실패.append('문진 파일 동기화 (node tools/build_munjin.js)')
+목록글 = open(os.path.join(ROOT, 'chamsem', 'data', '문진목록.js'), encoding='utf-8').read()
+if _re3.search(r'"RB"|마진|유통망', 목록글): print('   ✘ 문진목록에 단가(RB) 냄새'); 실패.append('문진목록 RB')
+try:
+    from playwright.sync_api import sync_playwright
+    가짜서버 = open(os.path.join(ROOT, 'tests', '가짜문진서버.js'), encoding='utf-8').read()
+    PNG = __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        폰결과 = {}
+        for 기기 in ['iPhone 13', 'Galaxy S9+']:
+            cx = b.new_context(**p.devices[기기]); cx.add_init_script(가짜서버)
+            pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e)))
+            pg.goto('file://' + os.path.join(ROOT, 'chamsem', '문진.html').replace('\\', '/')); pg.wait_for_timeout(300)
+            시작막힘 = pg.is_disabled('#다음')
+            pg.check('#동의1'); pg.click('#다음')
+            pg.fill('#입력', '홍길동'); pg.click('#다음')
+            pg.fill('#입력', '01012345678'); 전화 = pg.input_value('#입력'); pg.click('#다음')
+            pg.click('.고르기 button:has-text("KT")'); pg.wait_for_timeout(400)
+            전 = pg.evaluate("문진_정확도(문).정확도")
+            pg.set_input_files('#사진파일', {'name': '요금.png', 'mimeType': 'image/png', 'buffer': PNG}); pg.wait_for_timeout(1500)
+            후 = pg.evaluate("문진_정확도(문).정확도")
+            pg.click('.고르기 button:has-text("저 혼자")'); pg.wait_for_timeout(300)
+            for _ in range(14):
+                h = pg.inner_text('h1')
+                if '다 됐어요' in h: break
+                pg.click('#모름' if '데이터' in h else '#다음'); pg.wait_for_timeout(120)
+            가로넘침 = pg.evaluate("document.documentElement.scrollWidth > innerWidth")
+            pg.click('#다음'); pg.wait_for_timeout(500)
+            받 = pg.evaluate("window.__받은")
+            완료 = '접수됐어요' in pg.inner_text('body')
+            폰결과[기기] = dict(시작막힘=시작막힘, 전화=전화, 전=전, 후=후, 가로넘침=가로넘침, 완료=완료, 받=받, 오류=오류)
+            cx.close()
+        # 상담사 — 폰에서 제출된 문진을 가짜 CRM이 목록으로 돌려줌
+        제출문진 = json.loads(json.dumps(폰결과['iPhone 13']['받']['제출'][0]))
+        제출문진['답'].pop('결합', None)          # 꼭 채울 칸 하나를 비워 둠 → 확정 잠김이 보여야 함
+        cx = b.new_context(viewport={'width': 1250, 'height': 1000}); cx.add_init_script(날짜고정('2026-11-20'))
+        보낸 = []
+        def CRM(route):
+            j = json.loads(route.request.post_data); 보낸.append(j)
+            몸 = {'ok': True, 'rows': [{'receipt_id': 'J1', '접수일시': '2026-11-20 10:31', '고객명': '홍길동', '연락처': '010-1234-5678', '정확도': 70, 'munjin': 제출문진}]} \
+                if j.get('action') == 'munjin_list' else {'ok': True, 'status': '상담'}
+            route.fulfill(status=200, content_type='application/json', body=json.dumps(몸, ensure_ascii=False))
+        cx.route('https://script.google.com/**', CRM)
+        pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(500)
+        pg.evaluate("localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/T/exec', token:'tok'}))")
+        pg.click('nav button[data-t="in"]'); pg.click('text=대기 손님 새로 고침'); pg.wait_for_timeout(400)
+        pg.click('#대기손님 button:has-text("불러오기")'); pg.wait_for_timeout(400)
+        색 = pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-m][class*=\"문-\"]')].map(e=>[e.dataset.m,[...e.classList].find(c=>c.startsWith('문-'))]))")
+        확정막힘 = pg.evaluate("document.querySelector('#대기손님 button.act').disabled")
+        pg.evaluate('run()'); 진단막힘 = '확인 필요한 칸이 남아' in pg.inner_text('#rx')
+        pg.click('nav button[data-t="in"]')
+        남은필수 = pg.evaluate("문_남은().필수")
+        for k in 남은필수:
+            el = f'[data-m="{k}"]'
+            if k == 'bundle': pg.select_option(el, 'KT_총액결합')
+            elif k == 'netOn': pg.select_option(el, '0')
+            elif k.endswith('.선약'): pg.select_option(el, '0')
+            else: pg.fill(el, '0' if '할부' in k else '69000')
+        확정열림 = not pg.evaluate("document.querySelector('#대기손님 button.act').disabled")
+        pg.click('#대기손님 button.act'); pg.wait_for_timeout(600)
+        확정보냄 = [x for x in 보낸 if x.get('action') == 'munjin_done']
+        진단됨 = pg.evaluate("!!(window.__진단 && window.__진단.R)")
+        b.close()
+    줄 = []
+    for 기기, o in 폰결과.items():
+        제 = o['받']['제출'][0] if o['받']['제출'] else {'답': {}}
+        줄 += [
+            (f'{기기}: 동의 전에는 시작 안 됨 · 전화번호 자동 모양', o['시작막힘'] and o['전화'] == '010-1234-5678'),
+            (f'{기기}: 사진 한 장 → 정확도 {o["전"]}% → {o["후"]}%', o['후'] > o['전'] + 30),
+            (f'{기기}: 「모름」은 빈칸과 따로 저장', 제['답'].get('사람.0.데이터', {}).get('상태') == '모름' and '지금폰' not in 제['답']),
+            (f'{기기}: 사진에서 채운 칸은 출처 「사진」', 제['답'].get('사람.0.요금제', {}).get('출처') == '사진'),
+            (f'{기기}: 제출 → 접수 화면 · 가로로 안 넘침 · 화면 오류 0', o['완료'] and not o['가로넘침'] and not o['오류']),
+            (f'{기기}: 사진은 줄여서 jpg로 · 동의 같이 보냄', o['받']['사진'] and o['받']['사진'][0]['종류'] == 'image/jpeg' and o['받']['사진'][0]['동의'] is True),
+        ]
+    줄 += [
+        ('상담사: 불러오면 빈칸·모름·사진 칸 색', {'문-빈칸', '문-모름', '문-사진'} <= set(색.values())),
+        ('상담사: 꼭 채울 칸이 남으면 「문진 확정」 잠김 · 진단도 멈춤', 확정막힘 and 진단막힘),
+        ('상담사: 같이 채우면 확정 열림 → CRM에 확정 보냄 → 진단', 확정열림 and len(확정보냄) == 1 and 확정보냄[0]['receipt_id'] == 'J1' and 진단됨),
+        ('상담사 화면 오류 0', not 오류),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('셀프 문진 ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
 제목('결과')
 if 실패:

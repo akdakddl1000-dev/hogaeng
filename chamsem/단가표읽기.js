@@ -100,15 +100,21 @@ function 사진읽기_요청(틀, 이미지, 옵션){
     "지금 쓰는 표의 틀:",
     사진읽기_안내(틀)
   ].join("\n");
+  return 사진읽기_본문(시스템, 사진읽기_틀, 이미지, "이 단가표 사진을 위 규칙대로 옮겨 적어 주십시오.", 옵션);
+}
+
+/* 사진 1장 + 안내 + JSON 틀 → Messages API 본문 (단가표·요금화면 공용) */
+function 사진읽기_본문(시스템, 스키마, 이미지, 글, 옵션){
+  옵션 = 옵션 || {};
   return {
     model: 옵션.모델 || 사진읽기_설정.모델,
     max_tokens: 옵션.최대토큰 || 사진읽기_설정.최대토큰,
-    output_config: {effort: 옵션.노력 || 사진읽기_설정.노력, format: {type:"json_schema", schema: 사진읽기_틀}},
+    output_config: {effort: 옵션.노력 || 사진읽기_설정.노력, format: {type:"json_schema", schema: 스키마}},
     fallbacks: "default",
     system: 시스템,
     messages: [{role:"user", content:[
       {type:"image", source:{type:"base64", media_type:이미지.종류 || "image/jpeg", data:이미지.b64}},
-      {type:"text", text:"이 단가표 사진을 위 규칙대로 옮겨 적어 주십시오." + (이미지.파일이름 ? ` (파일 이름: ${이미지.파일이름})` : "")}
+      {type:"text", text: 글 + (이미지.파일이름 ? ` (파일 이름: ${이미지.파일이름})` : "")}
     ]}]
   };
 }
@@ -219,4 +225,4 @@ async function 사진읽기(이미지, 틀, 옵션){
 }
 
 if(typeof module!=="undefined" && module.exports)
-  module.exports = {사진읽기_설정, 사진읽기_틀정보, 사진읽기_요청, 사진읽기_보내기, 사진읽기_풀기, 사진읽기_적용, 사진읽기};
+  module.exports = {사진읽기_설정, 사진읽기_틀정보, 사진읽기_요청, 사진읽기_본문, 사진읽기_보내기, 사진읽기_풀기, 사진읽기_적용, 사진읽기};

@@ -1,0 +1,603 @@
+<!-- 자동 생성 (tools/build_munjin.js) — 고치지 말고 chamsem/문진.html을 고친 뒤 다시 만드십시오 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>호갱약방 셀프 문진</title>
+<!--
+  손님 폰에서 여는 셀프 문진 (2026-11-27 3단계 1번)
+  · 매장에서는 CRM(Apps Script)이 이 화면을 내보냅니다 — tools/build_munjin.js가 이 파일에 문진목록·문진.js를 넣어 crm/문진화면.html을 만듭니다.
+  · 이 파일을 그냥 열면 「미리보기」(저장 안 됨). 검사는 window.문진서버를 끼워서 돌립니다.
+  · AI 키는 여기 없습니다. 사진은 서버로 보내고, 서버가 읽은 결과만 받습니다. 사진은 저장하지 않습니다.
+-->
+<style>
+:root{ --seal:#8C2B22; --seal2:#b8574b; --ink:#1d1f23; --dim:#6f6a66; --line:#e6e0db; --bg:#faf7f3; --card:#fff; --good:#0b7a4b; --chip:#f2ece6; --warn:#a15c00; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.5;min-height:100vh}
+.머리{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.머리 .줄{display:flex;align-items:center;gap:8px}
+.머리 .상호{font-weight:800;color:var(--seal);font-size:15px}
+.머리 .단계{margin-left:auto;font-size:13px;color:var(--dim)}
+.게이지{margin-top:8px;display:flex;align-items:center;gap:8px}
+.게이지 .틀{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.게이지 .값{height:100%;width:0;background:linear-gradient(90deg,var(--seal),#d38a55);transition:width .6s ease}
+.게이지 b{font-size:15px;min-width:92px;text-align:right}
+.칩{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;background:#fff3e6;color:#8a4b00;border:1px solid #f1d4b4;border-radius:99px;padding:3px 10px;cursor:pointer}
+main{padding:20px 16px 120px;max-width:520px;margin:0 auto}
+h1{font-size:23px;line-height:1.35;margin:4px 0 6px;letter-spacing:-.5px}
+.설명{color:var(--dim);font-size:15px;margin:0 0 18px}
+.고르기{display:grid;gap:10px}
+.고르기 button,.큰버튼{width:100%;text-align:left;font:inherit;font-size:17px;padding:15px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.고르기 button small{display:block;color:var(--dim);font-size:13px}
+.고르기 button.고름{border-color:var(--seal);background:#fbf1ef;font-weight:700}
+input[type=text],input[type=tel],input[type=number],input[type=search]{width:100%;font:inherit;font-size:19px;padding:14px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--seal)}
+label.작{display:block;font-size:14px;color:var(--dim);margin:14px 0 6px}
+.아래{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(250,247,243,0),var(--bg) 30%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.아래 .안{max-width:520px;margin:0 auto;display:flex;gap:8px}
+.아래 button{font:inherit;font-size:17px;border-radius:14px;padding:15px 12px;border:0;cursor:pointer}
+.다음{flex:1;background:var(--seal);color:#fff;font-weight:700}
+.다음:disabled{background:#d9c9c5}
+.모름{background:var(--chip);color:var(--ink);min-width:88px}
+.이전{background:transparent;color:var(--dim);min-width:56px}
+.사진판{border:2px dashed #e0c9c3;border-radius:16px;padding:18px;text-align:center;background:#fff}
+.사진판 .큰{font-size:44px}
+.읽는중{position:fixed;inset:0;background:rgba(29,31,35,.72);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;text-align:center;padding:24px}
+.읽는중.보임{display:flex}
+.돌기{width:46px;height:46px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:돌 .9s linear infinite;margin-bottom:14px}
+@keyframes 돌{to{transform:rotate(360deg)}}
+.알림{background:#eef8f2;border:1px solid #bfe3cd;color:#0b5a37;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 14px}
+.알림.노랑{background:#fff6e6;border-color:#f1d4b4;color:#7a4500}
+.사진표{font-size:12px;color:var(--good);font-weight:700;margin-left:4px}
+.목록{display:grid;gap:6px;margin-top:8px;max-height:46vh;overflow:auto}
+.목록 button{font:inherit;font-size:16px;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.목록 button small{color:var(--dim);font-size:13px;margin-left:6px}
+.요약{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.요약 div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f1ece7;font-size:15px}
+.요약 div:last-child{border-bottom:0}
+.요약 span:last-child{text-align:right;font-weight:600}
+.요약 .모{color:var(--warn)} .요약 .빈{color:#b7aea8;font-weight:400}
+.동의글{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:#3d3a37;line-height:1.6}
+.체크{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:16px}
+.체크 input{width:24px;height:24px;margin-top:1px;accent-color:var(--seal)}
+.오류{color:#b4342b;font-size:15px;margin:10px 0 0}
+.완료{text-align:center;padding-top:40px}
+.완료 .큰{font-size:64px}
+</style>
+</head>
+<body>
+<div class="머리" id="머리" style="display:none">
+  <div class="줄"><span class="상호">호갱약방</span><span>셀프 문진</span><span class="단계" id="단계"></span></div>
+  <div class="게이지"><div class="틀"><div class="값" id="게이지값"></div></div><b id="게이지글">정확도 0%</b></div>
+  <span class="칩" id="사진칩" onclick="사진고르기()"></span>
+</div>
+<main id="화면"></main>
+<div class="아래" id="아래"><div class="안">
+  <button class="이전" id="이전" onclick="뒤로()">이전</button>
+  <button class="모름" id="모름" onclick="몰라요()">모름</button>
+  <button class="다음" id="다음" onclick="앞으로()">다음</button>
+</div></div>
+<div class="읽는중" id="읽는중"><div class="돌기"></div><b style="font-size:19px">사진을 읽고 있어요</b><div style="opacity:.8;margin-top:6px">30초쯤 걸려요 · 사진은 저장하지 않아요</div></div>
+<input type="file" id="사진파일" accept="image/*" style="display:none">
+
+<script>
+"use strict";
+/* 셀프 문진 목록 — tools/build_munjin.js가 만듭니다. 요금제 정가는 공개 요금표(data/carriers.json). 도매 단가(RB)는 넣지 않습니다. */
+var 문진목록 = {"요금제":{"SK":[{"이름":"베스트 Max","정가":129000},{"이름":"베스트 Pro","정가":119000},{"이름":"베스트 109","정가":109000},{"이름":"베스트 99","정가":99000},{"이름":"베스트 89","정가":89000},{"이름":"라이트 79","정가":79000},{"이름":"라이트 69","정가":69000},{"이름":"라이트 59 75GB업","정가":68000},{"이름":"라이트 59 50GB업","정가":66000},{"이름":"라이트 59 30GB업","정가":64000},{"이름":"라이트 59 13GB업","정가":62000},{"이름":"라이트 59","정가":59000},{"이름":"라이트 55","정가":55000},{"이름":"라이트 49","정가":49000},{"이름":"라이트 45","정가":45000},{"이름":"라이트 39","정가":39000},{"이름":"베스트 Max (청년)","정가":129000},{"이름":"베스트 Pro (청년)","정가":119000},{"이름":"베스트 109 (청년)","정가":109000},{"이름":"베스트 99 (청년)","정가":99000},{"이름":"베스트 89 (청년)","정가":89000},{"이름":"라이트 79 (청년)","정가":79000},{"이름":"라이트 69 (청년)","정가":69000},{"이름":"라이트 59 75GB업 (청년)","정가":68000},{"이름":"라이트 59 50GB업 (청년)","정가":66000},{"이름":"라이트 59 30GB업 (청년)","정가":64000},{"이름":"라이트 59 13GB업 (청년)","정가":62000},{"이름":"라이트 59 (청년)","정가":59000},{"이름":"라이트 55 (청년)","정가":55000},{"이름":"라이트 49 (청년)","정가":49000},{"이름":"라이트 45 (청년)","정가":45000},{"이름":"라이트 39 (청년)","정가":39000},{"이름":"베스트 Max (청소년)","정가":129000},{"이름":"베스트 Pro (청소년)","정가":119000},{"이름":"베스트 109 (청소년)","정가":109000},{"이름":"베스트 99 (청소년)","정가":99000},{"이름":"베스트 89 (청소년)","정가":89000},{"이름":"라이트 79 (청소년)","정가":79000},{"이름":"라이트 69 (청소년)","정가":69000},{"이름":"라이트 59 75GB업 (청소년)","정가":68000},{"이름":"라이트 59 50GB업 (청소년)","정가":66000},{"이름":"라이트 59 30GB업 (청소년)","정가":64000},{"이름":"라이트 59 13GB업 (청소년)","정가":62000},{"이름":"라이트 59 (청소년)","정가":59000},{"이름":"라이트 55 (청소년)","정가":55000},{"이름":"라이트 49 (청소년)","정가":49000},{"이름":"라이트 45 (청소년)","정가":45000},{"이름":"라이트 39 (청소년)","정가":39000},{"이름":"라이트 45 (시니어)","정가":45000},{"이름":"라이트 39 (시니어)","정가":39000},{"이름":"ZEM플랜 퍼펙트","정가":36000},{"이름":"ZEM플랜 베스트","정가":26000},{"이름":"ZEM플랜 스마트","정가":19800},{"이름":"T플랜 세이브","정가":33000},{"이름":"T플랜 세이브 (청년)","정가":33000},{"이름":"T플랜 세이브 (청소년)","정가":33000},{"이름":"T플랜 시니어 (시니어)","정가":33000}],"KT":[{"이름":"초이스 더블","정가":120000},{"이름":"초이스130","정가":130000},{"이름":"초이스110","정가":110000},{"이름":"초이스90","정가":90000},{"이름":"베이직100","정가":100000},{"이름":"베이직80","정가":80000},{"이름":"베이직110GB","정가":69000},{"이름":"베이직90GB","정가":67000},{"이름":"베이직70GB","정가":65000},{"이름":"베이직50GB","정가":63000},{"이름":"베이직30GB","정가":61000},{"이름":"베이직21GB","정가":58000},{"이름":"베이직14GB","정가":55000},{"이름":"베이직10GB","정가":50000},{"이름":"베이직7GB","정가":45000},{"이름":"베이직4GB","정가":37000},{"이름":"베이직1.4GB","정가":33000},{"이름":"초이스 더블 (Y덤)","정가":120000},{"이름":"초이스130 (Y덤)","정가":130000},{"이름":"초이스110 (Y덤)","정가":110000},{"이름":"초이스90 (Y덤)","정가":90000},{"이름":"베이직100 (Y덤)","정가":100000},{"이름":"베이직80 (Y덤)","정가":80000},{"이름":"베이직110GB (Y덤)","정가":69000},{"이름":"베이직90GB (Y덤)","정가":67000},{"이름":"베이직70GB (Y덤)","정가":65000},{"이름":"베이직50GB (Y덤)","정가":63000},{"이름":"베이직30GB (Y덤)","정가":61000},{"이름":"베이직21GB (Y덤)","정가":58000},{"이름":"베이직14GB (Y덤)","정가":55000},{"이름":"베이직10GB (Y덤)","정가":50000},{"이름":"베이직7GB (Y덤)","정가":45000},{"이름":"베이직4GB (Y덤)","정가":37000},{"이름":"베이직1.4GB (Y덤)","정가":33000},{"이름":"베이직600MB","정가":28900},{"이름":"음성18.7","정가":18700},{"이름":"음성12.1","정가":12100},{"이름":"키즈38","정가":38000},{"이름":"키즈28","정가":28000},{"이름":"키즈24","정가":24000},{"이름":"키즈20","정가":20000},{"이름":"키즈13","정가":13000},{"이름":"초이스130 (스쿨덤)","정가":130000},{"이름":"초이스110 (스쿨덤)","정가":110000},{"이름":"초이스90 (스쿨덤)","정가":90000},{"이름":"베이직100 (스쿨덤)","정가":100000},{"이름":"베이직80 (스쿨덤)","정가":80000},{"이름":"베이직110GB (스쿨덤)","정가":69000},{"이름":"베이직90GB (스쿨덤)","정가":67000},{"이름":"베이직70GB (스쿨덤)","정가":65000},{"이름":"베이직50GB (스쿨덤)","정가":63000},{"이름":"베이직30GB (스쿨덤)","정가":61000},{"이름":"베이직21GB (스쿨덤)","정가":58000},{"이름":"베이직14GB (스쿨덤)","정가":55000},{"이름":"베이직10GB (스쿨덤)","정가":50000},{"이름":"베이직7GB (스쿨덤)","정가":45000},{"이름":"베이직4GB (스쿨덤)","정가":37000},{"이름":"베이직1.4GB (스쿨덤)","정가":33000},{"이름":"베이직600MB (스쿨덤)","정가":28900},{"이름":"음성18.7 (스쿨덤)","정가":18700},{"이름":"초이스 더블 (65+덤)","정가":120000},{"이름":"초이스130 (65+덤)","정가":130000},{"이름":"초이스110 (65+덤)","정가":110000},{"이름":"초이스90 (65+덤)","정가":90000},{"이름":"베이직100 (65+덤)","정가":100000},{"이름":"베이직80 (65+덤)","정가":80000},{"이름":"베이직110GB (65+덤)","정가":69000},{"이름":"베이직90GB (65+덤)","정가":67000},{"이름":"베이직70GB (65+덤)","정가":65000},{"이름":"베이직50GB (65+덤)","정가":63000},{"이름":"베이직30GB (65+덤)","정가":61000},{"이름":"베이직21GB (65+덤)","정가":58000},{"이름":"베이직14GB (65+덤)","정가":55000},{"이름":"베이직10GB (65+덤)","정가":50000},{"이름":"베이직7GB (65+덤)","정가":45000},{"이름":"베이직4GB (65+덤)","정가":37000},{"이름":"베이직1.4GB (65+덤)","정가":33000},{"이름":"베이직600MB (65+덤)","정가":28900},{"이름":"음성18.7 (65+덤)","정가":18700},{"이름":"초이스 더블 (75+덤)","정가":120000},{"이름":"초이스130 (75+덤)","정가":130000},{"이름":"초이스110 (75+덤)","정가":110000},{"이름":"초이스90 (75+덤)","정가":90000},{"이름":"베이직100 (75+덤)","정가":100000},{"이름":"베이직80 (75+덤)","정가":80000},{"이름":"베이직110GB (75+덤)","정가":69000},{"이름":"베이직90GB (75+덤)","정가":67000},{"이름":"베이직70GB (75+덤)","정가":65000},{"이름":"베이직50GB (75+덤)","정가":63000},{"이름":"베이직30GB (75+덤)","정가":61000},{"이름":"베이직21GB (75+덤)","정가":58000},{"이름":"베이직14GB (75+덤)","정가":55000},{"이름":"베이직10GB (75+덤)","정가":50000},{"이름":"베이직7GB (75+덤)","정가":45000},{"이름":"베이직4GB (75+덤)","정가":37000},{"이름":"베이직1.4GB (75+덤)","정가":33000},{"이름":"베이직600MB (75+덤)","정가":28900},{"이름":"음성18.7 (75+덤)","정가":18700},{"이름":"데이터 On 프리미엄","정가":89000},{"이름":"데이터 On 비디오 플러스","정가":69000},{"이름":"LTE 베이직","정가":33000},{"이름":"Y 데이터 On 프리미엄","정가":89000},{"이름":"Y 데이터 On 비디오 플러스","정가":69000},{"이름":"Y 베이직","정가":33000},{"이름":"Y 군인 77 PLUS","정가":77000},{"이름":"Y 군인 55 PLUS","정가":55000},{"이름":"Y 군인 55 PLUS (미디어팩)","정가":55000},{"이름":"Y 군인 33","정가":33000},{"이름":"Y틴 On","정가":33000},{"이름":"Y틴 27","정가":27390},{"이름":"Y틴 20","정가":20900},{"이름":"Y 주니어 ON","정가":24000},{"이름":"Y 주니어 19.8","정가":19800},{"이름":"LTE 키즈 알 115","정가":12650},{"이름":"시니어 베이직","정가":33000}],"LG":[{"이름":"플러스플랜130","정가":130000},{"이름":"플러스플랜115","정가":115000},{"이름":"플러스플랜105","정가":105000},{"이름":"플러스플랜95","정가":95000},{"이름":"데이터플랜MAX","정가":85000},{"이름":"데이터플랜150GB","정가":75000},{"이름":"데이터플랜125GB","정가":70000},{"이름":"데이터플랜95GB","정가":68000},{"이름":"데이터플랜80GB","정가":66000},{"이름":"데이터플랜50GB","정가":63000},{"이름":"데이터플랜31GB","정가":61000},{"이름":"데이터플랜24GB","정가":59000},{"이름":"데이터플랜14GB","정가":55000},{"이름":"데이터플랜9GB","정가":47000},{"이름":"데이터플랜5GB","정가":37000},{"이름":"데이터플랜1.5GB","정가":33000},{"이름":"데이터플랜750MB","정가":29000},{"이름":"데이터플랜300MB","정가":28000},{"이름":"데이터플랜9GB (시니어+3GB)","정가":47000},{"이름":"데이터플랜5GB (시니어+3GB)","정가":37000},{"이름":"데이터플랜1.5GB (시니어+1GB)","정가":33000},{"이름":"데이터플랜750MB (시니어+0.5GB)","정가":29000},{"이름":"데이터플랜300MB (시니어+0.7GB)","정가":28000},{"이름":"데이터플랜150GB (유쓰)","정가":75000},{"이름":"데이터플랜125GB (유쓰)","정가":70000},{"이름":"데이터플랜95GB (유쓰)","정가":68000},{"이름":"데이터플랜80GB (유쓰)","정가":66000},{"이름":"데이터플랜50GB (유쓰)","정가":63000},{"이름":"데이터플랜31GB (유쓰)","정가":61000},{"이름":"데이터플랜24GB (유쓰)","정가":59000},{"이름":"데이터플랜14GB (유쓰)","정가":55000},{"이름":"데이터플랜9GB (유쓰)","정가":47000},{"이름":"데이터플랜5GB (유쓰)","정가":37000},{"이름":"데이터플랜1.5GB (유쓰)","정가":33000},{"이름":"데이터플랜MAX (청소년)","정가":85000},{"이름":"데이터플랜150GB (키즈/청소년)","정가":75000},{"이름":"데이터플랜125GB (키즈/청소년)","정가":70000},{"이름":"데이터플랜95GB (키즈/청소년)","정가":68000},{"이름":"데이터플랜80GB (키즈/청소년)","정가":66000},{"이름":"데이터플랜50GB (키즈/청소년)","정가":63000},{"이름":"데이터플랜31GB (키즈/청소년)","정가":61000},{"이름":"데이터플랜24GB (키즈/청소년)","정가":59000},{"이름":"데이터플랜14GB (키즈/청소년)","정가":55000},{"이름":"데이터플랜9GB (청소년+2GB)","정가":47000},{"이름":"데이터플랜5GB (청소년+2GB)","정가":37000},{"이름":"데이터플랜1.5GB (청소년+1GB)","정가":33000},{"이름":"데이터플랜750MB (청소년+0.5GB)","정가":29000},{"이름":"데이터플랜300MB (청소년+0.7GB)","정가":28000},{"이름":"데이터플랜9GB (키즈+1GB)","정가":47000},{"이름":"데이터플랜5GB (키즈+1GB)","정가":37000},{"이름":"데이터플랜1.5GB (키즈+3.5GB)","정가":33000},{"이름":"데이터플랜750MB (키즈+2.5GB)","정가":29000},{"이름":"데이터플랜300MB (키즈+0.7GB)","정가":28000},{"이름":"데이터플랜150GB (복지)","정가":75000},{"이름":"데이터플랜125GB (복지)","정가":70000},{"이름":"데이터플랜95GB (복지)","정가":68000},{"이름":"데이터플랜80GB (복지)","정가":66000},{"이름":"데이터플랜50GB (복지)","정가":63000},{"이름":"데이터플랜31GB (복지)","정가":61000},{"이름":"데이터플랜24GB (복지)","정가":59000},{"이름":"데이터플랜14GB (복지)","정가":55000},{"이름":"데이터플랜9GB (복지)","정가":47000},{"이름":"데이터플랜5GB (복지)","정가":37000},{"이름":"데이터플랜1.5GB (복지)","정가":33000},{"이름":"데이터플랜750MB (복지)","정가":29000},{"이름":"데이터플랜300MB (복지)","정가":28000},{"이름":"LTE 표준","정가":11900},{"이름":"LTE 현역병사 데이터 33","정가":33000},{"이름":"LTE 키즈 22","정가":22000},{"이름":"LTE 시니어 16.5","정가":16500}]},"기종":["갤럭시 S26","갤럭시 S26+","갤럭시 S26 울트라","갤럭시 Z 플립8","갤럭시 Z 플립8 (512GB)","갤럭시 Z 폴드8","갤럭시 Z 폴드8 (512GB)","갤럭시 Z 폴드8 울트라","갤럭시 Z 폴드8 울트라 (512GB)","아이폰 18 PRO (256G)","아이폰 18 PRO (512G)","아이폰 18 PRO MAX (256G)","아이폰 18 PRO MAX (512G)","갤럭시 와이드 8","갤럭시 와이드 9","갤럭시 퀀텀7","갤럭시 퀀텀6","갤럭시 A17","갤럭시 A18","스타일폴더2","ZEM폰 포켓몬에디션3","아이폰 AIR (256G)","갤럭시 S26 FE","아이폰 듀오 (256GB)","아이폰 17 (256G) NEW","아이폰 17 PRO (256G)","아이폰 17 PRO MAX (256G)","갤럭시 점프5","갤럭시 A37 5G","폼폼푸린 키즈폰","갤럭시 Z 폴드8 (1TB)","갤럭시 Z 폴드8 울트라 (1TB)","갤럭시 S25","갤럭시 S25 엣지 (256G)","갤럭시 버디5","아이폰 17E (256G)","아이폰 16 (256G)","아이폰 16E (256G)","무너 키즈폰","U+키즈폰 무너2"],"중고":["IP 17 PRO MAX 1T","IP 17 PRO MAX 512G","IP 17 PRO MAX 256G","IP 17 PRO 1T","IP 17 PRO 512G","IP 17 PRO 256G","IP 17 AIR 1T","IP 17 AIR 512G","IP 17 AIR 256G","IP 17 512G","IP 17 256G","IP 16 PRO MAX 1T","IP 16 PRO MAX 512G","IP 16 PRO MAX 256G","IP 16 PRO 512G","IP 16 PRO 256G","IP 16 PRO 128G","IP 16 + 512G","IP 16 + 256G","IP 16 + 128G","IP 16 512G","IP 16 256G","IP 16 128G","IP 16E 512G","IP 16E 256G","IP 16E 128G","IP 15 PRO MAX 1T","IP 15 PRO MAX 512G","IP 15 PRO MAX 256G","IP 15 PRO 512G","IP 15 PRO 256G","IP 15 PRO 128G","IP 15 + 512G","IP 15 + 256G","IP 15 + 128G","IP 15 512G","IP 15 256G","IP 15 128G","IP 14 PRO MAX 512G","IP 14 PRO MAX 256G","IP 14 PRO MAX 128G","IP 14 PRO 512G","IP 14 PRO 256G","IP 14 PRO 128G","IP 14 + 512G","IP 14 + 256G","IP 14 + 128G","IP 14 512G","IP 14 256G","IP 14 128G","IP 13 PRO MAX 512G","IP 13 PRO MAX 256G","IP 13 PRO MAX 128G","IP 13 PRO 512G","IP 13 PRO 256G","IP 13 PRO 128G","IP 13 512G","IP 13 256G","IP 13 128G","IP 13 MINI 512G","IP 13 MINI 256G","IP 13 MINI 128G","IP 12 PRO MAX 512G","IP 12 PRO MAX 256G","IP 12 PRO MAX 128G","IP 12 PRO 512G","IP 12 PRO 256G","IP 12 PRO 128G","IP 12 256G","IP 12 128G","IP 12 64G","IP 12 MINI 256G","IP 12 MINI 128G","IP 12 MINI 64G","IP 11 PRO MAX 512G","IP 11 PRO MAX 256G","IP 11 PRO MAX 64G","IP 11 PRO 512G","IP 11 PRO 256G","IP 11 PRO 64G","IP 11 256G","IP 11 128G","IP 11 64G","갤럭시 S26 울트라","갤럭시 S26+","갤럭시 S26","갤럭시 S25 울트라","갤럭시 S25 엣지","갤럭시 S25+","갤럭시 S25","갤럭시 S25 FE","갤럭시 S24 울트라","갤럭시 S24+","갤럭시 S24","갤럭시 S24 FE","갤럭시 S23 울트라","갤럭시 S23+","갤럭시 S23","갤럭시 S23 FE","갤럭시 S22 울트라","갤럭시 S22+","갤럭시 S22","갤럭시 S21 울트라","갤럭시 S21+","갤럭시 S21","갤럭시 S20 울트라","갤럭시 S20+","갤럭시 S20","갤럭시 S20FE","갤럭시 노트20 울트라","갤럭시 노트20","갤럭시 노트10+","갤럭시 노트10","갤럭시 폴드7","갤럭시 폴드6","갤럭시 폴드5","갤럭시 폴드4","갤럭시 제트플립7","갤럭시 제트플립6","갤럭시 제트플립5","갤럭시 제트플립4"]};
+
+</script>
+<script>
+"use strict";
+/* ============================================================
+   셀프 문진 — 핵심 부품 (화면 코드 없음 · 2026-11-27 3단계 1번)
+   손님 폰 화면(문진.html) · CRM 서버(참셈문진.gs) · 상담사 화면(문진불러오기.js)이 같이 씁니다.
+
+   답 하나의 모양: {값, 상태:"답"|"모름", 출처:"손님"|"사진"}
+     · 답이 없으면 그 키가 아예 없습니다 = 「빈칸」. 「모름」과 구분해서 저장합니다.
+     · 주민번호·카드·계좌·신분증은 묻지도, 받지도, 저장하지도 않습니다.
+   정확도: 채운 칸의 무게 합(0~100). 결정론 — AI가 만들지 않습니다.
+   ============================================================ */
+
+const 문진_판 = "참셈 문진 v1";
+const 문진_통신사 = [{값:"SK", 말:"SK텔레콤"}, {값:"KT", 말:"KT"}, {값:"LG", 말:"LG U+"}, {값:"알뜰", 말:"알뜰폰"}];
+const 문진_결합 = {
+  SK:[{값:"SK_요즘가족", 말:"요즘가족 결합 (가족·인터넷)"}],
+  KT:[{값:"KT_총액결합", 말:"총액결합 (인터넷과 묶음)"}, {값:"KT_프리미엄가족결합", 말:"프리미엄 가족결합"}],
+  LG:[{값:"LG_투게더", 말:"U+투게더 결합"}, {값:"LG_참쉬운", 말:"참쉬운 가족결합"}],
+  알뜰:[]
+};
+// 데이터 사용량 — 손님은 대략만 고릅니다. 값은 「이 정도 이상 쓴다」는 기준 GB (상담사가 확인)
+const 문진_데이터 = [
+  {값:3, 말:"거의 안 써요", 설명:"와이파이 위주 · 3GB 안쪽"},
+  {값:10, 말:"보통이에요", 설명:"출퇴근 때 영상 조금 · 10GB 안쪽"},
+  {값:30, 말:"많이 써요", 설명:"밖에서 영상 자주 · 30GB 안쪽"},
+  {값:100, 말:"아주 많이 써요", 설명:"무제한이 필요해요"}
+];
+const 문진_폰상태 = [
+  {값:"A-", 말:"기스 거의 없음"}, {값:"B+", 말:"작은 기스·찍힘 2~3개"}, {값:"B", 말:"그 이하 · 잘 작동"}, {값:"액파", 말:"화면 깨짐"}
+];
+
+/* 새 문진 */
+function 문진_새로(세션){
+  return {판:문진_판, 세션:세션||null, 시작:null, 동의:{개인정보:false, 혜택:null, 시각:null}, 답:{}, 사진:[], 다름:[]};
+}
+function 문진_인원(문){ const a = 문.답["인원"]; return a && a.상태==="답" ? Math.max(1, Math.min(6, +a.값||1)) : 1; }
+function 문진_사람이름(i){ return i===0 ? "본인" : `가족 ${i+1}`; }
+
+/* ── 화면 순서 — 한 화면에 질문 하나 ── */
+function 문진_질문목록(문){
+  const n = 문진_인원(문), 사 = (문.답["통신사"]||{}).값;
+  const q = [
+    {키:"이름", 종류:"글", 제목:"성함이 어떻게 되세요?", 설명:"상담사가 불러 드릴 때 씁니다", 모름:false, 필수:true},
+    {키:"연락처", 종류:"전화", 제목:"휴대폰 번호를 알려 주세요", 설명:"상담 결과를 이 번호로 알려 드려요", 모름:false, 필수:true},
+    {키:"통신사", 종류:"고르기", 제목:"지금 어느 통신사 쓰세요?", 선택지:문진_통신사, 모름:true},
+    {키:"사진", 종류:"사진", 제목:"사진 한 장이면 대부분 채워져요", 설명:"통신사 앱의 요금 화면이나 고지서를 캡처해서 올려 주세요"},
+    {키:"인원", 종류:"고르기", 제목:"휴대폰을 몇 명이 같이 쓰세요?", 설명:"가족끼리 묶어서 내는 휴대폰 수", 선택지:[1,2,3,4,5,6].map(x=>({값:x, 말:x===1?"저 혼자":`${x}명`})), 모름:true}
+  ];
+  for(let i=0;i<n;i++){
+    const 누 = n===1 ? "" : `${문진_사람이름(i)} — `;
+    q.push({키:`사람.${i}.요금제`, 종류:"요금제", 제목:`${누}요금제가 뭐예요?`, 설명:"이름을 고르거나, 한 달 요금(할인 전)을 적어 주세요", 통신사:사, 모름:true, 사람:i});
+    q.push({키:`사람.${i}.데이터`, 종류:"고르기", 제목:`${누}데이터는 얼마나 쓰세요?`, 선택지:문진_데이터, 모름:true, 사람:i});
+    q.push({키:`사람.${i}.선약`, 종류:"고르기", 제목:`${누}「선택약정 25% 할인」 받고 계세요?`, 설명:"요금에서 매달 25%를 빼 주는 약정이에요", 선택지:[{값:true, 말:"네, 받아요"}, {값:false, 말:"아니요"}], 모름:true, 사람:i});
+    q.push({키:`사람.${i}.할부`, 종류:"할부", 제목:`${누}폰 할부금이 남았나요?`, 설명:"폰 값을 나눠서 내고 계신지", 모름:true, 사람:i});
+  }
+  q.push({키:"결합", 종류:"결합", 제목:"가족이나 인터넷과 묶어서 할인 받으세요?", 선택지:(문진_결합[사]||[]), 모름:true});
+  q.push({키:"인터넷", 종류:"인터넷", 제목:"집 인터넷 쓰세요?", 설명:"한 달 요금을 아시면 적어 주세요", 모름:true});
+  q.push({키:"희망폰", 종류:"희망폰", 제목:"폰도 바꾸고 싶으세요?", 모름:true});
+  q.push({키:"지금폰", 종류:"지금폰", 제목:"지금 쓰는 폰은 뭐예요?", 설명:"바꾸실 때 참고 금액을 알려 드려요", 모름:true});
+  q.push({키:"확인", 종류:"확인", 제목:"다 됐어요!"});
+  return q;
+}
+
+/* ── 정확도 — 칸마다 무게 (합 100) ── */
+function 문진_무게(문){
+  const n = 문진_인원(문), 사람몫 = 50/n, 무 = {통신사:10, 인원:10, 결합:10, 인터넷:8, 희망폰:7, 지금폰:5};
+  for(let i=0;i<n;i++){ 무[`사람.${i}.요금제`] = 사람몫*.40; 무[`사람.${i}.데이터`] = 사람몫*.25; 무[`사람.${i}.선약`] = 사람몫*.20; 무[`사람.${i}.할부`] = 사람몫*.15; }
+  return 무;
+}
+// 칸 하나가 얼마나 채워졌나 (0~1) — 「모름」은 0, 「있음」인데 금액 모름은 반
+function 문진_채움(문, 키){
+  const a = 문.답[키];
+  if(!a || a.상태!=="답") return 0;
+  const v = a.값;
+  if(/\.요금제$/.test(키)) return v && (v.정가!=null) ? 1 : (v && v.이름 ? .5 : 0);
+  if(/\.할부$/.test(키) || 키==="인터넷") return !v ? 0 : !v.있음 ? 1 : (v.월!=null ? 1 : .5);
+  if(키==="결합") return !v ? 0 : !v.있음 ? 1 : (v.이름 ? 1 : .5);
+  if(키==="희망폰") return !v ? 0 : !v.바꿈 ? 1 : (v.기종 ? 1 : .5);
+  if(키==="지금폰") return !v ? 0 : (v.기종 ? (v.상태 ? 1 : .7) : .3);
+  return 1;
+}
+const 문진_사진칸 = k => /^사람\.\d+\.(요금제|선약|할부|데이터)$/.test(k) || ["통신사","결합","인터넷"].includes(k);
+function 문진_정확도(문){
+  const 무 = 문진_무게(문);
+  let 채 = 0, 사진더 = 0;
+  Object.entries(무).forEach(([k,w])=>{
+    const f = 문진_채움(문, k);
+    채 += w*f;
+    if(문진_사진칸(k)) 사진더 += w*(1-f);
+  });
+  return {정확도:Math.round(채), 사진으로최대:Math.round(사진더)};
+}
+
+/* ── 답 넣기 ── */
+function 문진_답(문, 키, 값, 출처){ 문.답[키] = {값, 상태:"답", 출처:출처||"손님"}; }
+function 문진_모름(문, 키){ 문.답[키] = {값:null, 상태:"모름", 출처:"손님"}; }
+function 문진_지우기(문, 키){ delete 문.답[키]; }
+
+/* ── 제출 전 검사·다듬기 (서버도 같은 함수로 거릅니다) ── */
+function 문진_검사(문){
+  const 문제 = [];
+  if(!문 || 문.판!==문진_판) return {된다:false, 문제:["문진 형식이 아닙니다"]};
+  if(!문.동의 || 문.동의.개인정보!==true) 문제.push("개인정보 수집·이용 동의가 필요합니다");
+  const 이 = (문.답["이름"]||{}).값, 번 = (문.답["연락처"]||{}).값;
+  if(!이 || !String(이).trim()) 문제.push("성함을 적어 주세요");
+  if(!번 || !/^01[016789]-?\d{3,4}-?\d{4}$/.test(String(번).replace(/\s/g,""))) 문제.push("휴대폰 번호를 010-1234-5678 처럼 적어 주세요");
+  return {된다:문제.length===0, 문제};
+}
+// 알려진 키·모양만 남깁니다 (서버에서 손님이 보낸 것을 그대로 믿지 않음)
+function 문진_다듬기(문){
+  const 글 = (x, n) => x==null ? null : String(x).replace(/[<>]/g,"").slice(0, n||60);
+  const 수 = x => (x===null || x==="" || x===undefined || !isFinite(+x)) ? null : Math.round(+x);
+  const 키들 = new Set(["이름","연락처","통신사","인원","결합","인터넷","희망폰","지금폰"]);
+  const 새 = 문진_새로(글(문.세션, 40));
+  새.시작 = 글(문.시작, 30);
+  새.동의 = {개인정보:문.동의 && 문.동의.개인정보===true, 혜택: 문.동의 && 문.동의.혜택===true ? true : 문.동의 && 문.동의.혜택===false ? false : null, 시각:글(문.동의 && 문.동의.시각, 30)};
+  Object.entries(문.답||{}).forEach(([k,a])=>{
+    const 사람 = k.match(/^사람\.([0-5])\.(요금제|데이터|선약|할부|약정)$/);
+    if(!키들.has(k) && !사람) return;
+    if(!a || !["답","모름"].includes(a.상태)) return;
+    const 출처 = a.출처==="사진" ? "사진" : "손님";
+    if(a.상태==="모름"){ if(!["이름","연락처"].includes(k)) 새.답[k] = {값:null, 상태:"모름", 출처}; return; }
+    const v = a.값; let 값;
+    if(k==="이름") 값 = 글(v, 20);
+    else if(k==="연락처") 값 = 글(v, 20);
+    else if(k==="통신사") 값 = ["SK","KT","LG","알뜰"].includes(v) ? v : null;
+    else if(k==="인원") 값 = Math.max(1, Math.min(6, 수(v)||1));
+    else if(k==="결합") 값 = v ? {있음:!!v.있음, 이름: v.있음 && v.이름 && /^(SK|KT|LG)_[가-힣]+$/.test(v.이름) ? v.이름 : null} : null;
+    else if(k==="인터넷") 값 = v ? {있음:!!v.있음, 월: v.있음 ? 수(v.월) : null} : null;
+    else if(k==="희망폰") 값 = v ? {바꿈:!!v.바꿈, 기종: v.바꿈 ? 글(v.기종, 40) : null} : null;
+    else if(k==="지금폰") 값 = v ? {기종:글(v.기종, 40), 상태: ["A-","B+","B","액파"].includes(v.상태) ? v.상태 : null} : null;
+    else if(사람 && 사람[2]==="요금제") 값 = v ? {이름:글(v.이름, 60), 정가:수(v.정가)} : null;
+    else if(사람 && 사람[2]==="데이터") 값 = 수(v);
+    else if(사람 && 사람[2]==="선약") 값 = v===true ? true : v===false ? false : null;
+    else if(사람 && 사람[2]==="할부") 값 = v ? {있음:!!v.있음, 월: v.있음 ? 수(v.월) : null, 잔액: v.있음 ? 수(v.잔액) : null, 남은개월: v.있음 ? 수(v.남은개월) : null} : null;
+    else if(사람 && 사람[2]==="약정") 값 = v ? {약정개월:수(v.약정개월), 남은개월:수(v.남은개월)} : null;
+    if(값===null || 값===undefined) return;
+    새.답[k] = {값, 상태:"답", 출처};
+  });
+  새.사진 = (문.사진||[]).slice(0, 10).map(p=>({시각:글(p.시각,30), 채운:(p.채운||[]).slice(0,40).map(x=>글(x,30)), 문제:글(p.문제,80)}));
+  새.다름 = (문.다름||[]).slice(0, 40).map(d=>({키:글(d.키,30), 손님:글(JSON.stringify(d.손님),120), 사진:글(JSON.stringify(d.사진),120)}));
+  return 새;
+}
+
+/* ── 한 줄 요약 (CRM 「문진표」 칸) ── */
+function 문진_요약(문){
+  const a = k => 문.답[k], 말 = k => !a(k) ? "빈칸" : a(k).상태==="모름" ? "모름" : null;
+  const 줄 = [];
+  줄.push(`셀프 문진 · 정확도 ${문진_정확도(문).정확도}%`);
+  줄.push(`통신사 ${말("통신사") || a("통신사").값}`);
+  줄.push(`${말("인원") ? "인원 "+말("인원") : 문진_인원(문)+"명"}`);
+  for(let i=0;i<문진_인원(문);i++){
+    const p = a(`사람.${i}.요금제`);
+    줄.push(`${문진_사람이름(i)} ${말(`사람.${i}.요금제`) || (p.값.이름 || "") + (p.값.정가!=null ? " "+p.값.정가.toLocaleString("ko-KR")+"원" : "")}`);
+  }
+  const 사진 = (문.사진||[]).length; if(사진) 줄.push(`사진 ${사진}장`);
+  const 모름 = Object.values(문.답).filter(x=>x.상태==="모름").length; if(모름) 줄.push(`모름 ${모름}칸`);
+  return 줄.join(" · ");
+}
+
+/* ── 상담사 화면용: 문진 → 참셈 입력 ──
+   모르는 값은 null로 둡니다 (0이나 기본값으로 채우지 않음). 표시 = 화면 칸 → "모름"|"빈칸"|"사진"|"다름" */
+function 문진을입력으로(문){
+  const 표시 = {}, 필수 = [];
+  const a = k => 문.답[k];
+  const 표 = (화면키, 문진키, 필수냐) => {
+    const x = a(문진키);
+    if(필수냐) 필수.push(화면키);
+    if(!x) 표시[화면키] = "빈칸";
+    else if(x.상태==="모름") 표시[화면키] = "모름";
+    else if(x.출처==="사진") 표시[화면키] = "사진";
+    if((문.다름||[]).some(d=>d.키===문진키)) 표시[화면키] = "다름";
+  };
+  const 값 = k => a(k) && a(k).상태==="답" ? a(k).값 : undefined;
+  const 가구 = {
+    고객명: 값("이름") || "", 고객연락처: 값("연락처") || "",
+    carrier: 값("통신사") || "",
+    bundle: (()=>{ const b = 값("결합"); return b===undefined ? "?" : !b.있음 ? "" : (b.이름 || "?"); })(),
+    netOn: (()=>{ const v = 값("인터넷"); return v===undefined ? "?" : v.있음 ? "1" : "0"; })(),
+    netFee: (()=>{ const v = 값("인터넷"); return v && v.있음 && v.월!=null ? String(v.월) : ""; })(),
+    want: (()=>{ const v = 값("희망폰"); return v && v.바꿈 && v.기종 ? v.기종 : ""; })()
+  };
+  표("carrier","통신사",true); 표("bundle","결합",true); 표("netOn","인터넷",true);
+  if(값("인터넷") && 값("인터넷").있음 && 값("인터넷").월==null) 표시.netFee = "모름";
+  표("want","희망폰",false);
+  if(값("결합") && 값("결합").있음 && !값("결합").이름) 표시.bundle = "모름";
+  const 사람 = [];
+  for(let i=0;i<문진_인원(문);i++){
+    const 요 = 값(`사람.${i}.요금제`), 데 = 값(`사람.${i}.데이터`), 선 = 값(`사람.${i}.선약`), 할 = 값(`사람.${i}.할부`), 약 = 값(`사람.${i}.약정`);
+    const 폰 = i===0 ? 값("지금폰") : undefined;
+    사람.push({이름:문진_사람이름(i), 요금제정가: 요 && 요.정가!=null ? 요.정가 : null, 요금제이름: 요 && 요.이름 || "", 나이:null,
+      선약: 선===undefined ? null : 선,
+      월할부금: 할===undefined ? null : !할.있음 ? 0 : (할.월!=null ? 할.월 : null),
+      할부잔액: 할===undefined ? null : !할.있음 ? 0 : (할.잔액!=null ? 할.잔액 : null),
+      선약경과월: 약 && 약.약정개월!=null && 약.남은개월!=null ? Math.max(0, 약.약정개월 - 약.남은개월) : "",
+      약정개월: 약 && 약.약정개월 ? 약.약정개월 : 24,
+      공시지원금:"", 지원금사용일수:"", 약정시작:"", 유예:"모름", 유예금액:"", 유예기존약정시작:"",
+      월데이터GB: 데===undefined ? "" : 데,
+      지금폰: 폰 && 폰.기종 || "", 폰상태: 폰 && 폰.상태 || "", 폰판매:"", 기기망:""});
+    표(`사람.${i}.요금제정가`, `사람.${i}.요금제`, true);
+    if(요 && 요.정가==null) 표시[`사람.${i}.요금제정가`] = "모름";
+    표(`사람.${i}.월데이터GB`, `사람.${i}.데이터`, false);
+    표(`사람.${i}.선약`, `사람.${i}.선약`, true);
+    표(`사람.${i}.월할부금`, `사람.${i}.할부`, true);
+    if(할 && 할.있음 && 할.월==null) 표시[`사람.${i}.월할부금`] = "모름";
+    if(할 && 할.있음 && 할.잔액==null) 표시[`사람.${i}.할부잔액`] = "모름";
+    if(i===0) 표(`사람.0.지금폰`, "지금폰", false);
+  }
+  return {가구, 사람, 표시, 필수};
+}
+
+/* ── 사진(요금화면·고지서)에서 읽은 것을 문진에 채우기 ──
+   빈칸·모름 칸만 채웁니다. 손님이 이미 답한 칸이 사진과 다르면 바꾸지 않고 「다름」에 적어 상담사가 봅니다.
+   요금제 이름은 요금표(공개 정가)에서 같은 이름을 찾아 정가를 씁니다. 못 찾으면 사진의 월정액. */
+function 문진_요금제찾기(목록, 통신사, 이름){
+  if(!이름 || !목록 || !목록[통신사]) return null;
+  const 깎 = s => String(s).replace(/[\s()\[\]·\-_]/g,"").toLowerCase();
+  const 찾 = 목록[통신사].find(p=>깎(p.이름)===깎(이름));
+  return 찾 || null;
+}
+function 문진_사진적용(문, 읽, 요금제목록){
+  const 채운 = [], 다름 = [];
+  if(!읽 || !읽.요금화면인가) return {채운, 다름, 막힘:"통신사 요금 화면이나 고지서가 아닌 것 같아요"};
+  const 넣 = (키, 값) => {
+    const 있 = 문.답[키];
+    if(!있 || 있.상태==="모름"){ 문.답[키] = {값, 상태:"답", 출처:"사진"}; 채운.push(키); return; }
+    if(JSON.stringify(있.값)!==JSON.stringify(값) && 있.출처!=="사진"){ 다름.push({키, 손님:있.값, 사진:값}); }
+    else if(있.출처==="사진"){ 문.답[키] = {값, 상태:"답", 출처:"사진"}; }
+  };
+  const 사 = ["SK","KT","LG","알뜰"].includes(읽.통신사) ? 읽.통신사 : null;
+  if(사) 넣("통신사", 사);
+  const 사통 = 사 || (문.답["통신사"]||{}).값;
+  const 회선 = (읽.회선||[]).slice(0, 6);
+  if(회선.length > 1 && !문.답["인원"]) 넣("인원", 회선.length);
+  회선.forEach((l, i)=>{
+    if(l.요금제이름 || l.월정액!=null){
+      const 찾 = 문진_요금제찾기(요금제목록, 사통, l.요금제이름);
+      넣(`사람.${i}.요금제`, {이름: 찾 ? 찾.이름 : (l.요금제이름||null), 정가: 찾 ? 찾.정가 : (l.월정액!=null ? Math.round(l.월정액) : null)});
+    }
+    if(l.선택약정==="있음") 넣(`사람.${i}.선약`, true); else if(l.선택약정==="없음") 넣(`사람.${i}.선약`, false);
+    if(l.할부==="없음") 넣(`사람.${i}.할부`, {있음:false, 월:null, 잔액:null, 남은개월:null});
+    else if(l.할부==="있음") 넣(`사람.${i}.할부`, {있음:true, 월:l.월할부금!=null?Math.round(l.월할부금):null, 잔액:l.할부잔액!=null?Math.round(l.할부잔액):null, 남은개월:l.할부남은개월!=null?Math.round(l.할부남은개월):null});
+    if(l.약정개월!=null && l.약정남은개월!=null) 넣(`사람.${i}.약정`, {약정개월:Math.round(l.약정개월), 남은개월:Math.round(l.약정남은개월)});
+    if(l.데이터사용GB!=null){
+      // 사진은 「그달 쓴 양」 — 고르기 칸(3·10·30·100) 중 그 양 이상인 첫 칸으로 (상담사가 확인)
+      const 칸 = 문진_데이터.find(d=>d.값>=l.데이터사용GB) || 문진_데이터[문진_데이터.length-1];
+      넣(`사람.${i}.데이터`, 칸.값);
+    }
+  });
+  if(읽.결합==="없음") 넣("결합", {있음:false, 이름:null});
+  else if(읽.결합이름 && 사통 && (문진_결합[사통]||[]).some(b=>b.값===읽.결합이름)) 넣("결합", {있음:true, 이름:읽.결합이름});
+  else if(읽.결합==="있음") 넣("결합", {있음:true, 이름:null});
+  if(읽.인터넷==="있음") 넣("인터넷", {있음:true, 월:읽.인터넷월요금!=null?Math.round(읽.인터넷월요금):null});
+  문.다름 = [...(문.다름||[]).filter(d=>!다름.some(x=>x.키===d.키)), ...다름];
+  return {채운, 다름, 막힘:null};
+}
+
+if(typeof module!=="undefined" && module.exports)
+  module.exports = {문진_판, 문진_통신사, 문진_결합, 문진_데이터, 문진_폰상태, 문진_새로, 문진_인원, 문진_사람이름, 문진_질문목록, 문진_무게, 문진_채움,
+    문진_정확도, 문진_답, 문진_모름, 문진_지우기, 문진_검사, 문진_다듬기, 문진_요약, 문진을입력으로, 문진_요금제찾기, 문진_사진적용};
+
+</script>
+<script>
+"use strict";
+/* ── 서버 잇기: 검사용(window.문진서버) → Apps Script(google.script.run) → 없으면 미리보기 ── */
+const 서버 = window.문진서버 || ((window.google && google.script && google.script.run) ? {
+  사진: (세션, b64, 종류, 동의) => new Promise((ok, no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).munjinPhoto(세션, b64, 종류, 동의)),
+  제출: (문) => new Promise((ok, no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).munjinSubmit(문))
+} : null);
+const 초안키 = "호갱약방_문진_초안";
+const 사진최대 = 3;
+const $ = id => document.getElementById(id);
+const 이스 = t => String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const 원 = n => n==null ? "" : Math.round(n).toLocaleString("ko-KR") + "원";
+
+let 문, 순번 = -1, 임시 = {};   // 순번 -1 = 동의 화면
+function 새세션(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function 저장(){ try{ localStorage.setItem(초안키, JSON.stringify({문, 순번})); }catch(e){} }
+function 불러오기(){
+  try{ const s = JSON.parse(localStorage.getItem(초안키)||"null"); if(s && s.문 && s.문.판===문진_판 && Date.now()-(+new Date(s.문.시작||0)) < 6*3600e3){ 문 = s.문; 순번 = s.순번; return; } }catch(e){}
+  문 = 문진_새로(새세션()); 문.시작 = new Date().toISOString(); 순번 = -1;
+}
+
+function 질문들(){ return 문진_질문목록(문); }
+function 게이지(){
+  const g = 문진_정확도(문);
+  $("게이지값").style.width = g.정확도 + "%";
+  $("게이지글").textContent = `정확도 ${g.정확도}%`;
+  const 남 = 사진최대 - (문.사진||[]).length;
+  $("사진칩").style.display = (서버 && 남>0 && g.사진으로최대>0 && 순번>=0) ? "" : "none";
+  $("사진칩").textContent = `📷 사진 올리면 최대 +${g.사진으로최대}%`;
+}
+
+/* ── 화면 그리기 ── */
+function 그리기(){
+  const qs = 질문들();
+  if(순번 >= qs.length) 순번 = qs.length - 1;
+  $("머리").style.display = 순번>=0 ? "" : "none";
+  if(순번 < 0) return 동의화면();
+  const q = qs[순번];
+  $("단계").textContent = `${순번+1} / ${qs.length}`;
+  const a = 문.답[q.키];
+  임시 = a && a.상태==="답" ? JSON.parse(JSON.stringify(a.값)) : null;
+  let h = "";
+  if(a && a.출처==="사진") h += `<div class="알림">📷 사진에서 읽었어요. 맞으면 「다음」, 다르면 고쳐 주세요.</div>`;
+  if((문.다름||[]).some(d=>d.키===q.키)) h += `<div class="알림 노랑">사진과 적으신 답이 달라요. 상담사가 같이 확인해 드릴게요.</div>`;
+  h += `<h1>${이스(q.제목)}</h1>${q.설명?`<p class="설명">${이스(q.설명)}</p>`:""}`;
+  h += (입력틀[q.종류]||(()=>""))(q);
+  $("화면").innerHTML = h;
+  $("모름").style.display = q.모름 ? "" : "none";
+  $("이전").style.visibility = "visible";
+  $("다음").textContent = q.종류==="확인" ? "제출하기" : q.종류==="사진" ? "사진 없이 계속" : "다음";
+  다음켜기(q);
+  게이지(); 저장();
+  const 첫 = $("화면").querySelector("input[type=text],input[type=tel]"); if(첫 && !("ontouchstart" in window)) 첫.focus();
+}
+function 다음켜기(q){
+  q = q || 질문들()[순번];
+  let 된다 = true;
+  if(q.종류==="글") 된다 = !!(임시 && String(임시).trim());
+  if(q.종류==="전화") 된다 = /^01[016789]-?\d{3,4}-?\d{4}$/.test(String(임시||"").replace(/\s/g,""));
+  $("다음").disabled = !된다;
+}
+
+const 입력틀 = {
+  글: q => `<input type="text" id="입력" value="${이스(임시||"")}" maxlength="20" autocomplete="name" oninput="임시=this.value;다음켜기()">`,
+  전화: q => `<input type="tel" id="입력" value="${이스(임시||"")}" inputmode="numeric" placeholder="010-1234-5678" autocomplete="tel" oninput="this.value=전화모양(this.value);임시=this.value;다음켜기()">`,
+  고르기: q => `<div class="고르기">${q.선택지.map((c,i)=>`<button class="${JSON.stringify(임시)===JSON.stringify(c.값)?"고름":""}" onclick="고르고(${i})">${이스(c.말)}${c.설명?`<small>${이스(c.설명)}</small>`:""}</button>`).join("")}</div>`,
+  사진: q => {
+    const 남 = 사진최대 - (문.사진||[]).length, g = 문진_정확도(문);
+    return 서버 ? `<div class="사진판"><div class="큰">📷</div>
+        <div style="margin:6px 0 12px">올리면 정확도가 <b>최대 +${g.사진으로최대}%</b> 올라가요</div>
+        <button class="큰버튼" style="text-align:center;background:var(--seal);color:#fff;border:0;font-weight:700" onclick="사진고르기()" ${남>0?"":"disabled"}>사진 올리기 ${남<사진최대?`(${남}장 더)`:""}</button>
+        <p class="설명" style="margin:12px 0 0;font-size:13px">통신사 앱 → 요금·가입정보 화면 캡처, 또는 종이 고지서 사진<br>주민번호 같은 건 가려도 괜찮아요 · 사진은 저장하지 않고 읽기만 해요</p></div>`
+      : `<div class="알림 노랑">미리보기에서는 사진 읽기를 쓸 수 없어요.</div>`;
+  },
+  요금제: q => {
+    const 목록 = (문진목록.요금제[q.통신사]||[]);
+    const 지금 = 임시 || {};
+    return (목록.length ? `<input type="search" id="찾기" placeholder="요금제 이름으로 찾기" oninput="요금제찾기(${q.사람})">
+      <div class="목록" id="찾은것"></div>` : "") +
+      `<label class="작">${목록.length?"또는 ":""}한 달 요금 (할인 전 정가)</label>
+      <input type="number" id="정가" inputmode="numeric" placeholder="예: 69000" value="${지금.정가!=null&&!지금.이름?지금.정가:""}" oninput="임시={이름:null,정가:this.value===''?null:+this.value};$('고른요금제').textContent=''">
+      <p class="설명" id="고른요금제" style="margin-top:10px;color:var(--seal);font-weight:700">${지금.이름?`고름: ${이스(지금.이름)} · ${원(지금.정가)}`:""}</p>`;
+  },
+  할부: q => {
+    const v = 임시;
+    return `<div class="고르기">
+      <button class="${v&&!v.있음?"고름":""}" onclick="임시={있음:false};앞으로()">없어요 (다 냈거나 일시불)</button>
+      <button class="${v&&v.있음?"고름":""}" onclick="임시={있음:true,월:null,잔액:null};그리기할부()">남았어요</button></div>
+      <div id="할부칸" style="${v&&v.있음?"":"display:none"}">
+        <label class="작">한 달 할부금 (아시면)</label><input type="number" inputmode="numeric" placeholder="예: 41500" value="${v&&v.월!=null?v.월:""}" oninput="임시.월=this.value===''?null:+this.value">
+        <label class="작">남은 할부 금액 (아시면)</label><input type="number" inputmode="numeric" placeholder="예: 400000" value="${v&&v.잔액!=null?v.잔액:""}" oninput="임시.잔액=this.value===''?null:+this.value">
+      </div>`;
+  },
+  결합: q => {
+    const v = 임시, 선 = q.선택지;
+    return `<div class="고르기">
+      ${선.map((c,i)=>`<button class="${v&&v.있음&&v.이름===c.값?"고름":""}" onclick="임시={있음:true,이름:'${c.값}'};앞으로()">${이스(c.말)}</button>`).join("")}
+      <button class="${v&&v.있음&&!v.이름?"고름":""}" onclick="임시={있음:true,이름:null};앞으로()">묶었는데 이름은 몰라요</button>
+      <button class="${v&&!v.있음?"고름":""}" onclick="임시={있음:false,이름:null};앞으로()">안 묶었어요</button></div>`;
+  },
+  인터넷: q => {
+    const v = 임시;
+    return `<div class="고르기">
+      <button class="${v&&!v.있음?"고름":""}" onclick="임시={있음:false,월:null};앞으로()">안 써요</button>
+      <button class="${v&&v.있음?"고름":""}" onclick="임시={있음:true,월:null};$('인터넷칸').style.display='';그리기고름(this)">써요</button></div>
+      <div id="인터넷칸" style="${v&&v.있음?"":"display:none"}"><label class="작">한 달 인터넷 요금 (아시면)</label>
+      <input type="number" inputmode="numeric" placeholder="예: 33000" value="${v&&v.월!=null?v.월:""}" oninput="임시.월=this.value===''?null:+this.value"></div>`;
+  },
+  희망폰: q => {
+    const v = 임시;
+    return `<div class="고르기">
+      <button class="${v&&!v.바꿈?"고름":""}" onclick="임시={바꿈:false,기종:null};앞으로()">안 바꿔도 돼요</button>
+      <button class="${v&&v.바꿈?"고름":""}" onclick="임시={바꿈:true,기종:(임시&&임시.기종)||null};$('희망칸').style.display='';그리기고름(this)">바꾸고 싶어요</button></div>
+      <div id="희망칸" style="${v&&v.바꿈?"":"display:none"}"><label class="작">어떤 폰이요? (아직이면 비워 두세요)</label>
+      <input type="search" id="찾기" placeholder="예: 갤럭시 S26, 아이폰 17" oninput="기종찾기('희망')">
+      <div class="목록" id="찾은것"></div><p class="설명" id="고른기종" style="margin-top:10px;color:var(--seal);font-weight:700">${v&&v.기종?`고름: ${이스(v.기종)}`:""}</p></div>`;
+  },
+  지금폰: q => {
+    const v = 임시 || {};
+    return `<input type="search" id="찾기" placeholder="예: IP 15 PRO, 갤럭시 S24" oninput="기종찾기('지금')">
+      <div class="목록" id="찾은것"></div><p class="설명" id="고른기종" style="margin-top:10px;color:var(--seal);font-weight:700">${v.기종?`고름: ${이스(v.기종)}`:""}</p>
+      <label class="작">폰 상태</label><div class="고르기">${문진_폰상태.map(c=>`<button class="${v.상태===c.값?"고름":""}" onclick="임시=Object.assign({기종:null},임시||{},{상태:'${c.값}'});그리기고름(this)">${이스(c.말)}</button>`).join("")}</div>`;
+  },
+  확인: q => {
+    const g = 문진_정확도(문), qs = 질문들();
+    const 줄 = qs.filter(x=>!["사진","확인"].includes(x.종류)).map(x=>{
+      const a = 문.답[x.키], i = qs.indexOf(x);
+      const 값 = !a ? `<span class="빈">빈칸</span>` : a.상태==="모름" ? `<span class="모">모름</span>` : 이스(보이기(x, a.값)) + (a.출처==="사진"?`<span class="사진표">📷</span>`:"");
+      return `<div onclick="순번=${i};그리기()" style="cursor:pointer"><span>${이스(x.제목.replace(/\?$/,""))}</span><span>${값}</span></div>`;
+    }).join("");
+    return `<p class="설명">지금 정확도 <b style="color:var(--seal)">${g.정확도}%</b>. 빈칸·모름은 상담사와 같이 채우면 돼요. 줄을 누르면 고칠 수 있어요.</p>
+      <div class="요약">${줄}</div><div class="오류" id="오류"></div>`;
+  }
+};
+function 보이기(q, v){
+  if(v==null) return "";
+  if(q.종류==="고르기"){ const c = q.선택지.find(x=>JSON.stringify(x.값)===JSON.stringify(v)); return c ? c.말 : String(v); }
+  if(q.종류==="요금제") return (v.이름||"") + (v.정가!=null ? ` ${원(v.정가)}` : "");
+  if(q.종류==="할부") return !v.있음 ? "없음" : "남음" + (v.월!=null?` · 월 ${원(v.월)}`:"");
+  if(q.종류==="결합") return !v.있음 ? "안 묶음" : ((문진_결합[(문.답["통신사"]||{}).값]||[]).find(b=>b.값===v.이름)||{}).말 || "묶음 (이름 모름)";
+  if(q.종류==="인터넷") return !v.있음 ? "안 씀" : "씀" + (v.월!=null?` · ${원(v.월)}`:"");
+  if(q.종류==="희망폰") return !v.바꿈 ? "안 바꿈" : (v.기종 || "바꾸고 싶음");
+  if(q.종류==="지금폰") return [v.기종, (문진_폰상태.find(x=>x.값===v.상태)||{}).말].filter(Boolean).join(" · ");
+  return String(v);
+}
+function 그리기고름(b){ b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("고름")); b.classList.add("고름"); }
+function 그리기할부(){ $("할부칸").style.display=""; document.querySelectorAll(".고르기 button").forEach((x,i)=>x.classList.toggle("고름", i===1)); }
+function 전화모양(s){ const d = s.replace(/\D/g,"").slice(0,11); return d.length<4 ? d : d.length<8 ? d.slice(0,3)+"-"+d.slice(3) : d.slice(0,3)+"-"+d.slice(3,d.length-4)+"-"+d.slice(-4); }
+function 고르고(i){ const q = 질문들()[순번]; 임시 = q.선택지[i].값; 그리기고름(document.querySelectorAll(".고르기 button")[i]); setTimeout(앞으로, 180); }
+function 요금제찾기(사람){
+  const q = 질문들()[순번], t = $("찾기").value.replace(/\s/g,"").toLowerCase();
+  const 목록 = (문진목록.요금제[q.통신사]||[]).filter(p=>!t || p.이름.replace(/\s/g,"").toLowerCase().includes(t)).slice(0, 12);
+  $("찾은것").innerHTML = 목록.map((p,i)=>`<button onclick='임시=${JSON.stringify({이름:p.이름,정가:p.정가})};$("고른요금제").textContent="고름: "+${JSON.stringify(p.이름)}+" · "+${JSON.stringify(원(p.정가))};$("정가").value=""'>${이스(p.이름)}<small>${원(p.정가)}</small></button>`).join("");
+}
+function 기종찾기(무엇){
+  const t = $("찾기").value.replace(/\s/g,"").toLowerCase();
+  const 목록 = (무엇==="희망" ? 문진목록.기종 : 문진목록.중고).filter(n=>!t || n.replace(/\s/g,"").toLowerCase().includes(t)).slice(0, 12);
+  $("찾은것").innerHTML = 목록.map(n=>`<button onclick='임시=Object.assign({},임시||{},${무엇==="희망"?"{바꿈:true}":"{}"},{기종:${JSON.stringify(n)}});$("고른기종").textContent="고름: "+${JSON.stringify(n)}'>${이스(n)}</button>`).join("");
+}
+
+/* ── 앞으로·뒤로·모름 ── */
+function 앞으로(){
+  const qs = 질문들(), q = qs[순번];
+  if(q.종류==="확인") return 제출();
+  if(q.종류!=="사진"){
+    const 비었 = 임시==null || 임시==="" || (q.종류==="요금제" && 임시.정가==null && !임시.이름) || (q.종류==="지금폰" && !임시.기종 && !임시.상태);
+    if(비었) 문진_지우기(문, q.키);                 // 안 고르고 넘어가면 「빈칸」 (모름과 다름)
+    else if(!(문.답[q.키] && 문.답[q.키].상태==="답" && JSON.stringify(문.답[q.키].값)===JSON.stringify(임시)))
+      문진_답(문, q.키, q.종류==="글" ? String(임시).trim() : 임시, "손님");   // 바꿨으면 출처는 손님
+  }
+  순번++; 그리기(); window.scrollTo(0,0);
+}
+function 뒤로(){ 순번 = Math.max(-1, 순번-1); 그리기(); }
+function 몰라요(){ const q = 질문들()[순번]; 문진_모름(문, q.키); 순번++; 그리기(); window.scrollTo(0,0); }
+
+/* ── 첫 화면: 개인정보 수집·이용 동의 (CRM 문진표와 같은 문구) ── */
+function 동의화면(){
+  $("화면").innerHTML = `<div style="text-align:center;margin:10px 0 18px"><div style="font-size:15px;color:var(--seal);font-weight:800;letter-spacing:2px">호갱약방</div>
+    <h1 style="margin-top:6px">기다리시는 동안<br>1분 문진을 해 주세요</h1><p class="설명">한 화면에 질문 하나 · 모르면 「모름」을 누르시면 돼요</p></div>
+    <div class="동의글"><b>개인정보 수집·이용 동의 (필수)</b><br>
+      · 수집 항목 : 성함 · 휴대폰 번호 · 이 문진에 적으신 통신 이용 정보 (요금제 · 할인 · 약정 · 할부 · 사용량)<br>
+      · 사진을 올리시면 : 사진은 저장하지 않고, 위 항목만 읽어서 적습니다<br>
+      · 이용 목적 : 요금 상담 · 처방전 작성 · 가입 처리 · 지원금 지급 · 상품 변경 시점 안내 · 사후 관리<br>
+      · 보유 기간 : 가입하시면 5년 · 가입하지 않으시면 30일 뒤 파기 (아래 혜택 안내에 동의하시면 1년)<br>
+      · 주민번호·카드번호·계좌번호는 묻지 않습니다<br>
+      · 동의하지 않으실 수 있으며, 이 경우 셀프 문진 대신 상담사에게 말씀해 주세요.</div>
+    <label class="체크"><input type="checkbox" id="동의1" ${문.동의.개인정보?"checked":""} onchange="동의바꿈()"> <span><b>개인정보 수집·이용에 동의합니다 (필수)</b></span></label>
+    <label class="체크"><input type="checkbox" id="동의2" ${문.동의.혜택?"checked":""} onchange="동의바꿈()"> <span>(선택) 혜택 안내 동의 — 상담 내용을 1년 보관하고, 약정 만료·새 혜택 시기에 문자나 전화로 알려 드려요</span></label>
+    ${서버?"":`<div class="알림 노랑" style="margin-top:14px">미리보기 화면입니다 — 제출해도 저장되지 않습니다.</div>`}`;
+  $("모름").style.display = "none"; $("이전").style.visibility = "hidden";
+  $("다음").textContent = "시작하기"; $("다음").disabled = !문.동의.개인정보;
+}
+function 동의바꿈(){
+  문.동의.개인정보 = $("동의1").checked; 문.동의.혜택 = $("동의2").checked;
+  문.동의.시각 = new Date().toISOString(); $("다음").disabled = !문.동의.개인정보; 저장();
+}
+const 처음앞으로 = 앞으로;
+앞으로 = function(){ if(순번 < 0){ if(!문.동의.개인정보) return; 순번 = 0; 그리기(); return; } 처음앞으로(); };
+
+/* ── 사진으로 한 번에 ── */
+function 사진고르기(){ if(!서버 || (문.사진||[]).length>=사진최대) return; $("사진파일").click(); }
+$("사진파일").addEventListener("change", async e=>{
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  const 전 = 문진_정확도(문).정확도;
+  $("읽는중").classList.add("보임");
+  try{
+    const 그림 = await createImageBitmap(f);
+    const 비 = Math.min(1, 1600/Math.max(그림.width, 그림.height));
+    const c = document.createElement("canvas"); c.width = Math.round(그림.width*비); c.height = Math.round(그림.height*비);
+    c.getContext("2d").drawImage(그림, 0, 0, c.width, c.height);
+    const b64 = c.toDataURL("image/jpeg", 0.85).split(",")[1];
+    const r = await 서버.사진(문.세션, b64, "image/jpeg", 문.동의.개인정보===true);
+    if(!r || r.문제){ 사진알림(`사진을 읽지 못했어요 — ${r && r.문제 || "잠시 뒤 다시 해 주세요"}`, true); 문.사진.push({시각:new Date().toISOString(), 채운:[], 문제:(r&&r.문제)||"오류"}); }
+    else {
+      const 적 = 문진_사진적용(문, r.결과, 문진목록.요금제);
+      문.사진.push({시각:new Date().toISOString(), 채운:적.채운, 문제:적.막힘});
+      const 후 = 문진_정확도(문).정확도;
+      if(적.막힘) 사진알림(적.막힘, true);
+      else 사진알림(`📷 ${적.채운.length}칸을 채웠어요! 정확도 ${전}% → <b>${후}%</b>${적.다름.length?` · 적으신 답과 다른 칸 ${적.다름.length}개는 상담사가 확인해요`:""}`);
+    }
+  }catch(x){ 사진알림("사진을 읽지 못했어요 — " + (x && x.message || "다시 해 주세요"), true); }
+  $("읽는중").classList.remove("보임"); 저장();
+});
+function 사진알림(글, 노랑){
+  const q = 질문들()[순번];
+  if(q && q.종류==="사진" && !노랑){ 순번++; }
+  그리기();
+  $("화면").insertAdjacentHTML("afterbegin", `<div class="알림${노랑?" 노랑":""}" id="사진결과">${글}</div>`);
+}
+
+/* ── 제출 ── */
+async function 제출(){
+  const 검 = 문진_검사(문);
+  if(!검.된다){ $("오류").innerHTML = 검.문제.map(이스).join("<br>"); return; }
+  if(!서버){ $("오류").textContent = "미리보기라 저장되지 않습니다."; return; }
+  $("다음").disabled = true; $("다음").textContent = "보내는 중…";
+  try{
+    const r = await 서버.제출(문);
+    if(!r || !r.ok) throw new Error(r && r.error || "저장 실패");
+    try{ localStorage.removeItem(초안키); }catch(e){}
+    $("머리").style.display = "none"; $("아래").style.display = "none";
+    $("화면").innerHTML = `<div class="완료"><div class="큰">🌿</div><h1>접수됐어요</h1>
+      <p class="설명">${이스((문.답["이름"]||{}).값||"")} 고객님, 상담사가 곧 불러 드릴게요.<br>정확도 ${문진_정확도(문).정확도}% — 남은 칸은 상담하면서 같이 채워요.</p></div>`;
+    window.__제출됨 = r;
+  }catch(x){ $("다음").disabled = false; $("다음").textContent = "제출하기"; $("오류").textContent = "보내지 못했어요 — " + x.message + " (다시 눌러 주세요)"; }
+}
+
+불러오기(); 그리기();
+</script>
+</body>
+</html>
