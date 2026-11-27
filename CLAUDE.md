@@ -53,6 +53,8 @@
 | 단가표 사진 정답지 | `tests/정답지_단가표/<날짜>/`(사진·정답.json·응답/) · `tools/단가표정답대조.js` · Actions `.github/workflows/price-photo-check.yml` |
 | 사진 받기 화면 (폴더 연결·감시·끌어다 놓기·사진 옆 표) | `chamsem/단가표사진.js` |
 | 블랙문 BCRM 단가표 엑셀 자동 수집 (읽기만 · 하루 2번) | `docs/BCRM_수집.md` · `tools/bcrm/`(수집.js · 엑셀읽기.py · 단가표만들기.js · 설정.json · 남기기.sh) ← `.github/workflows/bcrm.yml` 08:40·14:40 · 비밀값 BCRM_ID·BCRM_PW · 받은 엑셀은 `bcrm-data` 가지 · 반영은 `chamsem/data/단가표_자동.js` |
+| 유선 정책 3사 (유선 RB 모바일 유형별 · 유지기간 · 설치비 · LG 사은품 반환식) | `chamsem/창고/값/유선정책_2026-11-27.json` · 엔진이 쓰는 것은 `창고.js 유선규칙` + `유선사은품반환금()`·`유선설치비()` |
+| 별도정책 가산 · SK 요약합산본 검산 | `chamsem/창고/값/별도정책가산_2026-11-27.json` · 판독 `tests/정답지_단가표/2026-11-27/SK_요약합산.json` → `node tools/검산/SK요약합산.js` → `docs/SK_요약합산_검산.md` |
 | 정답지 6명 대조 (가입안내서 ↔ 엔진) | `정답지/2026-11_가입안내서_6명.json` → `node tools/정답지/가입안내서대조.js` → `docs/정답지_6명_대조.md` |
 | 최신판 받기 (매장 PC 더블클릭) | `최신판으로_바꾸기.bat` → `tools/update.ps1` · 받은 판은 `chamsem/판.js` |
 | 셀프 문진 (손님 폰) | `chamsem/문진.html`(화면) · `chamsem/문진.js` — **문진 사전(`문진_사전`, 판 2)이 정본**: 질문 화면·정확도·사진 채우기·상담사 칸·꼭 채울 칸·CRM 열이 전부 사전에서 생성 · `chamsem/문진읽기.js`(요금화면 사진 틀) · 목록 `chamsem/data/문진목록.js` |
