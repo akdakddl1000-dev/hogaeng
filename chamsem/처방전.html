@@ -65,6 +65,7 @@
   .발{ font-size:7.8pt; color:#777; border-top:1px solid #ccc; padding-top:4px; margin-top:4px; }
   ul{ margin:2px 0; padding-left:16px; } li{ margin:1px 0; }
   .대기{ text-align:center; padding:80px 0; color:#888; font-size:12pt; }
+.머리 img.한의사{height:120px;width:auto;margin-left:10px;border-radius:8px;object-fit:cover}
 </style>
 </head>
 <body>
@@ -96,7 +97,8 @@ function 그리기(d){
   const 이름 = d.고객명 ? `${이스(d.고객명)} 고객님` : "고객님";
   let h = `<div class="머리"><img src="assets/logo.png" alt="호갱약방">
     <div><h1>${이름} <span>처방전</span></h1><div class="tag">호갱 없는 정직한 통신 처방 · 호갱약방</div></div>
-    <div class="sub">${날짜말(d.기준일)} 기준<br>호갱약방(의정부 가능) &nbsp;010-2543-0190</div></div>`;
+    <div class="sub">${날짜말(d.기준일)} 기준<br>호갱약방(의정부 가능) &nbsp;010-2543-0190</div>
+    <img class="한의사" src="그림/한의사_세로_화면.jpg" alt="호갱약방 한의사" onerror="this.remove()"></div>`;
 
   // ① 처방 — 매달 내는 돈 타임라인 + 총액
   h += `<div class="칸 강"><h2><span class="num">1</span>${g ? `처방: ${이스(g.이름)}` : "처방: 지금 그대로"}
