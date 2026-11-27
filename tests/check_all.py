@@ -95,6 +95,17 @@ for f in sorted(glob.glob(os.path.join(ROOT, '정답지', '*.json'))):
             print(f"   {'✔' if ok else '✘'} {이름}: {나온.get(이름)} (기대 {기대})")
             if not ok: 실패.append(f'{os.path.basename(f)} {이름}')
         continue
+    if d.get('종류') == '가입안내서묶음':   # 손님A~F 안내서 — 같은 선택을 엔진 규칙으로 다시 셈 (tools/정답지/가입안내서대조.js)
+        rr = subprocess.run(['node', 'tools/정답지/가입안내서대조.js', '--check'], cwd=ROOT, capture_output=True, text=True)
+        try: o = json.loads(rr.stdout)
+        except Exception: o = {'같': False, '회선합': [], '어긋남': []}; print(rr.stderr[-400:])
+        print(f"· {os.path.basename(f)}")
+        print(f"   {'✔' if o['같'] else '✘'} docs/정답지_6명_대조.md 가 계산과 같음")
+        if not o['같']: 실패.append('정답지 6명 대조 문서 (node tools/정답지/가입안내서대조.js 로 다시 만듦)')
+        휴 = [x for x in o['회선합'] if x['엔진'] is not None]
+        print(f"   ⚠ 휴대폰 회선 {len(휴)}개 중 {sum(abs(x['차']) < 10000 for x in 휴)}개가 2년 총액 1만 원 안 — 어긋남 {len(o['어긋남'])}칸은 보스 확인 (안내서가 틀렸을 수도 있음)")
+        for a in o['어긋남']: print('      · ' + a)
+        continue
     i, e = d['입력'], d['기대']
     결과 = []
     통신사 = {'LG': 'LG', 'KT': 'KT', 'SK': 'SKT', 'SKT': 'SKT'}[i['이동']]
