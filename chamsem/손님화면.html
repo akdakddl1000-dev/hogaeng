@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>호갱약방 · 손님 처방</title>
+<!-- 손님 화면 한 장 (docs/목표.md) — 엔진·단가표를 불러오지 않습니다. 받는 것은 고객데이터.js의 화이트리스트 객체뿐 (RB·마진 없음). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --종이:#f5ecd9; --종이2:#efe2c6; --먹:#2b2118; --먹2:#5b4a3a; --흐림:#8a775f;
+  --인주:#a8322a; --인주연:#f3d9cf; --쑥:#4f6b3a; --쑥연:#e3ead3; --금:#b88a3c; --선:#d8c6a3;
+  --글:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --명조:"Noto Serif KR","Batang","Nanum Myeongjo",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--종이);color:var(--먹);font-family:var(--글);font-size:20px;line-height:1.6;
+  background-image:radial-gradient(rgba(120,90,50,.06) 1px, transparent 1px), radial-gradient(rgba(120,90,50,.04) 1px, transparent 1px);
+  background-size:22px 22px, 37px 37px; background-position:0 0, 11px 17px;}
+.판{max-width:1180px;margin:0 auto;padding:28px 28px 60px}
+header{display:flex;align-items:center;gap:22px;border-bottom:3px double var(--먹2);padding-bottom:16px;margin-bottom:22px}
+.인장{width:74px;height:74px;border:3px solid var(--인주);color:var(--인주);border-radius:8px;display:grid;place-items:center;
+  font-family:var(--명조);font-weight:900;font-size:26px;line-height:1.05;text-align:center;transform:rotate(-4deg);flex:none}
+header h1{font-family:var(--명조);font-size:38px;margin:0;letter-spacing:.06em}
+header .부제{color:var(--먹2);font-size:18px}
+.아바타{margin-left:auto;width:120px;height:120px;border-radius:50%;border:2px dashed var(--금);display:grid;place-items:center;
+  color:var(--흐림);font-size:13px;text-align:center;line-height:1.3;flex:none;background:rgba(255,255,255,.35)}
+.기다림{text-align:center;padding:90px 20px;color:var(--먹2);font-family:var(--명조);font-size:28px}
+section.첩{background:#fffaf0;border:1px solid var(--선);border-radius:14px;margin:0 0 18px;box-shadow:0 2px 0 var(--종이2), 0 8px 24px rgba(80,55,25,.07);overflow:hidden}
+section.첩>h2{font-family:var(--명조);font-size:22px;margin:0;padding:14px 22px;background:linear-gradient(var(--종이2),#f6ead2);
+  border-bottom:1px solid var(--선);display:flex;align-items:center;gap:12px}
+section.첩>h2 .번{width:34px;height:34px;border-radius:50%;background:var(--인주);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.속{padding:18px 22px}
+.결론{font-family:var(--명조);font-size:32px;font-weight:900;line-height:1.4}
+.결론 b{color:var(--인주)}
+details{border-top:1px dashed var(--선);margin-top:12px}
+details>summary{cursor:pointer;list-style:none;padding:10px 0;color:var(--쑥);font-weight:700;font-size:18px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";display:inline-block;transition:transform .25s}
+details[open]>summary::before{transform:rotate(90deg)}
+details[open]>.펼침{animation:펼 .35s ease-out}
+@keyframes 펼{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.펼침{padding:4px 0 10px;color:var(--먹2);font-size:18px}
+.셈판{display:flex;gap:16px;flex-wrap:wrap}
+.셈{flex:1 1 200px;background:var(--쑥연);border-radius:12px;padding:14px 18px}
+.셈.못{background:var(--인주연)}
+.셈 .k{font-size:16px;color:var(--먹2)} .셈 .v{font-family:var(--명조);font-size:40px;font-weight:900}
+.길들{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.길{border:2px solid var(--선);border-radius:14px;padding:14px 16px;background:#fffdf7;position:relative}
+.길.일{border-color:var(--인주);box-shadow:0 0 0 3px var(--인주연)}
+.길 .역할{font-size:15px;font-weight:700;color:#fff;background:var(--먹2);display:inline-block;border-radius:6px;padding:1px 10px}
+.길.일 .역할{background:var(--인주)}
+.길 .이름{font-family:var(--명조);font-size:22px;font-weight:700;margin:8px 0 6px;line-height:1.35}
+.숫자줄{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--선);padding:5px 0}
+.숫자줄 .k{color:var(--먹2);font-size:16px}
+.숫자{font-family:var(--명조);font-weight:900;font-size:22px;background:none;border:0;color:var(--먹);cursor:pointer;padding:0;border-bottom:2px dotted var(--금)}
+.숫자.큰{font-size:30px;color:var(--인주)}
+.숫자:focus{outline:2px solid var(--금)}
+.못함{color:var(--인주);font-weight:700}
+.작{font-size:15px;color:var(--흐림)}
+ul.조건{margin:6px 0 0;padding-left:20px;font-size:16px;color:var(--먹2)}
+.식창{position:fixed;inset:auto 0 0 0;background:#fffaf0;border-top:4px solid var(--인주);box-shadow:0 -10px 30px rgba(60,40,20,.2);
+  padding:18px 28px 26px;transform:translateY(105%);visibility:hidden;transition:transform .35s ease, visibility 0s linear .35s;max-height:60vh;overflow:auto;z-index:5}
+.식창.열림{transform:none;visibility:visible;transition:transform .35s ease}
+.식창 h3{font-family:var(--명조);margin:0 0 8px;font-size:22px}
+.식창 table{border-collapse:collapse;width:100%;font-size:18px}
+.식창 td{border-bottom:1px solid var(--선);padding:6px 8px} .식창 td.v{text-align:right;font-family:var(--명조);font-weight:700;white-space:nowrap}
+.식창 .닫기{position:absolute;right:18px;top:12px;font-size:18px;background:var(--먹2);color:#fff;border:0;border-radius:8px;padding:4px 14px;cursor:pointer}
+form.견적{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+form.견적 label{font-size:16px;color:var(--먹2);display:block}
+form.견적 input{width:100%;font-size:22px;padding:8px 10px;border:2px solid var(--선);border-radius:10px;background:#fff;font-family:var(--명조)}
+form.견적 button{font-size:20px;padding:10px;border-radius:10px;border:0;background:var(--쑥);color:#fff;font-weight:700;cursor:pointer}
+.견적결과{margin-top:14px;font-size:20px}
+.견적결과 b{color:var(--인주)}
+table.표{border-collapse:collapse;width:100%;font-size:17px} table.표 td,table.표 th{border-bottom:1px solid var(--선);padding:6px 8px;text-align:left}
+footer{color:var(--흐림);font-size:14px;text-align:center;margin-top:24px}
+@media (max-width:760px){ body{font-size:18px} .판{padding:16px} header h1{font-size:28px} .결론{font-size:25px} .아바타{width:80px;height:80px;font-size:11px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+<div class="판">
+  <header>
+    <div class="인장">호갱<br>약방</div>
+    <div><h1>처 방</h1><div class="부제" id="부제">손님 통신비 처방 — 상담사가 「손님에게 보여주기」를 누르면 나타납니다</div></div>
+    <div class="아바타" aria-label="AI 한의사 자리 (준비 중)">AI 한의사<br>자리<br>(준비 중)</div>
+  </header>
+  <main id="본문"><div class="기다림">상담사 화면에서 「손님에게 보여주기」를 눌러 주세요.</div></main>
+  <footer>숫자는 참셈 엔진이 계산한 값만 보여 드립니다. 아직 계산하지 못한 것은 「아직 계산 못 함」과 이유로 남깁니다.</footer>
+</div>
+<div class="식창" id="식창" role="dialog" aria-live="polite"><button class="닫기" onclick="식닫기()">닫기</button><div id="식내용"></div></div>
+
+<script src="고객받기.js"></script>
+<script src="손님화면.js"></script>
+<script>
+let 지금 = null;
+const 큰 = n => n==null ? "—" : Math.round(n).toLocaleString("ko-KR");
+
+/* 숫자가 바뀔 때 부드럽게 (0.6초) */
+function 숫자굴리기(){
+  document.querySelectorAll("[data-n]").forEach(el=>{
+    const 끝 = +el.dataset.n, 처음 = +(el.dataset.전||0);
+    if(!isFinite(끝)) return;
+    const t0 = performance.now(), 길이 = 600;
+    const 틱 = t => { const p = Math.min(1,(t-t0)/길이), e = 1-Math.pow(1-p,3);
+      el.textContent = 큰(처음 + (끝-처음)*e) + (el.dataset.단위||"원"); if(p<1) requestAnimationFrame(틱); };
+    requestAnimationFrame(틱);
+  });
+}
+function 숫자단추(값, 무엇, 길번호, 큰것){
+  return `<button class="숫자${큰것?" 큰":""}" data-n="${Math.round(값)}" onclick="식열기(${길번호},'${무엇}')">${큰(값)}원</button>`;
+}
+
+function 식열기(i, 무엇){
+  const g = 지금.줄[i]; if(!g) return;
+  let h = `<h3>${이스(g.이름)} — ${무엇}</h3>`;
+  if(무엇==="2년 총액"){
+    if(g.식 && g.식.length){
+      h += `<table>${g.식.map(x=>`<tr><td>${이스(x.말)}<div class="작">출처: ${이스(x.출처)}</div></td><td class="v">${큰(x.값)}원</td></tr>`).join("")}
+        <tr><td><b>합계 (${지금.d.기간}개월)</b></td><td class="v"><b>${큰(g.총액)}원</b></td></tr></table>`;
+    } else h += `<p class="못함">계산식 정리 전 — 엔진 총액 ${큰(g.총액)}원의 줄별 내역을 아직 손님 화면에 옮기지 못했습니다.</p>`;
+  } else if(무엇==="월 납부"){
+    h += `<p>처음 달 기준 매달 내는 돈입니다.</p>`;
+    if(g.요금제) h += `<table>${g.요금제.map(x=>`<tr><td>${이스(x.사람)} · ${이스(x.요금제)}</td><td class="v">${큰(x.월)}원</td></tr>`).join("")}</table>`;
+    if(g.기기) h += `<p>새 폰: 출고가 ${큰(g.기기.출고가)}원 − 공통지원금 ${큰(g.기기.공통지원금||0)}원 − 추가지원금 ${큰(g.기기.추가지원금)}원 = 기기값 ${큰(g.기기.기기값)}원` +
+      (g.기기.할부개월 ? ` → ${g.기기.할부개월}개월 할부 월 ${큰(g.기기.월할부)}원 (연 5.9%)` : "") + `</p>`;
+    if(g.하향) h += `<p>${이스(g.하향.요금제)}로 내린 뒤에는 월 ${큰(g.하향.저월)}원입니다.</p>`;
+  } else if(무엇==="처음 드는 돈"){
+    h += g.초기지출 ? `<p>옮기면서 한 번에 드는 돈입니다 (지금 통신사 해지 위약금·남은 할부 등).</p>` + (지금.d.관문 && 지금.d.관문.항목.length ?
+      `<table>${지금.d.관문.항목.map(x=>`<tr><td>${이스(x.이름)}</td><td class="v">${큰(x.금액)}원</td></tr>`).join("")}</table>` : "") : `<p>처음에 따로 드는 돈이 없습니다.</p>`;
+    if(지금.d.관문 && (지금.d.관문.차이||[]).length) h += `<p class="작">통신사 앱 화면 값을 썼습니다 (참셈 예상과의 차이는 상담사가 확인).</p>`;
+  }
+  if(g.자료 && g.자료.length) h += `<p class="작">자료 날짜: ${g.자료.map(x=>`${이스(x.무엇)} ${이스(x.날짜)}`).join(" · ")}</p>`;
+  document.getElementById("식내용").innerHTML = h;
+  document.getElementById("식창").classList.add("열림");
+}
+function 식닫기(){ document.getElementById("식창").classList.remove("열림"); }
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") 식닫기(); });
+
+function 길카드(칸, i, 일){
+  const g = 칸.길;
+  if(!g) return `<div class="길"><span class="역할">${이스(칸.역할)}</span><div class="이름 못함">아직 계산 못 함</div><p class="작">${이스(칸.못함)}</p></div>`;
+  const n = 지금.줄.indexOf(g);
+  return `<div class="길${일?" 일":""}"><span class="역할">${이스(칸.역할)}</span>
+    <div class="이름">${이스(g.이름)}</div>
+    <div class="숫자줄"><span class="k">${지금.d.기간}개월 총액</span>${숫자단추(g.총액,"2년 총액",n,true)}</div>
+    <div class="숫자줄"><span class="k">월 납부</span>${숫자단추(g.월,"월 납부",n)}</div>
+    <div class="숫자줄"><span class="k">처음 드는 돈</span>${숫자단추(g.초기지출||0,"처음 드는 돈",n)}</div>
+    <details><summary>조건 · 자료 날짜 · 뽑힌 이유</summary><div class="펼침">
+      <p>${이스(칸.이유||"")}${칸.다음 ? ` 다음 길(${이스(칸.다음.이름)})보다 ${큰(칸.다음.차)}원 쌉니다.` : ""}</p>
+      ${(g.조건||[]).length ? `<ul class="조건">${g.조건.map(t=>`<li>${이스(t)}</li>`).join("")}</ul>` : `<p>지킬 조건이 없습니다.</p>`}
+      <p class="작">자료 날짜: ${(g.자료||[]).length ? g.자료.map(x=>`${이스(x.무엇)} ${이스(x.날짜)}`).join(" · ") : "손님이 알려 준 지금 요금"}</p>
+    </div></details></div>`;
+}
+
+function 그리기(d){
+  const 줄 = 손님_줄세우기(d);
+  지금 = {d, 줄};
+  const 결 = 손님_결론(d, 줄), 셈 = 손님_가짓수(d), 대 = 손님_대표길(d, 줄);
+  document.getElementById("부제").textContent = `${d.고객명 ? d.고객명+" 님 · " : ""}${d.가구.통신사} ${d.가구.인원}명${d.가구.인터넷?" · 인터넷":""} · ${d.기간}개월 기준 · ${d.오늘||d.기준일}`;
+  document.getElementById("본문").innerHTML = `
+  <section class="첩" id="결론칸"><h2><span class="번">一</span>결론</h2><div class="속">
+    <div class="결론">${이스(결.한줄)}</div>
+    <details><summary>왜 그런가요? 두 총액 비교</summary><div class="펼침">
+      ${결.차이!=null ? `<table class="표"><tr><td>지금 그대로 ${d.기간}개월</td><td>${숫자단추(결.기준,"2년 총액",줄.findIndex(g=>g.기준선))}</td></tr>
+        <tr><td>${이스(결.일)}</td><td>${숫자단추(결.추천,"2년 총액",0)}</td></tr>
+        <tr><td><b>차이</b></td><td><b>${큰(결.차이)}원</b></td></tr></table>
+        <ul>${결.어디서.map(t=>`<li>${이스(t)}</li>`).join("")}</ul>` : `<p>지금 그대로보다 싼 길을 찾지 못했습니다. 아직 못 센 길은 아래 二에 있습니다.</p>`}
+    </div></details></div></section>
+
+  <section class="첩" id="가짓수칸"><h2><span class="번">二</span>몇 가지를 비교했나요</h2><div class="속">
+    <div class="셈판"><div class="셈"><div class="k">계산한 길</div><div class="v" data-n="${셈.계산함}" data-단위="가지">${셈.계산함}가지</div></div>
+      <div class="셈 못"><div class="k">아직 계산 못 한 길</div><div class="v" data-n="${셈.못함}" data-단위="가지">${셈.못함}가지</div></div></div>
+    <details><summary>통신사·방법별 개수와 빠진 길</summary><div class="펼침">
+      <p>방법별: ${Object.entries(셈.종류).map(([k,v])=>`${이스(k)} ${v}`).join(" · ")} · 지금 그대로 1</p>
+      <p>통신사별: ${Object.entries(셈.통신사).map(([k,v])=>`${이스(k)} ${v}`).join(" · ")}</p>
+      ${셈.못함목록.length ? `<table class="표"><tr><th>못 센 길</th><th>이유 (없는 자료)</th></tr>${셈.못함목록.map(x=>`<tr><td>${이스(x.이름)}</td><td>${이스(x.이유)}</td></tr>`).join("")}</table>` : ""}
+      ${셈.단서.length ? `<p class="작">더 정확해지려면: ${셈.단서.map(이스).join(" / ")}</p>` : ""}
+      <p class="작">참셈은 지금 길 ${셈.계산함 + 셈.못함}가지를 봅니다. 목표는 1인 2천 가지 이상입니다 (엔진 2 작업 중).</p>
+    </div></details></div></section>
+
+  <section class="첩" id="대표칸"><h2><span class="번">三</span>대표 길 넷</h2><div class="속">
+    <div class="길들">${대.map((칸,i)=>길카드(칸,i,i===0 && 칸.길 && !칸.길.기준선)).join("")}</div>
+    <p class="작">밑줄 친 숫자를 누르면 계산식과 출처가 나옵니다.</p></div></section>
+
+  <section class="첩" id="견적칸"><h2><span class="번">四</span>이 길은요? — 다른 매장 견적 넣어 보기</h2><div class="속">
+    <form class="견적" onsubmit="견적보기(event)">
+      <div><label>어디 견적인가요 (선택)</label><input id="견이름" placeholder="예: ○○ 대리점"></div>
+      <div><label>매달 내는 돈 (원)</label><input id="견월" inputmode="numeric" placeholder="예: 65000"></div>
+      <div><label>처음 드는 돈 (원)</label><input id="견처음" inputmode="numeric" placeholder="예: 0"></div>
+      <button>몇 등인지 보기</button>
+    </form>
+    <div class="견적결과" id="견적결과"></div></div></section>`;
+  숫자굴리기();
+}
+function 견적보기(e){
+  e.preventDefault();
+  const 수 = id => +String(document.getElementById(id).value||"").replace(/[^\d]/g,"");
+  const r = 손님_견적순위(지금.d, {월:수("견월"), 처음:수("견처음")}, 지금.줄);
+  const 이름 = document.getElementById("견이름").value.trim() || "넣으신 견적";
+  document.getElementById("견적결과").innerHTML = r.오류 ? `<span class="못함">${이스(r.오류)}</span>` :
+    `<p>${이스(이름)}: ${이스(r.식)} → <b>${r.전체}개 중 ${r.등}등</b></p>` +
+    (r.차!=null ? `<p>1등(${이스(r.일)})과 <b>${큰(Math.abs(r.차))}원</b> ${r.차>0?"차이 — 1등이 더 쌉니다":r.차<0?"차이 — 넣으신 견적이 더 쌉니다. 상담사에게 알려 주세요":"같습니다"}.</p>
+      <ul>${r.어디서.map(t=>`<li>${이스(t)}</li>`).join("")}</ul>` : "") +
+    `<p class="작">견적의 위약금·결합 조건·하향 날짜는 넣으신 숫자에 없으니, 상담사가 같이 확인합니다.</p>`;
+}
+고객데이터받기(그리기);
+</script>
+</body>
+</html>

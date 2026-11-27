@@ -27,6 +27,14 @@ function CRM내용(d, 손님){
   };
 }
 
+/* 손님 화면 자료 날짜 — 요금제표 판 · 매장 알뜰 · 알뜰 요금 확인일 (엔진 자료에서 날짜만 옮김) */
+function 손님화면메타(입력){
+  const m = {가구통신사: 입력 && 입력.통신사};
+  try{ const t = String(((요금제DB||{}).출처||{}).plans||""); const d = t.match(/(\d{4})\.(\d{2})\.\d{2}~(\d{2})\.(\d{2})/); m.요금제표 = d ? `${d[1]}-${d[3]}-${d[4]}` : null; }catch(e){}
+  try{ m.매장알뜰 = (typeof 알뜰매장DB!=="undefined" && 알뜰매장DB.취득일) || null; }catch(e){}
+  try{ m.알뜰 = ((요금제DB||{}).알뜰||{}).취득일 || null; }catch(e){}
+  return m;
+}
 function 손님정보(){
   const v = id => (document.getElementById(id)||{}).value || "";
   return {이름:v("고객명"), 연락처:v("고객연락처"), 상담사:v("상담사"), 메모:v("상담메모")};
@@ -38,18 +46,18 @@ function 고객데이터만들기(){
   if(L.잠김) return null;
   const d = 고객용결과(진.입력, 진.R, {오늘:ISO(new Date()), 고객명:손님정보().이름.trim()||null,
     공시취득일:공시.공시지원금.취득일, 공시기한:창고.신선도.공통지원금,
-    단가표:L.표들.map(x=>({통신사:x.통신사, 취득일:x.취득일}))});
+    단가표:L.표들.map(x=>({통신사:x.통신사, 취득일:x.취득일})), ...손님화면메타(진.입력)});
   const 걸림 = 고객데이터검사(d);
   if(걸림.length){ alert("손님에게 넘기면 안 되는 값이 섞여 보내지 않았습니다:\n" + 걸림.join("\n")); return null; }
   return d;
 }
 
-let 고객창 = null, 처방창 = null, 브리핑창 = null;
+let 고객창 = null, 처방창 = null, 브리핑창 = null, 손님창 = null;
 function 고객화면보내기(){
   const d = 고객데이터만들기();
   if(!d) return null;
   try{ localStorage.setItem("참셈_고객화면", JSON.stringify({데이터:d, 시각:Date.now()})); }catch(e){}
-  [고객창, 처방창, 브리핑창].forEach(w=>{ try{ if(w && !w.closed) w.postMessage({종류:"참셈진단", 데이터:d}, "*"); }catch(e){} });
+  [고객창, 처방창, 브리핑창, 손님창].forEach(w=>{ try{ if(w && !w.closed) w.postMessage({종류:"참셈진단", 데이터:d}, "*"); }catch(e){} });
   return d;
 }
 function 진단먼저(){
@@ -59,6 +67,16 @@ function 진단먼저(){
 function 고객화면열기(){
   고객창 = window.open("고객.html", "참셈고객");
   if(진단먼저()) setTimeout(고객화면보내기, 600);
+}
+/* 「손님에게 보여주기」 — 손님 화면 한 장(손님화면.html)을 이 손님 결과로 엽니다.
+   두 번째 모니터가 오른쪽에 있으면 그쪽에 띄웁니다 (창을 끌어 옮기고 F11로 전체 화면도 됩니다). */
+function 손님화면열기(){
+  if(!진단먼저()) return;
+  const 넓 = (screen.availWidth||1280), 옆 = (window.screenX||0) + (window.outerWidth||넓);
+  const 특징 = `popup=yes,left=${옆},top=0,width=${Math.min(1400, 넓)},height=${screen.availHeight||900}`;
+  손님창 = window.open("손님화면.html", "참셈손님화면", 특징) || window.open("손님화면.html", "참셈손님화면");
+  고객화면보내기();
+  setTimeout(고객화면보내기, 600); setTimeout(고객화면보내기, 1500);
 }
 function 브리핑열기(){
   브리핑창 = window.open("브리핑.html", "참셈브리핑");

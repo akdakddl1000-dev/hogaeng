@@ -1321,6 +1321,34 @@ for x in 목록:
     print(f"   {'✔' if x['ok'] else '✘'} {x['이름']}" + ('' if x['ok'] else f"  {x['덧']}"))
     if not x['ok']: 실패.append('BCRM ' + x['이름'])
 
+# 24. 손님 화면 한 장 (chamsem/손님화면.html) — 시험 손님 3명을 상담사 화면에 넣고 「손님에게 보여주기」 → 손님 화면 (브라우저)
+제목('24. 손님 화면 한 장 — 시험 손님 3명 (상담사 → 손님 화면)')
+import tempfile as _tf
+_밖 = _tf.mkdtemp()
+rr = subprocess.run([sys.executable, 'tools/시험화면.py', '--밖', _밖], cwd=ROOT, capture_output=True, text=True, timeout=900)
+try:
+    결 = json.load(open(os.path.join(_밖, '결과.json'), encoding='utf-8'))
+    가 = 결[0]
+    줄 = [
+        ('가) 보스 SK 회선 오늘 해지 비용 = 274,776원 (91,520 + 104,360 + 78,896)', 가['엔진'] and 가['엔진']['관문합'] == 274776),
+        ('세 명 모두 진단 잠금 없이 손님 화면까지 열림 · 화면 오류 0', all(not x['잠김'] and not x['화면오류'] for x in 결)),
+        ('손님 화면에 RB·마진·리베이트·도매·환수·보스 글자 0', all(not x['손님화면_새는말'] for x in 결)),
+        ('총액 숫자를 누르면 계산식(줄마다 출처) + 합계가 엔진 총액과 같음', all('합계' in x['계산식창'] and '출처' in x['계산식창'] for x in 결)),
+        ('「이 길은요?」 다른 매장 견적 → 몇 등 · 1등과 차이', all('등' in x['이 길은요(월 65,000·처음 0)'] for x in 결)),
+        ('다) KT 싱글결합 25% → 지금 그대로가 가장 쌈 (재약정은 지원금 약정 중이라 멈춤)', 결[2]['엔진']['기준선'][1] == 4022400 and any(n.startswith('재약정') and '공통지원금 약정 중' in w for n, w in 결[2]['엔진']['못함'])),
+    ]
+except Exception as e:
+    줄 = [('시험 손님 실행', False)]; print(rr.stdout[-600:], rr.stderr[-600:])
+js = ("const m=require('./chamsem/손님화면.js');const d={기간:24,가구:{통신사:'SK'},기준선:{월:50000,총액:1200000},"
+      "갈래:[{이름:'A',종류:'유심이동',대상:'KT',월:30000,총액:900000,초기지출:180000,조건:['요금제는 2027-05-01부터 내릴 수 있습니다'],식:[]},{이름:'B',종류:'유심이동',대상:'알뜰폰',월:35000,총액:950000,초기지출:110000,조건:[],식:[]}],못함:[{이름:'C',이유:'x'}],관문:{풀리는날:'2027-09-09'}};"
+      "const 대=m.손님_대표길(d);const 견=m.손님_견적순위(d,{월:40000,처음:0});"
+      "console.log(JSON.stringify([대.map(x=>x.길?x.길.이름:null),대[3].못함.includes('2027-09-09'),견.총액,견.등,견.차,m.손님_가짓수(d).계산함,m.손님_견적순위(d,{월:0}).오류?1:0]))")
+o = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True).stdout)
+줄.append(('대표 길 넷 = 가장 싼 A · 통신사 안 바꾸는 = 지금 그대로 · 조건 없는 B · 기다리면 = 「아직 계산 못 함」(해지 비용 0원 날 안내) · 견적 960,000 = 3등 · 1등과 60,000', o == [['A', '지금 그대로', 'B', None], True, 960000, 3, 60000, 3, 1]))
+for 이름, ok in 줄:
+    print(f"   {'✔' if ok else '✘'} {이름}")
+    if not ok: 실패.append('손님 화면 ' + 이름)
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)
