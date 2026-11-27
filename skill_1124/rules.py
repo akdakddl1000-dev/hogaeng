@@ -57,6 +57,14 @@ def compute(carrier, otype, opened, support):
             r['plan_from'] = o + timedelta(days=add)
             r['plan_rule'] = f"{CNAME[carrier]} 정책표 요금제 유지 {POL['dealer_plan_keep'][carrier]['rule']}"
             r['schedule'] = {'add_days': add}
+    # 환수 기준일 (매장 · 보스 보기 전용) = 도매 요금제 유지가 풀리는 날. 손님 안내 날짜와 다를 수 있음 (LG, 보스 2026-11-27)
+    r['dealer_from'] = r['plan_from']
+    cpk = POL.get('customer_plan_keep', {}).get(carrier)
+    if support != 'subsidy' and cpk:
+        r['plan_from'] = o + timedelta(days=cpk['add_days'])
+        r['dealer_rule'] = r['plan_rule']
+        r['plan_rule'] = cpk['rule']
+        r['schedule'] = {'add_days': cpk['add_days']}
     # 회선 유지 (이 날까지 해지 · 정지 · 명의변경 금지)
     if carrier == 'SKT':
         m = 8 if otype in ('신규', 'MNP', '유심') else 6
@@ -81,11 +89,11 @@ def item1_html(r, plan_name=None, net='5G'):
     if sub:
         title = (f"요금제 6개월 · 회선 {r['line_title']}을 지켜주세요" if c == 'SKT' and r['line_title'] != '6개월'
                  else '6개월을 지켜주세요' if c == 'SKT' else f"{r['line_title']}을 지켜주세요")
-        lead = ('<b>요금제</b>와 <b>회선</b>을 개통일부터 6개월 유지하셔야 합니다. 공통지원금 · 추가지원금을 받으셨기 때문입니다.'
+        lead = (f'<b>요금제</b>는 <b>{kd(pf)}</b>(개통일 포함 185일째)부터 내리실 수 있고, <b>회선</b>은 <b>{kd(lu)}</b>까지 유지하셔야 합니다. 공통지원금 · 추가지원금을 받으셨기 때문입니다.'
                 if c != 'SKT' else
-                f'<b>요금제</b>는 개통일부터 <b>6개월</b>, <b>회선</b>은 <b>{kd(lu)}</b>까지 유지하셔야 합니다. 지원금을 받으셨기 때문입니다.')
+                f'<b>요금제</b>는 <b>{kd(pf)}</b>(개통일 포함 185일째)부터 내리실 수 있고, <b>회선</b>은 <b>{kd(lu)}</b>까지 유지하셔야 합니다. 지원금을 받으셨기 때문입니다.')
     else:
-        pm = '3개월' if c == 'SKT' else f"{r['plan_days_after'] - 1}일"
+        pm = '3개월' if c == 'SKT' else ('185일째 전까지' if r.get('dealer_rule') else f"{r['plan_days_after'] - 1}일")
         title = f"요금제 {pm} · 회선 {r['line_title']}을 지켜주세요"
         lead = (f'<b>요금제</b>는 <b>{kd(pf - timedelta(days=1))}</b>까지, <b>회선</b>은 <b>{kd(lu)}</b>까지 유지하셔야 합니다. '
                 '선택약정으로 가입하셔서 통신사 차액정산은 없지만, <b>매장 지원 조건</b>입니다.')

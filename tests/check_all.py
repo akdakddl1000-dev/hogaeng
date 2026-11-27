@@ -191,14 +191,14 @@ for y in range(2025, 2029):
 경우 = [(c, u, d, s) for c in ('SKT', 'KT', 'LG') for u in ('신규', 'MNP', '기변', '유심') for s in ('subsidy', 'selfpay') for d in 날들]
 js = ("const c=require('./chamsem/load.js')();let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{"
       "const 경우=JSON.parse(t);console.log(JSON.stringify(경우.map(a=>{c.ctx.__a=a;const x=c.run('유지기간(...__a)');"
-      "return [x.하향가능일,x.회선유지끝,x.기기변경가능끝,x.하향까지일수,x.하향규칙,x.회선제목]})))})")
+      "return [x.하향가능일,x.회선유지끝,x.기기변경가능끝,x.하향까지일수,x.하향규칙,x.회선제목,x.환수기준일]})))})")
 r = subprocess.run(['node', '-e', js], cwd=ROOT, input=json.dumps(경우, ensure_ascii=False), capture_output=True, text=True)
 try:
     엔진 = json.loads(r.stdout); 틀림 = 0
     for (c, u, d, s), e in zip(경우, 엔진):
         p = rules.compute(c, u, d, s)
         기대 = [p['plan_from'].isoformat(), p['line_until'].isoformat(), p['device_change_until'].isoformat(),
-               p['plan_days_after'], p['plan_rule'], p['line_title']]
+               p['plan_days_after'], p['plan_rule'], p['line_title'], p['dealer_from'].isoformat()]
         if e != 기대:
             틀림 += 1
             if 틀림 <= 5: print(f'   ✘ {c} {u} {d} {s}: 엔진 {e} / rules.py {기대}')
