@@ -2,10 +2,10 @@
 // 사용: const 참셈 = require('./chamsem/load.js')();  참셈.run('골든실행()')
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
-const 순서 = ['engine.js', 'data/창고.js', 'data/단가표.js', 'data/단가표_자동.js', 'data/공시.js', 'data/요금제.js', 'data/중고.js', 'data/알뜰매장.js', '단가표넣기.js', '고객데이터.js', 'golden.js'];
+const 순서 = ['engine.js', 'data/창고.js', 'data/단가표.js', 'data/단가표_자동.js', 'data/공시.js', 'data/요금제.js', 'data/중고.js', 'data/알뜰매장.js', '단가표넣기.js', '엑셀단가표.js', '고객데이터.js', 'golden.js'];
 
 module.exports = function 불러오기(추가 = []) {
-  const ctx = vm.createContext({ console, Date, Math, JSON, Intl });
+  const ctx = vm.createContext({ console, Date, Math, JSON, Intl, TextDecoder, Uint8Array, require, setTimeout });   // require·TextDecoder = 엑셀단가표.js(zip 풀기)
   for (const f of [...순서, ...추가]) {
     const p = path.isAbsolute(f) ? f : path.join(__dirname, f);
     vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });

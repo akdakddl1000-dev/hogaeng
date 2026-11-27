@@ -842,6 +842,8 @@ import re as _re3
     ('update.ps1: 토큰은 저장소 밖(%APPDATA%)에만', 'APPDATA' in ps1.decode('utf-8-sig') and not _re3.search(r'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_', ps1.decode('utf-8-sig'))),
     ('update.ps1: 돌고 있는 .bat은 덮어쓰지 않음', "/XF '최신판으로_바꾸기.bat'" in ps1.decode('utf-8-sig')),
     ('판.js: 저장소 판은 null (받으면 덮어씀)', 'var 받은판 = null;' in 판),
+    ('update.ps1: 압축은 UTF-8로 풀기(한글 파일 이름) + 받은 파일 차단 풀기', 'ExtractToDirectory($zipPath, $dest, [Text.Encoding]::UTF8)' in ps1.decode('utf-8-sig') and 'Unblock-File' in ps1.decode('utf-8-sig') and 'Expand-Archive' not in ps1.decode('utf-8-sig')),
+    ('ZIP_update.bat: 토큰 없이 브라우저로 받은 ZIP으로 바꾸기 (영문 · CRLF · -Zip auto)', (lambda z: all(c < 128 for c in z) and b'\n' not in z.replace(b'\r\n', b'') and b'-Zip auto' in z and b'tools\\update.ps1' in z)(open(os.path.join(ROOT, 'ZIP_update.bat'), 'rb').read())),
 ]
 for 이름, ok in 줄:
     print(f"   {'✔' if ok else '✘'} {이름}")
@@ -1334,6 +1336,7 @@ try:
         ('세 명 모두 진단 잠금 없이 손님 화면까지 열림 · 화면 오류 0', all(not x['잠김'] and not x['화면오류'] for x in 결)),
         ('손님 화면에 RB·마진·리베이트·도매·환수·보스 글자 0', all(not x['손님화면_새는말'] for x in 결)),
         ('총액 숫자를 누르면 계산식(줄마다 출처) + 합계가 엔진 총액과 같음', all('합계' in x['계산식창'] and '출처' in x['계산식창'] for x in 결)),
+        ('「예상」 위약금(앱 화면 값이 아닌 참셈 계산)이 든 처음 드는 돈·총액에는 손님 화면에도 「예상」 딱지 — 빠진 카드 0 (가·나는 딱지 있음)', all(x.get('예상빠짐', 1) == 0 for x in 결) and 결[0].get('예상딱지', 0) > 0 and 결[1].get('예상딱지', 0) > 0),
         ('「이 길은요?」 다른 매장 견적 → 몇 등 · 1등과 차이', all('등' in x['이 길은요(월 65,000·처음 0)'] for x in 결)),
         ('다) KT 싱글결합 25% → 지금 그대로가 가장 쌈 (재약정은 지원금 약정 중이라 멈춤)', 결[2]['엔진']['기준선'][1] == 4022400 and any(n.startswith('재약정') and '공통지원금 약정 중' in w for n, w in 결[2]['엔진']['못함'])),
     ]
@@ -1348,6 +1351,43 @@ o = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True,
 for 이름, ok in 줄:
     print(f"   {'✔' if ok else '✘'} {이름}")
     if not ok: 실패.append('손님 화면 ' + 이름)
+
+# 25. 오늘 단가표 엑셀 넣기 (블랙문 엑셀 견본 3개) — 상담사 화면 ⓪ 「엑셀 넣기」 · 처음 보는 모양 멈춤 · 사진과 칸마다 대조
+제목('25. 오늘 단가표 엑셀 넣기 (블랙문 견본 3개 · 사진 대조)')
+줄 = []
+o = json.loads(subprocess.run(['node', 'tools/엑셀모양만들기.js', '--check'], cwd=ROOT, capture_output=True, text=True).stdout or '{}')
+줄.append(('알려진 표 모양(chamsem/data/엑셀모양.js)이 견본 3개에서 만든 것과 같음 (KT_레드 · SK_통합 · ON_LG)', o.get('같') and sorted(o.get('사업자', [])) == ['KT_레드', 'ON_LG', 'SK_통합']))
+o = json.loads(subprocess.run(['node', 'tools/검산/엑셀사진대조.js', '--check'], cwd=ROOT, capture_output=True, text=True).stdout or '{}')
+줄.append((f"엑셀 ↔ 같은 날 사진 칸마다: KT {o.get('KT',{}).get('같음')}/{o.get('KT',{}).get('비교')} · SK {o.get('SK',{}).get('같음')}/{o.get('SK',{}).get('비교')} · docs/엑셀_사진_대조.md 최신",
+           o.get('같') and o.get('KT') == {'비교': 600, '같음': 600} and o.get('SK') == {'비교': 4032, '같음': 4032}))
+try:
+    import tempfile as _tf2, openpyxl as _ox
+    _t = _tf2.mkdtemp(); 이상 = os.path.join(_t, '이상한표.xlsx')
+    wb = _ox.Workbook(); ws = wb.active; ws.title = '통합'
+    for r in [['공통지원금 RB', 'x'], ['모델명', 'SK-T9'], ['', 'Z구간'], ['', '신규'], ['갤럭시', 5]]: ws.append(r)
+    wb.save(이상)
+    E = os.path.join(ROOT, 'tests', '정답지_단가표', '2026-11-27', '엑셀')
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch(); cx = b.new_context(); cx.add_init_script(날짜고정('2026-11-27')); pg = cx.new_page(); 오류 = []
+        pg.on('pageerror', lambda e: 오류.append(str(e)))
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html')); pg.wait_for_timeout(500); pg.evaluate('사진받기그리기()')
+        pg.set_input_files('#엑셀고르기', [os.path.join(E, f) for f in ['BCRM_KT_레드_2026-11-27.xlsx', 'BCRM_SK_통합_2026-11-27.xlsx', 'BCRM_ON_LG_2026-11-27.xlsx']] + [이상]); pg.wait_for_timeout(3000)
+        글 = pg.inner_text('#엑셀결과'); 잠 = pg.evaluate("진단잠금(ISO(new Date())).표들.map(x=>x.통신사+':'+x.상태)")
+        KT = pg.evaluate("단가표고르기('KT').표.값.RB.유통망['갤럭시 S26 256GB']['61K']"); 저장 = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('참셈_단가표')||'{}')).sort()")
+        b.close()
+    줄 += [
+        ('⓪ 「오늘 단가표 엑셀 넣기」: KT 300칸 · SK 3,901칸(빈칸 131 = 확인 필요) → 오늘 표로 저장 · KT·SK 잠금 풀림', '채운 칸 300' in 글 and '채운 칸 3,901' in 글 and 'SK:싱싱' in 잠 and 'KT:싱싱' in 잠 and len(저장) == 2),
+        ('엑셀 값이 엔진에 그대로 (KT S26 61K = 7·31·51)', KT == [7, 31, 51]),
+        ('ON_LG는 참셈 LG 단가표에 반영 안 함 (LG는 지난 표 그대로)', 'ON_LG' in 글 and 'LG:묵음' in 잠),
+        ('처음 보는 표 모양 → 멈추고 머리 칸을 보여 줌', '처음 보는 표 모양이라 멈췄습니다' in 글 and 'SK-T9' in 글),
+        ('화면 오류 0', not 오류),
+    ]
+except Exception as e:
+    줄.append(('엑셀 넣기 브라우저 검사 실행', False)); print(e)
+for 이름, ok in 줄:
+    print(f"   {'✔' if ok else '✘'} {이름}")
+    if not ok: 실패.append('엑셀 넣기 ' + 이름)
 
 제목('결과')
 if 실패:

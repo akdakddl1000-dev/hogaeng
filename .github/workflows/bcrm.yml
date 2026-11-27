@@ -1,5 +1,5 @@
 # 블랙문 BCRM 단가표 엑셀 받기 (2026-11-27 보스 허락 · 읽기만)
-# 하루 2번: 08:40 · 14:40 (한국 시간). 받은 엑셀은 bcrm-data 가지에 날짜 붙여 쌓고(덮어쓰지 않음), 칸맞춤이 있으면 참셈 단가표(chamsem/data/단가표_자동.js)로 반영.
+# 하루 2번: 08:40 · 14:40 (한국 시간). 받은 엑셀은 bcrm-data 가지에 날짜 붙여 쌓고(덮어쓰지 않음), 견본과 같은 모양이면 참셈 단가표(chamsem/data/단가표_자동.js)로 반영.
 # 필요한 저장소 비밀값: BCRM_ID · BCRM_PW (Settings → Secrets and variables → Actions). 값은 로그·파일·캡처 어디에도 안 남깁니다.
 # 문자 인증 · 캡차 · 로그인 실패 · 차단 → 즉시 멈추고 빨간불 (깃허브가 저장소 주인에게 메일). 우회하지 않습니다.
 name: BCRM 단가표 받기
@@ -32,7 +32,6 @@ jobs:
       - name: 준비 (브라우저 · 엑셀 읽기)
         run: |
           npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
-          pip install openpyxl==3.1.5
       - name: 지난 상태 가져오기
         run: |
           mkdir -p prev out
@@ -55,13 +54,11 @@ jobs:
         id: make
         if: steps.get.outputs.ok == '1'
         run: |
-          F=$(ls out/엑셀/* 2>/dev/null | tail -1 || true)
-          if [ -z "$F" ]; then echo "엑셀 없음 (살피기)"; echo "ok=1" >> "$GITHUB_OUTPUT"; exit 0; fi
-          python3 -I tools/bcrm/엑셀읽기.py "$F" out/격자.json out/모양.json
-          [ -e prev/기준모양.json ] || cp out/모양.json out/기준모양.json
-          if node tools/bcrm/단가표만들기.js out/격자.json out/모양.json prev/기준모양.json "$(TZ=Asia/Seoul date +%F)" chamsem/data/단가표_자동.js | tee out/만들기.json; then
-            node -e "const c=require('./chamsem/load.js')();const L=c.run('진단잠금(\'$(TZ=Asia/Seoul date +%F)\')');console.log('잠금',L.잠김,L.이유.join(' / '))"
-            echo "ok=1" >> "$GITHUB_OUTPUT"; echo "apply=1" >> "$GITHUB_OUTPUT"
+          오늘=$(TZ=Asia/Seoul date +%F)
+          ls out/엑셀/*.xlsx >/dev/null 2>&1 || { echo "엑셀 없음 (살피기)"; echo "ok=1" >> "$GITHUB_OUTPUT"; exit 0; }
+          if node tools/bcrm/단가표만들기.js "$오늘" chamsem/data/단가표_자동.js out/엑셀/*.xlsx | tee out/만들기.json; then
+            node -e "const c=require('./chamsem/load.js')();const L=c.run('진단잠금(\'$오늘\')');console.log('잠금',L.잠김,L.이유.join(' / '))"
+            echo "ok=1" >> "$GITHUB_OUTPUT"; grep -q '"결과":"반영"' out/만들기.json && echo "apply=1" >> "$GITHUB_OUTPUT" || true
           else echo "ok=0" >> "$GITHUB_OUTPUT"; fi
       - name: 참셈에 반영 (main)
         if: steps.make.outputs.apply == '1'

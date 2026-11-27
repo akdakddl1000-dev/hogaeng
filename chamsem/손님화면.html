@@ -59,6 +59,7 @@ details[open]>.펼침{animation:펼 .35s ease-out}
 .숫자.큰{font-size:30px;color:var(--인주)}
 .숫자:focus{outline:2px solid var(--금)}
 .못함{color:var(--인주);font-weight:700}
+.예상{display:inline-block;font-size:13px;font-weight:700;color:#7a5a12;background:#f6e7bd;border:1px solid var(--금);border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:middle}
 .작{font-size:15px;color:var(--흐림)}
 ul.조건{margin:6px 0 0;padding-left:20px;font-size:16px;color:var(--먹2)}
 .식창{position:fixed;inset:auto 0 0 0;background:#fffaf0;border-top:4px solid var(--인주);box-shadow:0 -10px 30px rgba(60,40,20,.2);
@@ -96,6 +97,7 @@ footer{color:var(--흐림);font-size:14px;text-align:center;margin-top:24px}
 <script src="손님화면.js"></script>
 <script>
 let 지금 = null;
+const 관문예상 = () => !!(지금 && 지금.d.관문 && (지금.d.관문.항목||[]).some(x=>x.예상));
 const 큰 = n => n==null ? "—" : Math.round(n).toLocaleString("ko-KR");
 
 /* 숫자가 바뀔 때 부드럽게 (0.6초) */
@@ -129,7 +131,8 @@ function 식열기(i, 무엇){
     if(g.하향) h += `<p>${이스(g.하향.요금제)}로 내린 뒤에는 월 ${큰(g.하향.저월)}원입니다.</p>`;
   } else if(무엇==="처음 드는 돈"){
     h += g.초기지출 ? `<p>옮기면서 한 번에 드는 돈입니다 (지금 통신사 해지 위약금·남은 할부 등).</p>` + (지금.d.관문 && 지금.d.관문.항목.length ?
-      `<table>${지금.d.관문.항목.map(x=>`<tr><td>${이스(x.이름)}</td><td class="v">${큰(x.금액)}원</td></tr>`).join("")}</table>` : "") : `<p>처음에 따로 드는 돈이 없습니다.</p>`;
+      `<table>${지금.d.관문.항목.map(x=>`<tr><td>${이스(x.이름)}${x.예상?`<span class="예상">예상</span>`:""}</td><td class="v">${큰(x.금액)}원</td></tr>`).join("")}</table>` +
+      (관문예상() ? `<p class="작">「예상」은 통신사 앱 화면 값이 아니라 참셈이 계산한 값입니다. 통신사 앱의 「오늘 해지하면 내는 돈」 화면을 보여 주시면 그 값으로 바꿉니다.</p>` : "") : "") : `<p>처음에 따로 드는 돈이 없습니다.</p>`;
     if(지금.d.관문 && (지금.d.관문.차이||[]).length) h += `<p class="작">통신사 앱 화면 값을 썼습니다 (참셈 예상과의 차이는 상담사가 확인).</p>`;
   }
   if(g.자료 && g.자료.length) h += `<p class="작">자료 날짜: ${g.자료.map(x=>`${이스(x.무엇)} ${이스(x.날짜)}`).join(" · ")}</p>`;
@@ -145,9 +148,9 @@ function 길카드(칸, i, 일){
   const n = 지금.줄.indexOf(g);
   return `<div class="길${일?" 일":""}"><span class="역할">${이스(칸.역할)}</span>
     <div class="이름">${이스(g.이름)}</div>
-    <div class="숫자줄"><span class="k">${지금.d.기간}개월 총액</span>${숫자단추(g.총액,"2년 총액",n,true)}</div>
+    <div class="숫자줄"><span class="k">${지금.d.기간}개월 총액${(g.초기지출>0 && 관문예상()) || g.확정===false ? `<span class="예상">예상</span>` : ""}</span>${숫자단추(g.총액,"2년 총액",n,true)}</div>
     <div class="숫자줄"><span class="k">월 납부</span>${숫자단추(g.월,"월 납부",n)}</div>
-    <div class="숫자줄"><span class="k">처음 드는 돈</span>${숫자단추(g.초기지출||0,"처음 드는 돈",n)}</div>
+    <div class="숫자줄"><span class="k">처음 드는 돈${g.초기지출>0 && 관문예상() ? `<span class="예상" title="통신사 앱 화면 값이 아니라 참셈이 계산한 값">예상</span>` : ""}</span>${숫자단추(g.초기지출||0,"처음 드는 돈",n)}</div>
     <details><summary>조건 · 자료 날짜 · 뽑힌 이유</summary><div class="펼침">
       <p>${이스(칸.이유||"")}${칸.다음 ? ` 다음 길(${이스(칸.다음.이름)})보다 ${큰(칸.다음.차)}원 쌉니다.` : ""}</p>
       ${(g.조건||[]).length ? `<ul class="조건">${g.조건.map(t=>`<li>${이스(t)}</li>`).join("")}</ul>` : `<p>지킬 조건이 없습니다.</p>`}

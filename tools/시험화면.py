@@ -52,6 +52,8 @@ with sync_playwright() as p:
         sw.screenshot(path=os.path.join(OUT, f'{키}_1_손님화면.png'), full_page=True)
         글 = sw.inner_text('body')
         새는말 = [w for w in ['RB', '마진', '리베이트', '도매', '환수', '보스'] if w in 글]
+        예상딱지 = sw.evaluate("document.querySelectorAll('.예상').length")
+        예상빠짐 = sw.evaluate("관문예상() ? [...document.querySelectorAll('#대표칸 .길')].filter(c=>{const r=[...c.querySelectorAll('.숫자줄')].find(x=>/처음 드는 돈/.test(x.textContent)); return r && !/^0원$/.test(r.querySelector('.숫자').textContent.trim()) && !r.querySelector('.예상');}).length : 0")
         # 펼치기 + 숫자 누르기
         sw.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)"); sw.wait_for_timeout(400)
         btn = sw.query_selector('#대표칸 button.숫자')
@@ -62,7 +64,7 @@ with sync_playwright() as p:
         sw.evaluate('식닫기()'); sw.wait_for_timeout(450)
         sw.fill('#견월', '65000'); sw.fill('#견처음', '0'); sw.click('form.견적 button'); sw.wait_for_timeout(300)
         견 = sw.inner_text('#견적결과')
-        결과.append({'손님': 키, '설명': 설명, '잠김': 잠김, '엔진': R, '기대': 기대, '손님화면_새는말': 새는말, '화면오류': 오류,
+        결과.append({'손님': 키, '설명': 설명, '잠김': 잠김, '엔진': R, '기대': 기대, '손님화면_새는말': 새는말, '예상딱지': 예상딱지, '예상빠짐': 예상빠짐, '화면오류': 오류,
                     '계산식창': 식창[:400], '이 길은요(월 65,000·처음 0)': 견[:300]})
         cx.close()
     b.close()

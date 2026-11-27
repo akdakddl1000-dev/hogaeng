@@ -1,0 +1,173 @@
+"use strict";
+/* ============================================================
+   엑셀 단가표 넣기 — 블랙문(BCRM) 엑셀(.xlsx)을 읽어 참셈 단가표로 (브라우저 · node 공용, 바깥 라이브러리 없음)
+   · .xlsx = zip 안의 XML. 압축은 브라우저 DecompressionStream / node zlib으로 풀고, 칸은 정규식으로 읽습니다.
+   · 표 모양(2026-11-27 견본 3개): 숫자 있는 시트는 본표 하나(레드·통합). 「공통지원금 RB」 「선택약정 RB」 두 구역,
+     구역마다 머리 3줄 = 채널(KT-레드 · SK-T2/T3/T4 · LG-A3) / 구간(120K… · P구간… · 115군…) / 유형(신규·MNP·기변).
+     빈 시트(공지사항 · 별도정책 및 부가서비스 · 유선)는 건너뜁니다 — 별도정책·유선은 계속 사진에서.
+   · 처음 보는 모양(머리 글자·구간·유형을 못 알아봄)이면 반영하지 않고 「문제」와 머리 칸을 그대로 돌려줍니다.
+   · 숫자가 아닌 칸(- · 빈칸)은 null = 확인 필요. 0으로 채우지 않습니다. 단위 만원.
+   · ON_LG(LG-A3)는 매장 LG 단가표(사진 ver.47)와 다른 표라 참셈 LG 단가표에 반영하지 않습니다 (보스 11-27).
+   · RB는 단가표(보스 보기 · 엔진)에만 — 손님 화면·손님 데이터는 단가표를 불러오지 않습니다.
+   ============================================================ */
+
+/* ── zip → {이름: 바이트} ── */
+async function 엑셀_풀기(바이트){
+  const b = 바이트 instanceof Uint8Array ? 바이트 : new Uint8Array(바이트);
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let e = -1;
+  for(let i=b.length-22; i>=Math.max(0, b.length-65557); i--) if(dv.getUint32(i, true)===0x06054b50){ e = i; break; }
+  if(e<0) throw new Error("엑셀(.xlsx) 파일이 아닙니다 (zip 끝 표시 없음)");
+  const 개수 = dv.getUint16(e+10, true); let p = dv.getUint32(e+16, true);
+  const 글 = new TextDecoder("utf-8"), 결과 = {};
+  for(let k=0; k<개수; k++){
+    if(dv.getUint32(p, true)!==0x02014b50) throw new Error("엑셀 목차가 깨졌습니다");
+    const 방식 = dv.getUint16(p+10, true), 압축크기 = dv.getUint32(p+20, true);
+    const 이름길이 = dv.getUint16(p+28, true), 덧길이 = dv.getUint16(p+30, true), 말길이 = dv.getUint16(p+32, true);
+    const 머리 = dv.getUint32(p+42, true);
+    const 이름 = 글.decode(b.subarray(p+46, p+46+이름길이));
+    p += 46 + 이름길이 + 덧길이 + 말길이;
+    if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(이름)) continue;
+    const 시작 = 머리 + 30 + dv.getUint16(머리+26, true) + dv.getUint16(머리+28, true);
+    const 날 = b.subarray(시작, 시작 + 압축크기);
+    결과[이름] = 방식===0 ? 날 : 방식===8 ? await 엑셀_인플레이트(날) : (()=>{ throw new Error(`압축 방식 ${방식}은 못 읽습니다`); })();
+  }
+  return 결과;
+}
+async function 엑셀_인플레이트(날){
+  if(typeof window==="undefined" && typeof require==="function") return new Uint8Array(require("zlib").inflateRawSync(날));
+  const s = new Blob([날]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+const 엑셀_풀글 = t => t.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,"&");
+const 엑셀_열번호 = s => [...s].reduce((n,ch)=>n*26 + ch.charCodeAt(0) - 64, 0) - 1;
+
+/* ── .xlsx 바이트 → {시트이름: 줄[][]} (값: 숫자 · 글자 · null) ── */
+async function 엑셀격자(바이트){
+  const 파일 = await 엑셀_풀기(바이트), 글 = new TextDecoder("utf-8");
+  const 읽 = n => 파일[n] ? 글.decode(파일[n]) : "";
+  const 공유 = [];
+  for(const m of 읽("xl/sharedStrings.xml").matchAll(/<si>([\s\S]*?)<\/si>/g))
+    공유.push(엑셀_풀글([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join("")));
+  const 관계 = {};
+  for(const m of 읽("xl/_rels/workbook.xml.rels").matchAll(/<Relationship\b[^>]*>/g)){
+    const id = (m[0].match(/Id="([^"]+)"/)||[])[1], 대상 = (m[0].match(/Target="([^"]+)"/)||[])[1];
+    if(id && 대상) 관계[id] = "xl/" + 대상.replace(/^\/?xl\//,"").replace(/^\//,"");
+  }
+  const 격자 = {};
+  for(const m of 읽("xl/workbook.xml").matchAll(/<sheet\b[^>]*>/g)){
+    const 이름 = 엑셀_풀글((m[0].match(/name="([^"]*)"/)||[])[1]||""), rid = (m[0].match(/r:id="([^"]+)"/)||[])[1];
+    const xml = 읽(관계[rid]||""), 줄 = [];
+    for(const c of xml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
+      const 속 = c[1], 속안 = c[2]||"";
+      const r = (속.match(/\br="([A-Z]+)(\d+)"/)||[]); if(!r[1]) continue;
+      const t = (속.match(/\bt="([^"]+)"/)||[])[1], v = (속안.match(/<v>([\s\S]*?)<\/v>/)||[])[1];
+      let 값 = null;
+      if(t==="s" && v!=null) 값 = 공유[+v] ?? null;
+      else if(t==="inlineStr") 값 = 엑셀_풀글([...속안.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join(""));
+      else if(t==="str" || t==="e") 값 = v!=null ? 엑셀_풀글(v) : null;
+      else if(t==="b") 값 = v==="1";
+      else if(v!=null) 값 = isFinite(+v) ? +v : 엑셀_풀글(v);
+      const i = +r[2]-1, j = 엑셀_열번호(r[1]);
+      (줄[i] = 줄[i] || [])[j] = 값;
+    }
+    for(let i=0;i<줄.length;i++) 줄[i] = 줄[i] || [];
+    격자[이름] = 줄;
+  }
+  return 격자;
+}
+
+/* ── 격자 → 읽은 표 {사업자, 통신사, 구역:[{이름, 열:[{채널,구간,유형,칸}], 줄:[{기종,원이름,값:[]}]}], 빈시트, 문제, 머리칸} ── */
+const 엑셀_유형 = {"신규":"010신규","010신규":"010신규","MNP":"MNP","번호이동":"MNP","기변":"기변","기기변경":"기변"};
+function 엑셀표읽기(격자){
+  const 문제 = [], 빈시트 = [], 구역 = [], 머리칸 = [];
+  const 숫자시트 = Object.entries(격자).filter(([n,줄])=>{
+    const 있음 = 줄.some(r=>(r||[]).some(v=>typeof v==="number"));
+    if(!있음) 빈시트.push(n);
+    return 있음;
+  });
+  if(숫자시트.length!==1) 문제.push(숫자시트.length ? `숫자가 있는 시트가 ${숫자시트.length}개입니다 (견본은 본표 1개)` : "숫자가 있는 시트가 없습니다");
+  const [시트, 줄] = 숫자시트[0] || ["", []];
+  const 글 = v => (v==null ? "" : String(v)).trim();
+  const 표시 = [];
+  줄.forEach((r,i)=>{ const m = 글((r||[])[0]).match(/^(공통지원금|선택약정)\s*RB/); if(m) 표시.push({행:i, 이름:m[1]}); });
+  if(!표시.length) 문제.push("「공통지원금 RB」 「선택약정 RB」 구역 표시를 못 찾았습니다");
+  표시.forEach((t, k)=>{
+    const 채널줄 = 줄[t.행+1]||[], 구간줄 = 줄[t.행+2]||[], 유형줄 = 줄[t.행+3]||[];
+    머리칸.push({구역:t.이름, 행:t.행+1, 머리:[채널줄, 구간줄, 유형줄].map(r=>(r||[]).map(글))});
+    if(글(채널줄[0])!=="모델명") 문제.push(`${t.이름} 구역 ${t.행+2}행 첫 칸이 「모델명」이 아닙니다`);
+    const 끝열 = Math.max(채널줄.length, 구간줄.length, 유형줄.length);
+    const 열 = []; let 채널 = "", 구간 = "";
+    for(let j=1;j<끝열;j++){
+      if(글(채널줄[j])) 채널 = 글(채널줄[j]);
+      if(글(구간줄[j])) 구간 = 글(구간줄[j]).replace(/구간$/,"");
+      const 유 = 엑셀_유형[글(유형줄[j])];
+      if(!글(유형줄[j])) continue;
+      if(!유){ 문제.push(`${t.이름} 구역 ${t.행+4}행 ${j+1}열 유형 「${글(유형줄[j])}」을 모릅니다`); continue; }
+      열.push({채널, 구간, 유형:유, 칸:j});
+    }
+    const 끝행 = k+1<표시.length ? 표시[k+1].행 : 줄.length;
+    const 줄들 = [];
+    for(let i=t.행+4;i<끝행;i++){
+      const r = 줄[i]||[], 원이름 = 글(r[0]);
+      if(!원이름 || !열.some(c=>r[c.칸]!=null && 글(r[c.칸])!=="")) continue;
+      const 값 = 열.map(c=>{ const v = r[c.칸]; return typeof v==="number" ? v : (isFinite(+글(v)) && 글(v)!=="" ? +글(v) : null); });
+      줄들.push({원이름, 기종:원이름.replace(/\s*\[[^\]]*\]\s*$/,"").trim(), 값});
+    }
+    구역.push({이름:t.이름, 열, 줄:줄들});
+  });
+  const 채널들 = [...new Set(구역.flatMap(z=>z.열.map(c=>c.채널)))];
+  const 통신사 = 채널들.every(c=>/^KT-/.test(c)) ? "KT" : 채널들.every(c=>/^SK-T\d$/.test(c)) ? "SK" : 채널들.every(c=>/^LG-/.test(c)) ? "LG" : null;
+  if(!통신사) 문제.push(`채널 이름(${채널들.join(", ")||"없음"})으로 통신사를 못 정합니다`);
+  const 사업자 = 통신사==="LG" ? "ON_LG" : 통신사==="KT" ? "KT_" + (채널들[0]||"").replace(/^KT-/,"") : 통신사==="SK" ? "SK_통합" : null;
+  return {시트, 사업자, 통신사, 채널:채널들, 구역, 빈시트, 문제, 머리칸};
+}
+
+/* 표 모양 — 기종 줄은 빼고 시트·구역·머리 글자만. 처음 본 모양인지 · 바뀌었는지 비교용 */
+function 엑셀표모양(읽음){
+  return JSON.stringify({시트:읽음.시트, 통신사:읽음.통신사, 구역:읽음.구역.map(z=>({이름:z.이름, 열:z.열.map(c=>`${c.채널}|${c.구간}|${c.유형}`)}))});
+}
+
+/* 엑셀 기종 이름 → 참셈 표의 기종 키 (띄어쓰기·대소문자만 다르면 같은 기종으로) */
+function 엑셀_기종키(이름, 있는키들){
+  const 맞 = s => String(s).replace(/\s+/g,"").toUpperCase();
+  return 있는키들.find(k=>맞(k)===맞(이름)) || 이름;
+}
+
+/* ── 읽은 표 → 참셈 단가표 (단가표넣기.js와 같은 머리 8칸 · 같은 틀) ──
+   틀은 그 통신사 최신 표(단가표초안: RB 칸은 전부 null, 출고가·이통사지원금은 지난 값). 엑셀에 있는 칸만 채웁니다. */
+function 엑셀로단가표(읽음, 오늘, 파일이름){
+  if(읽음.문제.length) return {반영:false, 이유:"표 모양을 못 알아봤습니다 — " + 읽음.문제.join(" / ")};
+  if(읽음.통신사==="LG") return {반영:false, 이유:"ON_LG(LG-A3) 표는 매장 LG 단가표(사진 ver.47)와 다른 표라 참셈에 넣지 않습니다 (보스 11-27) — 차이표만"};
+  const 표 = 단가표초안(읽음.통신사, 오늘);
+  if(!표) return {반영:false, 이유:`${읽음.통신사} 틀이 될 지난 표가 없습니다`};
+  const v = 표.값, 구간들 = v.그룹.map(g=>g.코드), 열번호 = {"010신규":0, MNP:1, 기변:2};
+  const 셈 = {채움:0, 빈칸:0, 새기종:[], 모르는구간:[]};
+  const 있는키 = v.RB.유통망 ? Object.keys(v.RB.유통망) : [...new Set(Object.values(v.RB).flatMap(방=>Object.values(방||{}).flatMap(g=>Object.keys(g||{}))))];
+  const 구역들 = 읽음.통신사==="KT" ? 읽음.구역.filter(z=>z.이름==="공통지원금") : 읽음.구역;   // KT 참셈 표는 공통·선택 한 표 (RB동일)
+  for(const z of 구역들){
+    for(const r of z.줄){
+      const 기종 = 엑셀_기종키(r.기종, 있는키);
+      if(!있는키.includes(기종) && !셈.새기종.includes(기종)) 셈.새기종.push(기종);
+      z.열.forEach((c, j)=>{
+        if(!구간들.includes(c.구간)){ if(!셈.모르는구간.includes(c.구간)) 셈.모르는구간.push(c.구간); return; }
+        const 경로 = v.RB.유통망 ? ["유통망", 기종, c.구간, 열번호[c.유형]] : [z.이름, c.구간, 기종, c.채널, 열번호[c.유형]];
+        단가표칸쓰기(표, 경로, r.값[j]);
+        r.값[j]==null ? 셈.빈칸++ : 셈.채움++;
+      });
+    }
+  }
+  if(셈.모르는구간.length) return {반영:false, 이유:`처음 보는 구간 ${셈.모르는구간.join(", ")} — 표 모양이 바뀌었음`};
+  if(!셈.채움) return {반영:false, 이유:"채운 칸이 0개입니다"};
+  if(읽음.통신사==="KT"){
+    const 공 = 읽음.구역.find(z=>z.이름==="공통지원금"), 선 = 읽음.구역.find(z=>z.이름==="선택약정");
+    셈.KT공통선택같음 = !!(공 && 선 && JSON.stringify(공.줄.map(r=>r.값))===JSON.stringify(선.줄.map(r=>r.값)));
+    if(!셈.KT공통선택같음) 표.메모 += " ⚠ 엑셀의 공통지원금·선택약정 RB가 서로 다릅니다 — 참셈 KT 표는 공통지원금 구역을 씀.";
+  }
+  표.출처 = `블랙문 BCRM 엑셀 ${파일이름||""} (${오늘})`.replace(/\s+\(/," (");
+  표.메모 = `엑셀 넣기로 입력 (${오늘}). 틀은 ${표.지난표}. 엑셀에 없는 칸은 null(확인 필요). 출고가·이통사지원금은 지난 표 값.` + (셈.새기종.length?` 새 기종 ${셈.새기종.length}개.`:"") + (표.메모.includes("⚠")?표.메모.slice(표.메모.indexOf(" ⚠")):"");
+  표.자동수집 = "BCRM 엑셀";
+  return {반영:true, 표, 셈};
+}
+
+if(typeof module!=="undefined") module.exports = {엑셀격자, 엑셀표읽기, 엑셀표모양, 엑셀로단가표, 엑셀_기종키};

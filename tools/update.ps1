@@ -3,7 +3,7 @@
 #  1) 처음 한 번만 GitHub 읽기 토큰을 묻고, 이 컴퓨터(%APPDATA%\hogaeng)에만 저장합니다 (저장소에 안 들어감)
 #  2) GitHub에서 main 최신판 zip을 받아 이 폴더에 덮어씁니다
 #  3) 매장 데이터(브라우저에 저장한 단가표, 「호갱약방 단가표」 폴더)는 건드리지 않습니다
-param([string]$Folder)
+param([string]$Folder, [string]$Zip)
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $repo = 'akdakddl1000-dev/hogaeng'
@@ -13,6 +13,42 @@ function Done([string]$msg, [int]$rc) { Write-Host ''; Write-Host $msg; exit $rc
 
 if (-not (Test-Path -LiteralPath (Join-Path $Folder 'chamsem'))) {
   Done "✘ 이 파일이 참셈 폴더(chamsem 폴더가 있는 곳) 안에 있지 않습니다: $Folder" 1
+}
+
+# ── 한글 파일 이름이 깨지지 않게 UTF-8로 풀기 + 인터넷에서 받은 표시(차단) 풀기 (11-27 고침) ──
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function Expand-Utf8([string]$zipPath, [string]$dest) {
+  [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $dest, [Text.Encoding]::UTF8)
+  Get-ChildItem -LiteralPath $dest -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
+}
+function Copy-Into([string]$srcDir) {
+  if (-not (Test-Path -LiteralPath (Join-Path $srcDir 'chamsem\참셈.html'))) { Done '✘ 받은 파일이 이상합니다 (참셈.html 없음) — 바꾸지 않았습니다.' 1 }
+  # 덮어쓰기 — 지금 돌고 있는 .bat 파일만 빼고 (돌고 있는 동안 바뀌면 cmd가 꼬입니다)
+  robocopy $srcDir $Folder /E /XF '최신판으로_바꾸기.bat' 'ZIP_update.bat' /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+  if ($LASTEXITCODE -ge 8) { Done "✘ 파일 복사 실패 (robocopy $LASTEXITCODE) — 참셈 창을 모두 닫고 다시 해 주십시오." 1 }
+}
+
+# ── ZIP 방식 (토큰 없이): GitHub → Code → Download ZIP 으로 받은 파일을 씀 ──
+if ($Zip) {
+  $cands = @()
+  foreach ($d in @((Join-Path $env:USERPROFILE 'Downloads'), [Environment]::GetFolderPath('Desktop'), $Folder)) {
+    if ($d -and (Test-Path -LiteralPath $d)) { $cands += Get-ChildItem -LiteralPath $d -Filter 'hogaeng*.zip' -File -ErrorAction SilentlyContinue }
+  }
+  $z = $cands | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if (-not $z) { Done '✘ 받은 ZIP이 없습니다. 크롬에서 GitHub 저장소 hogaeng → 초록 「Code」 → 「Download ZIP」을 누른 뒤 다시 더블클릭하십시오.' 1 }
+  Write-Host ('ZIP으로 바꾸는 중… ' + $z.FullName)
+  $tmp = Join-Path $env:TEMP ('hogaeng_' + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $tmp | Out-Null
+  try {
+    Expand-Utf8 $z.FullName $tmp
+    $src = Get-ChildItem -LiteralPath $tmp -Directory | Select-Object -First 1
+    Copy-Into $src.FullName
+    $when = $z.LastWriteTime.ToString('yyyy-MM-dd HH:mm')
+    $verFile = Join-Path $Folder 'chamsem\판.js'
+    $ver = "// 최신판 받기가 쓰는 파일 — 고치지 마십시오`r`nvar 받은판 = {sha:""zip"", 날:""$when"", 제목:" + (ConvertTo-Json ('ZIP ' + $z.Name)) + ", 받은때:""" + (Get-Date).ToString('yyyy-MM-dd HH:mm') + """};`r`n"
+    [IO.File]::WriteAllText($verFile, $ver, (New-Object Text.UTF8Encoding($false)))
+  } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+  Done "✔ ZIP($($z.Name), $when)으로 바꿨습니다.`n   열려 있는 참셈 창은 F5(새로고침)를 눌러 주십시오." 0
 }
 
 $tokenDir = Join-Path $env:APPDATA 'hogaeng'
@@ -57,12 +93,9 @@ try {
   Write-Host "받는 중… ($when · $sha)"
   $zip = Join-Path $tmp 'main.zip'
   Invoke-WebRequest -Uri "https://api.github.com/repos/$repo/zipball/main" -Headers $h -OutFile $zip -UseBasicParsing
-  Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+  Expand-Utf8 $zip $tmp
   $src = Get-ChildItem -LiteralPath $tmp -Directory | Select-Object -First 1
-  if (-not (Test-Path -LiteralPath (Join-Path $src.FullName 'chamsem\참셈.html'))) { Done '✘ 받은 파일이 이상합니다 (참셈.html 없음) — 바꾸지 않았습니다.' 1 }
-  # 덮어쓰기 — 지금 돌고 있는 .bat 파일만 빼고 (돌고 있는 동안 바뀌면 cmd가 꼬입니다)
-  robocopy $src.FullName $Folder /E /XF '최신판으로_바꾸기.bat' /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
-  if ($LASTEXITCODE -ge 8) { Done "✘ 파일 복사 실패 (robocopy $LASTEXITCODE) — 참셈 창을 모두 닫고 다시 해 주십시오." 1 }
+  Copy-Into $src.FullName
   $ver = "// 최신판 받기가 쓰는 파일 — 고치지 마십시오`r`nvar 받은판 = {sha:""$sha"", 날:""$when"", 제목:" + (ConvertTo-Json $title) + ", 받은때:""" + (Get-Date).ToString('yyyy-MM-dd HH:mm') + """};`r`n"
   [IO.File]::WriteAllText($verFile, $ver, (New-Object Text.UTF8Encoding($false)))
 } finally {

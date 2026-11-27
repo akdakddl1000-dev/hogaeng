@@ -93,7 +93,7 @@ def item1_html(r, plan_name=None, net='5G'):
                 if c != 'SKT' else
                 f'<b>요금제</b>는 <b>{kd(pf)}</b>(개통일 포함 185일째)부터 내리실 수 있고, <b>회선</b>은 <b>{kd(lu)}</b>까지 유지하셔야 합니다. 지원금을 받으셨기 때문입니다.')
     else:
-        pm = '3개월' if c == 'SKT' else ('185일째 전까지' if r.get('dealer_rule') else f"{r['plan_days_after'] - 1}일")
+        pm = '185일째 전까지' if r.get('dealer_rule') else ('3개월' if c == 'SKT' else f"{r['plan_days_after'] - 1}일")
         title = f"요금제 {pm} · 회선 {r['line_title']}을 지켜주세요"
         lead = (f'<b>요금제</b>는 <b>{kd(pf - timedelta(days=1))}</b>까지, <b>회선</b>은 <b>{kd(lu)}</b>까지 유지하셔야 합니다. '
                 '선택약정으로 가입하셔서 통신사 차액정산은 없지만, <b>매장 지원 조건</b>입니다.')

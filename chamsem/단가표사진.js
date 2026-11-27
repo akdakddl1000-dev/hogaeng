@@ -96,7 +96,12 @@ function 사진받기그리기(){
         : 상==="허락필요" ? `<button class="act" onclick="폴더다시허락()">📂 「${esc(단가사진.폴더.name)}」 다시 연결 (클릭 한 번)</button> <span class="note">크롬을 다시 켜면 한 번 눌러 주셔야 합니다</span>`
         : `<button class="act" onclick="폴더연결()">📂 단가표 폴더 연결</button> <span class="note">「호갱약방 단가표」 폴더를 고르고 「파일 보기·수정 허용」</span>`}
     </div>
-    <div class="놓는곳" id="놓는곳">여기로 단가표 사진(또는 json)을 끌어다 놓으셔도 됩니다</div>
+    <div style="margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="act" onclick="document.getElementById('엑셀고르기').click()">📊 오늘 단가표 엑셀 넣기</button>
+      <input type="file" id="엑셀고르기" accept=".xlsx" multiple style="display:none" onchange="[...this.files].forEach(f=>엑셀파일넣기(f,'고름'));this.value=''">
+      <span class="note">블랙문(BCRM)에서 받은 엑셀 — SK 통합 · KT 레드. 엑셀이 있으면 사진은 안 넣어도 됩니다.</span></div>
+    <div id="엑셀결과">${단가사진.엑셀결과||""}</div>
+    <div class="놓는곳" id="놓는곳">여기로 단가표 엑셀 · 사진(또는 json)을 끌어다 놓으셔도 됩니다</div>
     ${오늘것.length ? `<table class="사진목록"><tr><th style="text-align:left">사진</th><th>통신사</th><th style="text-align:left">상태</th><th>비용</th></tr>` +
       오늘것.map(p=>`<tr class="${단가사진.고른===p.id?"고름":""}" onclick="사진고르기('${p.id}')" style="cursor:pointer">
         <td style="text-align:left">${esc(p.이름)}<div class="note">${p.출처==="폴더"?"폴더":"끌어다 놓음"}</div></td>
@@ -158,7 +163,7 @@ async function 폴더훑기(처음){
   try{
     for await (const e of h.values()){
       if(e.kind!=="file") continue;
-      if(!사진_확장자.test(e.name) && !/\.heic$/i.test(e.name)) continue;
+      if(!사진_확장자.test(e.name) && !/\.heic$/i.test(e.name) && !/\.xlsx$/i.test(e.name)) continue;
       const f = await e.getFile();
       const k = `${f.name}|${f.size}|${f.lastModified}`;
       if(사진_본것().has(k)) continue;
@@ -174,6 +179,11 @@ async function 폴더훑기(처음){
 
 /* ── 사진·json 받기 ── */
 function 사진파일들받기(파일들, 출처){
+  // 엑셀(.xlsx)이 있으면 엑셀을 먼저 — 사진 읽기는 엑셀이 없을 때의 예비 (보스 11-27)
+  const 엑셀들 = 파일들.filter(f=>/\.xlsx$/i.test(f.name));
+  엑셀들.forEach(f=>엑셀파일넣기(f, 출처));
+  파일들 = 파일들.filter(f=>!/\.xlsx$/i.test(f.name));
+  if(!파일들.length){ 사진받기그리기(); return; }
   파일들.forEach(f=>{
     if(/\.json$/i.test(f.name)){ 사진_json넣기(f); return; }
     const p = {id:"p"+Math.random().toString(36).slice(2,9), 이름:f.name, 출처, 파일:f, url:null, 상태:"대기"};
@@ -362,4 +372,46 @@ async function 사진시작(){
     if(p==="granted") await 폴더연결됨(h, false);
     else { 단가사진.폴더상태 = "허락필요"; 사진받기그리기(); }
   }catch(e){ 단가사진.폴더상태 = "허락필요"; 사진받기그리기(); }
+}
+
+/* ── 엑셀 넣기 (보스 11-27 지시 2 · 14) — 엑셀단가표.js로 읽어 참셈 단가표로. 알려진 모양이 아니면 멈추고 머리 칸을 보여 줍니다 ── */
+async function 엑셀파일넣기(f, 출처){
+  const 오늘 = 사진_오늘(), 말 = [];
+  try{
+    const 격자 = await 엑셀격자(new Uint8Array(await f.arrayBuffer()));
+    const 읽 = 엑셀표읽기(격자);
+    const 알 = (typeof 엑셀_알려진모양!=="undefined" && 읽.사업자) ? 엑셀_알려진모양[읽.사업자] : null;
+    if(읽.문제.length || !알 || 알.모양 !== 엑셀표모양(읽)){
+      말.push(`<div class="stop-box"><b>${esc(f.name)} — 처음 보는 표 모양이라 멈췄습니다 (반영 안 함).</b>
+        ${읽.문제.length ? `<ul class="tight">${읽.문제.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="note">${알 ? "머리 칸(채널·구간·유형)이 견본과 다릅니다" : "견본에 없는 표입니다"} — Claude에게 이 엑셀을 보내 주시면 칸을 맞춥니다.</div>`}
+        ${읽.머리칸.map(m=>`<div class="note">「${esc(m.구역)}」 머리 (${m.행+1}행~)</div><table class="mono" style="font-size:11px">${m.머리.map(r=>`<tr>${r.slice(0,22).map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</table>`).join("")}</div>`);
+    } else {
+      const 결 = 엑셀로단가표(읽, 오늘, f.name);
+      if(!결.반영) 말.push(`<div class="warn-box"><b>${esc(f.name)}</b> — ${esc(결.이유)}</div>`);
+      else {
+        단가표들[단가표키(결.표)] = 결.표;
+        try{ 단가표저장(결.표); }catch(e){}
+        const 폴더말 = await 폴더에저장(결.표);
+        const 원본말 = await 엑셀원본쌓기(f, 오늘);
+        말.push(`<div class="ok-box"><b>${esc(f.name)} → ${결.표.값.carrier} 단가표 ${오늘}</b> · 채운 칸 ${결.셈.채움.toLocaleString("ko-KR")} · 빈 칸(확인 필요) ${결.셈.빈칸}` +
+          (결.셈.새기종.length ? ` · 새 기종 ${결.셈.새기종.length}개 (출고가는 확인 필요)` : "") +
+          `<div class="note">${폴더말}${원본말 ? " · " + 원본말 : ""} · 별도정책·유선은 지금처럼 사진에서</div></div>`);
+        단가표상태(); 폼다시그리기(true); 잠금그리기();
+      }
+    }
+  }catch(e){ 말.push(`<div class="stop-box"><b>${esc(f.name)}</b> — 엑셀을 못 읽었습니다: ${esc(e.message)}</div>`); }
+  단가사진.엑셀결과 = 말.join("") + (단가사진.엑셀결과||"");
+  const 칸 = document.getElementById("엑셀결과"); if(칸) 칸.innerHTML = 단가사진.엑셀결과;
+}
+/* 받은 엑셀 원본을 폴더 「참셈_저장본」에 날짜·시각을 붙여 쌓기 (덮어쓰지 않음) */
+async function 엑셀원본쌓기(f, 오늘){
+  const h = 단가사진.폴더; if(!h || 단가사진.폴더상태!=="연결") return "";
+  try{
+    const d = await h.getDirectoryHandle(사진_저장폴더, {create:true});
+    const 시각 = new Date().toTimeString().slice(0,5).replace(":","");
+    let 이름 = `엑셀_${오늘}_${시각}_${f.name}`, n = 2;
+    for(;;){ try{ await d.getFileHandle(이름); 이름 = `엑셀_${오늘}_${시각}_${n++}_${f.name}`; }catch(e){ break; } }
+    const fh = await d.getFileHandle(이름, {create:true}); const w = await fh.createWritable(); await w.write(f); await w.close();
+    return `원본 보관: ${esc(사진_저장폴더)}/${esc(이름)}`;
+  }catch(e){ return `<span class="g-warn">원본 보관 실패: ${esc(e.message)}</span>`; }
 }

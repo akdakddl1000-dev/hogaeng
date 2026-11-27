@@ -105,29 +105,29 @@ const 모든글 = 폴더 => { let t = ''; const 걷 = d => fs.readdirSync(d, { w
     const 코드글 = ['수집.js', '단가표만들기.js', '남기기.sh', '설정.json'].map(f => fs.readFileSync(path.join(뿌리, 'tools', 'bcrm', f), 'utf8')).join('') + fs.readFileSync(path.join(뿌리, '.github', 'workflows', 'bcrm.yml'), 'utf8');
     검('캡처·녹화·추적을 만들지 않음 (screenshot·video·trace 없음)', !/screenshot\(|recordVideo|tracing\.start/.test(코드글));
 
-    // 엑셀 → 단가표
-    const 만들기 = (엑, 기준, 칸맞춤) => {
-      const 격 = path.join(임시, 'g.json'), 모 = path.join(임시, 'm.json'), 출 = path.join(임시, '자동.js');
-      execFileSync('python3', ['-I', path.join(뿌리, 'tools', 'bcrm', '엑셀읽기.py'), 엑, 격, 모]);
-      const r = spawnSync('node', [path.join(뿌리, 'tools', 'bcrm', '단가표만들기.js'), 격, 모, 기준 || '없음', '2026-11-28', 출],
-        { env: { ...process.env, BCRM_SETTING: 설정({ 칸맞춤 }) }, encoding: 'utf8' });
-      return { ...JSON.parse(r.stdout.trim().split('\n').pop()), 모, 출 };
+    // 엑셀 → 단가표 (상담사 화면과 같은 부품 · 견본 3개의 알려진 모양)
+    const 견본 = path.join(뿌리, 'tests', '정답지_단가표', '2026-11-27', '엑셀');
+    const 만들기 = (파일들) => {
+      const 출 = path.join(임시, `자동_${Math.random().toString(36).slice(2)}.js`);
+      const r = spawnSync('node', [path.join(뿌리, 'tools', 'bcrm', '단가표만들기.js'), '2026-11-28', 출, ...파일들], { encoding: 'utf8' });
+      return { ...JSON.parse(r.stdout.trim().split('\n').pop()), 코드: r.status, 출 };
     };
-    const 첫 = 만들기(path.join(임시, 'a.xlsx'), null, null);
-    검('처음 본 엑셀 → 모양을 기준으로 저장하고 반영 안 함', 첫.결과 === '처음 본 표');
-    const 기준 = path.join(임시, '기준모양.json'); fs.copyFileSync(첫.모, 기준);
-    const 칸맞춤 = { LG: { 시트: 'LG', 기종열: 'A', 줄: [3, 10], 단위: '만원', 칸: [{ 열: 'B', 경로: ['유통망', '{기종}', '115', 1] }, { 열: 'C', 경로: ['유통망', '{기종}', '115', 2] }] } };
-    검('모양은 같고 칸맞춤이 없으면 반영 안 함', 만들기(path.join(임시, 'a.xlsx'), 기준, null).결과 === '칸맞춤 전');
-    const 반 = 만들기(path.join(임시, 'a.xlsx'), 기준, 칸맞춤);
-    검('칸맞춤대로 채움 (숫자 3칸 · 「-」는 null)', 반.결과 === '반영' && 반.셈.LG.채움 === 3 && 반.셈.LG.빈칸 === 1, JSON.stringify(반));
-    const 바뀜 = 만들기(path.join(임시, 'b.xlsx'), 기준, 칸맞춤);
-    검('칸 이름이 바뀐 엑셀 → 「표 모양이 바뀌었음」으로 멈춤', 바뀜.결과 === '표 모양이 바뀌었음');
-    // 참셈에 끼우면: LG가 자동 표를 쓰고, 안 채운 칸은 null
+    const 반 = 만들기(['BCRM_KT_레드', 'BCRM_SK_통합', 'BCRM_ON_LG'].map(n => path.join(견본, n + '_2026-11-27.xlsx')));
+    const 파 = n => 반.파일들.find(x => x.파일.startsWith(n)) || {};
+    검('견본 엑셀 3개 → KT 300칸 · SK 3,901칸(빈칸 131 = 확인 필요) 반영 · ON_LG는 반영 안 함', 반.결과 === '반영' && 파('BCRM_KT').채움 === 300 && 파('BCRM_SK').채움 === 3901 && 파('BCRM_SK').빈칸 === 131 && 파('BCRM_ON_LG').결과 === '반영 안 함', JSON.stringify(반));
+    execFileSync('python3', ['-I', '-c', `
+import openpyxl,sys
+wb=openpyxl.Workbook();ws=wb.active;ws.title='통합'
+ws.append(['공통지원금 RB','x']);ws.append(['모델명','SK-T9']);ws.append(['','Z구간']);ws.append(['','신규']);ws.append(['갤럭시',5]);wb.save(sys.argv[1])`, path.join(임시, '바뀐표.xlsx')]);
+    const 바뀜 = 만들기([path.join(임시, '바뀐표.xlsx')]);
+    검('머리 칸이 견본과 다른 엑셀 → 「표 모양이 바뀌었음」으로 멈춤 (반영 안 함)', 바뀜.결과 === '멈춤' && 바뀜.코드 === 1 && 바뀜.파일들[0].결과 === '표 모양이 바뀌었음' && !fs.existsSync(바뀜.출));
+    // 참셈에 끼우면: KT·SK가 자동 표를 씀, 엑셀 값 그대로
     const vm = require('vm'), c = require(path.join(뿌리, 'chamsem', 'load.js'))();
     vm.runInContext(fs.readFileSync(반.출, 'utf8'), c.ctx);
-    const T = c.run("단가표고르기('LG')");
-    검('참셈이 자동 표를 씀 (LG · BCRM 엑셀) · 엑셀 값 그대로 · 없는 칸 null', T.키 === 'LG_오프라인_2026-11-28' && T.표.자동수집 === 'BCRM 엑셀' &&
-      T.표.값.RB.유통망['플립8-256']['115'][1] === 85 && T.표.값.RB.유통망['폴드8-256']['115'][2] === null && T.표.값.RB.유통망['플립8-256']['1'][1] === null);
+    const T = c.run("단가표고르기('KT')"), S = c.run("단가표고르기('SK')");
+    검('참셈이 자동 표를 씀 (KT·SK · 2026-11-28 · BCRM 엑셀) · KT S26 61K = 7·31·51 · SK 플립8 P구간 T2 선택약정 = 38·46·66',
+      T.표.취득일 === '2026-11-28' && T.표.자동수집 === 'BCRM 엑셀' && JSON.stringify(T.표.값.RB.유통망['갤럭시 S26 256GB']['61K']) === '[7,31,51]' &&
+      JSON.stringify(S.표.값.RB.선택약정.P['갤럭시 Z 플립8 256GB']['SK-T2']) === '[38,46,66]');
     검('손님 데이터에 자동 표 RB가 안 들어감 (고객데이터 화이트리스트)', !/단가표들|RB/.test(fs.readFileSync(path.join(뿌리, 'chamsem', '고객.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').match(/<script src="[^"]+"/g).join('')));
   } catch (e) { 검('검사 도중 오류', false, String(e.stack || e)); }
   서버.close();
