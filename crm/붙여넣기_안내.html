@@ -1051,7 +1051,7 @@ function crmFind_(q) {
   <section class="파일" id="f-munjin">
     <div class="파일머리">
       <div><span class="번호">2</span> <b class="앱이름">참셈문진</b> <span class="종류">스크립트 (.gs)</span>
-        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 946줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
+        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 947줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
       <button class="복사" data-for="t-munjin" type="button">📋 복사</button>
     </div>
     <details><summary>내용 보기 (고치지 마십시오)</summary>
@@ -1120,6 +1120,7 @@ const 사진읽기_틀 = {
         채널:{type:"string", description:"SK만: 이 사진의 채널 이름. 나머지는 빈 문자열"},
         표제목:{type:"string"}
       }}},
+    공지:{type:"array", items:{type:"string"}, description:"사진에 적힌 공지·유지 조건·환수 조건 글을 한 줄씩 원문 그대로 (예: 「전유형 183일 유지기간 이내 해지시 리베이트 전액환수」). 없으면 빈 배열"},
     이통사지원금기준:{type:"object", additionalProperties:false, required:["글","월정액"],
       description:"표에 「이통사지원금(공통지원금)」 칸이 있으면 그 칸이 어느 요금제 기준인지 (예: '115군 기준'). 칸이 없으면 글은 빈 문자열",
       properties:{글:{type:"string"}, 월정액:{anyOf:[{type:"number"},{type:"null"}], description:"기준 요금제 월정액(원). 사진에 금액이 안 적혀 있으면 null"}}},

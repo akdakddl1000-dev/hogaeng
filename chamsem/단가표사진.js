@@ -271,6 +271,18 @@ async function 사진처리(){
           사진채우기(이것들[0], false);
         });
         묶.filter(x=>x.상태==="읽는중").forEach(x=>{ x.상태 = "멈춤"; x.막힘 = "이 사진에서 읽은 표가 없습니다"; });
+        // LG는 사진으로만 받음 — 같은 사진을 한 번 더 따로 읽어 두 결과를 비교 + 직전 확정 표와 비교 (보스 11-27 지시 18-2)
+        const LG표 = 나눔.표들.find(t=>t.통신사==="LG");
+        if(LG표 && typeof LG확인만들기==="function"){
+          let 둘째표 = null;
+          try{
+            const 풀2 = 사진읽기_풀기(await 사진_AI보내기(사진읽기_요청(틀, 이미지들, {올해:사진_오늘().slice(0,4)})), {환율:사진_환율()});
+            if(풀2.비용 && p.비용) p.비용 = {...p.비용, 원:(p.비용.원||0) + (풀2.비용.원||0)};
+            const t2 = !풀2.문제 && 사진읽기_나누기(풀2.결과).표들.find(t=>t.통신사==="LG");
+            if(t2){ 둘째표 = 단가표초안("LG", 사진_오늘()); 사진읽기_적용(둘째표, t2.결과, 단가편집.지난, {오늘:사진_오늘(), 날짜무시:true, 새기종허용:true}); }
+          }catch(e){ 둘째표 = null; }
+          LG확인만들기(단가편집.초안들.LG || 단가편집.초안, 둘째표, 사진_오늘(), LG표.결과.공지 || null);
+        }
       }catch(e){ 단가사진.목록.filter(x=>x===p || x.상태==="읽는중").forEach(x=>{ x.상태 = "오류"; x.오류 = e.message; }); }
       사진받기그리기();
     }
@@ -323,7 +335,9 @@ function 사진판그리기(c){
   판.innerHTML = `<div class="사진틀">
     ${이것들.length>1?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px">${이것들.map(p=>`<button class="sm${p.id===고른.id?" on":""}" onclick="사진고르기('${p.id}')">${esc(p.이름.slice(0,14))}</button>`).join("")}</div>`:""}
     <div class="사진창"><img src="${고른.url}" alt="${esc(고른.이름)}" onclick="this.classList.toggle('크게')" title="누르면 크게 / 작게"></div>
-    <div class="note">${esc(고른.이름)} · 누르면 크게 · 표와 한 칸씩 대조하십시오</div></div>`;
+    <div class="note">${esc(고른.이름)} · 누르면 크게 · 표와 한 칸씩 대조하십시오</div>
+    ${c==="LG" ? `<div id="LG확인판"></div>` : ""}</div>`;
+  if(c==="LG" && typeof LG확인그리기==="function") LG확인그리기();
 }
 
 /* ── 저장할 때 폴더에도 (참셈_저장본) · 폴더에서 되살리기 ── */

@@ -296,6 +296,8 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     const D = 단가편집.초안;
     const 검 = 단가표저장검사(D, 단가편집.지난, 단가편집.대조);
     if(!검.된다){ 결과.innerHTML = `<span class="g-stop">${검.문제.map(esc).join(" · ")}</span>`; return; }
+    const LG막힘 = typeof LG저장전==="function" ? LG저장전(D) : null;
+    if(LG막힘){ 결과.innerHTML = `<span class="g-stop">${esc(LG막힘)}</span>`; return; }
     if(검.세기.빈 && !confirm(`빈 칸이 ${검.세기.빈}개 있습니다. 빈 칸은 「확인 필요」로 남습니다 (그 기종·구간은 계산을 멈춥니다). 저장할까요?`)) return;
     if(!검.세기.바뀐 && !confirm(`지난 표(${단가편집.지난.취득일})와 숫자가 한 칸도 다르지 않습니다. 오늘 받은 원본도 정말 똑같습니까?`)) return;
     const 표 = JSON.parse(JSON.stringify(D));
@@ -303,6 +305,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     표.빈칸 = [...(표.빈칸||[]), ...(검.세기.빈?[`RB 빈 칸 ${검.세기.빈}개 (오늘 입력 안 함)`]:[])];
     try{ 단가표저장(표); }catch(e){ 결과.innerHTML = `<span class="g-stop">${esc(e.message)}</span>`; }
     단가표들[단가표키(표)] = 표;
+    if(typeof LG저장후==="function") LG저장후(표);
     결과.innerHTML = `<b class="g-ok">저장했습니다: ${esc(단가표키(표))}</b> — 채운 칸 ${검.세기.채운} · 빈 칸 ${검.세기.빈} · 지난 표와 다른 칸 ${검.세기.바뀐}`;
     if(typeof 단가표상태==="function") 단가표상태();
     if(typeof 폼다시그리기==="function") 폼다시그리기(true);

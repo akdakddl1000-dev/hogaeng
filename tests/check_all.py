@@ -357,6 +357,8 @@ except Exception:
    "(()=>{const p={이름:'a',선약:true,요금제정가:49000,약정개월:24,약정시작:'2025-08-21',선약경과월:14,선약누적할인:162274.5};const 예=선약반환금('SK',p).금액;const g=관문({통신사:'SK',사람:[{...p,앱위약금:{선약:92000}}]},true),h=관문({통신사:'SK',사람:[p]},true);return [g.항목[0].금액,g.항목[0].등급,g.차이[0].예상===예&&g.차이[0].차===92000-예,h.항목[0].금액===예&&/^예상/.test(h.항목[0].등급)&&h.차이.length===0]})()", [92000, '앱 화면(확정)', True, True]),
   ('LG 유선 사은품 반환 = 700,000 × (365 − 100) ÷ 365 = 508,219 (실사용 1년 이내) · 365일 넘으면 0 · SK·KT는 원문 없어 null', "[유선사은품반환금('LG',700000,100), 유선사은품반환금('LG',700000,365), 유선사은품반환금('SK',700000,100)]", [508219, 0, None]),
   ('LG 유선 설치비 = 홈+TV 34,100 + TV 1대 22,000 = 56,100 (손님E 안내서와 같음) · 홈단독 36,300 · KT는 null', "[유선설치비('LG',1), 유선설치비('LG',0), 유선설치비('KT',1)]", [56100, 36300, None]),
+  ('SK 유선 반환금(약관설명서) 3년 약정 월 16,500 · 12개월 = 8×16,500 + 4×16,500×(1−10%) = 191,400 · 20개월 = 221,100 · 2년 10개월(11,000) = 99,000 · 1년 12개월(5,500) = 46,200 · 4년은 null',
+   "[[16500,3,12],[16500,3,20],[11000,2,10],[5500,1,12],[16500,4,5]].map(a=>유선반환금_SK(...a).금액)", [191400, 221100, 99000, 46200, None]),
   ('최대치(순마진 0원 선) = (730,000 − 5,814) 만 원 내림 = 720,000', "갈래들({...__b,기간:24}).계산됨.find(x=>x.이름==='번호이동 → SK').기기.매장지원금최대", 720000),
   ('KT 4인 가족 → 유심만 이동 LG: 전원 데이터플랜MAX + 투게더 4인 (43,750×2 + 33,750×2 + 인터넷 33,000)×24',
    "갈래들(__f).계산됨.find(x=>x.이름==='유심만 이동 → LG').총액", (43750 * 2 + 33750 * 2 + 33000) * 24),
@@ -756,6 +758,8 @@ try:
         pg.evaluate("단가편집시작('LG')"); 출처 = pg.input_value('#단가출처')
         pg.click('#단가저장'); pg.wait_for_timeout(300)
         안저장 = pg.evaluate("!단가표들['LG_오프라인_2026-11-27']")       # 「대조했습니다」 안 하면 저장 안 됨
+        LG남음 = pg.evaluate("typeof LG확인남음==='function' ? LG확인남음() : 0")   # LG는 사진 확인 칸을 다 봐야 저장 (지시 18-2) — 여기서는 사람이 다 확인했다고 침
+        pg.evaluate("if(LG확인.상태){ LG확인.상태.묶음.forEach(x=>x.끝=true); LG확인.상태.칸들.forEach(x=>x.끝=true); }")
         pg.check('#단가대조'); pg.click('#단가저장'); pg.wait_for_timeout(500)
         저장본 = pg.evaluate("(async()=>Promise.all(폴더.하위['참셈_저장본'].파일들.map(async f=>[f.name, await f.text()])))()")
         cx2 = b.new_context(); cx2.add_init_script(날짜고정('2026-11-27')); cx2.add_init_script(가짜)
@@ -803,7 +807,7 @@ try:
         ('폴더 연결 → 오늘 사진 자동으로 읽어 채움', LG상태 == ['채움']),
         ('사진과 채운 표를 나란히', 나란히),
         (f'AI가 흐리다고 한 칸 색 표시 ({색칸}칸)', 색칸 == 1),
-        ('사진 1장 비용을 원으로 표시', 비용 == round((6900 * 4 + 5400 * 20) / 1e6 * 1450)),
+        ('사진 1장 비용을 원으로 표시 (LG는 같은 사진을 두 번 따로 읽어 비용 두 번 — 지시 18-2)', 비용 == 2 * round((6900 * 4 + 5400 * 20) / 1e6 * 1450)),
         ('나중에 들어온 사진도 자동으로 (폴더 감시)', KT상태 is not None and KT상태[0] == '멈춤' and '오늘' in KT상태[1]),
         ('날짜 다른 사진은 사람이 확인해야 채움', KT값 == 70),
         ('출처 자동 기록 (사진 이름 · AI 읽기)', 'LG_단가표.png' in 출처 and 'AI 읽기' in 출처),
@@ -814,9 +818,9 @@ try:
         ('된 인증 방식을 기억 (다음부터 401 없이 한 번에)', 기억 == 'Bearer'),
         ('보스 보기 꺼지면 AI 키·사진 칸 안 보임', 보스끔 == 'none'),
         ('[LG ver.47 사고] 지난 값은 칸 밖 회색 글씨로만 — 칸 안(placeholder·값)에 없음 · 못 읽은 칸은 빨간 점선', 지난칸 and 지난칸['값'] == '' and 지난칸['자리'] is None and '지난' in 지난칸['아래'] and 지난칸['못']),
-        ('카톡 한 번에 받은 3장 → AI 요청 한 번(사진 3장)으로 묶어 읽음', 묶받음 == [3]),
+        ('카톡 한 번에 받은 3장 → AI 요청 한 번(사진 3장)으로 묶어 읽음 + LG라 같은 묶음을 한 번 더 따로 읽음', 묶받음 == [3, 3]),
         ('유선(인터넷·TV) 정책 사진은 「따로」 — 휴대폰 단가표 2장만 채움', 묶상태 == ['채움', '채움', '따로'] and 묶값 == [81, 60]),
-        ('묶음 비용은 첫 장에 한 번만', 묶비용[0] == round((20000 * 4 + 9000 * 20) / 1e6 * 1450) and 묶비용[1:] == ['묶음', '묶음']),
+        ('묶음 비용은 첫 장에 한 번만 (LG 두 번 읽기 비용 포함)', 묶비용[0] == 2 * round((20000 * 4 + 9000 * 20) / 1e6 * 1450) and 묶비용[1:] == ['묶음', '묶음']),
         ('사진의 이통사지원금 = 스마트초이스 → 「확인됨」 → 번호이동 LG 칸 자동 채움', 카톡판정 == '확인됨' and 자동칸[0] == '600000' and '확인됨' in 자동칸[1] and '카톡 단가표' in 자동칸[1]),
         ('AI 키 만료 7일 전부터 보스 보기에 알림 (5일 남음 → 알림 · 23일 남음 → 없음)', '5일 뒤' in 만료알림 and 먼만료),
         ('묶음 화면 오류 0', not 오류3),
@@ -1365,9 +1369,14 @@ js = ("const c=require('./chamsem/load.js')();const 머=['모델명','LG-오프�
       "const a=c.ctx.엑셀로단가표(c.ctx.엑셀표읽기(표('105군')),'2026-11-28','t');"
       "const 겹={'단가':[['공통지원금 RB','x'],['모델명','LG-오프라인','',''],['','105군','95군',''],['','MNP','MNP',''],['플립8-256',74,70]]};"
       "const b=c.ctx.엑셀로단가표(c.ctx.엑셀표읽기(겹),'2026-11-28','t');"
-      "console.log(JSON.stringify([a.반영&&a.표.값.RB.유통망['플립8-256']['115'],a.반영&&a.표.값.RB.유통망['플립8-256']['1'],b.반영]))")
+      "console.log(JSON.stringify([a.반영&&a.표.값.RB.유통망['플립8-256']['115'],a.반영&&a.표.값.RB.유통망['플립8-256']['1'],b.반영&&b.표.값.RB.유통망['플립8-256']['1'][1],b.반영&&b.셈.합침.length]))")
 o = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True).stdout or 'null')
-줄.append(('LG도 엑셀로 (지시 18): LG 구간 이름 115군·105군 → 참셈 LG 115그룹·1그룹 · 엑셀 구간 둘이 한 칸에 겹치고 값이 다르면 멈춤', o == [[23, 60, 56], [17, 74, 48], False]))
+줄.append(('LG 구간 이름 115군·105군 → 참셈 LG 115그룹·1그룹 · 엑셀 구간 둘(105군 74 · 95군 70)이 한 칸에 겹치면 높은 값 74 + 「구간 합침」 (지시 18-2)', o == [[23, 60, 56], [17, 74, 48], 74, 1]))
+js = ("const fs=require('fs');const c=require('./chamsem/load.js')();(async()=>{const 읽=c.ctx.엑셀표읽기(await c.ctx.엑셀격자(new Uint8Array(fs.readFileSync('tests/정답지_단가표/2026-11-27/엑셀/BCRM_SK_통합_2026-11-27.xlsx'))));"
+      "c.ctx.__t=c.ctx.엑셀로단가표(읽,'2026-11-27','x').표;const 셈=c.ctx.엑셀로단가표(읽,'2026-11-27','x').셈;c.run('단가표들[단가표키(__t)]=__t');"
+      "console.log(JSON.stringify([셈.출고가.찾음.length,셈.출고가.못찾음,(c.run('공시찾기(\"SK\",\"갤럭시 S25 FE\")')||{}).출고가]))})()")
+o = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True).stdout or 'null')
+줄.append(('엑셀 새 기종 출고가(지시 20): SK 11개 중 9개 스마트초이스 이름과 이어 엔진이 출고가를 씀(예: S25 FE 946,000) · S26 256GB(NEW)·아이폰 17 256GB(스마트초이스에 두 판)은 「출고가 확인 필요」', o == [9, ['갤럭시 S26 256GB(NEW)', '아이폰 17 256GB'], 946000]))
 try:
     import tempfile as _tf2, openpyxl as _ox
     _t = _tf2.mkdtemp(); 이상 = os.path.join(_t, '이상한표.xlsx')
@@ -1396,6 +1405,44 @@ except Exception as e:
 for 이름, ok in 줄:
     print(f"   {'✔' if ok else '✘'} {이름}")
     if not ok: 실패.append('엑셀 넣기 ' + 이름)
+
+# 26. LG 단가표 사진 확인 (지시 18-2) — 오늘 사진 두 번 읽기 · 11-26 매장 엑셀 T1 기준 · 확인 필요만 · 저장 막기 · 확정 표 쌓기
+제목('26. LG 사진 확인 (두 번 읽기 · 직전 확정 표 비교)')
+줄 = []
+o = json.loads(subprocess.run(['node', 'tools/LG기준만들기.js', '--check'], cwd=ROOT, capture_output=True, text=True).stdout or '{}')
+줄.append(('첫 기준표(11-26 매장 엑셀 T1 · 115→115 · 105·95→1 · 85→2 · 70→3 · 55→4 · 37·33→5 · 겹치면 높은 값) = chamsem/data/LG확정표.js', o.get('같') and o.get('채움') == 360 and o.get('합침') == 20))
+o = json.loads(subprocess.run(['node', 'tools/검산/LG사진시험.js', '--check'], cwd=ROOT, capture_output=True, text=True).stdout or '{}')
+줄.append((f"오늘 사진 시험: 두 번 읽기 다른 칸 {o.get('두번다름')} · 공통 폭 {o.get('공통폭')}만 {o.get('같은폭')}/{o.get('비교')}칸 · 튀는 칸 {o.get('튐')} (기종 {len(o.get('튀는기종', []))}개) · docs/LG_사진_시험.md 최신",
+           o.get('같') and o.get('두번다름') == 0 and o.get('공통폭') == -5 and o.get('같은폭') == 126 and len(o.get('튀는기종', [])) == 10))
+try:
+    from playwright.sync_api import sync_playwright
+    정 = json.load(open(os.path.join(ROOT, 'tests', '정답지_단가표', '2026-11-27', '정답.json'), encoding='utf-8'))
+    칸 = [x for x in 정['칸'] if x['통신사'] == 'LG' and x['경로'][0] == '유통망']
+    with sync_playwright() as p:
+        b = p.chromium.launch(); cx = b.new_context(); cx.add_init_script(날짜고정('2026-11-27')); pg = cx.new_page(); 오류 = []
+        pg.on('pageerror', lambda e: 오류.append(str(e)))
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html')); pg.wait_for_timeout(500)
+        r = pg.evaluate("""(칸)=>{ 단가편집시작('LG'); const 첫 = 단가편집.초안; 칸.forEach(x=>단가표칸쓰기(첫, x.경로, x.값));
+          const 둘 = JSON.parse(JSON.stringify(첫)); 단가표칸쓰기(둘, ['유통망','플립8-256','115',1], 61);
+          LG확인만들기(첫, 둘, '2026-11-27', ['2) 전유형 183일 유지기간 이내 해지시 리베이트 전액환수']);
+          const d = document.createElement('div'); d.id = 'LG확인판'; document.body.appendChild(d); LG확인그리기();
+          const s = LG확인.상태; const 막힘 = LG저장전(첫);
+          s.묶음.forEach((x,i)=>LG묶음확정(i)); const 입 = document.getElementById('LG칸값0'); if(입) 입.value = '60'; LG칸확정(0);
+          const 뒤 = LG저장전(첫); LG저장후(첫);
+          return {묶음:s.묶음.length, 낱:s.칸들.length, 낱말:s.칸들.map(x=>x.말+'|'+x.이유.join('/')), 막힘:!!막힘, 뒤:뒤, 쌓임:Object.keys(JSON.parse(localStorage.getItem('참셈_LG확정')||'{}')), 공지:Object.keys(JSON.parse(localStorage.getItem('참셈_LG공지')||'{}')), 값:첫.값.RB.유통망['플립8-256']['115'][1], 기준:s.기준날}; }""", 칸)
+        b.close()
+    줄 += [
+        ('직전 확정 표 = 11-26 엑셀 T1 (첫날) · 튀는 기종 10개는 「기종 전체 같은 폭」 한 줄씩 (칸 180개를 10줄로)', r['기준'] == '2026-11-26' and r['묶음'] == 10),
+        ('두 번 읽기가 다른 칸(플립8-256 115 MNP 60·61)은 따로 「확인 필요」', r['낱'] == 1 and '두 번 읽은 값이 다름' in r['낱말'][0]),
+        ('확인이 남으면 「오늘 LG 단가표 저장」을 막음 → 다 확인하면 저장 · 고친 값(60)이 표에 들어감', r['막힘'] and r['뒤'] is None and r['값'] == 60),
+        ('저장한 LG 표·공지 글이 날짜(2026-11-27)로 쌓여 다음 날 기준이 됨', r['쌓임'] == ['2026-11-27'] and r['공지'] == ['2026-11-27']),
+        ('화면 오류 0', not 오류),
+    ]
+except Exception as e:
+    줄.append(('LG 사진 확인 브라우저 검사 실행', False)); print(e)
+for 이름, ok in 줄:
+    print(f"   {'✔' if ok else '✘'} {이름}")
+    if not ok: 실패.append('LG 사진 확인 ' + 이름)
 
 제목('결과')
 if 실패:
