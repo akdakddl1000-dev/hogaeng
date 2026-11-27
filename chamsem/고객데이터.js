@@ -17,7 +17,7 @@ function 글자만(html){
     .replace(/<span class="bossonly">[\s\S]*?<\/span>/g, "")
     .replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "")
     .replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&quot;/g,'"').replace(/&amp;/g,"&")
-    .replace(/□\s*/g, "미확보: ").replace(/★/g, "").replace(/\s+/g, " ").trim();
+    .replace(/□\s*미확보/g, "자료 없음").replace(/□\s*/g, "자료 없음: ").replace(/미확보/g, "자료 없음").replace(/★/g, "").replace(/\s+/g, " ").trim();
 }
 /* 글에 금지말이 섞이면 그 글은 통째로 버립니다 (고쳐 쓰지 않습니다) */
 function 안전글(t){ const s = 글자만(t); return 고객_금지말.some(r=>r.test(s)) ? null : s; }

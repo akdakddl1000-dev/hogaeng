@@ -343,14 +343,14 @@ function 사진판그리기(c){
 /* ── 저장할 때 폴더에도 (참셈_저장본) · 폴더에서 되살리기 ── */
 async function 폴더에저장(표){
   const h = 단가사진.폴더;
-  if(!h || 단가사진.폴더상태!=="연결") return `<span class="g-warn">폴더가 연결 안 돼 이 컴퓨터 크롬에만 저장 — 「json 내려받기」로도 보관하십시오</span>`;
+  if(!h || 단가사진.폴더상태!=="연결") return `<span class="g-warn">폴더가 연결 안 돼 이 컴퓨터 크롬에만 저장 — 「표 파일 내려받기」로도 보관하십시오</span>`;
   try{
     const d = await h.getDirectoryHandle(사진_저장폴더, {create:true});
     const 이름 = `prices_${표.취득일}_${표.값.carrier}.json`;
     const fh = await d.getFileHandle(이름, {create:true});
     const w = await fh.createWritable(); await w.write(JSON.stringify(표, null, 1)); await w.close();
     return `<b class="g-ok">폴더에도 저장: ${esc(h.name)}/${사진_저장폴더}/${esc(이름)}</b>`;
-  }catch(e){ return `<span class="g-stop">폴더 저장 실패: ${esc(e.message)} — 「json 내려받기」로 보관하십시오</span>`; }
+  }catch(e){ return `<span class="g-stop">폴더 저장 실패: ${esc(e.message)} — 「표 파일 내려받기」로 보관하십시오</span>`; }
 }
 async function 폴더에서되살리기(){
   const h = 단가사진.폴더; if(!h) return 0;

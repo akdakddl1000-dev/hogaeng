@@ -134,7 +134,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
   function 저장소(){ try{ return window.localStorage; }catch(e){ return null; } }
 
   function 단가표저장(표){
-    const s = 저장소(); if(!s) throw new Error("이 브라우저는 저장소를 못 씁니다 — json 내려받기로 보관하십시오");
+    const s = 저장소(); if(!s) throw new Error("이 브라우저는 저장소를 못 씁니다 — 표 파일 내려받기로 보관하십시오");
     const d = JSON.parse(s.getItem(단가표_저장키)||"{}");
     d[단가표키(표)] = 표;
     s.setItem(단가표_저장키, JSON.stringify(d));
@@ -147,7 +147,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
       ? `<b>오늘 단가표가 모자랍니다.</b> 진단은 되지만, 아래 통신사의 새 폰 값은 「확인 필요」로 나옵니다.<ul class="tight">${L.이유.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
       : `<b>세 통신사 단가표가 모두 기한 안입니다.</b> 진단할 수 있습니다.`) +
       `<table style="margin-top:8px"><tr><th>통신사</th><th style="text-align:left">쓰는 표</th><th>넣은 날</th><th>지난 날</th><th>상태</th></tr>` +
-      L.표들.map(x=>`<tr><td>${x.통신사}</td><td style="text-align:left">${esc(x.키||"—")}${x.키&&단가표들[x.키]&&단가표들[x.키].자동수집?` <span class="g-ok">· ${esc(단가표들[x.키].자동수집)} 자동 (사진 안 넣어도 됨)</span>`:""}</td><td>${x.취득일||"—"}</td><td class="mono">${x.경과==null?"—":x.경과+"일"}</td>
+      L.표들.map(x=>`<tr><td>${x.통신사}</td><td style="text-align:left">${x.키 ? `${x.통신사} 단가표 ${esc((단가표들[x.키]&&단가표들[x.키].취득일)||x.취득일||"")} <span class="note bossonly">(${esc(x.키)})</span>` : "없음 — ⓪에서 넣어 주십시오"}${x.키&&단가표들[x.키]&&단가표들[x.키].자동수집?` <span class="g-ok">· 블랙문 엑셀로 넣음</span>`:""}</td><td>${x.취득일||"—"}</td><td class="mono">${x.경과==null?"—":x.경과+"일"}</td>
         <td class="${x.상태==="싱싱"?"g-ok":"g-stop"}">${x.상태==="싱싱"?`${x.남은일}일 더 씀`:x.상태==="없음"?"없음":x.상태==="날짜이상"?"날짜 이상":"기한 지남"}</td></tr>`).join("") +
       `</table></div>`;
     // 베타(11-27): 진단 버튼은 막지 않음 — 기한 지난 통신사의 새 폰 길만 「확인 필요」로 계산됨
@@ -249,7 +249,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
         오늘 받은 원본과 한 칸씩 대조했습니다</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="act" id="단가저장" onclick="단가편집저장()">오늘 ${c} 단가표 저장</button>
-        <button class="sm" onclick="단가편집내려받기()">json 내려받기</button>
+        <button class="sm" onclick="단가편집내려받기()">표 파일 내려받기</button>
         <button class="sm" onclick="단가표끼우기()">json 파일로 넣기</button>
       </div><div id="단가저장결과" class="note" style="margin-top:6px"></div>`;
     칸.innerHTML = h;

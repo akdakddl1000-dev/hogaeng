@@ -1115,7 +1115,7 @@ try:
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(400)
         pg.evaluate("localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/T/exec', token:'tok'}))")
         pg.evaluate("공개받기()"); pg.wait_for_timeout(400)
-        pg.evaluate("""preset('NEW',false); $('carrier').value='KT'; 폼다시그리기(false); 상태.사람=[];
+        pg.evaluate("""preset('NEW',false); $('carrier').value='KT'; $('bundle').value=''; $('netOn').value='0'; 폼다시그리기(false); 상태.사람=[];
           addPerson({이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,선약경과월:'',약정개월:24,공시지원금:'',지원금사용일수:'',약정시작:'',유예:'없음',유예금액:'',유예기존약정시작:'',월데이터GB:10});
           $('want').value='갤럭시 S26'; 폼다시그리기(true);""")
         자동 = pg.evaluate("[$('subsidy').value, $('mnp_SK').value, $('mnp_LG').value]")
@@ -1192,7 +1192,7 @@ try:
         cx.add_init_script("window.브리핑목소리={말한것:[],말하기(t){this.말한것.push(t);return new Promise(r=>setTimeout(r,60));},멈춤(){}};")
         pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e)))
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(400)
-        pg.evaluate("""preset('NEW',false); $('carrier').value='KT'; 폼다시그리기(false); 상태.사람=[];
+        pg.evaluate("""preset('NEW',false); $('carrier').value='KT'; $('bundle').value=''; $('netOn').value='0'; 폼다시그리기(false); 상태.사람=[];
           addPerson({이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,선약경과월:'',약정개월:24,공시지원금:'',지원금사용일수:'',약정시작:'',유예:'없음',유예금액:'',유예기존약정시작:'',월데이터GB:10});
           $('want').value='갤럭시 S26'; 폼다시그리기(true); $('subsidy').value='600000'; $('mnp_SK').value='600000'; $('mnp_LG').value='600000'; $('고객명').value='홍길동'; run();""")
         with cx.expect_page() as 새창: pg.evaluate('브리핑열기()')
@@ -1444,6 +1444,28 @@ except Exception as e:
 for 이름, ok in 줄:
     print(f"   {'✔' if ok else '✘'} {이름}")
     if not ok: 실패.append('LG 사진 확인 ' + 이름)
+
+# 27. 베타 시험 (지시 25) — 상담사 화면에서 처음부터 끝까지 실제로 누름: ⓪ 엑셀(SK·KT)·LG 손 입력 → ① → 진단 → 손님 화면 → 처방전 → CRM 저장(가짜)
+제목('27. 베타 — 시험 손님 4명 처음부터 끝까지 (⓪ → ① → 진단 → 손님 화면 → 처방전 → CRM)')
+_밖2 = _tf.mkdtemp()
+rr = subprocess.run([sys.executable, 'tools/베타시험.py', '--밖', _밖2], cwd=ROOT, capture_output=True, text=True, timeout=900)
+try:
+    결 = json.load(open(os.path.join(_밖2, '결과.json'), encoding='utf-8'))
+    줄 = [
+        ('⓪ SK·KT 엑셀 넣기 → 오늘 표 · LG 손 입력 저장 → 진단 잠김 없음 (4명)', len(결) == 4 and all(not x['진단잠김'] and '단가표 2026-11-27' in x['엑셀'] and '저장했습니다' in x['LG'] for x in 결)),
+        ('가) 보스 SK 회선 해지 비용 274,776원 (정답지)', 결[0]['엔진'] and 결[0]['엔진']['관문합'] == 274776),
+        ('나·다) 진단 계산됨 (기준선 있음)', bool(결[1]['엔진']) and bool(결[2]['엔진'])),
+        ('라) 모르는 칸 — 멈추지 않고 손님 화면·처방전에 「상담사가 확인해 드릴 부분」', 결[3]['엔진'] is None and 결[3]['계산전_손님화면_이유'] and 결[3]['계산전_처방전_이유']),
+        ('4명 모두 CRM 저장까지 (가짜 CRM이 받음) · CRM 내용에 RB·마진 0', all(x['CRM_보냄'] and not x['CRM_내용_새는말'] for x in 결)),
+        ('손님 화면·처방전에 RB·마진·도매·환수·보스 글자 0', all(not x['손님화면_새는말'] and not x['처방전_새는말'] for x in 결)),
+        ('진단 결과·손님 화면·처방전에 개발용 글자(undefined·NaN·null·json·골든·표 키) 0', all(not x['진단결과_개발글'] and not x['손님화면_개발글'] and not x['처방전_개발글'] for x in 결)),
+        ('화면 오류 0 (상담사·손님 화면·처방전 창)', all(not x['화면오류'] for x in 결)),
+    ]
+except Exception as e:
+    줄 = [('베타 시험 실행', False)]; print(rr.stdout[-800:], rr.stderr[-800:])
+for 이름, ok in 줄:
+    print(f"   {'✔' if ok else '✘'} {이름}")
+    if not ok: 실패.append('베타 ' + 이름)
 
 제목('결과')
 if 실패:
