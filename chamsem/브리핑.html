@@ -85,6 +85,21 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,32%) 1fr;gap:22px;pa
 .표{width:100%;border-collapse:collapse;font-size:20px}
 .표 td{padding:7px 4px;border-bottom:1px dashed #cdb98f} .표 td:last-child{text-align:right;font-weight:700}
 .예상{display:inline-block;background:#f7e2b8;color:#7a4500;border-radius:4px;padding:2px 10px;font-size:15px;margin-left:8px}
+/* 오늘 말씀 · 막대 · 자세히 */
+.말씀{text-align:left;display:inline-block;margin:12px auto 0;font-size:20px;line-height:1.7}
+.막대들{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.막대줄{display:grid;grid-template-columns:minmax(120px,30%) 1fr auto;gap:10px;align-items:center;font-size:17px}
+.막틀{background:#efe3cc;border-radius:6px;height:22px;overflow:hidden}
+.막{height:100%;background:linear-gradient(90deg,var(--나무2),var(--나무));border-radius:6px;animation:자람 1s ease both;transform-origin:left}
+.막대줄.기준 .막{background:linear-gradient(90deg,#c58b7e,var(--주홍))}
+.막대줄.추천 .막{background:linear-gradient(90deg,#7fa985,var(--초록))}
+.막대줄.추천 .막이름{font-weight:800;color:var(--초록)}
+.막값{font-weight:700;white-space:nowrap}
+@keyframes 자람{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.자세히판{margin:10px 26px 0;background:#fffdf6;border:1px solid #d8c6a3;border-radius:10px;padding:14px 18px;display:none}
+.자세히판.열림{display:block}
+.멈춤알림{margin:10px 26px 0;background:#fbe3dc;border:2px solid var(--주홍);border-radius:10px;padding:12px 16px;font-size:18px;display:none}
+.멈춤알림.보임{display:block}
 /* 자막 · 조작 */
 .자막{margin:0 26px;padding:14px 18px;background:rgba(42,34,27,.88);color:#f6ecd6;border-radius:10px;font-size:21px;line-height:1.5;min-height:62px}
 .조작{display:flex;gap:8px;align-items:center;padding:10px 26px 18px;flex-wrap:wrap}
@@ -100,11 +115,16 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,32%) 1fr;gap:22px;pa
 <main id="본">
   <div class="대기 붓" style="font-size:34px">진맥을 기다리고 있습니다</div>
 </main>
+<div class="멈춤알림" id="멈춤알림"></div>
+<div class="자세히판" id="자세히판"></div>
 <div class="자막" id="자막"></div>
 <div class="조작">
   <button class="주" id="재생" onclick="재생()">▶ 처음부터</button>
   <button onclick="멈춤()">⏸ 멈춤</button>
+  <button onclick="이전()">◀ 이전</button>
   <button onclick="다음()">다음 ▶</button>
+  <button onclick="다시듣기()">🔁 다시 듣기</button>
+  <button onclick="자세히()" id="자세히단추">🔍 이 부분 자세히</button>
   <label style="font-size:15px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="소리" checked> 목소리</label>
   <span class="점" id="점"></span>
 </div>
@@ -117,6 +137,9 @@ let 대본 = null, 지금 = -1, 도는중 = false, 세대 = 0;
 
 /* ── 목소리 — 하나만 갈아 끼우면 됩니다 (음성 라이브러리로 바꿀 때 여기) ──
    말하기(글) → 끝나면 풀리는 약속. 브라우저에 한국어 음성이 없으면 글 길이만큼 기다립니다. */
+/* 외부 목소리 자리 (지시 23) — ElevenLabs. 키(ELEVENLABS_API_KEY)를 받으면 아래 「말하기」만 그 서비스로 바꿉니다.
+   지금은 쓰지 않음(자리만) · 키는 저장소에 넣지 않습니다. 아바타 영상과 같은 목소리를 고르면 숫자 문장도 같은 목소리가 됩니다. */
+const 브리핑_외부목소리 = {서비스:"ElevenLabs", 키이름:"ELEVENLABS_API_KEY", 쓰는중:false, 목소리ID:null};
 const 브리핑목소리 = window.브리핑목소리 || {
   이름: null,
   말하기(글){
@@ -135,14 +158,7 @@ const 브리핑목소리 = window.브리핑목소리 || {
   멈춤(){ try{ speechSynthesis.cancel(); }catch(e){} }
 };
 
-/* ── 아바타 — 미리 만든 영상(chamsem/영상/<이름>.mp4)이 있으면 틀고, 없으면 빈 액자 ── */
-function 아바타(영상){
-  const v = $("아바타영상"); if(!v) return;
-  if(!영상){ return; }
-  v.onerror = () => { v.style.display = "none"; };
-  v.oncanplay = () => { 영상있음[영상] = true; v.style.display = "block"; v.play().catch(()=>{}); };
-  v.src = `영상/${영상}.mp4`;
-}
+/* ── 아바타 — 미리 만든 영상(chamsem/영상/<이름>.mp4)은 아래 「영상틀기」가 틉니다. 없으면 한의사 그림(또는 빈 액자) ── */
 const 빈아바타그림 = `<svg class="빈아바타" viewBox="0 0 200 240" aria-hidden="true">
   <defs><linearGradient id="옷" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9dfc9"/><stop offset="1" stop-color="#cdbf9f"/></linearGradient></defs>
   <ellipse cx="100" cy="70" rx="34" ry="40" fill="#d9c7a3" opacity=".55"/>
@@ -151,33 +167,54 @@ const 빈아바타그림 = `<svg class="빈아바타" viewBox="0 0 200 240" aria
   <path d="M100 128 L82 200 L100 186 L118 200 Z" fill="#a8321f" opacity=".35"/>
 </svg>`;
 
-/* ── 장면 그리기 (그래픽 종류마다) ── */
+/* ── 장면 그리기 (그래픽 종류마다 · 숫자는 대본·손님 데이터에서 옮기기만) ── */
 const 원절 = n => n==null ? "—" : Math.round(Math.abs(n)).toLocaleString("ko-KR") + "원";   // 덜·더는 말로 붙임
+const 예상딱지 = `<span class="예상">예상</span>`;
 function 무대(s, d){
   const g = s.그래픽 || {};
-  if(g.종류==="현판") return `<div class="두루마리 장면" style="text-align:center;padding:46px 20px"><div class="큰붓 붓">${s.틀==="인사"?"통신비 진맥":"처방을 마칩니다"}</div>
-    <div class="작글" style="margin-top:10px">${이스(d.고객명?d.고객명+" 고객님":"고객님")} · 가족 ${d.가구.인원}명 · ${이스(d.가구.통신사)}</div></div>`;
-  if(g.종류==="진맥") return `<div class="두루마리 장면"><div class="붓" style="font-size:34px">지금 내고 계신 돈</div>
+  if(g.종류==="현판") return `<div class="두루마리 장면" style="text-align:center;padding:36px 20px"><div class="큰붓 붓">통신비 진맥</div>
+    <div class="작글" style="margin-top:6px">${이스(d.고객명?d.고객명+" 고객님":"고객님")}께서 오늘 말씀해 주신 것</div>
+    <ul class="말씀">${(g.말씀||[]).map(x=>`<li>${이스(x)}</li>`).join("")}</ul></div>`;
+  if(g.종류==="진맥") return `<div class="두루마리 장면"><div class="붓" style="font-size:34px">지금 그대로 두시면</div>
     <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:12px"><div><div class="작글">한 달</div><div class="금액">${원절(g.월)}</div></div>
-    <div><div class="작글">${g.기간}개월 동안</div><div class="금액 주">${원절(g.총액)}</div></div></div></div>`;
-  if(g.종류==="관문") return `<div class="두루마리 장면"><div class="붓" style="font-size:34px">옮길 때 먼저 내는 돈</div><div class="금액 주">${원절(g.합)}</div>
-    <table class="표" style="margin-top:8px">${(g.항목||[]).map(x=>`<tr><td>${이스(x.이름)}</td><td>${원절(x.금액)}</td></tr>`).join("")}</table></div>`;
-  if(g.종류==="약장") return `<div class="장면"><div class="붓" style="font-size:32px;margin:0 0 8px">약장을 하나씩 열어 봅니다</div><div class="약장">` +
+    <div><div class="작글">${g.기간}개월 동안</div><div class="금액 주">${원절(g.총액)}</div></div></div>
+    ${g.관문!=null ? `<div class="작글" style="margin-top:14px">다른 길로 옮기면 먼저 내는 돈 <b>${원절(g.관문)}</b>${g.관문예상?예상딱지:""} — 이 돈까지 넣어 비교</div>` : ""}</div>`;
+  if(g.종류==="약장") return `<div class="장면"><div class="붓" style="font-size:32px;margin:0 0 8px">${g.서랍.length}가지 길 — 약장을 하나씩 열어 봅니다</div><div class="약장">` +
     g.서랍.map(x=>`<div class="서랍${x.이름===g.연서랍?" 열림":""}${x.추천?" 추천":""}" data-이름="${이스(x.이름)}">
       <div class="앞"><div class="이름 붓">${이스(브리핑_갈래말(x.이름))}</div><div class="고리"></div></div>
       <div class="속"><small>${d.기간}개월</small><b>${원절(x.총액)}</b><small style="color:${x.아낌>0?"var(--초록)":"var(--주홍)"}">${x.아낌>0?원절(x.아낌)+" 덜 냄":원절(x.아낌)+" 더 냄"}</small>${x.확정?"":`<small class="예상" style="margin:4px 0 0">예상</small>`}</div></div>`).join("") +
-    `</div><div class="작글" style="margin-top:8px">지금 그대로 ${d.기간}개월 ${원절(g.기준총액)}과 비교했습니다</div></div>`;
+    `</div>${(g.못함||[]).length ? `<div class="작글" style="margin-top:8px">아직 계산 안 한 길 ${g.못함.length}가지 — 상담사가 확인해 드릴 부분</div>` : ""}</div>`;
+  if(g.종류==="막대"){
+    const 모두 = [g.기준].concat(g.막대), 최대 = Math.max(...모두.map(x=>x.총액));
+    return `<div class="두루마리 장면"><div class="붓" style="font-size:32px">${d.기간}개월 동안 내실 돈</div><div class="막대들">` +
+      모두.map((x,k)=>`<div class="막대줄${k===0?" 기준":""}${x.추천?" 추천":""}"><div class="막이름">${이스(k===0?x.이름:브리핑_갈래말(x.이름))}</div>
+        <div class="막틀"><div class="막" style="width:${Math.max(4, Math.round(x.총액/최대*100))}%"></div></div><div class="막값">${원절(x.총액)}${k>0&&!x.확정?예상딱지:""}</div></div>`).join("") + `</div></div>`;
+  }
   if(g.종류==="처방") return `<div class="처방지 장면"><div class="인장 붓">處方</div><div class="붓" style="font-size:30px">처방</div>
     <div class="큰붓 붓" style="font-size:44px;margin:6px 120px 6px 0">${이스(브리핑_갈래말(g.갈래))}</div>
-    <div class="작글">${d.기간}개월 동안 아끼는 돈</div><div class="금액 초">${원절(g.아낌)}</div>${g.확정===false?`<div class="예상" style="margin:8px 0 0">예상 금액 — ${이스((g.이유||[]).join(" · "))}</div>`:""}</div>`;
-  if(g.종류==="기계") return `<div class="처방지 장면"><div class="붓" style="font-size:30px">새 폰 값</div><table class="표">
-    <tr><td>출고가</td><td>${원절(g.출고가)}</td></tr><tr><td>공통지원금 (통신사)</td><td>− ${원절(g.공통)}</td></tr><tr><td>추가지원금 (호갱약방)</td><td>− ${원절(g.추가)}</td></tr>
-    <tr><td><b>내실 기계값</b></td><td style="color:var(--주홍)">${원절(g.기기값)}</td></tr></table></div>`;
-  if(g.종류==="날짜") return `<div class="두루마리 장면"><div class="붓" style="font-size:34px">꼭 지킬 날</div>
-    <table class="표"><tr><td>요금제를 내릴 수 있는 날</td><td style="color:var(--주홍)">${이스(날짜말(g.하향))}</td></tr><tr><td>해지·명의변경 안 되는 마지막 날</td><td>${이스(날짜말(g.회선))}</td></tr></table></div>`;
-  if(g.종류==="중고") return `<div class="두루마리 장면"><div class="붓" style="font-size:32px">지금 폰 — 참고 금액</div><div class="금액">약 ${만원(g.금액)}</div><div class="작글">직접 파실 때 참고 · 계산에는 넣지 않았습니다</div></div>`;
-  if(g.종류==="처방없음") return `<div class="처방지 장면" style="text-align:center"><div class="큰붓 붓">지금 그대로가 좋습니다</div><div class="작글" style="margin-top:8px">권해 드릴 갈래가 없습니다 — 억지로 바꾸시라고 하지 않습니다</div></div>`;
+    <div style="display:flex;gap:26px;flex-wrap:wrap"><div><div class="작글">${d.기간}개월 동안 아끼는 돈</div><div class="금액 초">${원절(g.아낌)}${g.확정===false?예상딱지:""}</div></div>
+      <div><div class="작글">한 달</div><div class="금액" style="font-size:30px">${원절(g.월)}</div></div>${g.초기>0?`<div><div class="작글">옮길 때 먼저 드는 돈</div><div class="금액" style="font-size:30px">${원절(g.초기)}</div></div>`:""}</div>
+    ${g.날짜 && g.날짜.하향가능일 ? `<table class="표" style="margin-top:10px"><tr><td>요금제를 내릴 수 있는 날</td><td style="color:var(--주홍)">${이스(날짜말(g.날짜.하향가능일))}</td></tr><tr><td>해지·명의변경 안 되는 마지막 날</td><td>${이스(날짜말(g.날짜.회선유지끝))}</td></tr></table>` : ""}
+    ${g.확정===false ? `<div class="작글" style="margin-top:8px">상담사가 확인해 드릴 부분: ${이스((g.이유||[]).join(" · "))}</div>` : ""}</div>`;
+  if(g.종류==="처방없음") return `<div class="처방지 장면" style="text-align:center"><div class="큰붓 붓">지금 그대로가 가장 좋습니다</div><div class="작글" style="margin-top:8px">권해 드릴 갈래가 없습니다 — 억지로 바꾸시라고 하지 않습니다${g.못함?` · 아직 계산 안 한 길 ${g.못함}가지는 상담사가 확인해 드립니다`:""}</div></div>`;
+  if(g.종류==="확인") return `<div class="두루마리 장면"><div class="붓" style="font-size:32px">상담사가 확인해 드릴 부분</div><ul class="말씀">${(g.목록||[]).map(x=>`<li>${이스(x)}</li>`).join("")}</ul></div>`;
+  if(g.종류==="마무리") return `<div class="두루마리 장면" style="text-align:center;padding:40px 20px"><div class="큰붓 붓">마지막 결정은 상담사와 함께</div>
+    <div class="작글" style="margin-top:10px">최종 금액은 개통 전 상담사와 한 번 더 확인합니다</div></div>`;
   return `<div class="두루마리 장면">${이스(s.글)}</div>`;
+}
+/* 「이 부분 자세히」 — 장면마다 엔진 숫자를 표로 (새 숫자를 만들지 않음) */
+function 자세히그리기(s){
+  const z = s.자세히; if(!z) return `<div class="작글">이 장면은 더 자세히 볼 것이 없습니다.</div>`;
+  if(z.종류==="표") return `<div class="붓" style="font-size:26px">${이스(z.제목)}</div><table class="표">` + z.줄.map(r=>`<tr><td>${이스(r[0])}</td>${r.slice(1).map((v,k)=>`<td>${v==null?"":(k===2 && r.length>3 ? (v>0?원절(v)+" 덜":v<0?원절(v)+" 더":"같음") : 원절(v))}</td>`).join("")}</tr>`).join("") + `</table>`;
+  if(z.종류==="목록") return `<div class="붓" style="font-size:26px">${이스(z.제목)}</div><ul class="말씀">${z.줄.map(x=>`<li>${이스(x)}</li>`).join("")}</ul>`;
+  if(z.종류==="식"){
+    const 식 = z.식 && z.식.줄 ? `<table class="표">${z.식.줄.map(r=>`<tr><td>${이스(r.말||r.이름||"")}${r.출처?`<br><small class="작글">${이스(r.출처)}</small>`:""}</td><td>${r.금액<0?"− ":""}${원절(r.금액)}</td></tr>`).join("")}${z.식.합!=null?`<tr><td><b>합계</b></td><td>${원절(z.식.합)}</td></tr>`:""}</table>` : "";
+    const 기 = z.기기 && z.기기.출고가!=null ? `<table class="표" style="margin-top:8px"><tr><td>출고가</td><td>${원절(z.기기.출고가)}</td></tr><tr><td>공통지원금 (통신사)</td><td>− ${원절(z.기기.공통지원금||0)}</td></tr><tr><td>추가지원금 (호갱약방)</td><td>− ${원절(z.기기.추가지원금)}</td></tr><tr><td><b>내실 기계값</b></td><td>${원절(z.기기.기기값)}</td></tr></table>` : "";
+    const 조 = (z.조건||[]).length ? `<ul class="말씀">${z.조건.map(x=>`<li>${이스(typeof x==="string"?x:(x.말||x.글||""))}</li>`).join("")}</ul>` : "";
+    const 중 = z.중고 ? `<div class="작글" style="margin-top:6px">지금 폰 직접 파실 때 참고 약 ${만원(z.중고.금액)} (계산에는 넣지 않음)</div>` : "";
+    return `<div class="붓" style="font-size:26px">${이스(z.제목)}</div>${식}${기}${조}${중}`;
+  }
+  return "";
 }
 
 /* AI 한의사 그림 (보스 11-27 지시 24) — chamsem/그림/한의사_가로_화면.jpg 가 있으면 액자에 넣고, 말하는 영상이 생기기 전까지 ①③⑥ 장면은 가로 그림 + 글자.
@@ -185,11 +222,15 @@ function 무대(s, d){
 const 한의사가로 = "그림/한의사_가로_화면.jpg";
 let 그림있음 = false;
 (()=>{ const i = new Image(); i.onload = () => { 그림있음 = true; const a = document.querySelector(".액자"); if(a){ a.classList.add("그림있음"); } if(window.__브리핑) 보이기(지금); }; i.src = 한의사가로; })();
-const 그림장면번호 = [1, 3, 6];
 const 영상있음 = {};   // 실제로 열린 영상 이름 (chamsem/영상/<이름>.mp4)
+let 검사 = null;
 function 그리기(d){
   window.__데이터 = d;
   대본 = 브리핑_대본(d);
+  // 읽기 전 자동 검사 — 숫자가 엔진 결과와 하나라도 다르면 읽지 않고 멈춤
+  검사 = 브리핑_검사(대본, d); window.__브리핑검사 = 검사;
+  $("멈춤알림").classList.toggle("보임", !검사.통과);
+  $("멈춤알림").innerHTML = 검사.통과 ? "" : `<b>브리핑을 멈췄습니다 — 숫자 검사에서 엔진 결과와 다른 곳이 있습니다.</b> 상담사가 처방전으로 설명해 드립니다.<div class="작글">${검사.문제.map(이스).join(" · ")}</div>`;
   $("머리오른쪽").innerHTML = `${이스(d.고객명?d.고객명+" 고객님":"")}<br>기준일 ${이스(d.기준일)}`;
   $("본").innerHTML = `<div class="액자${그림있음?" 그림있음":""}"><div class="안">${그림있음?`<img class="한의사그림" src="${한의사가로}" alt="호갱약방 한의사">`:""}<video id="아바타영상" playsinline></video>${빈아바타그림}
       <div class="아바타말">아바타 자리 — AI가 만든 가상 한의사 영상이 들어갈 곳 (준비 중)</div></div></div>
@@ -201,32 +242,60 @@ function 보이기(i){
   if(!대본) return;
   지금 = Math.max(0, Math.min(i, 대본.장면.length-1));
   const s = 대본.장면[지금];
-  const 그림으로 = 그림있음 && 그림장면번호.includes(s.번호) && !(s.영상 && 영상있음[s.영상]);   // 말하는 영상 파일이 실제로 열리기 전까지는 그림 + 글자
-  // 그림 장면(①③⑥, 영상 전): 왼쪽 액자의 한의사 그림 + 아래 자막 글 + 그 장면 그래픽 그대로 (같은 그림을 두 번 넣지 않음)
-  $("무대").innerHTML = 무대(s, window.__데이터);
+  // ①③⑥(+지금 그대로): 말하는 영상이 실제로 열리기 전까지는 액자의 한의사 그림 + 자막 글 + 장면 그래픽
+  const 그림으로 = 그림있음 && !!s.영상 && !영상있음[s.영상];
+  $("무대").innerHTML = 검사 && !검사.통과 ? `<div class="두루마리 장면"><div class="붓" style="font-size:32px">상담사가 처방전으로 설명해 드립니다</div></div>` : 무대(s, window.__데이터);
   document.body.classList.toggle("그림장면중", 그림으로);
   const 액 = document.querySelector(".액자");
   if(액 && 그림있음 && !액.querySelector(".한의사그림")){ 액.classList.add("그림있음"); 액.querySelector(".안").insertAdjacentHTML("afterbegin", `<img class="한의사그림" src="${한의사가로}" alt="호갱약방 한의사">`); }
-  $("자막").textContent = s.글;
+  $("자막").textContent = 검사 && !검사.통과 ? "" : s.글;
+  $("자세히판").classList.remove("열림");
   document.querySelectorAll("#점 i").forEach((x,k)=>x.classList.toggle("지금", k===지금));
-  아바타(s.영상);
-  window.__브리핑 = {지금, 글:s.글, 말:s.말, 종류:s.종류};
+  window.__브리핑 = {지금, 번호:s.번호, 글:s.글, 말:s.말, 종류:s.종류, 틀:s.틀, 그림으로};
+}
+/* 아바타 영상 — 있으면 끝까지 틀고(영상 속 목소리), 없으면 바로 넘어감 */
+function 영상틀기(이름){
+  return new Promise(ok=>{
+    const v = $("아바타영상"); if(!v || !이름) return ok(false);
+    let 끝 = false; const 풀 = x => { if(!끝){ 끝 = true; ok(x); } };
+    v.onerror = () => { v.style.display = "none"; 풀(false); };
+    v.onended = () => 풀(true);
+    v.oncanplay = () => { 영상있음[이름] = true; document.body.classList.remove("그림장면중"); v.style.display = "block"; v.play().catch(()=>풀(false)); };
+    setTimeout(()=>{ if(!영상있음[이름]) 풀(false); }, 1500);
+    setTimeout(()=>풀(true), 45000);
+    v.src = `영상/${이름}.mp4`;
+  });
+}
+async function 장면읽기(i, 내세대){
+  보이기(i);
+  const s = 대본.장면[i];
+  if(s.영상){ await 영상틀기(s.영상); if(내세대!==세대) return; const v = $("아바타영상"); if(v) v.style.display = "none"; }
+  await 브리핑목소리.말하기(s.말);
 }
 async function 재생(){
-  if(!대본) return;
+  if(!대본 || !검사 || !검사.통과) return;   // 숫자 검사에 걸리면 읽지 않음
   const 내세대 = ++세대; 도는중 = true;
   for(let i=0;i<대본.장면.length;i++){
     if(내세대!==세대) return;
-    보이기(i);
-    await 브리핑목소리.말하기(대본.장면[i].말);
-    await new Promise(r=>setTimeout(r, 500));
+    await 장면읽기(i, 내세대);
+    await new Promise(r=>setTimeout(r, 700));
   }
   도는중 = false;
 }
-function 멈춤(){ 세대++; 도는중 = false; 브리핑목소리.멈춤(); }
+function 멈춤(){ 세대++; 도는중 = false; 브리핑목소리.멈춤(); const v = $("아바타영상"); if(v){ try{ v.pause(); }catch(e){} } }
 function 다음(){ 멈춤(); 보이기(지금+1); }
+function 이전(){ 멈춤(); 보이기(지금-1); }
+async function 다시듣기(){ if(!대본 || !검사 || !검사.통과) return; 멈춤(); const 내세대 = ++세대; await 장면읽기(Math.max(0, 지금), 내세대); }
+function 자세히(){
+  if(!대본) return;
+  const 판 = $("자세히판"), s = 대본.장면[Math.max(0, 지금)];
+  if(판.classList.contains("열림")){ 판.classList.remove("열림"); return; }
+  멈춤(); 판.innerHTML = 자세히그리기(s); 판.classList.add("열림");
+}
 
-고객데이터받기((d, 새로)=>{ 그리기(d); if(새로) setTimeout(재생, 400); });
+// 손님 화면 「브리핑 보기」로 열면 ?재생=1 → 바로 읽기
+const 바로재생 = /[?&]재생=1/.test(location.search);
+고객데이터받기((d, 새로)=>{ 그리기(d); if(새로 || 바로재생) setTimeout(재생, 400); });
 </script>
 </body>
 </html>

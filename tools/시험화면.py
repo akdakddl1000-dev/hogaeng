@@ -35,6 +35,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for 키, 설명, 폼, 사람들, 기대 in 손님들:
         cx = b.new_context(viewport={'width': 1366, 'height': 900}, device_scale_factor=1); cx.add_init_script(날짜고정('2026-11-27'))
+        cx.add_init_script("window.브리핑목소리={말하기(){return new Promise(r=>setTimeout(r,10))},멈춤(){}};")   # 캡처 때는 소리 안 냄
         pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html')); pg.wait_for_timeout(300)
         pg.evaluate(오늘표); pg.reload(); pg.wait_for_timeout(500)
@@ -64,7 +65,16 @@ with sync_playwright() as p:
         sw.evaluate('식닫기()'); sw.wait_for_timeout(450)
         sw.fill('#견월', '65000'); sw.fill('#견처음', '0'); sw.click('form.견적 button'); sw.wait_for_timeout(300)
         견 = sw.inner_text('#견적결과')
-        결과.append({'손님': 키, '설명': 설명, '잠김': 잠김, '엔진': R, '기대': 기대, '손님화면_새는말': 새는말, '예상딱지': 예상딱지, '예상빠짐': 예상빠짐, '화면오류': 오류,
+        # 브리핑 6장면 (지시 23) — 장면마다 캡처 · 읽기 전 숫자 검사 결과
+        with cx.expect_page() as 새창3: pg.evaluate('브리핑열기()')
+        bw = 새창3.value; bw.set_viewport_size({'width': 1280, 'height': 800}); bw.wait_for_timeout(1500); bw.evaluate('멈춤()')
+        장면수 = bw.evaluate('대본.장면.length'); 브리핑 = {'검사': bw.evaluate('window.__브리핑검사'), '장면': []}
+        for k in range(장면수):
+            bw.evaluate(f'보이기({k})'); bw.wait_for_timeout(900)
+            bw.screenshot(path=os.path.join(OUT, f'{키}_브리핑_{k+1}.jpg'), type='jpeg', quality=78)
+            브리핑['장면'].append(bw.evaluate('[window.__브리핑.틀, window.__브리핑.글, window.__브리핑.그림으로]'))
+        브글 = bw.inner_text('body'); 브리핑['새는말'] = [w for w in ['RB', '마진', '리베이트', '도매', '환수'] if w in 브글]
+        결과.append({'손님': 키, '설명': 설명, '브리핑': 브리핑, '잠김': 잠김, '엔진': R, '기대': 기대, '손님화면_새는말': 새는말, '예상딱지': 예상딱지, '예상빠짐': 예상빠짐, '화면오류': 오류,
                     '계산식창': 식창[:400], '이 길은요(월 65,000·처음 0)': 견[:300]})
         cx.close()
     b.close()
@@ -72,4 +82,5 @@ json.dump(결과, open(os.path.join(OUT, '결과.json'), 'w', encoding='utf-8'),
 for x in 결과:
     print('==', x['손님'], '잠김', x['잠김'], '새는말', x['손님화면_새는말'], '오류', x['화면오류'][:2])
     if x['엔진']: print('  관문', x['엔진']['관문합'], x['엔진']['관문'], '\n  기준선', x['엔진']['기준선'], '\n  계산됨', x['엔진']['계산됨'][:8], '\n  못함', x['엔진']['못함'])
+    print('  브리핑 검사', x['브리핑']['검사'], '새는말', x['브리핑']['새는말']); [print('   ', i+1, t, '|', g[:90], '| 그림' if p else '') for i, (t, g, p) in enumerate(x['브리핑']['장면'])]
     print('  식창', x['계산식창'][:200].replace('\n',' | ')); print('  견적', x['이 길은요(월 65,000·처음 0)'][:200].replace('\n',' | '))

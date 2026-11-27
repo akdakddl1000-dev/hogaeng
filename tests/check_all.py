@@ -1183,11 +1183,16 @@ const 결과=경우.map(입=>{ if(!입.구간 && 입.기종) 입.구간=c.run('�
   const R=c.run('갈래들')(입); const d=c.run('고객용결과')(입,R,{오늘:'2026-11-20',고객명:'홍길동',공시취득일:'2026-11-16',공시기한:3,단가표:[]});
   const 대=B.브리핑_대본(d); const 글=대.장면.map(s=>s.글).join(' '), 말=대.장면.map(s=>s.말).join(' ');
   const 데숫자=new Set(); JSON.stringify(d).replace(/\d+/g,m=>{데숫자.add(String(+m));return m;});
+  [d.갈래.length,d.못함.length,(d.단서||[]).length].forEach(n=>데숫자.add(String(n)));   // 길 가짓수·못 센 수 = 엔진 목록의 개수
   const 글숫자=(글.match(/\d[\d,]*/g)||[]).map(x=>String(+x.replace(/,/g,'')));
   const 이름들=[d.기준일,...d.갈래.map(g=>g.이름),...d.갈래.filter(g=>g.기기).map(g=>g.기기.기종)].join(' ');
   const 남은말=말.replace(/[A-Za-z가-힣]*\d+[A-Za-z]*/g,m=>이름들.includes(m)?'':m);
   return {장면:대.장면.length, 빠짐:대.장면.flatMap(s=>s.빠짐), 낯선숫자:글숫자.filter(n=>!데숫자.has(n)), 말에숫자:/\d/.test(남은말),
-    걸림:c.run('고객데이터검사')({글,말}), 추천:d.추천, 처방없음:대.장면.some(s=>/처방없음/.test(s.틀)), 처방:대.장면.some(s=>s.틀==='처방')};
+    걸림:c.run('고객데이터검사')({글,말}), 추천:d.추천, 처방없음:대.장면.some(s=>/처방없음/.test(s.틀)), 처방:대.장면.some(s=>/^처방(초기없음)?$/.test(s.틀)),
+    검사:B.브리핑_검사(대,d).통과, 종류:대.장면.map(s=>s.종류).join(','), 끝말:대.장면[대.장면.length-1].글,
+    얼림:Object.isFrozen(대.장면[1])&&Object.isFrozen(대.장면[1].그래픽),
+    바꿔치기:(()=>{ const d2=JSON.parse(JSON.stringify(d)); d2.기준선.총액+=1000; if(d2.갈래[0]) d2.갈래[0].아낌+=1000; return B.브리핑_검사(대,d2).통과; })(),
+    영상:대.장면.filter(s=>s.영상).map(s=>s.번호+':'+s.영상).join(','), 갈래수:d.갈래.length};
 });
 console.log(JSON.stringify({말표,틀에숫자,결과}));
 """
@@ -1202,7 +1207,11 @@ try:
         ('자막의 숫자는 전부 엔진이 낸 손님 데이터에 있는 숫자', all(not x['낯선숫자'] for x in rs)),
         ('목소리 글에는 숫자가 없음 (전부 우리말로 · 기종 이름 빼고)', all(not x['말에숫자'] for x in rs)),
         ('마진·RB·도매 말 없음', all(not x['걸림'] for x in rs)),
-        ('추천이 있으면 처방 · 없으면 「권해 드릴 갈래가 없습니다」', all((x['추천'] and x['처방']) or (not x['추천'] and x['처방없음']) for x in rs)),
+        ('추천이 있으면 처방(1등 길·이유·주의 날짜) · 없으면 ⑤ 대신 「지금 그대로가 가장 좋습니다」', all((x['추천'] and x['처방']) or (not x['추천'] and x['처방없음']) for x in rs) and any(x['처방없음'] for x in rs)),
+        ('[지시 23] 6장면 순서: ①인사·오늘 말씀 ②지금 그대로 ③○가지 길 ④총액 막대 ⑤처방 ⑥상담사와 함께', all(x['종류'] == '인사,지금,가짓수,막대,처방,마무리' for x in rs)),
+        ('[지시 23] 마지막 말 「최종 금액은 개통 전 상담사와 한 번 더 확인합니다」', all('최종 금액은 개통 전 상담사와 한 번 더 확인합니다' in x['끝말'] for x in rs)),
+        ('[지시 23] 읽기 전 자동 검사 통과 (숫자 = 엔진 결과) · 숫자를 바꿔치기하면 검사가 막음 · 대본은 얼려서 못 고침', all(x['검사'] and not x['바꿔치기'] and x['얼림'] for x in rs)),
+        ('[지시 23] 영상 자리는 ①인사 ③약장 ⑥마무리 (+ 지금 그대로) — 숫자 없는 고정 대본만', all(x['영상'] in ('1:인사,3:약장,6:마무리', '1:인사,3:약장,5:그대로,6:마무리') for x in rs)),
     ]
     if not o['말표'] or o['틀에숫자'] or any(x['낯선숫자'] for x in rs): print('   ', o['틀에숫자'], [x['낯선숫자'] for x in rs])
     for 이름, ok in 줄:
@@ -1227,16 +1236,35 @@ try:
         스크립트 = w.eval_on_selector_all('script[src]', "ss=>ss.map(s=>s.getAttribute('src'))")
         w.evaluate("멈춤(); 보이기(대본.장면.findIndex(s=>s.그래픽.종류==='약장'))"); w.wait_for_timeout(300)
         서랍 = w.evaluate("[document.querySelectorAll('.서랍').length, document.querySelectorAll('.서랍.열림').length]")
-        w.evaluate("보이기(대본.장면.findIndex(s=>s.틀==='처방'))"); w.wait_for_timeout(300)
+        w.evaluate("보이기(대본.장면.findIndex(s=>/^처방(초기없음)?$/.test(s.틀)))"); w.wait_for_timeout(300)
         인장 = w.evaluate("!!document.querySelector('.인장')")
+        w.evaluate("보이기(대본.장면.findIndex(s=>s.종류==='막대'))"); w.wait_for_timeout(300)
+        막대 = w.evaluate("[document.querySelectorAll('.막대줄').length, document.querySelectorAll('.막대줄.기준').length, document.querySelectorAll('.막대줄.추천').length]")
+        w.evaluate("자세히()"); w.wait_for_timeout(200); 자세히글 = w.inner_text('#자세히판') if w.evaluate("$('자세히판').classList.contains('열림')") else ''
+        n0 = len(w.evaluate("window.브리핑목소리.말한것")); w.evaluate("다시듣기()"); w.wait_for_timeout(1800)
+        다시 = w.evaluate("window.브리핑목소리.말한것"); 다시들음 = len(다시) == n0 + 1 and 다시[-1] == w.evaluate("대본.장면[지금].말")
+        그림장면 = w.evaluate("대본.장면.map((s,i)=>{보이기(i);return window.__브리핑.그림으로?1:0}).join('')")
+        검사통과 = w.evaluate("window.__브리핑검사.통과")
+        # 손님 화면 「브리핑 보기」 → 브리핑 열리고 바로 읽음 (앞서 연 브리핑 창은 닫고)
         아바타 = w.evaluate("[!!document.querySelector('.액자 .빈아바타'), document.querySelector('.아바타말').innerText]")
-        글 = w.inner_text('body')
+        글 = w.inner_text('body'); w.close()
+        with cx.expect_page() as 손창: pg.evaluate('손님화면열기()')
+        sw = 손창.value; sw.wait_for_timeout(1500)
+        with cx.expect_page() as 브창: sw.click('#브리핑단추')
+        bw = 브창.value; bw.wait_for_timeout(4500)
+        손님브리핑 = [bw.evaluate("window.브리핑목소리.말한것.length"), bw.evaluate("대본.장면.length")]
         b.close()
     줄 = [
         (f'상담사 「브리핑」 → 장면 {장면수}개를 차례로 · 목소리가 전부 읽음', len(말한것) == 장면수 and 장면수 >= 5),
         ('브리핑 화면은 손님용 데이터만 (엔진·단가표 안 불러옴)', 스크립트 == ['고객받기.js', '브리핑.js']),
         ('약장 서랍 — 갈래마다 한 칸 · 지금 갈래만 열림', 서랍[0] >= 3 and 서랍[1] == 1),
         ('처방 장면 인장(處方)', 인장),
+        (f'④ 길별 총액 막대 — 지금 그대로 + 길들 ({막대[0]}줄) · 1등 길 색', 막대[0] >= 3 and 막대[1] == 1 and 막대[2] == 1),
+        ('「이 부분 자세히」 — 그 장면 숫자 표가 열림', '총액' in 자세히글 or '지금 그대로' in 자세히글),
+        ('「다시 듣기」 — 지금 장면을 한 번 더 읽음', 다시들음),
+        (f'영상 전에는 ①③⑥ 장면에 한의사 그림 + 글자 ({그림장면})', 그림장면 == '101001'),
+        ('읽기 전 숫자 검사 통과 (화면)', 검사통과),
+        ('손님 화면 「한의사 브리핑 보기」 → 브리핑이 열리고 처음부터 끝까지 읽음', 손님브리핑[0] == 손님브리핑[1] and 손님브리핑[1] == 6),
         ('아바타 자리는 비워 둠 (가상 한의사 영상 준비 중)', 아바타[0] and '가상 한의사' in 아바타[1]),
         ('화면에 마진·RB·도매 글자 없음 · 화면 오류 0', not any(x in 글 for x in ['마진', 'RB', '도매']) and not 오류),
     ]
