@@ -134,7 +134,7 @@ button.sm.on{background:var(--ink);color:var(--bg)}
   <button class="sm" onclick="고객화면열기()">고객 화면 (예전)</button>
   <button class="sm" onclick="브리핑열기()">브리핑</button>
   <button class="sm" onclick="처방전열기()">처방전</button>
-  <button class="sm" onclick="CRM저장()">CRM 저장</button>
+  <button class="sm" onclick="CRM저장()">CRM 저장</button> <span id="CRM상태" class="note"></span>
   <button class="sm" onclick="손님저장()">이 손님 저장</button>
   <button class="sm" id="보스보기" onclick="document.body.classList.toggle('boss');this.textContent=document.body.classList.contains('boss')?'보스 보기 끄기':'보스 보기';$('단가편집안내').style.display=document.body.classList.contains('boss')?'none':''">보스 보기</button>
   <select id="손님목록" style="width:auto;display:inline-block" onchange="손님불러오기(this.value)"><option value="">저장된 손님</option></select>

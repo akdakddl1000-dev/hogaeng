@@ -86,6 +86,23 @@ function 처방전열기(){
   if(!진단먼저()) return;
   처방창 = window.open("처방전.html", "참셈처방전");
   setTimeout(고객화면보내기, 600);
+  CRM자동저장();
+}
+/* 처방전을 열면 CRM 「접수고객」에 자동 저장 — CRM 주소·토큰과 손님 이름·연락처가 있을 때만, 창을 띄우지 않고 바에 결과만 (같은 진단은 한 번만) */
+let CRM_자동_마지막 = null;
+async function CRM자동저장(){
+  let c = {}; try{ c = JSON.parse(localStorage.getItem(CRM_설정키)||"{}"); }catch(e){}
+  const 손 = 손님정보(), 표시 = t => { const el = document.getElementById("CRM상태"); if(el) el.textContent = t; };
+  if(!c.url || !c.token){ 표시("CRM 미연결 — 「CRM 저장」을 한 번 눌러 주소·토큰을 넣으면 다음부터 자동"); return; }
+  if(!손.이름.trim() || !손.연락처.trim()){ 표시("CRM 자동 저장 안 함 — 고객명·연락처 없음"); return; }
+  const d = 고객데이터만들기(); if(!d) return;
+  const 키 = 손.연락처 + "|" + JSON.stringify(d.갈래.map(g=>g.총액));
+  if(키===CRM_자동_마지막) return;
+  try{
+    const r = await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, ...CRM내용(d, 손)})});
+    const j = await r.json();
+    if(j.ok){ CRM_자동_마지막 = 키; 표시(`CRM 접수고객에 저장됨 (${j.receipt_id||""})`); } else 표시("CRM 저장 실패: " + (j.error||"이유 모름"));
+  }catch(e){ 표시("CRM에 닿지 못함: " + e.message); }
 }
 
 function CRM설정(){
