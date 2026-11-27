@@ -802,6 +802,30 @@ try:
         먼만료 = r3.evaluate("!document.getElementById('키만료알림')")
         # 보스 보기 꺼짐이면 키·사진 칸이 안 보임
         보스끔 = pg.evaluate("document.body.classList.remove('boss'); getComputedStyle(document.getElementById('사진받기').closest('.card')).display")
+        # [지시 26] 두 종류 키를 「사진 읽기 설정」 칸에 직접 넣고 저장 → 사진 읽기. 가짜 서버는 엄격: usr 키는 Bearer+oauth 베타만, api 키는 x-api-key만 받음
+        두키 = {}
+        for 키 in ['sk-ant-usr01-AbCd_ef-1234', 'sk-ant-api03-AbCd_ef-5678']:
+            cxk = b.new_context(); cxk.add_init_script(날짜고정('2026-11-27')); cxk.add_init_script(가짜); 받k = []
+            def 만들기(키, 받k):
+              def AIk(route, *_):
+                  h = route.request.headers; 몸 = json.loads(route.request.post_data); 받k.append({'키': h.get('authorization'), 'x키': h.get('x-api-key')})
+                  됨 = ((h.get('authorization') or '') == 'Bearer ' + 키 and 'oauth-2025-04-20' in h.get('anthropic-beta', '') and not h.get('x-api-key')) if 'usr' in 키 \
+                      else (h.get('x-api-key') == 키 and not h.get('authorization'))
+                  if not 됨:
+                      route.fulfill(status=401, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}})); return
+                  route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'},
+                                body=json.dumps(AI응답('LG', '2026-11-27', [{'기종': 'S26', '사진글자': 'S26', '칸': [{'구간': '115', '채널': '', '신규': 23, 'MNP': 79, '기변': 58, '흐림': []}]}]), ensure_ascii=False))
+              return AIk
+            cxk.route('https://api.anthropic.com/**', 만들기(키, 받k))
+            rk = cxk.new_page(); 창k = []; 오류k = []; rk.on('dialog', lambda d, 창k=창k: (창k.append(d.message), d.accept())); rk.on('pageerror', lambda e, 오류k=오류k: 오류k.append(str(e)))
+            rk.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); rk.wait_for_timeout(400)
+            rk.click('#보스보기'); rk.click('#사진설정틀 summary'); rk.fill('#AI키입력', 키); rk.click('#사진설정 button:has-text("저장")'); rk.wait_for_timeout(200)
+            저장키 = rk.evaluate("사진_AI키()")
+            rk.evaluate("(async()=>{ const f=가짜폴더('호갱약방 단가표',[await 표사진('LG_단가표.png','LG 단가표 11/27')]); await 폴더연결됨(f, true); })()"); rk.wait_for_timeout(1500)
+            두키['usr' if 'usr' in 키 else 'api'] = {'저장': 저장키 == 키, '경고창': 창k, '상태': rk.evaluate("단가사진.목록.map(x=>x.상태)"),
+                '첫머리': ('Bearer' if 받k and 받k[0]['키'] else 'x-api-key' if 받k and 받k[0]['x키'] else None), '401': max(0, len(받k) - 2), '기억': rk.evaluate("localStorage.getItem('참셈_AI인증')"), '오류': 오류k,
+                '안내': rk.inner_text('#사진설정')}
+            cxk.close()
         b.close()
     줄 = [
         ('폴더 연결 → 오늘 사진 자동으로 읽어 채움', LG상태 == ['채움']),
@@ -816,6 +840,8 @@ try:
         ('크롬 기록 지운 뒤 폴더 다시 연결 → 되살림', (not 지운뒤) and 되살림),
         ('AI 요청: 새 사용자 키(sk-ant-usr…) → Authorization: Bearer · API 판·브라우저 머리글·jpg로 줄여 보냄', 받은 and all(x['키'] == 'Bearer sk-ant-usr01-test-1234' and x['x키'] is None and 'oauth-2025-04-20' in x['베타'] and x['판'] == '2026-10-21' and x['브라우저'] == 'true' and x['종류'] == 'image/jpeg' for x in 받은)),
         ('된 인증 방식을 기억 (다음부터 401 없이 한 번에)', 기억 == 'Bearer'),
+        ('[지시 26] 「sk-ant-usr-」 키를 설정 칸에 넣고 저장 → 받아 줌 · Authorization: Bearer로 첫 요청부터 · 사진 읽어 채움 · 경고창 0', 두키['usr']['저장'] and not 두키['usr']['경고창'] and 두키['usr']['첫머리'] == 'Bearer' and 두키['usr']['상태'] == ['채움'] and 두키['usr']['기억'] == 'Bearer' and not 두키['usr']['오류']),
+        ('[지시 26] 「sk-ant-api-」 키도 그대로 → x-api-key로 첫 요청부터 · 사진 읽어 채움 · 경고창 0', 두키['api']['저장'] and not 두키['api']['경고창'] and 두키['api']['첫머리'] == 'x-api-key' and 두키['api']['상태'] == ['채움'] and 두키['api']['기억'] == 'x-api-key' and not 두키['api']['오류']),
         ('보스 보기 꺼지면 AI 키·사진 칸 안 보임', 보스끔 == 'none'),
         ('[LG ver.47 사고] 지난 값은 칸 밖 회색 글씨로만 — 칸 안(placeholder·값)에 없음 · 못 읽은 칸은 빨간 점선', 지난칸 and 지난칸['값'] == '' and 지난칸['자리'] is None and '지난' in 지난칸['아래'] and 지난칸['못']),
         ('카톡 한 번에 받은 3장 → AI 요청 한 번(사진 3장)으로 묶어 읽음 + LG라 같은 묶음을 한 번 더 따로 읽음', 묶받음 == [3, 3]),
