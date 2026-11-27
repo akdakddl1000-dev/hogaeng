@@ -242,7 +242,7 @@ try:
         for 옵 in 처.eval_on_selector_all('#갈래고르기 option', 'os=>os.map(o=>o.value)'):
             처.select_option('#갈래고르기', 옵); 보인것['처방전 ' + (옵 or '지금 그대로')] = (처.inner_text('body'), 0)
         for 탭 in ['price', 'rx', 'why', 'cal']:
-            pg.click(f'nav button[data-t="{탭}"]'); pg.wait_for_timeout(200)
+            pg.evaluate(f"탭열기('{탭}')"); pg.wait_for_timeout(200)
             보인것[탭] = (pg.inner_text('body'), pg.evaluate(보이는보스칸))
         새는것 = sorted({(탭, w) for 탭, (t, n) in 보인것.items() for w in 금지 if _re.search(w, t)} |
                        {(탭, f'보스 칸 {n}개 보임') for 탭, (t, n) in 보인것.items() if n} |
@@ -255,7 +255,7 @@ try:
         if 엔진불러옴: 새는것.append(('고객화면·처방전', f'고객받기.js 말고 다른 파일을 불러옴 {엔진불러옴}'))
         pg.click('#보스보기'); 보스 = ''
         for 탭 in ['rx', 'why']:
-            pg.click(f'nav button[data-t="{탭}"]'); pg.wait_for_timeout(200); 보스 += pg.inner_text('body')
+            pg.evaluate(f"탭열기('{탭}')"); pg.wait_for_timeout(200); 보스 += pg.inner_text('body')
         b.close()
     print(f'읽은 화면 {len(보인것)}개 (상담사 탭 4 · 고객 화면 · 처방전 갈래별)')
     print('보스 보기 꺼짐: ' + ('새는 곳 없음' if not 새는것 else '✘ ' + str(새는것)))
@@ -401,10 +401,10 @@ try:
         pg = cx.new_page(); 오류 = []
         pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(700)
-        잠김버튼 = pg.eval_on_selector_all('.진단버튼', 'bs=>bs.every(b=>b.disabled)')
+        잠김버튼 = pg.eval_on_selector_all('.진단버튼', 'bs=>bs.every(b=>!b.disabled)')   # 베타: 막지 않음
         pg.evaluate("preset('B01')")
-        잠김화면 = '진단이 잠겨 있습니다' in pg.inner_text('#rx') and pg.evaluate('고객화면보내기()') is None
-        pg.click('#보스보기')
+        잠김화면 = pg.evaluate("(()=>{const R=window.__진단&&window.__진단.R; if(!R) return false; const 기기=[...R.계산됨,...R.못함].filter(x=>/기기변경|번호이동/.test(x.이름)); return 기기.length>0 && 기기.every(x=>x.상태!=='계산됨' && /단가표/.test((x.막는값||'')+(x.왜||''))) && !!R.기준선})()") and pg.evaluate('!!고객화면보내기()') and '오늘 단가표가 없습니다' in pg.inner_text('#rx')
+        pg.click('#보스보기'); pg.evaluate("탭열기('price')")
         # LG는 첫 줄(첫 기종)만 넣고 나머지는 비움 → 빈 칸은 0이 아니라 확인 필요여야 함 · SK·KT는 전부 「지난 값과 같음」
         def 넣기(c, 줄수):
             pg.evaluate(f"단가편집시작('{c}')")
@@ -425,8 +425,8 @@ try:
         저장됨 = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('참셈_단가표')||'{}'))")
         b.close()
     줄 = [
-        ('11-24(8일째): 진단 버튼 잠김', 잠김버튼),
-        ('잠긴 동안 결과·고객 화면 안 나감', 잠김화면),
+        ('11-24(8일째): 진단 버튼은 막지 않음 (베타)', 잠김버튼),
+        ('기한 지난 동안: 새 폰 길(기기변경·번호이동)은 「확인 필요 — 단가표」 · 기준선(지금 그대로)은 계산 · 결과 위 경고 · 손님 화면 열림', 잠김화면),
         ('세 통신사 오늘 표 저장', all('저장했습니다' in x for x in 결과들)),
         ('저장 뒤 진단 버튼 열림', 열림),
         ('오늘 표 키 = LG_오프라인_2026-11-24', 표['키'] == 'LG_오프라인_2026-11-24'),
@@ -613,7 +613,7 @@ try:
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(600)
         pg.evaluate("preset('E06',false);$('carrier').value='KT';폼다시그리기(false);$('want').value='갤럭시 S26';폼다시그리기(true)")
         숨김 = pg.evaluate("[getComputedStyle($('mnpWrap_KT')).display, getComputedStyle($('mnpWrap_SK')).display]")
-        pg.click('nav button[data-t="in"]'); pg.fill('#mnp_LG', '500000'); pg.click('#in .진단버튼'); pg.wait_for_timeout(300)
+        pg.evaluate("탭열기('in')"); pg.fill('#mnp_LG', '500000'); pg.click('#in .진단버튼'); pg.wait_for_timeout(300)
         R = pg.evaluate("(()=>{const R=window.__진단.R,f=n=>[...R.계산됨,...R.못함].find(x=>x.이름===n);return [f('번호이동 → SK').상태,f('번호이동 → LG').상태,f('번호이동 → LG').기기.공통지원금]})()")
         화면 = pg.inner_text('#rx')
         with cx.expect_page() as 새창: pg.evaluate('고객화면열기()')
@@ -847,6 +847,7 @@ import re as _re3
     ('update.ps1: 돌고 있는 .bat은 덮어쓰지 않음', "/XF '최신판으로_바꾸기.bat'" in ps1.decode('utf-8-sig')),
     ('판.js: 저장소 판은 null (받으면 덮어씀)', 'var 받은판 = null;' in 판),
     ('update.ps1: 압축은 UTF-8로 풀기(한글 파일 이름) + 받은 파일 차단 풀기', 'ExtractToDirectory($zipPath, $dest, [Text.Encoding]::UTF8)' in ps1.decode('utf-8-sig') and 'Unblock-File' in ps1.decode('utf-8-sig') and 'Expand-Archive' not in ps1.decode('utf-8-sig')),
+    ('open_chamsem.bat(「참셈 열기」): 영문 · CRLF · -Open → 새 ZIP·토큰으로 최신판 → 크롬으로 참셈 · 처음에 바탕화면 아이콘 「참셈 열기」', (lambda z: all(c < 128 for c in z) and b'\n' not in z.replace(b'\r\n', b'') and b'-Open' in z)(open(os.path.join(ROOT, 'open_chamsem.bat'), 'rb').read()) and all(k in ps1.decode('utf-8-sig') for k in ['function Open-Chamsem', "참셈 열기.lnk", 'zip_applied.txt', "'open_chamsem.bat'"])),
     ('ZIP_update.bat: 토큰 없이 브라우저로 받은 ZIP으로 바꾸기 (영문 · CRLF · -Zip auto)', (lambda z: all(c < 128 for c in z) and b'\n' not in z.replace(b'\r\n', b'') and b'-Zip auto' in z and b'tools\\update.ps1' in z)(open(os.path.join(ROOT, 'ZIP_update.bat'), 'rb').read())),
 ]
 for 이름, ok in 줄:
@@ -904,12 +905,12 @@ try:
         pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(500)
         pg.evaluate("localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/T/exec', token:'tok'}))")
-        pg.click('nav button[data-t="in"]'); pg.click('text=대기 손님 새로 고침'); pg.wait_for_timeout(400)
+        pg.evaluate("탭열기('in')"); pg.click('text=대기 손님 새로 고침'); pg.wait_for_timeout(400)
         pg.click('#대기손님 button:has-text("불러오기")'); pg.wait_for_timeout(400)
         색 = pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-m][class*=\"문-\"]')].map(e=>[e.dataset.m,[...e.classList].find(c=>c.startsWith('문-'))]))")
         확정막힘 = pg.evaluate("document.querySelector('#대기손님 button.act').disabled")
-        pg.evaluate('run()'); 진단막힘 = '확인 필요한 칸이 남아' in pg.inner_text('#rx')
-        pg.click('nav button[data-t="in"]')
+        pg.evaluate('run()'); 진단막힘 = '확인 필요 — 아래 칸을 몰라' in pg.inner_text('#rx') and pg.evaluate("!!window.__진단 && window.__진단.R === null && 고객데이터만들기() !== null")
+        pg.evaluate("탭열기('in')")
         남은필수 = pg.evaluate("문_남은().필수")
         for k in 남은필수:
             el = f'[data-m="{k}"]'
@@ -935,7 +936,7 @@ try:
         ]
     줄 += [
         ('상담사: 불러오면 빈칸·모름·사진 칸 색', {'문-빈칸', '문-모름', '문-사진'} <= set(색.values())),
-        ('상담사: 꼭 채울 칸이 남으면 「문진 확정」 잠김 · 진단도 멈춤', 확정막힘 and 진단막힘),
+        ('상담사: 꼭 채울 칸이 남으면 「문진 확정」 잠김 · 진단은 멈추지 않고 「확인 필요 — 이유」 (손님 화면도 열림, 베타)', 확정막힘 and 진단막힘),
         ('상담사: 같이 채우면 확정 열림 → CRM에 확정 보냄 → 진단', 확정열림 and len(확정보냄) == 1 and 확정보냄[0]['receipt_id'] == 'J1' and 진단됨),
         ('상담사 화면 오류 0', not 오류),
     ]
@@ -1010,7 +1011,7 @@ try:
         pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(500)
         pg.evaluate("localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/T/exec', token:'tok'}))")
-        pg.click('nav button[data-t="in"]'); pg.click('text=대기 손님 새로 고침'); pg.wait_for_timeout(400)
+        pg.evaluate("탭열기('in')"); pg.click('text=대기 손님 새로 고침'); pg.wait_for_timeout(400)
         순번글 = pg.evaluate("[...document.querySelectorAll('#대기손님 tr')].slice(1).map(t=>t.querySelector('.대기순번').textContent+' '+t.querySelector('td b:nth-of-type(2)').textContent)")
         pg.click('#대기손님 button:has-text(\"불러오기\")'); pg.wait_for_timeout(400)
         양방향 = pg.evaluate("""(()=>{
@@ -1119,10 +1120,10 @@ try:
           $('want').value='갤럭시 S26'; 폼다시그리기(true);""")
         자동 = pg.evaluate("[$('subsidy').value, $('mnp_SK').value, $('mnp_LG').value]")
         힌트 = pg.evaluate("[$('mnpHint_SK').innerText, $('mnpHint_LG').innerText]")
-        pg.click('nav button[data-t="in"]'); pg.fill('#subsidy', '550000')
+        pg.evaluate("탭열기('in')"); pg.fill('#subsidy', '550000')
         pg.evaluate('run()')
         R = pg.evaluate("(()=>{const R=window.__진단.R,f=n=>[...R.계산됨,...R.못함].find(x=>x.이름===n);return {기변:[f('기기변경 (새 폰)').상태, f('기기변경 (새 폰)').기기&&f('기기변경 (새 폰)').기기.공통출처], SK:[f('번호이동 → SK').상태, f('번호이동 → SK').기기&&f('번호이동 → SK').기기.공통출처], LG:f('번호이동 → LG').상태}})()")
-        pg.click('#보스보기'); pg.click('nav button[data-t="price"]'); 판 = pg.inner_text('#공개판')
+        pg.click('#보스보기'); pg.evaluate("탭열기('price')"); 판 = pg.inner_text('#공개판')
         with cx.expect_page() as 새창: pg.evaluate('처방전열기()')
         처 = 새창.value; 처.wait_for_timeout(900); 처.select_option('#갈래고르기', '번호이동 → SK'); 처글 = 처.inner_text('body')
         b.close()

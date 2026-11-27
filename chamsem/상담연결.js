@@ -16,6 +16,7 @@ function CRM내용(d, 손님){
   const 사 = 일 && 일.대상 ? (일.대상==="알뜰폰" ? "알뜰" : 일.대상) : d.가구.통신사;
   const 요약 = 일
     ? `참셈 ${d.기준일} · ${일.이름}${일.확정?"":"(예상)"} · ${d.기간}개월 ${일.총액.toLocaleString("ko-KR")}원 · 지금 그대로 ${d.기준선.총액.toLocaleString("ko-KR")}원 · ${일.아낌.toLocaleString("ko-KR")}원 아낌` + (일.기기 ? ` · ${일.기기.기종}` : "")
+    : !d.기준선 ? `참셈 ${d.기준일} · 아직 계산 못 함 (확인 필요: ${(d.단서||[]).slice(0,3).join(" / ")})`
     : `참셈 ${d.기준일} · 권해 드릴 갈래 없음 · 지금 그대로 ${d.기간}개월 ${d.기준선.총액.toLocaleString("ko-KR")}원` + (d.못함.length ? ` · 못 센 갈래 ${d.못함.length}개` : "");
   const 차이 = ((d.관문||{}).차이||[]).map(x=>`${x.이름} 앱 ${x.앱.toLocaleString("ko-KR")} · 예상 ${x.예상.toLocaleString("ko-KR")} (차이 ${x.차.toLocaleString("ko-KR")})`);
   const 요약끝 = 요약 + (차이.length ? ` · 위약금 앱/예상 차이: ${차이.join(" / ")}` : "");
@@ -41,10 +42,9 @@ function 손님정보(){
 }
 function 고객데이터만들기(){
   const 진 = window.__진단;
-  if(!진 || !진.R) return null;
-  const L = 진단잠금(ISO(new Date()));
-  if(L.잠김) return null;
-  const d = 고객용결과(진.입력, 진.R, {오늘:ISO(new Date()), 고객명:손님정보().이름.trim()||null,
+  if(!진) return null;
+  const L = 진단잠금(ISO(new Date()));   // 기한 지난 통신사는 엔진이 새 폰 길을 「확인 필요」로 둠 (베타 11-27)
+  const d = 고객용결과(진.입력, 진.R, {오늘:ISO(new Date()), 고객명:손님정보().이름.trim()||null, 빈값:진.빈값||[],
     공시취득일:공시.공시지원금.취득일, 공시기한:창고.신선도.공통지원금,
     단가표:L.표들.map(x=>({통신사:x.통신사, 취득일:x.취득일})), ...손님화면메타(진.입력)});
   const 걸림 = 고객데이터검사(d);
@@ -61,7 +61,7 @@ function 고객화면보내기(){
   return d;
 }
 function 진단먼저(){
-  if(!window.__진단 || !window.__진단.R){ alert(진단잠금(ISO(new Date())).잠김 ? "진단이 잠겨 있습니다 — ⓪ 오늘 단가표를 먼저 넣어 주십시오." : "먼저 「진단하기」를 눌러 주십시오."); return false; }
+  if(!window.__진단){ alert("먼저 위쪽 「진단하기」를 눌러 주십시오."); return false; }
   return true;
 }
 function 고객화면열기(){

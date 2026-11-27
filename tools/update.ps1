@@ -3,13 +3,13 @@
 #  1) 처음 한 번만 GitHub 읽기 토큰을 묻고, 이 컴퓨터(%APPDATA%\hogaeng)에만 저장합니다 (저장소에 안 들어감)
 #  2) GitHub에서 main 최신판 zip을 받아 이 폴더에 덮어씁니다
 #  3) 매장 데이터(브라우저에 저장한 단가표, 「호갱약방 단가표」 폴더)는 건드리지 않습니다
-param([string]$Folder, [string]$Zip)
+param([string]$Folder, [string]$Zip, [switch]$Open)
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $repo = 'akdakddl1000-dev/hogaeng'
 $Folder = (Resolve-Path -LiteralPath $Folder).Path
 
-function Done([string]$msg, [int]$rc) { Write-Host ''; Write-Host $msg; exit $rc }
+function Done([string]$msg, [int]$rc) { Write-Host ''; Write-Host $msg; if ($script:OpenMode) { Open-Chamsem; exit 0 }; exit $rc }
 
 if (-not (Test-Path -LiteralPath (Join-Path $Folder 'chamsem'))) {
   Done "✘ 이 파일이 참셈 폴더(chamsem 폴더가 있는 곳) 안에 있지 않습니다: $Folder" 1
@@ -24,8 +24,69 @@ function Expand-Utf8([string]$zipPath, [string]$dest) {
 function Copy-Into([string]$srcDir) {
   if (-not (Test-Path -LiteralPath (Join-Path $srcDir 'chamsem\참셈.html'))) { Done '✘ 받은 파일이 이상합니다 (참셈.html 없음) — 바꾸지 않았습니다.' 1 }
   # 덮어쓰기 — 지금 돌고 있는 .bat 파일만 빼고 (돌고 있는 동안 바뀌면 cmd가 꼬입니다)
-  robocopy $srcDir $Folder /E /XF '최신판으로_바꾸기.bat' 'ZIP_update.bat' /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+  robocopy $srcDir $Folder /E /XF '최신판으로_바꾸기.bat' 'ZIP_update.bat' 'open_chamsem.bat' /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { Done "✘ 파일 복사 실패 (robocopy $LASTEXITCODE) — 참셈 창을 모두 닫고 다시 해 주십시오." 1 }
+}
+
+
+# ── 「참셈 열기」 (베타 11-27): 바탕화면 아이콘 하나로 → 새 ZIP이 있으면 바꾸고(토큰이 있으면 GitHub에서 받고) → 크롬으로 참셈을 엶 ──
+function Open-Chamsem {
+  $page = Join-Path $Folder 'chamsem\참셈.html'
+  $chromes = @((Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+               (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
+               (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe'))
+  $chrome = $chromes | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+  if ($chrome) { Start-Process -FilePath $chrome -ArgumentList ('"' + $page + '"') } else { Start-Process -FilePath $page }
+}
+function Ensure-Shortcut {
+  try {
+    $desk = [Environment]::GetFolderPath('Desktop')
+    $lnkPath = Join-Path $desk '참셈 열기.lnk'
+    $bat = Join-Path $Folder 'open_chamsem.bat'
+    if ((Test-Path -LiteralPath $lnkPath) -or -not (Test-Path -LiteralPath $bat)) { return }
+    $ws = New-Object -ComObject WScript.Shell
+    $lnk = $ws.CreateShortcut($lnkPath)
+    $lnk.TargetPath = $bat
+    $lnk.WorkingDirectory = $Folder
+    $lnk.WindowStyle = 7
+    $lnk.Description = '호갱약방 참셈 열기 (최신판 받고 열기)'
+    $lnk.Save()
+    Write-Host '✔ 바탕화면에 「참셈 열기」 아이콘을 만들었습니다. 다음부터 그 아이콘만 누르십시오.'
+  } catch { Write-Host ('바탕화면 아이콘을 못 만들었습니다: ' + $_.Exception.Message) }
+}
+if ($Open) {
+  $script:OpenMode = $true
+  Ensure-Shortcut
+  $stateDir = Join-Path $env:APPDATA 'hogaeng'
+  New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+  $applied = Join-Path $stateDir 'zip_applied.txt'
+  try {
+    $cands = @()
+    foreach ($d in @((Join-Path $env:USERPROFILE 'Downloads'), [Environment]::GetFolderPath('Desktop'))) {
+      if ($d -and (Test-Path -LiteralPath $d)) { $cands += Get-ChildItem -LiteralPath $d -Filter 'hogaeng*.zip' -File -ErrorAction SilentlyContinue }
+    }
+    $z = $cands | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    $last = if (Test-Path -LiteralPath $applied) { (Get-Content -LiteralPath $applied -Raw).Trim() } else { '' }
+    if ($z -and ("$($z.Name)|$($z.LastWriteTime.Ticks)" -ne $last)) {
+      Write-Host ('새 ZIP으로 바꾸는 중… ' + $z.Name)
+      $tmp = Join-Path $env:TEMP ('hogaeng_' + [guid]::NewGuid().ToString('N'))
+      New-Item -ItemType Directory -Path $tmp | Out-Null
+      try {
+        Expand-Utf8 $z.FullName $tmp
+        $src = Get-ChildItem -LiteralPath $tmp -Directory | Select-Object -First 1
+        Copy-Into $src.FullName
+        $when = $z.LastWriteTime.ToString('yyyy-MM-dd HH:mm')
+        $ver = "// 최신판 받기가 쓰는 파일 — 고치지 마십시오`r`nvar 받은판 = {sha:""zip"", 날:""$when"", 제목:" + (ConvertTo-Json ('ZIP ' + $z.Name)) + ", 받은때:""" + (Get-Date).ToString('yyyy-MM-dd HH:mm') + """};`r`n"
+        [IO.File]::WriteAllText((Join-Path $Folder 'chamsem\판.js'), $ver, (New-Object Text.UTF8Encoding($false)))
+        Set-Content -LiteralPath $applied -Value "$($z.Name)|$($z.LastWriteTime.Ticks)" -Encoding ASCII
+      } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+    } elseif (Test-Path -LiteralPath (Join-Path $stateDir 'github_token.txt')) {
+      Write-Host 'GitHub에서 최신판 확인 중…'
+      & powershell -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Folder $Folder | Out-Host
+    }
+  } catch { Write-Host ('최신판 받기를 건너뜁니다 (지금 판으로 엽니다): ' + $_.Exception.Message) }
+  Open-Chamsem
+  exit 0
 }
 
 # ── ZIP 방식 (토큰 없이): GitHub → Code → Download ZIP 으로 받은 파일을 씀 ──

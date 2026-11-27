@@ -84,6 +84,8 @@ svg text{font-family:inherit}
 .bossonly{border:1px dashed var(--accent);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:13px}
 span.bossonly{display:inline-block;padding:2px 8px;margin:2px 0}
 body:not(.boss) .bossonly{display:none !important}
+body:not(.boss) .개발용{display:none !important}
+#안내줄{background:#fff7e0;border:1px solid #e8cf8f;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:15px;font-weight:600}
 .ok-box{border:1px solid var(--ok);border-radius:9px;padding:12px;margin:8px 0;font-size:14px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .단가표격자 td,.단가표격자 th{padding:2px 3px}
@@ -127,18 +129,18 @@ button.sm.on{background:var(--ink);color:var(--bg)}
 <div class="bar">
   <b>상담사 화면</b> <span id="잠금표시"></span>
   <button class="act 진단버튼" style="padding:5px 12px;font-size:13px" onclick="run()">진단하기</button>
-  <span>기준일 <input id="asof" type="date" style="width:150px;display:inline-block"> <span class="note">(비워 두면 오늘)</span></span>
-  <button class="sm" onclick="단가표끼우기()">단가표 json 끼우기</button>
+  <span class="개발용">기준일 <input id="asof" type="date" style="width:150px;display:inline-block"> <span class="note">(비워 두면 오늘)</span></span>
+  <button class="sm 개발용" onclick="단가표끼우기()">단가표 파일 끼우기</button>
   <input type="file" id="tabfile" accept=".json" multiple style="display:none">
   <button class="act" style="padding:5px 12px;font-size:13px;background:#a8322a" onclick="손님화면열기()">손님에게 보여주기</button>
-  <button class="sm" onclick="고객화면열기()">고객 화면 (예전)</button>
+  <button class="sm 개발용" onclick="고객화면열기()">고객 화면 (예전)</button>
   <button class="sm" onclick="브리핑열기()">브리핑</button>
   <button class="sm" onclick="처방전열기()">처방전</button>
   <button class="sm" onclick="CRM저장()">CRM 저장</button> <span id="CRM상태" class="note"></span>
   <button class="sm" onclick="손님저장()">이 손님 저장</button>
   <button class="sm" id="보스보기" onclick="document.body.classList.toggle('boss');this.textContent=document.body.classList.contains('boss')?'보스 보기 끄기':'보스 보기';$('단가편집안내').style.display=document.body.classList.contains('boss')?'none':''">보스 보기</button>
   <select id="손님목록" style="width:auto;display:inline-block" onchange="손님불러오기(this.value)"><option value="">저장된 손님</option></select>
-  <span id="끼운표" class="note"></span>
+  <span id="끼운표" class="note 개발용"></span>
   <span id="판표시" class="note" style="margin-left:auto"></span>
 </div>
 
@@ -148,15 +150,16 @@ button.sm.on{background:var(--ink);color:var(--bg)}
 </header>
 <nav>
   <button data-t="price" class="on">⓪ 오늘 단가표</button>
-  <button data-t="in">① 문진</button>
-  <button data-t="rx">② 계산 과정 → 결론</button>
-  <button data-t="why">③ 다까보기</button>
-  <button data-t="cal">④ 달력</button>
-  <button data-t="test">⑤ 시험지 골든15</button>
-  <button data-t="hole">⑥ 빈칸</button>
+  <button data-t="in">① 손님 정보</button>
+  <button data-t="rx">② 진단 결과</button>
+  <button data-t="cal">③ 꼭 지킬 날짜</button>
+  <button data-t="why" class="개발용">계산 자세히 (보스)</button>
+  <button data-t="test" class="개발용">시험지 골든15 (보스)</button>
+  <button data-t="hole" class="개발용">빈칸 (보스)</button>
 </nav>
 <main>
 
+<div id="안내줄"></div>
 <section id="price" class="on">
   <div class="card">
     <h2>⓪ 오늘 단가표 넣기 — 진단 전에 먼저</h2>
@@ -623,25 +626,23 @@ function run(탭이동=true){
   기준일설정();
   const L = 잠금그리기();
   if(typeof 공개칸채우기==="function") 공개칸채우기();   // 공통지원금 자동값을 지금 요금제·기종에 맞춤
-  if(L.잠김){
-    const 막 = `<div class="card"><div class="stop-box"><b>진단이 잠겨 있습니다</b> — ⓪ 오늘 단가표를 먼저 넣어 주십시오.<ul class="tight">${L.이유.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
-    ["rx","why","cal"].forEach(id=>$(id).innerHTML = 막);
-    window.__진단 = null;
-    if(탭이동) 탭열기("price");
-    return;
-  }
+  // 베타(11-27): 단가표가 기한이 지나도 멈추지 않음 — 그 통신사의 새 폰 길만 「확인 필요 — 단가표 기한 지남」, 나머지 길은 계산 (원칙 6: 지난 표로 금액을 말하지 않음)
   const 입력 = 읽기();
+  입력.묵은통신사 = L.잠김 ? L.막힘.map(x=>x.통신사) : [];
   // 모르는 값(null·확인 필요)이 남아 있으면 계산하지 않습니다 — 0이나 기본값으로 채워 세지 않음 (원칙 2)
   const 빈값 = 입력빈값(입력);
   if(빈값.length){
-    const 막 = `<div class="card"><div class="stop-box"><b>확인 필요한 칸이 남아 진단하지 않았습니다</b> — ① 문진에서 채워 주십시오.<ul class="tight">${빈값.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+    // 베타: 멈추지 않고 「확인 필요 — 이유」로 · 손님 화면·처방전·CRM은 「아직 계산 못 함」으로 열림 (0으로 채워 세지 않음 — 원칙 2)
+    const 막 = `<div class="card"><div class="warn-box"><b>확인 필요 — 아래 칸을 몰라 금액은 아직 계산하지 않았습니다.</b> 손님에게 물어 ① 손님 정보에 채우고 다시 「진단하기」를 누르면 계산합니다.
+      <ul class="tight">${빈값.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="note">지금 「손님에게 보여주기」·「처방전」을 눌러도 됩니다 — 「아직 계산 못 함 — 이유」로 나옵니다.</div></div></div>`;
     ["rx","why","cal"].forEach(id=>$(id).innerHTML = 막);
-    window.__진단 = null;
+    window.__진단 = {입력, R:null, 빈값};
     if(탭이동) 탭열기("rx");
     return;
   }
   const R = 입력.사람.length ? 갈래들(입력) : null;
   drawRx(입력, R); drawWhy(입력, R); drawCal(입력, R);
+  if(입력.묵은통신사.length) $("rx").insertAdjacentHTML("afterbegin", `<div class="card"><div class="warn-box"><b>확인 필요 — ${입력.묵은통신사.join("·")} 오늘 단가표가 없습니다.</b> 그 통신사의 새 폰 길은 「확인 필요」로 두고 나머지 길만 계산했습니다. ⓪에서 오늘 표를 넣고 다시 「진단하기」를 누르면 채워집니다.</div></div>`);
   window.__진단 = {입력, R};
   if(탭이동) 고객화면보내기();
   if(탭이동) 탭열기("rx");
@@ -667,9 +668,18 @@ function 공시신선그리기(){
        상담 당일 스마트초이스 값을 ① 문진에 넣어 주십시오 — 기기변경은 「공통지원금 — 기기변경」 칸, 번호이동은 「오늘 공통지원금 — 번호이동」의 통신사별 칸 (<b>비우면 그 갈래가 확인 필요로 멈춥니다</b>).</div>`
     : `<div class="ok-box">공통지원금(스마트초이스) ${취} — ${경과}일 지남 (기한 ${기한}일 안)</div>`;
 }
+/* 단계마다 맨 위 한 줄 안내 (베타 · 처음 쓰는 상담사용) */
+const 단계안내 = {
+  price:"⓪ 오늘 받은 SK·KT 단가표 엑셀을 「📊 오늘 단가표 엑셀 넣기」로, LG는 사진을 넣으세요. 세 통신사가 모두 「기한 안」이면 ① 손님 정보로.",
+  in:"① 손님 정보를 넣고 위쪽 「진단하기」를 누르세요. 모르는 칸은 비워 두면 결과에 「확인 필요」로 나옵니다.",
+  rx:"② 결과를 확인한 뒤 위쪽 빨간 「손님에게 보여주기」 → 「처방전」(인쇄) → 「CRM 저장」 순서로 누르세요.",
+  cal:"③ 손님이 꼭 지킬 날짜입니다. 처방전에도 같이 나갑니다.",
+  why:"계산이 어떻게 나왔는지 자세히 (보스 보기)", test:"엔진 시험지 (보스 보기)", hole:"아직 비어 있는 자료 (보스 보기)"
+};
 function 탭열기(t){
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x.dataset.t===t));
   document.querySelectorAll("section").forEach(x=>x.classList.toggle("on", x.id===t));
+  const 안 = document.getElementById("안내줄"); if(안) 안.textContent = 단계안내[t] || "";
 }
 
 /* ── 툴팁 ── */
