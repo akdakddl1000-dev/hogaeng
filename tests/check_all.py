@@ -1275,6 +1275,15 @@ try:
 except Exception as e:
     print(r.stdout[-500:], r.stderr[-800:]); 실패.append('지도·점수판 (node)')
 
+# 23. 블랙문 BCRM 엑셀 수집기 — 가짜 BCRM 사이트로 로그인·멈춤(문자 인증·캡차·로그인 실패·차단)·쌓기·엑셀 → 단가표 (진짜 사이트에는 안 감)
+제목('23. BCRM 단가표 엑셀 수집 (가짜 사이트)')
+rr = subprocess.run(['node', 'tests/bcrm_검사.js'], cwd=ROOT, capture_output=True, text=True, timeout=900)
+try: 목록 = json.loads(rr.stdout.strip().split('\n')[-1])
+except Exception: 목록 = [{'이름': 'BCRM 검사 실행', 'ok': False, '덧': rr.stderr[-400:]}]
+for x in 목록:
+    print(f"   {'✔' if x['ok'] else '✘'} {x['이름']}" + ('' if x['ok'] else f"  {x['덧']}"))
+    if not x['ok']: 실패.append('BCRM ' + x['이름'])
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)

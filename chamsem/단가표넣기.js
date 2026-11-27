@@ -147,7 +147,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
       ? `<b>진단이 잠겨 있습니다.</b> 오늘 단가표를 넣어야 진단할 수 있습니다.<ul class="tight">${L.이유.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
       : `<b>세 통신사 단가표가 모두 기한 안입니다.</b> 진단할 수 있습니다.`) +
       `<table style="margin-top:8px"><tr><th>통신사</th><th style="text-align:left">쓰는 표</th><th>넣은 날</th><th>지난 날</th><th>상태</th></tr>` +
-      L.표들.map(x=>`<tr><td>${x.통신사}</td><td style="text-align:left">${esc(x.키||"—")}</td><td>${x.취득일||"—"}</td><td class="mono">${x.경과==null?"—":x.경과+"일"}</td>
+      L.표들.map(x=>`<tr><td>${x.통신사}</td><td style="text-align:left">${esc(x.키||"—")}${x.키&&단가표들[x.키]&&단가표들[x.키].자동수집?` <span class="g-ok">· ${esc(단가표들[x.키].자동수집)} 자동 (사진 안 넣어도 됨)</span>`:""}</td><td>${x.취득일||"—"}</td><td class="mono">${x.경과==null?"—":x.경과+"일"}</td>
         <td class="${x.상태==="싱싱"?"g-ok":"g-stop"}">${x.상태==="싱싱"?`${x.남은일}일 더 씀`:x.상태==="없음"?"없음":x.상태==="날짜이상"?"날짜 이상":"기한 지남"}</td></tr>`).join("") +
       `</table></div>`;
     document.querySelectorAll(".진단버튼").forEach(b=>{
