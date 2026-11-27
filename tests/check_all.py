@@ -1286,6 +1286,14 @@ try:
 except Exception as e:
     print(r.stdout[-500:], r.stderr[-800:]); 실패.append('지도·점수판 (node)')
 
+# 22-2. 질문 목록 — 지도 축마다 알아야 할 것 · 문진 사전에 「있음」이 정말 있는지 · 문서가 계산과 같은지
+rr = subprocess.run(['node', 'tools/지도/질문목록.js', '--check'], cwd=ROOT, capture_output=True, text=True)
+try: o = json.loads(rr.stdout)
+except Exception: o = {'같': False, '문제': [rr.stderr[-300:]], '있음': 0, '없음': 0}
+ok = o['같'] and not o['문제']
+print(f"   {'✔' if ok else '✘'} 질문 목록: 알아야 할 것 {o['있음'] + o['없음']}개 (문진에 있음 {o['있음']} · 없음 {o['없음']}) · 모든 축에 질문 · 「있음」은 문진 사전에 실제로 있음 · docs/질문_목록.md 최신" + ('' if ok else f"  {o['문제']}"))
+if not ok: 실패.append('질문 목록 (node tools/지도/질문목록.js)')
+
 # 23. 블랙문 BCRM 엑셀 수집기 — 가짜 BCRM 사이트로 로그인·멈춤(문자 인증·캡차·로그인 실패·차단)·쌓기·엑셀 → 단가표 (진짜 사이트에는 안 감)
 제목('23. BCRM 단가표 엑셀 수집 (가짜 사이트)')
 rr = subprocess.run(['node', 'tests/bcrm_검사.js'], cwd=ROOT, capture_output=True, text=True, timeout=900)
