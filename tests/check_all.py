@@ -1304,6 +1304,14 @@ ok = o['같'] and not o['틀림'] and o['칸수'] > 200
 print(f"   {'✔' if ok else '✘'} SK 요약합산본 검산: 칸 {o['칸수']}개 중 {o['맞음']}개 맞음 (합계 · 추가지원금 정책 = 별도정책 가산 · 부가합산 = 부가서비스) · docs/SK_요약합산_검산.md 최신" + ('' if ok else f"  {o['틀림'][:3]}"))
 if not ok: 실패.append('SK 요약합산 검산 (node tools/검산/SK요약합산.js)')
 
+# 22-4. 레인보우 요금제표 14장 판독 ↔ carriers.json
+rr = subprocess.run(['node', 'tools/검산/레인보우요금제.js', '--check'], cwd=ROOT, capture_output=True, text=True)
+try: o = json.loads(rr.stdout)
+except Exception: o = {'같': False, '확인됨': 0, '다름': -1}
+ok = o['같'] and o.get('다름') == 0
+print(f"   {'✔' if ok else '✘'} 레인보우 요금제표: 확인됨 {o.get('확인됨')} · 다름 {o.get('다름')} · 목록에 없음 {o.get('목록에없음')} · 사진에 없음 {o.get('사진에없음')} · docs/레인보우_요금제_대조.md 최신")
+if not ok: 실패.append('레인보우 요금제표 대조 (node tools/검산/레인보우요금제.js)')
+
 # 23. 블랙문 BCRM 엑셀 수집기 — 가짜 BCRM 사이트로 로그인·멈춤(문자 인증·캡차·로그인 실패·차단)·쌓기·엑셀 → 단가표 (진짜 사이트에는 안 감)
 제목('23. BCRM 단가표 엑셀 수집 (가짜 사이트)')
 rr = subprocess.run(['node', 'tests/bcrm_검사.js'], cwd=ROOT, capture_output=True, text=True, timeout=900)
