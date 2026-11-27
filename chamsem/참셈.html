@@ -391,6 +391,8 @@ function drawPeople(){
         <div><label>선약 약정 개월</label><input type="number" value="${p.약정개월||24}" oninput="상태.사람[${i}].약정개월=+this.value"></div>
         <div><label>선약 누적 할인 (T world 「지난달까지 할인받은 요금」)</label><input type="number" value="${p.선약누적할인==null?"":p.선약누적할인}" oninput="상태.사람[${i}].선약누적할인=this.value===''?null:+this.value"></div>
         <div><label>추가지원금 약정 금액 (SK 등 따로 잡힌 것)</label><input type="number" value="${p.추가지원금==null?"":p.추가지원금}" oninput="상태.사람[${i}].추가지원금=this.value===''?null:+this.value"></div>
+        <div style="grid-column:1/-1"><label>통신사 앱 화면 값 (있으면 이 값이 우선 · 참셈 계산은 「예상」) — 오늘 해지 시</label>
+          <div class="row">${[["선약","선택약정 반환금"],["추가지원금","추가지원금 반환금"],["공시","지원금 반환금"],["할부잔액","할부 잔액"]].map(([k,t])=>`<label style="font-weight:400">${t} <input type="number" style="width:110px" class="앱위약금" data-k="${k}" value="${(p.앱위약금||{})[k]==null?"":(p.앱위약금||{})[k]}" oninput="(상태.사람[${i}].앱위약금=상태.사람[${i}].앱위약금||{})['${k}']=this.value===''?null:+this.value"></label>`).join(" ")}</div></div>
         <div><label>받은 공통지원금</label><input type="number" value="${p.공시지원금==null?"":p.공시지원금}" oninput="상태.사람[${i}].공시지원금=this.value===''?null:+this.value"></div>
         <div><label>지원금 약정 사용일수</label><input type="number" value="${p.지원금사용일수==null?"":p.지원금사용일수}" oninput="상태.사람[${i}].지원금사용일수=this.value===''?null:+this.value"></div>
         <div><label>약정 시작일</label><input type="date" value="${p.약정시작||""}" oninput="상태.사람[${i}].약정시작=this.value"></div>
@@ -919,6 +921,8 @@ function 그림_관문(입력, R){
         <rect x="${L}" y="${y}" width="${w}" height="${BH}" rx="4" fill="var(--critical)" data-tip="관문 합계<br>${won(G.합)}"/>
         <text x="${L+w+8}" y="${y+20}" font-size="13" font-weight="700" fill="currentColor">${won(G.합)}</text>`;
     g+=`</svg>`;
+    h += `<table class="note" style="margin:6px 0"><tr><th style="text-align:left">항목</th><th>금액</th><th>어디서</th></tr>${G.항목.map(it=>`<tr><td style="text-align:left">${esc(it.이름)}</td><td class="mono">${won(it.금액)}</td><td>${/^앱 화면/.test(it.등급||"")?`<span class="g-ok">통신사 앱 화면</span>`:/^예상/.test(it.등급||"")?`<span class="g-warn">참셈 예상</span> — 앱 화면 값을 넣으면 그 값을 씁니다`:"—"}</td></tr>`).join("")}</table>`;
+    if((G.차이||[]).length) h += `<p class="note">앱 화면 값과 참셈 예상의 차이 (자동 기록): ${G.차이.map(d=>`${esc(d.이름)} 앱 ${won(d.앱)} · 예상 ${won(d.예상)} · 차이 <b>${won(d.차)}</b>`).join(" / ")}</p>`;
     h += `<figure>${g}<figcaption><b>이 금액보다 덜 아끼는 갈래는 지금 움직이면 손해입니다.</b> 그래서 이 돈이 “지금 그대로” 있을 유일한 이유입니다 — 갈래로 세우지 않고 모든 이동 갈래의 총액에 얹어 총액으로 가립니다.</figcaption></figure>`;
     if(G.풀리는날) h += `<p>이 관문이 0원이 되는 날: <b>${G.풀리는날}</b> — 오늘로부터 <b>${남은일(G.풀리는날)}일</b>. 그날 이후에는 어떤 갈래든 공짜로 옮길 수 있습니다.</p>`;
     else h += `<p class="g-warn">약정 시작일을 안 넣으셔서 <b>이 관문이 언제 0이 되는지는 못 셉니다.</b> ① 넣기에서 약정 시작일을 넣어 주십시오.</p>`;

@@ -17,10 +17,12 @@ function CRM내용(d, 손님){
   const 요약 = 일
     ? `참셈 ${d.기준일} · ${일.이름}${일.확정?"":"(예상)"} · ${d.기간}개월 ${일.총액.toLocaleString("ko-KR")}원 · 지금 그대로 ${d.기준선.총액.toLocaleString("ko-KR")}원 · ${일.아낌.toLocaleString("ko-KR")}원 아낌` + (일.기기 ? ` · ${일.기기.기종}` : "")
     : `참셈 ${d.기준일} · 권해 드릴 갈래 없음 · 지금 그대로 ${d.기간}개월 ${d.기준선.총액.toLocaleString("ko-KR")}원` + (d.못함.length ? ` · 못 센 갈래 ${d.못함.length}개` : "");
+  const 차이 = ((d.관문||{}).차이||[]).map(x=>`${x.이름} 앱 ${x.앱.toLocaleString("ko-KR")} · 예상 ${x.예상.toLocaleString("ko-KR")} (차이 ${x.차.toLocaleString("ko-KR")})`);
+  const 요약끝 = 요약 + (차이.length ? ` · 위약금 앱/예상 차이: ${차이.join(" / ")}` : "");
   return {
     stage: "quote",
     customer: {name:(손님.이름||"").trim(), phone:(손님.연락처||"").trim(), kind:"무선",
-      carrier: 통신사코드[사] || 사, type: 종류, summary: 요약, staff:(손님.상담사||"").trim(), memo:(손님.메모||"").trim()},
+      carrier: 통신사코드[사] || 사, type: 종류, summary: 요약끝, staff:(손님.상담사||"").trim(), memo:(손님.메모||"").trim()},
     diagnosis: d    // CRM 패치(crm/참셈연결_패치.md)를 붙이면 「일정데이터」에 통째로 남습니다. 안 붙여도 위 summary는 남습니다.
   };
 }
