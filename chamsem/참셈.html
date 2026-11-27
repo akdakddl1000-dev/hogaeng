@@ -171,6 +171,10 @@ button.sm.on{background:var(--ink);color:var(--bg)}
     <div id="단가편집"></div>
   </div>
   <div class="card bossonly">
+    <h2>매장지원금 기준 <span class="note">(보스 전용 — 기본 제안값을 정하는 세 값 · 모바일·유선·알뜰 따로)</span></h2>
+    <div id="마진설정판"></div>
+  </div>
+  <div class="card bossonly">
     <h2>통신사 공개 정보 <span class="note">(공통지원금·출고가·요금제 — 매일 아침 자동 수집 · 팩트체크)</span></h2>
     <div id="공개판"></div>
   </div>
@@ -297,6 +301,7 @@ button.sm.on{background:var(--ink);color:var(--bg)}
 <script src="data/공시.js"></script>
 <script src="data/요금제.js"></script>
 <script src="data/중고.js"></script>
+<script src="data/알뜰매장.js"></script>
 <script src="단가표넣기.js"></script>
 <script src="단가표읽기.js"></script>
 <script src="공시읽기.js"></script>
@@ -320,7 +325,31 @@ function 기준일설정(){
 /* ============================================================
    화면
    ============================================================ */
-let 상태 = {사람:[], 추가:[]};
+let 상태 = {사람:[], 추가:[], 조정:{}};   // 조정: 갈래 이름 → 사람이 바꾼 매장지원금 (그 길만 「직접 조정」)
+const 마진설정키 = "참셈_마진설정";
+function 마진설정읽기(){ try{ return JSON.parse(localStorage.getItem(마진설정키)||"{}"); }catch(e){ return {}; } }
+function 마진설정판그리기(){
+  const 칸 = document.getElementById("마진설정판"); if(!칸) return;
+  const 지금 = 마진설정읽기();
+  const 줄 = ["모바일","유선","알뜰"].map(k=>{ const 설 = 마진설정({마진설정:지금}, k);
+    return `<tr><th>${k}</th>
+      <td><input type="number" step="10000" data-k="${k}" data-f="목표순마진" value="${설.목표순마진}" style="width:110px"></td>
+      <td><input type="number" step="0.01" data-k="${k}" data-f="세금" value="${설.세금}" style="width:80px"></td>
+      <td><input type="number" step="1000" data-k="${k}" data-f="부대비용" value="${설.부대비용}" style="width:100px"></td>
+      <td class="mono">${won(Math.round(매장지원금_필요차(설)))}</td></tr>`; }).join("");
+  칸.innerHTML = `<table><tr><th></th><th>목표 순마진</th><th>세금 비율</th><th>부대비용</th><th>RB에서 빼는 값</th></tr>${줄}</table>
+    <p class="note">기본 제안값 = (RB − 빼는 값)을 <b>만 원 단위로 내림</b> · 순마진 = (RB − 매장지원금) × (1 − 세금) − 부대비용. 바꾸면 <b>모든 길을 다시 계산</b>합니다. 한 길만 바꾸려면 진단 결과의 「기기값」 칸 아래 보스 표에서 그 길 금액을 고치십시오 (「직접 조정」 표시).</p>`;
+  칸.querySelectorAll("input").forEach(el=>el.addEventListener("change", ()=>{
+    const 설 = 마진설정읽기(); (설[el.dataset.k] = 설[el.dataset.k]||{})[el.dataset.f] = el.value===""?null:+el.value;
+    try{ localStorage.setItem(마진설정키, JSON.stringify(설)); }catch(e){}
+    마진설정판그리기(); if(window.__진단) run(false);
+  }));
+}
+function 매장지원금바꿈(이름, v){
+  상태.조정 = 상태.조정 || {};
+  if(v===""||v==null) delete 상태.조정[이름]; else 상태.조정[이름] = Math.floor(+v/10000)*10000;
+  run(false);
+}
 const $ = id=>document.getElementById(id);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
@@ -359,6 +388,8 @@ function drawPeople(){
       <div class="row" style="margin-top:8px">
         <div><label>선약 경과 개월</label><input type="number" ${문표(`사람.${i}.선약경과월`)} value="${p.선약경과월==null?"":p.선약경과월}" oninput="상태.사람[${i}].선약경과월=this.value===''?null:+this.value"></div>
         <div><label>선약 약정 개월</label><input type="number" value="${p.약정개월||24}" oninput="상태.사람[${i}].약정개월=+this.value"></div>
+        <div><label>선약 누적 할인 (T world 「지난달까지 할인받은 요금」)</label><input type="number" value="${p.선약누적할인==null?"":p.선약누적할인}" oninput="상태.사람[${i}].선약누적할인=this.value===''?null:+this.value"></div>
+        <div><label>추가지원금 약정 금액 (SK 등 따로 잡힌 것)</label><input type="number" value="${p.추가지원금==null?"":p.추가지원금}" oninput="상태.사람[${i}].추가지원금=this.value===''?null:+this.value"></div>
         <div><label>받은 공통지원금</label><input type="number" value="${p.공시지원금==null?"":p.공시지원금}" oninput="상태.사람[${i}].공시지원금=this.value===''?null:+this.value"></div>
         <div><label>지원금 약정 사용일수</label><input type="number" value="${p.지원금사용일수==null?"":p.지원금사용일수}" oninput="상태.사람[${i}].지원금사용일수=this.value===''?null:+this.value"></div>
         <div><label>약정 시작일</label><input type="date" value="${p.약정시작||""}" oninput="상태.사람[${i}].약정시작=this.value"></div>
@@ -404,6 +435,7 @@ function 읽기(){
     공통지원금출처들: typeof 공개_출처들==="function" ? 공개_출처들() : {},
     켜진정책: [...document.querySelectorAll("#policies input[type=checkbox]:checked")].map(x=>x.value),
     사람: 상태.사람, 추가할인: 상태.추가,
+    마진설정: 마진설정읽기(), 매장지원금조정들: {...(상태.조정||{})},
     유선: {있음: $("netOn").value==="?" ? null : $("netOn").value==="1", 속도:+$("netSpeed").value, 요금:$("netFee").value===""?null:+$("netFee").value, iptv:+$("iptv").value}
   };
 }
@@ -1079,8 +1111,15 @@ function drawWhy(입력, R){
       ${K.내역.length?`<h3>오늘 정책으로 더하고 뺀 것</h3><table>${K.내역.map(c=>`<tr><td>${esc(c.이름)}</td><td class="mono ${c.금액<0?"g-stop":"g-ok"}">${c.금액<0?"−":"+"}${won(Math.abs(c.금액))}</td><td class="note" style="text-align:left">${esc(c.메모||"")}</td></tr>`).join("")}</table>`:""}
       <p class="note">${esc(K.경로)} ${신선도배지(K.취득일, 창고.신선도.단가표, "단가표")}</p>
       <div class="stop-box">★이 금액은 <b>검산필요</b> 등급입니다. <b>통신사별 실물 개통과 대조하기 전까지 확정으로 말하지 않습니다.</b></div>
-      <div class="bossonly"><b>보스 전용</b> — 도매RB ${won(K.RB)} · 마진 ${won(K.마진)}${K.여유?` · <b>기기값 0원 만들고 남는 돈 ${won(K.여유)}</b> (현금 사은품 여력)`:""}
+      <div class="bossonly"><b>보스 전용</b> — 도매RB ${won(K.RB)} · 순마진 <b class="${K.마진경고?"g-stop":""}">${won(K.마진)}</b>${K.마진경고?" ⚠ 0원 아래":""}${K.여유?` · <b>기기값 0원 만들고 남는 돈 ${won(K.여유)}</b> (현금 사은품 여력)`:""}
         <br>${K.매장지원금유도}
+        <h3 style="margin:10px 0 4px">길마다 매장지원금 (만 원 단위 · 바꾸면 그 길만 다시 계산)</h3>
+        <table class="매장지원금표"><tr><th style="text-align:left">길</th><th>RB(정책 포함)</th><th>기본 제안</th><th>최대(순마진 0)</th><th>지금</th><th>순마진</th></tr>
+        ${R.계산됨.filter(x=>x.기기).map(x=>{ const k=x.기기; return `<tr><td style="text-align:left">${esc(x.이름)}${k.직접조정?' <span class="chip g-warn">직접 조정</span>':""}</td>
+          <td class="mono">${won(k.RB합)}</td><td class="mono">${won(k.매장지원금제안)}</td><td class="mono">${won(k.매장지원금최대)}</td>
+          <td><input type="number" step="10000" min="0" value="${k.매장지원금}" style="width:110px" onchange="매장지원금바꿈(${esc(JSON.stringify(x.이름))}, this.value)"></td>
+          <td class="mono ${k.마진경고?"g-stop":""}">${won(k.마진)}${k.마진경고?" ⚠":""}</td></tr>`; }).join("")}</table>
+        ${Object.keys(상태.조정||{}).length?`<button class="sm" onclick="상태.조정={};run(false)">직접 조정 모두 되돌리기 (기본 제안값으로)</button>`:""}
         <br><span class="note">마진·RB는 손님께 공개하지 않습니다 (2026-11-26 보스 결정). 이 칸은 「보스 보기」를 켰을 때만 보이고, 인쇄에서는 항상 빠집니다.</span></div>
     </div>`;
   }
@@ -1095,12 +1134,13 @@ function drawWhy(입력, R){
 
   let 위 = "";
   입력.사람.forEach(p=>{
-    if(p.선약경과월!=null && p.선약경과월!==""){
-      const D = Math.round(p.요금제정가*0.25), N = p.약정개월||24;
-      const v = 위약금_선약(D,N,+p.선약경과월);
-      위 += `<tr><td>${p.이름} 선택약정 반환금</td><td class="mono">${won(v)}</td>
-        <td class="note">D=${won(D)} · N=${N} · m=${p.선약경과월} · 포물선(m=N/2에서 최대) <span class="chip g-ok">★검산완료</span></td></tr>`;
+    const 선 = p.선약 ? 선약반환금(입력.통신사, p) : null;
+    if(선){
+      위 += `<tr><td>${p.이름} 선택약정 반환금</td><td class="mono">${won(선.금액)}</td>
+        <td class="note">${선.왜} <span class="chip ${/확보/.test(선.등급)?"g-ok":"g-warn"}">${선.등급}</span></td></tr>`;
     }
+    const 관추 = p.추가지원금>0 ? 관문({...입력, 사람:[p]}, false).항목.find(x=>/추가지원금 약정/.test(x.이름)) : null;
+    if(관추) 위 += `<tr><td>${p.이름} 추가지원금 약정 반환금</td><td class="mono">${won(관추.금액)}</td><td class="note">${관추.왜} <span class="chip g-warn">${관추.등급}</span></td></tr>`;
     if(p.공시지원금){
       const v = 위약금_공시(p.공시지원금, 창고.위약금공식.지원금약정일수, p.지원금사용일수||0);
       위 += `<tr><td>${p.이름} 지원금 반환금</td><td class="mono">${won(v)}</td>
@@ -1262,7 +1302,7 @@ try{ 저장된단가표끼우기(window.localStorage); }catch(e){}
 폼다시그리기(false);
 손님목록();
 drawTest(); drawHole(); preset("B01", false);
-단가편집시작("LG"); 잠금그리기(); 공시신선그리기(); 사진시작(); 문진표시칠하기();
+단가편집시작("LG"); 잠금그리기(); 공시신선그리기(); 사진시작(); 문진표시칠하기(); 마진설정판그리기();
 공개_불러두기(); try{ if(JSON.parse(localStorage.getItem("참셈_CRM")||"{}").url) 공개받기(true); }catch(e){}
 $("판표시").textContent = (typeof 받은판!=="undefined" && 받은판) ? `판 ${받은판.날} · ${받은판.sha}` : "판: 직접 받은 파일";
 // ⓪ 화면 어디에 놓아도 사진·json을 받습니다 (다른 곳에 놓으면 크롬이 파일을 여는 것을 막음)
