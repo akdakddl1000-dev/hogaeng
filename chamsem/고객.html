@@ -220,6 +220,7 @@ function 갈래카드(g, d){
       ${k.공통지원금!=null?`<tr><td>공통지원금 <span class="dim" style="font-size:13px">(통신사)</span></td><td>− ${원(k.공통지원금)}</td></tr>`:""}
       <tr><td>추가지원금 <span class="dim" style="font-size:13px">(호갱약방)</span></td><td>− ${원(k.추가지원금)}</td></tr>
       <tr class="합"><td>내실 기계값</td><td>${원(k.기기값)}</td></tr></table>
+      ${k.공통지원금출처 && /^공개정보/.test(k.공통지원금출처) ? `<div class="쪽지">공통지원금: ${이스(k.공통지원금출처.replace(/^공개정보 · ([^·]+) · (.+?) 통신사 공개 기준.*/, "$2 통신사 공개 기준 ($1)"))}</div>` : ""}
       <div class="쪽지">${k.기기값 ? (k.할부개월 ? `${k.할부개월}개월 할부 · 월 ${원(k.월할부)}` : "일시불") : "기기 할부금 0원"} · ${이스(k.개통방식)}</div>`;
   }
   if(g.요금제) t += `<table>${g.요금제.map(x=>`<tr><td>${이스(x.사람)} → ${이스(x.요금제)}</td><td>월 ${원(x.월)}</td></tr>`).join("")}</table>`;

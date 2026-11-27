@@ -32,8 +32,8 @@ let 화면 = 읽('chamsem/문진.html');
 
 // 3) Apps Script 스크립트
 const 머리 = '/* 참셈문진.gs — 자동 생성 (tools/build_munjin.js). 고치지 말고 참셈 저장소의 부품을 고친 뒤 다시 만드십시오.\n' +
-             '   들어 있는 것: 단가표읽기.js(사진 읽기 공용) · 문진.js · 문진읽기.js · 참셈문진_서버.js */\n';
-const 스크립트 = 머리 + ['chamsem/단가표읽기.js', 'chamsem/문진.js', 'chamsem/문진읽기.js', 'crm/참셈문진_서버.js']
+             '   들어 있는 것: 단가표읽기.js(사진 읽기 공용) · 문진.js · 문진읽기.js · 참셈문진_서버.js(셀프 문진) · 참셈공개정보_서버.js(공개 정보 보관) */\n';
+const 스크립트 = 머리 + ['chamsem/단가표읽기.js', 'chamsem/문진.js', 'chamsem/문진읽기.js', 'crm/참셈문진_서버.js', 'crm/참셈공개정보_서버.js']
   .map(p => `\n// ===== ${p} =====\n` + 읽(p).replace(/^"use strict";\n/, '')).join('');
 
 const 만들 = [['chamsem/data/문진목록.js', 목록글], ['crm/문진화면.html', 화면], ['crm/참셈문진.gs', 스크립트]];

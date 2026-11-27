@@ -168,6 +168,10 @@ button.sm.on{background:var(--ink);color:var(--bg)}
     <div id="사진받기"></div>
     <div id="단가편집"></div>
   </div>
+  <div class="card bossonly">
+    <h2>통신사 공개 정보 <span class="note">(공통지원금·출고가·요금제 — 매일 아침 자동 수집 · 팩트체크)</span></h2>
+    <div id="공개판"></div>
+  </div>
   <div class="card" id="단가편집안내"><p class="note">단가표 숫자는 도매 금액이라 <b>보스 보기</b>를 켜야 입력 칸이 보입니다.</p></div>
 </section>
 
@@ -293,11 +297,14 @@ button.sm.on{background:var(--ink);color:var(--bg)}
 <script src="data/중고.js"></script>
 <script src="단가표넣기.js"></script>
 <script src="단가표읽기.js"></script>
+<script src="공시읽기.js"></script>
 <script src="단가표사진.js"></script>
 <script src="고객데이터.js"></script>
 <script src="상담연결.js"></script>
 <script src="문진.js"></script>
 <script src="문진불러오기.js"></script>
+<script src="공개정보.js"></script>
+<script src="공개정보화면.js"></script>
 <script src="golden.js"></script>
 <script>
 "use strict";
@@ -392,6 +399,7 @@ function 읽기(){
     개통방식: $("wantPath").value, 할부개월: $("wantMonths").value,
     출고가입력: $("shipPrice").value || null, 공통지원금입력: $("subsidy").value || null,
     공통지원금이동: {SK:$("mnp_SK").value, KT:$("mnp_KT").value, LG:$("mnp_LG").value},
+    공통지원금출처들: typeof 공개_출처들==="function" ? 공개_출처들() : {},
     켜진정책: [...document.querySelectorAll("#policies input[type=checkbox]:checked")].map(x=>x.value),
     사람: 상태.사람, 추가할인: 상태.추가,
     유선: {있음: $("netOn").value==="?" ? null : $("netOn").value==="1", 속도:+$("netSpeed").value, 요금:$("netFee").value===""?null:+$("netFee").value, iptv:+$("iptv").value}
@@ -470,6 +478,7 @@ function 폼다시그리기(구간유지){
       <span class="chip">${esc(r.유형표시)}</span>${r.미유치!=null?` <span class="chip g-warn">안 켜면 ${won(r.미유치)}</span>`:""}
       <br><span class="note">${esc(r.메모||"")}</span></span></label>`).join("")
     : `<span class="note">이 조건(기종·구간·개통방식)에 붙는 정책이 단가표에 없습니다.</span>`;
+  if(typeof 공개칸채우기==="function") 공개칸채우기();
 }
 ["carrier","want","band","chan","wantPath"].forEach(id=>{
   const el=$(id); if(el) el.addEventListener("change", ()=>{ 폼다시그리기(true); run(false); });
@@ -570,6 +579,7 @@ function preset(k, 탭이동=true){
 function run(탭이동=true){
   기준일설정();
   const L = 잠금그리기();
+  if(typeof 공개칸채우기==="function") 공개칸채우기();   // 공통지원금 자동값을 지금 요금제·기종에 맞춤
   if(L.잠김){
     const 막 = `<div class="card"><div class="stop-box"><b>진단이 잠겨 있습니다</b> — ⓪ 오늘 단가표를 먼저 넣어 주십시오.<ul class="tight">${L.이유.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
     ["rx","why","cal"].forEach(id=>$(id).innerHTML = 막);
@@ -1251,6 +1261,7 @@ try{ 저장된단가표끼우기(window.localStorage); }catch(e){}
 손님목록();
 drawTest(); drawHole(); preset("B01", false);
 단가편집시작("LG"); 잠금그리기(); 공시신선그리기(); 사진시작(); 문진표시칠하기();
+공개_불러두기(); try{ if(JSON.parse(localStorage.getItem("참셈_CRM")||"{}").url) 공개받기(true); }catch(e){}
 $("판표시").textContent = (typeof 받은판!=="undefined" && 받은판) ? `판 ${받은판.날} · ${받은판.sha}` : "판: 직접 받은 파일";
 // ⓪ 화면 어디에 놓아도 사진·json을 받습니다 (다른 곳에 놓으면 크롬이 파일을 여는 것을 막음)
 document.addEventListener("dragover", e=>e.preventDefault());

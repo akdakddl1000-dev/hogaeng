@@ -76,5 +76,10 @@ try {
   const 잠 = 앱.ss.getSheetByName('잠재고객');
   결과.밤정리 = { 접수고객남음: 접.getLastRow() - 2, 잠재고객: 잠 ? 잠.getLastRow() - 1 : 0 };
   결과.링크 = 부('showMunjinLink()');
+  // 공개 정보: 깃허브 액션 → public_put → 드라이브 파일 → 매장 화면 public_get
+  결과.공개없음 = 포스트({ token: 'tok123', action: 'public_get' }).data;
+  const 넣 = 포스트({ token: 'tok123', action: 'public_put', data: { 수집시각: '2026-11-27T06:40:00+09:00', 값: [{ 종류: '출고가', 통신사: 'SK', 기종: '갤럭시 S26', 값: 1254000, 출처: '스마트초이스' }] } });
+  const 받 = 포스트({ token: 'tok123', action: 'public_get' });
+  결과.공개 = [넣.ok, 넣.값, 받.ok, 받.data && 받.data.값[0].값, 포스트({ token: 'x', action: 'public_get' }).ok, 포스트({ token: 'tok123', action: 'public_put', data: { 아무거나: 1 } }).ok];
 } catch (e) { 결과.오류 = String(e && e.stack || e).slice(0, 600); }
 console.log(JSON.stringify(결과));

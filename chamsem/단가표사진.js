@@ -196,6 +196,17 @@ async function 사진처리(){
       p.상태 = "읽는중"; 사진받기그리기();
       try{
         const 이미지 = await 사진준비(p.파일);
+        // 제로노트·공시 캡처 (파일 이름으로 구분) → 공통지원금 표로 읽어 팩트체크 셋째 출처로
+        if(/제로|zero|공시/i.test(p.이름) && typeof 공시읽기_요청==="function"){
+          const 풀 = 사진읽기_풀기(await 사진읽기_보내기(공시읽기_요청(이미지, 공통기종목록()), {키, 브라우저:true}), {환율:사진_환율()});
+          p.비용 = 풀.비용;
+          if(풀.문제){ p.상태 = "오류"; p.오류 = 풀.문제; continue; }
+          const r = 공시읽기_값으로(풀.결과, typeof 공개상태!=="undefined" ? 공개상태.준비 : null, p.이름, new Date(Date.now()+9*3600e3).toISOString().replace("Z","+09:00").slice(0,19)+"+09:00");
+          if(r.막힘){ p.상태 = "멈춤"; p.막힘 = r.막힘; continue; }
+          if(typeof 공개_추가더하기==="function") 공개_추가더하기(r.값);
+          p.상태 = "채움"; p.통신사 = "공시"; p.적용 = {채운:r.값.length, 건너뜀:r.못, 표시:{}};
+          continue;
+        }
         const 틀 = 사진읽기_틀정보(["SK","KT","LG"].map(c=>{ const T = 단가표고르기(c); return T && T.표; }));
         const 풀린 = await 사진읽기(이미지, 틀, {키, 브라우저:true, 환율:사진_환율(), 올해:사진_오늘().slice(0,4)});
         p.비용 = 풀린.비용;

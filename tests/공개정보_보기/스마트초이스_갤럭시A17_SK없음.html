@@ -1,0 +1,3801 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+
+
+
+<meta property="og:url" content="http://www.smartchoice.or.kr/smc/mobile/dantongList.do">
+<meta property="og:type" content="website">
+<meta property="og:title" content="단말기지원금 조회하기(단말기)">
+<meta property="og:description" content="무엇이 유리할까? 단말기지원금 vs 요금할인">
+<meta property="og:image" content="http://www.smartchoice.or.kr/smc/resources/imagesNew/og/dantonglist.png">
+<meta property="og:image:width" content="200">
+<meta property="og:image:height" content="200">
+<meta property="og:image:type" content="image/png">
+<meta property="fb:app_id" content="330952157032098">
+<meta property="og:site_name" content="통신요금 정보포털 스마트초이스">
+
+
+<title>단말기 기준으로 조회 &gt; 단말기 지원금 조회 &gt; 휴대폰 구매 | 스마트초이스</title>
+<meta name="description" content="단말기 기준으로 조회 &gt; 단말기 지원금 조회 &gt; 휴대폰 구매 | 스마트초이스">
+<meta name="keywords" content="요금제추천, 유무선 결합상품 추천, 미환급액 조회, 단말기 지원금 조회, 월납부액 계산하기, 25%요금할인, 통신 뉴스, 통신사 이벤트 ">
+
+<link rel="canonical" href="http://www.smartchoice.or.kr/smc/mobile/dantongList.do">
+
+
+
+
+
+<link rel="shortcut icon" href="/smc/resources/images/favicon.ico" type="image/x-icon">
+<script src="https://cr.acecounter.com/Web/AceCounter_AW.js?gc=AI1A37625752248&amp;py=0&amp;gd=gtb9&amp;gp=8080&amp;up=NaPm_Ncisy&amp;rd=1795760890229"></script><script type="text/javascript" src="/smc/resources/js/jQuery/jquery-3.6.1.min.js"></script>
+<script type="text/javascript" src="/smc/resources/js/jQuery/jquery-ui.min.js"></script><!-- 2105-03-21 수정 -->
+<script type="text/javascript" src="/smc/resources/js/jQuery/jquery.blockUI.js"></script>
+<script type="text/javascript" src="/smc/resources/js/template/BlockUIFunction.js"></script>
+
+<!-- pis 추가-->
+<link rel="stylesheet" href="/smc/resources/pis/css/reset.css">
+<link rel="stylesheet" href="/smc/resources/pis/css/common.css">
+<link rel="stylesheet" href="/smc/resources/pis/css/sub.css">
+<link rel="stylesheet" href="/smc/resources/pis/css/font.css">
+	<link rel="stylesheet" type="text/css" href="/smc/resources/css/slick.css">
+	<script type="text/javascript" src="/smc/resources/js/slick.min.js"></script>
+<script src="/smc/resources/pis/js/script.js"></script>
+<script src="/smc/resources/pis/js/smartguide/sns.js"></script>
+<!-- pis 추가-->
+
+<script type="text/javascript"> 
+//2013-12-02 공통 변수 사용
+var smartchoiceType="web";
+jQuery(document).ready(function(){
+	var url = new String(document.location);
+	url = url.replace("www.smartchoice.or.kr","m.smartchoice.or.kr").replace("?type=m","").replace("&type=m","").replace("?type=pc","").replace("&type=pc","");
+	if(url.indexOf("?") >= 0){
+		url += "&type=m";
+	}else{
+		url += "?type=m";
+	}
+	var mobileKeyWords = "Mobile";
+	if(navigator.userAgent.match(mobileKeyWords)!=null) {
+		var html = "<div id='mobilePageUrl'><a href='"+url+"'>모바일 버전으로 보기 ▶</a></div>";
+		jQuery("#footer").after(html);
+	}
+});
+
+//2014-07-08 날짜관련 추가
+var nowDateFull = new Date();
+var yearReal = nowDateFull.getFullYear().toString();
+var monthReal = (nowDateFull.getMonth()+1).toString();
+var timeReal = nowDateFull.getDate().toString();
+var nowDateStr = yearReal+ (monthReal[1] ? monthReal : '0'+monthReal[0]) + (timeReal[1] ? timeReal : '0'+timeReal[0]);
+
+</script>
+<script data-nf-server-url="https://wait.smartchoice.or.kr" data-nf-setting-url="https://wait.smartchoice.or.kr/assets/nf-setting/1/nf-setting.json" data-nf-vwr-page-url="https://www.smartchoice.or.kr/smc/resources/netfunnel-statics/assets/vwr-page/1/index.html" data-nf-retry-count="1" data-nf-network-timeout="1000" data-nf-print-log="false" data-nf-use-credential="false" data-nf-error-bypass="false" src="https://www.smartchoice.or.kr/smc/resources/netfunnel-statics/agents/client/javascript/netfunnel-javascript-agent.js"></script><script src="https://www.smartchoice.or.kr/smc/resources/netfunnel-statics/agents/eum/browser/eum-browser.js"></script></head>
+<body>
+<div class="skipNavi">
+	<ul>
+		<li><a href="#focusBody" tabindex="1" title="메인 본문 바로가기">메인 본문 바로가기</a></li>
+		<li><a href="javascript:skipNavi('1');" tabindex="1" title="주메뉴 바로가기">주메뉴 바로가기</a></li>
+		<li><a href="javascript:skipNavi('2');" tabindex="1" title="사이드 메뉴 바로가기">사이드 메뉴 바로가기</a></li>
+	</ul>
+</div>
+<!-- S: header -->
+<header class="header">
+	
+
+<!-- AceCounter Log Gathering Script V.8.0.2019080601 -->
+<script language="javascript">
+	var _AceGID=(function(){var Inf=['gtb9.acecounter.com','8080','AI1A37625752248','AW','0','NaPm,Ncisy','ALL','0']; var _CI=(!_AceGID)?[]:_AceGID.val;var _N=0;var _T=new Image(0,0);if(_CI.join('.').indexOf(Inf[3])<0){ _T.src ="https://"+Inf[0]+'/?cookie'; _CI.push(Inf);  _N=_CI.length; } return {o: _N,val:_CI}; })();
+	var _AceCounter=(function(){var G=_AceGID;var _sc=document.createElement('script');var _sm=document.getElementsByTagName('script')[0];if(G.o!=0){var _A=G.val[G.o-1];var _G=(_A[0]).substr(0,_A[0].indexOf('.'));var _C=(_A[7]!='0')?(_A[2]):_A[3];var _U=(_A[5]).replace(/\,/g,'_');_sc.src='https:'+'//cr.acecounter.com/Web/AceCounter_'+_C+'.js?gc='+_A[2]+'&py='+_A[4]+'&gd='+_G+'&gp='+_A[1]+'&up='+_U+'&rd='+(new Date().getTime());_sm.parentNode.insertBefore(_sc,_sm);return _sc.src;}})();
+</script>
+<!-- AceCounter Log Gathering Script End -->
+
+<!-- NetFUNNEL(넷퍼넬) Start 25.04.23 -->
+<script language="javascript">
+var scriptNF = document.createElement("script");
+scriptNF.setAttribute("data-nf-server-url", "https://wait.smartchoice.or.kr");
+scriptNF.setAttribute("data-nf-setting-url", "https://wait.smartchoice.or.kr/assets/nf-setting/1/nf-setting.json");
+scriptNF.setAttribute("data-nf-vwr-page-url", "https://www.smartchoice.or.kr/smc/resources/netfunnel-statics/assets/vwr-page/1/index.html");
+scriptNF.setAttribute("data-nf-retry-count", "1");
+scriptNF.setAttribute("data-nf-network-timeout", "1000");
+scriptNF.setAttribute("data-nf-print-log", "false");
+scriptNF.setAttribute("data-nf-use-credential", "false");
+scriptNF.setAttribute("data-nf-error-bypass", "false");
+scriptNF.src = "https://www.smartchoice.or.kr/smc/resources/netfunnel-statics/agents/client/javascript/netfunnel-javascript-agent.js";
+document.head.appendChild(scriptNF);
+
+var scriptEUM = document.createElement("script");
+scriptEUM.src = "https://www.smartchoice.or.kr/smc/resources/netfunnel-statics/agents/eum/browser/eum-browser.js";
+scriptEUM.onload = async function () {
+    const initResult = await window.STC_EUM.initialize({
+    serverURL: "https://wait.smartchoice.or.kr/eum_data",
+    settingURL: "https://wait.smartchoice.or.kr/assets/nf-setting/1/nf-setting.json",
+    clientId: "1",
+    trackResource: true,
+    printLog: false,
+	});
+};
+document.head.appendChild(scriptEUM);
+
+// NetFUNNEL(넷퍼넬) 콜백함수
+function nfResponseHandler(res, callback) {
+	console.log('start res.status : '+res.status);
+	console.log('start res.statusCode : '+res.statusCode);
+	switch (res.status) {
+		case 'Success':
+			callback(); // 보내온 함수 실행
+			switch (res.statusCode) {
+				case 200:
+					console.log('[NF Called] Success', res.key);
+					break;
+				case 300:
+					console.log('[NF Called] Bypass');
+				break;
+				case 303:
+					console.log('[NF Called] Service Express Number');
+				break;
+			}
+			break;
+		case 'Error':
+			switch (res.statusCode) {
+				case 500:
+					console.log('[NF Called] Server Error');
+				break;
+				case 501:
+					console.log('[NF Called] Segment Does Not Exist');
+				break;
+				case 505:
+					console.log('[NF Called] Key Does Not Exist');
+				break;
+			}
+			break;
+		case 'Block':
+			switch (res.statusCode) {
+				case 301:
+					console.log('[NF Called] Service Block');
+				break;
+				case 302:
+					console.log('[NF Called] Service IP Block');
+				break;
+			}
+			break;
+		case 'NetworkError':
+			switch (res.statusCode) {
+				case 1001:
+					console.log('[NF Called] Network Not Connected');
+				break;
+			}
+			break;
+		case 'Close':
+			switch (res.statusCode) {
+				case 499:
+					console.log('[NF Called] User Waiting Cancel');
+				break;
+				case 498:
+					console.log('[NF Called] Closed Blocking Room');
+				break;
+				case 497:
+					console.log('[NF Called] Closed Macro Blocking Room');
+				break;
+				case 496:
+					console.log('[NF Called] Closed Previous Waiting Room');
+				break;
+				case 495:
+					console.log('[NF Called] Closed Post Waiting Room');
+				break;
+			}
+			break;
+	}
+}
+
+//nfMovePage 함수에 파라미터값을 넘기면 '대기 취소'버튼 선택 시 더 이상 진행이 안되야 하는데 해당 함수가 실행되어 전역 변수 사용
+let strGubun = "";
+// 대기자 확인
+function chkWaitPage(pGubun){
+	strGubun = pGubun;
+	let strSegmentKey = "";
+	
+	if(strGubun == 'login')
+		strSegmentKey = "segKey_9777"; // 로그인 segmentKey
+	else if(strGubun == 'dantong')
+		strSegmentKey = "segKey_6704"; // 단말기 기준으로 조회 segmentKey
+	else if(strGubun == 'dantongTel')
+		strSegmentKey = "segKey_8425"; // 통신사 기준으로 조회 segmentKey
+	else if(strGubun == 'refund')
+		strSegmentKey = "segKey_5491"; // 미환급액조회 segmentKey
+	
+	// NetFUNNEL(넷퍼넬) 시작
+	nfStart({ projectKey: 'service_1', segmentKey: strSegmentKey }, function (res) {
+		// 여기에 시작 함수의 콜백을 구현합니다.
+		nfResponseHandler(res, nfMovePage);
+	});
+}
+
+// 페이지 이동
+function nfMovePage(){
+	if(strGubun == 'login') // 로그인
+		location.href = "/smc/member/loginPage.do";
+	else if(strGubun == 'dantong') // 단말기 기준으로 조회
+		location.href = "/smc/mobile/dantongList.do";
+	else if(strGubun == 'dantongTel') // 통신사 기준으로 조회
+		location.href = "/smc/mobile/dantongTelList.do";
+	else if(strGubun == 'refund') // 미환급액조회
+		location.href = "/smc/service/refund.do";
+}
+</script>
+<!-- NetFUNNEL End -->
+
+<div class="header__topWrap">
+	<div class="innerWrap innerWrap--header__topWrap">
+		<h1 class="header__logo">
+			<a href="/smc/index.do" class="header__logo__link" title="홈으로 가기"><img src="/smc/resources/pis/image/common/header__logo.png" alt="스마트초이스 헤더로고" class="header__logo__img"></a>
+		</h1>
+		<div class="header__btns">
+			
+				
+				
+					<a href="javascript:chkWaitPage('login');" id="btnLogin" class="btn btn--login" title="로그인 페이지로 가기">
+						<span class="btn__imgBox btn__imgBox--login"></span>
+						<p class="btn__p">로그인</p>
+					</a>
+					<a href="/smc/member/join01.do" class="btn btn--reg" title="회원가입 페이지로 가기">
+						<span class="btn__imgBox btn__imgBox--reg"></span>
+						<p class="btn__p">회원가입</p>
+					</a>
+				
+			
+			<a href="javascript:void(0);" class="btn btn--search" title="검색 페이지로 가기" headerpopupnum="search">
+				<span class="btn__imgBox btn__imgBox--search"></span>
+				<p class="btn__p">검색</p>
+			</a>
+			<a href="javascript:void(0);" class="btn btn--allMenu" title="전체메뉴 페이지로 가기" popupnum="allMenu">
+				<span class="btn__imgBox btn__imgBox--allMenu"></span>
+				<p class="btn__p">전체메뉴</p>
+			</a>
+		</div>
+	</div>
+</div>
+
+<div class="header__botWrap">
+	<div class="innerWrap innerWrap--header__botWrap">
+		<nav class="headerNav">
+			<ul class="header__menuList">
+				<li class="hmItem hmItem--01">
+					<a href="javascript:void(0);" class="hmLink hmLink--01">휴대폰 구매</a>
+					<div class="header__dep2">
+						<ul class="header__dep2__menuList">
+							<li class="dep2__hmItem dep2__hmItem--01">
+								<a href="javascript:chkWaitPage('dantong');" class="dep2__hmLink txtDot">단말기 지원금 조회</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--03">
+								<a href="/smc/mobile/phoneUsedSalePrice.do" class="dep2__hmLink txtDot">중고폰 시세조회</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--04">
+								<a href="/smc/mobile/find_guide.do" class="dep2__hmLink txtDot">분실·도난 단말기 조회</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--05">
+								<a href="/smc/mobile/find_discount02.do" class="dep2__hmLink txtDot">요금할인 대상단말기 조회</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--06">
+								<a href="/smc/mobile/mobile01.do" class="dep2__hmLink txtDot">단말기 자급제</a>
+							</li>
+						</ul>
+					</div>
+				</li>
+				<!-- 2023-11-13 수정 s -->
+				<li class="hmItem hmItem--02">
+					<a href="javascript:void(0);" class="hmLink hmLink--02">요금제 찾기</a>
+					<div class="header__dep2">
+						<ul class="header__dep2__menuList">
+							<li class="dep2__hmItem dep2__hmItem--01">
+								<a href="/smc/plan/recomend_search03_2_3.do" class="dep2__hmLink txtDot">이동전화 요금제 추천</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--02">
+								<a href="/smc/plan/planCompare.do" class="dep2__hmLink txtDot">모바일 요금제 비교</a>
+							</li>
+
+							<li class="dep2__hmItem dep2__hmItem--03">
+								<a href="/smc/plan/planExpantionBillTest3.do" class="dep2__hmLink txtDot">유·무선 결합상품 추천</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--04">
+								<a href="/smc/plan/planExpantionBillNew2.do" class="dep2__hmLink txtDot">인터넷/IPTV 요금제 비교</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--05">
+								<a href="/smc/plan/ottPdt.do" class="dep2__hmLink txtDot">OTT 결합상품</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--06">
+								<a href="/smc/plan/termsMain.do" class="dep2__hmLink txtDot">약관 가이드</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--07">
+								<a href="/smc/plan/prepay01.do" class="dep2__hmLink txtDot">요금제 둘러보기</a>
+							</li>
+						</ul>
+					</div>
+				</li>
+				<!-- // 2023-11-13 수정 e -->
+				<li class="hmItem hmItem--03 ">
+					<a href="javascript:void(0);" class="hmLink hmLink--03">환급/혜택</a>
+					<div class="header__dep2">
+						<ul class="header__dep2__menuList">
+							<li class="dep2__hmItem dep2__hmItem--01">
+								<a href="javascript:chkWaitPage('refund');" class="dep2__hmLink txtDot">통신 미환급액 조회</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--02">
+								<a href="/smc/service/tvrefund.do" class="dep2__hmLink txtDot">유료방송 미환급액 조회</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--03">
+								<a href="/smc/service/danpageNew.do" class="dep2__hmLink txtDot">선택약정할인</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--04">
+								<a href="/smc/service/vulnerable.do" class="dep2__hmLink txtDot">취약계층 요금감면</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--05">
+								<a href="/smc/service/teleMerit01.do" class="dep2__hmLink txtDot">장기고객 혜택</a> <!-- 2023 상반기 점검 --> 
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--06">
+								<a href="/smc/service/teleMerit02.do" class="dep2__hmLink txtDot">멤버십 혜택</a>
+							</li>
+						</ul>
+					</div>
+				</li>
+				<li class="hmItem hmItem--04 ">
+					<a href="javascript:void(0);" class="hmLink hmLink--04">통신생활 가이드</a>
+					<div class="header__dep2">
+						<ul class="header__dep2__menuList">
+							<li class="dep2__hmItem dep2__hmItem--01">
+								<a href="/smc/guide/cardNews.do" class="dep2__hmLink txtDot">사례중심 통신소비 가이드</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--02">
+								<a href="/smc/guide/ringSeason4.do" class="dep2__hmLink txtDot">5분 통신 레시피</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--03">
+								<a href="/smc/guide/ahha.do" class="dep2__hmLink txtDot">아하! 그렇구나</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--04">
+								<a href="/smc/guide/discountRefundProduct.do" class="dep2__hmLink txtDot">할인반환금 조회</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--05">
+								<a href="/smc/guide/find_phone02.do" class="dep2__hmLink txtDot">휴대폰 분실·습득 안내</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--06">
+								<a href="/smc/guide/steal_check.do" class="dep2__hmLink txtDot">명의도용방지서비스</a>
+							</li>
+						</ul>
+					</div>
+				</li>
+				<li class="hmItem hmItem--05 ">
+					<a href="javascript:void(0);" class="hmLink hmLink--05">통신정보</a>
+					<div class="header__dep2">
+						<ul class="header__dep2__menuList">
+							<li class="dep2__hmItem dep2__hmItem--01">
+								<a href="/smc/info/telNews.do" class="dep2__hmLink txtDot">통신 뉴스</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--02">
+								<a href="/smc/info/traffic.do" class="dep2__hmLink txtDot">통신사 트래픽 관리</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--03">
+								<a href="/smc/info/evaluatePage.do" class="dep2__hmLink txtDot">통신서비스 품질평가</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--04">
+								<a href="/smc/info/serviceCoverage.do" class="dep2__hmLink txtDot">통신서비스 커버리지</a>
+							</li>
+						</ul>
+					</div>
+				</li>
+				<li class="hmItem hmItem--06">
+					<div class="hmLinkWrap">
+						<a href="/smc/support/eventMain.do" class="hmLinkWrap__hmLink hmLinkWrap__hmLink--01">이벤트</a>
+						<a href="/smc/support/questionWrite.do" class="hmLinkWrap__hmLink hmLinkWrap__hmLink--02">고객센터</a>
+					</div>
+					<div class="header__dep2--02">
+						<ul class="header__dep2__menuList--02 ">
+							<li class="dep2__hmItem dep2__hmItem--01">
+								<a href="/smc/support/eventMain.do" class="dep2__hmLink txtDot">스초 이벤트</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--02">
+								<a href="/smc/support/eventTele.do" class="dep2__hmLink txtDot">통신사 이벤트</a>
+							</li>
+						</ul>
+
+					</div>
+					<div class="header__dep2--03">
+						<ul class="header__dep2__menuList--03 ">
+							<li class="dep2__hmItem dep2__hmItem--01">
+								<a href="/smc/support/notice.do" class="dep2__hmLink txtDot">공지사항</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--02">
+								<a href="/smc/support/faq.do" class="dep2__hmLink txtDot">자주 묻는 질문</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--03">
+								<a href="/smc/support/survey.do" class="dep2__hmLink txtDot">고객만족도 조사</a>
+							</li>
+							<li class="dep2__hmItem dep2__hmItem--04">
+								<a href="/smc/support/questionWrite.do" class="dep2__hmLink txtDot">이용자 의견접수</a>
+							</li>
+						</ul>
+					</div>
+				</li>
+			</ul>
+		</nav>
+		
+		
+
+	</div>
+</div>
+
+</header>
+<!-- //E: header -->
+
+<!-- S: container -->
+<div class="wrapper">
+	<div class="wrap">
+		<article class="breadCrump">
+			<div class="innerWrap">
+				<ul class="breadCrumpList" id="location_menulist"><li class="bcItem bcItem--01"><a href="/smc/index.do" class="bcLink bcLink--home">home</a></li><li class="bcItem bcItem--04"><a href="javascript:chkWaitPage('dantong');" class="bcLink bcLink--dep3">단말기 기준으로 조회</a></li></ul>
+			</div>
+		</article>
+		<div class="innerWrap innerWrap--sub">
+			<article class="sideMenu" activelink="/smc/mobile/dantongList.do">
+				<!--  S: sidemenu -->
+				
+
+
+<nav>
+    
+        
+        
+        
+        
+        
+        
+            <ul class="sideMenu__menuList">
+                <li class="smItem smItem--01">
+                    <a href="javascript:void(0);" class="smLink smLink--01" alt="휴대폰 구매">휴대폰 구매<span class="smArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 웹접근성 2025-02-21 -->
+                    <div class="sideMenu__dep2">
+                        <ul class="sideMenu__dep2__menuList">
+                            <li class="dep2__smItem dep2__smItem--01">
+                                <a href="javascript:chkWaitPage('dantong');" data-link="/smc/mobile/dantongTelList.do" class="dep2__smLink txtDot">단말기 지원금 조회</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--03">
+                                <a href="/smc/mobile/phoneUsedSalePrice.do" data-link="/smc/mobile/phoneUsedSaleSummary.do,/smc/mobile/phoneUsedBuyNote.do,/smc/mobile/phoneUsedInfoOfferJoin.do,/smc/mobile/phoneUsedSalePriceDetail.do" class="dep2__smLink txtDot">중고폰 시세조회</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--04">
+                                <a href="/smc/mobile/find_guide.do" class="dep2__smLink txtDot">분실·도난 단말기 조회</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--05">
+                                <a href="/smc/mobile/find_discount02.do" class="dep2__smLink txtDot">요금할인 대상단말기 조회</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--06">
+                                <a href="/smc/mobile/mobile01.do" class="dep2__smLink txtDot">단말기 자급제</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+				<!-- 2023-11-13 수정 s -->
+                <li class="smItem smItem--02">
+                    <a href="javascript:void(0);" class="smLink smLink--02" alt="요금제 찾기">요금제 찾기<span class="smArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-21 웹접근성 -->
+                    <div class="sideMenu__dep2">
+                        <ul class="sideMenu__dep2__menuList">
+                            <li class="dep2__smItem dep2__smItem--01">
+                                <a href="/smc/plan/recomend_search03_2_3.do" data-link="/smc/plan/recomend_search03_2_1.do,/smc/plan/recomend_search03_2_2.do,/smc/plan/feeBillNew_2.do" class="dep2__smLink txtDot">이동전화 요금제 추천</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--02">
+                                <a href="/smc/plan/planCompare.do" class="dep2__smLink txtDot">모바일 요금제 비교</a>
+                            </li>
+							<li class="dep2__smItem dep2__smItem--03">
+                                <a href="/smc/plan/planExpantionBillTest3.do" class="dep2__smLink txtDot">유·무선 결합상품 추천</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--04">
+                                <a href="/smc/plan/planExpantionBillNew2.do" class="dep2__smLink txtDot">인터넷/IPTV 요금제 비교</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--05">
+                                <a href="/smc/plan/ottPdt.do" class="dep2__smLink txtDot">OTT 결합상품</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--06">
+                                <a href="/smc/plan/termsMain.do" class="dep2__smLink txtDot">약관 가이드</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--07">
+                                <a href="/smc/plan/prepay01.do" data-link="/smc/plan/prepay02.do,/smc/plan/prepay03.do,/smc/plan/prepay04.do" class="dep2__smLink txtDot">요금제 둘러보기</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+				<!-- // 2023-11-13 수정 e -->
+                <li class="smItem smItem--03">
+                    <a href="javascript:void(0);" class="smLink smLink--03" alt="환급/혜택">환급/혜택<span class="smArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-21 웹접근성 -->
+                    <div class="sideMenu__dep2">
+                        <ul class="sideMenu__dep2__menuList">
+                            <li class="dep2__smItem dep2__smItem--01">
+                                <a href="javascript:chkWaitPage('refund');" data-link="/smc/service/refund01.do,/smc/service/refund_05.do,/smc/service/refund_result.do" class="dep2__smLink txtDot">통신 미환급액 조회</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--02">
+                                <a href="/smc/service/tvrefund.do" class="dep2__smLink txtDot">유료방송 미환급액 조회</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--03">
+                                <a href="/smc/service/danpageNew.do" data-link="/smc/service/danpageNew2.do,/smc/service/danpageNew3.do" class="dep2__smLink txtDot">선택약정할인</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--04">
+                                <a href="/smc/service/vulnerable.do" class="dep2__smLink txtDot">취약계층 요금감면</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--05">
+                                <a href="/smc/service/teleMerit01.do" class="dep2__smLink txtDot">장기고객 혜택</a><!-- 2023 상반기 점검 -->
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--06">
+                                <a href="/smc/service/teleMerit02.do" class="dep2__smLink txtDot">멤버십 혜택</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="smItem smItem--04">
+                    <a href="javascript:void(0);" class="smLink smLink--04" alt="통신생활 가이드">통신생활 가이드<span class="smArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-21 웹접근성 -->
+                    <div class="sideMenu__dep2">
+                        <ul class="sideMenu__dep2__menuList">
+                        	 <li class="dep2__smItem dep2__smItem--01">
+                                <a href="/smc/guide/cardNews.do" data-link="/smc/guide/cardNewsview.do" class="dep2__smLink txtDot">사례중심 통신소비 가이드</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--02">
+                                <a href="/smc/guide/ringSeason4.do" data-link="/smc/guide/ringSeason4view.do" class="dep2__smLink txtDot">5분 통신 레시피</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--03">
+                                <a href="/smc/guide/ahha.do" data-link="/smc/guide/ahhaview.do" class="dep2__smLink txtDot">아하! 그렇구나</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--04">
+                                <a href="/smc/guide/discountRefundProduct.do" data-link="/smc/guide/discountRefundSummary.do" class="dep2__smLink txtDot">할인반환금 조회</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--05">
+                                <a href="/smc/guide/find_phone02.do" data-link="/smc/guide/find_phone03.do" class="dep2__smLink txtDot">휴대폰 분실·습득 안내</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--06">
+                                <a href="/smc/guide/steal_check.do" class="dep2__smLink txtDot">명의도용방지서비스</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="smItem smItem--05">
+                    <a href="javascript:void(0);" class="smLink smLink--05" alt="통신정보">통신정보<span class="smArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-21 웹접근성 -->
+                    <div class="sideMenu__dep2">
+                        <ul class="sideMenu__dep2__menuList">
+                            <li class="dep2__smItem dep2__smItem--01">
+                                <a href="/smc/info/telNews.do" data-link="/smc/info/telNewsview.do" class="dep2__smLink txtDot">통신 뉴스</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--02">
+                                <a href="/smc/info/traffic.do" data-link="/smc/info/traffic.do,/smc/info/traffic.do" class="dep2__smLink txtDot">통신사 트래픽 관리</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--03">
+                                <a href="/smc/info/evaluatePage.do" data-link="/smc/info/evaluatePage.do,/smc/info/evaluateForeignPage.do,/smc/info/evaluateForeignPage.do" class="dep2__smLink txtDot">통신서비스 품질평가</a>
+                            </li>
+                            <li class="dep2__smItem dep2__smItem--04">
+                                <a href="/smc/info/serviceCoverage.do" class="dep2__smLink txtDot">통신서비스 커버리지</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        
+    
+</nav>
+				<!--  E: sidemenu -->
+			</article>
+				
+
+
+
+
+<link rel="stylesheet" href="/smc/resources/pis/css/subNew_add.css">
+<script type="text/javascript" src="/smc/resources/pis/js/smartlife/dantongScript_2017.js?v=211124"></script><!-- 16-09-12 스크립트파일 변경 -->
+<script type="text/javascript" src="/smc/resources/js/smartlife/captchaScript.js"></script>
+<script type="text/javascript" src="/smc/resources/js/smartlife/notification.js"></script>
+<script type="text/javascript">
+jQuery(document).ready(function(){
+	// NetFUNNEL(넷퍼넬) 종료
+	nfStop({ projectKey: 'service_1', segmentKey: 'segKey_6704' }, function (res) {
+		// 여기에 종료함수의 콜백을 구현합니다.
+		console.log('end res.status : ' + res.status);
+		console.log('end res.statusCode : ' + res.statusCode);
+	});
+	
+	changeCaptcha(); //Captcha Image 요청
+	$('#reLoad').click(function(){ changeCaptcha(); });
+	setDantongForm();
+
+	$(document).keydown(function(e) {
+		key = (e) ? e.keyCode : event.keyCode;
+
+		if ( key == 116 || key == 17 || key == 82 ) {
+			if(e) {
+				//e.preventDefault();
+				location.href="/smc/mobile/dantongList.do";
+			} else {
+				event.keyCode = 0;
+				event.returnValue = false;
+			}
+		}
+	});
+	
+	// 휴대폰 선택
+    $(document).on("click", "#selectPhone_BTN", function(){
+    	productPopup('', 'D', '');
+	});
+});
+
+//휴대폰 선택 팝업(단말기 목록 선택)
+function radioselect(pProductCode, pDan_Service){
+	// 통신사와 단말기 코드 합친 값(예시: SKSM-S921N)
+	$("input[name='productName']").val($("#"+pProductCode).val());
+	productName = $("#"+pProductCode).val();
+	dan_Pc_Name = $("#"+pProductCode).parent().find(".phone_name").text();
+	// 단말기 이름에서 [5G], [LTE] 삭제
+	dan_Pc_Name = dan_Pc_Name.substring(dan_Pc_Name.indexOf(']') + 2);
+	
+	//console.log('radioselect productName:'+productName);
+	//console.log("radioselect dan_Pc_Name : " + dan_Pc_Name);
+	//console.log("radioselect pDan_Service : " + pDan_Service);
+	
+	// 휴대폰 선택 팝업(선택하기 버튼) 값 추가
+	$('#selectPhone').attr('onclick','applySelectedItem(\''+productName+'\', \''+dan_Pc_Name+'\',\'' + pDan_Service + '\')');
+}
+
+//휴대폰 선택 팝업(선택하기 버튼)
+function applySelectedItem(pProductName, pDan_Pc_Name, pDan_Service){
+	if(pProductName != ''){
+		if(pProductName==''){
+			pDan_Pc_Name = "휴대폰 선택";
+		}
+		
+		//console.log('applySelectedItem pProductName:'+pProductName);
+		//console.log("applySelectedItem pDan_Pc_Name : " + pDan_Pc_Name);
+		//console.log("applySelectedItem pDan_Service : " + pDan_Service);
+		$("#productName").val(pProductName);
+		$("#selectPhone_BTN").text(pDan_Pc_Name);
+		$("#dan_Pc_Name").val(pDan_Pc_Name);
+		$("#dan_Service").val(pDan_Service);
+		
+		// 요금수준 변경
+		if($("#dan_Service").val()=="LTE") {
+	        jQuery("#plan5GChoice").css("display","none");
+	        jQuery("#planLteChoice").css("display","");
+	        jQuery("#plan3GChoice").css("display","none");
+	        dantongForm.planLteChoice.value = "all";
+	    } else if($("#dan_Service").val()=="3G") {
+	        jQuery("#plan5GChoice").css("display","none");
+	        jQuery("#planLteChoice").css("display","none");
+	        jQuery("#plan3GChoice").css("display","");
+	        dantongForm.plan3GChoice.value = "all";
+	    } else {
+	    	jQuery("#plan5GChoice").css("display","");
+	        jQuery("#planLteChoice").css("display","none");
+	        jQuery("#plan3GChoice").css("display","none");
+	        dantongForm.plan5GChoice.value = "all";
+	    }
+		
+		// 조회 가능하도록 초기화
+		searchBooleanReset('reset');
+		// 팝업 닫기
+		$("[popupContNum='selectPhone'] .popupCloseBtn").trigger("click");
+	} else {
+		alert("휴대폰을 선택해 주세요.");
+	}
+}
+
+
+function setDantongForm() {
+	dan_Service = '';
+	dan_Mau = '삼성전자';
+	productName = '-SM-A175N';
+	dan_Plan_Name = '';
+	dan_Pc_Name = '갤럭시 A17';
+
+	if(dan_Service!='') $("#dan_Service").val(dan_Service);
+	if(dan_Mau!='') $("#dan_Mau").val(dan_Mau);
+	if(productName!='') $("input[name='productName']").val(productName);
+	if(dan_Pc_Name!='') $("#selectPhone_BTN").text(dan_Pc_Name);
+	if(dan_Pc_Name!='') $("#dan_Pc_Name").val(dan_Pc_Name);
+	if(dan_Plan_Name!='') $("input[name='dan_Plan_Name']").val(dan_Plan_Name);
+	
+	// 휴대폰 팝업이 제조사 값이 있는 경우에만 출력될 수 있도록 조건 생성.
+	if(dan_Mau == ""){
+    	$("#selectPhone_BTN").addClass("popupDisable");
+	} else {
+		$("#selectPhone_BTN").removeClass("popupDisable");
+	}
+
+	var danListSize = '7';
+	if(danListSize > 0) {
+		if(dan_Service == '5G') {
+			jQuery("#plan5GChoice").css("display","");
+			jQuery("#planLteChoice").css("display","none");
+			jQuery("#plan3GChoice").css("display","none");
+			selectChoice('plan5GChoice','all');
+		} else if(dan_Service == 'LTE') {
+			jQuery("#plan5GChoice").css("display","none");
+			jQuery("#planLteChoice").css("display","");
+			jQuery("#plan3GChoice").css("display","none");
+			selectChoice('planLteChoice','all');
+		} else if(dan_Service == '3G') {
+			jQuery("#plan5GChoice").css("display","none");
+			jQuery("#planLteChoice").css("display","none");
+			jQuery("#plan3GChoice").css("display","");
+			selectChoice('plan3GChoice','all');
+		}
+		danAllSearchPlan(dan_Service);
+		searchBooleanReset('search');
+		goToResult();
+	}
+}
+function selectChoice(id, choice){
+	choice === 'all' ? $("#"+id+" option:eq(1)").prop('selected',true) : $("#"+id).val(choice);
+}
+function danAllType(type){
+	$("#datType").val(type);
+}
+
+function getCookie(name) {
+	cookie = document.cookie;
+	name = name + "=";
+	idx = cookie.indexOf(name);
+	if (cookie && idx >= 0) {
+
+		tmp = cookie.substring(idx, cookie.length);
+		deli = tmp.indexOf(";");
+		if (deli > 0) {
+			return tmp.substring(name.length, deli);
+		} else {
+			return tmp.substring(name.length);
+		}
+	}
+}
+function setCookie(name, value, expiredays) {
+	var today = new Date();
+	today.setDate(today.getDate() + expiredays);
+	document.cookie = name + "=" + value + "; path=/; expires=" + today.toGMTString() + ";";
+}
+</script>
+
+<section id="focusBody" class="contWrapper">
+	<div class="pageTitWrap">
+		<h2 class="pageTit">단말기 지원금 조회</h2>
+
+	</div>
+
+	<div class="tabMenu">
+		<ul class="tabMenuList">
+			<li class="tmlItem tmlItem--01">
+				<a href="javascript:chkWaitPage('dantong');" class="tmlLink tmlLink--01 active">단말기 기준으로 조회</a>
+			</li>
+			<li class="tmlItem tmlItem--02">
+				<a href="javascript:chkWaitPage('dantongTel');" class="tmlLink tmlLink--02">통신사 기준으로 조회</a>
+			</li>
+		</ul>
+	</div>
+
+	<article class="contWrap">
+		<article class="secDesc">
+			<div class="txtWrap">
+				<!-- 2024 개선 s -->
+                <p class="secDesc__txt"><span class="txtBlue">스마트초이스에서는 이용자 편의를 위해 각 통신사로부터 제공받은 공통지원금 정보를 조회하실 수 있습니다.</span></p>
+               <!-- 2024 개선 e -->
+			</div>
+		</article>
+
+		<article class="subContArticle">
+			<div class="subCont subCont--updateInfo">
+				<p class="scTit">최종 업데이트 정보</p>
+
+				<div class="linkWrap">
+					<a href="https://m.shop.tworld.co.kr/notice" target="_blank" class="link" rel="noopener noreferrer" title="SKT 새창 이동" aria-label="SKT 새창 이동"><!--2024 웹접근성 : title 추가-->
+						<span class="img img--01"><p class="txtHidden">sk로고</p></span>
+						<p class="date">2026-11-01</p>
+					</a>
+					<a href="http://shop.kt.com/m/smart/supportAmtList.do" target="_blank" class="link" rel="noopener noreferrer" title="KT 새창 이동" aria-label="KT 새창 이동"><!--2024 웹접근성 : title 추가-->
+						<span class="img img--02"><p class="txtHidden">kt로고</p></span>
+						<p class="date">2026-11-01</p>
+					</a>
+					<a href="https://www.lguplus.com/mobile/financing-model" target="_blank" class="link" rel="noopener noreferrer" title="LGU+ 새창 이동" aria-label="LGU+ 새창 이동"><!--2024 웹접근성 : title 추가-->
+						<span class="img img--03"><p class="txtHidden">lg로고</p></span>
+						<p class="date">2026-10-30</p>
+					</a>
+				</div>
+			</div>
+			<div class="secDesc">
+				<p class="secDesc__txt">휴대폰 살 때, 더 유리한 할인혜택을 선택하세요. <span class="txtBlue">단말기 지원금 vs 선택약정할인</span><a href="javascript:" class="txtBlue tduNoHover fwb dib ml10" popupnum="choiceBenefit" id="choiceBenefit_BTN">자세히보기</a></p>
+			</div>
+		</article>
+
+		<article class="subContArticle">
+			<div class="subCont">
+				<div class="scTxtBox">
+					<p class="scCaution fwb"><span class="cautionIcon blue"></span><span class="txtBlue">최신 자료는 통신사 홈페이지에서 확인해주세요! </span></p>
+					<p class="scTxt fz14">스마트초이스에서는 사용자 편의를 위해 각 통신사로부터 정보를 수집하여 게시하고 있으며, 수집 과정에서 게시가 지연될 수 있습니다.</p>
+					<p class="scTxt fz14">최신 자료는 반드시 통신사 홈페이지에서 확인해 주세요! 확인하지 않아 발생하는 일에 대해서 스마트초이스는 책임지지 않습니다.</p>
+				</div>
+			</div>
+		</article>
+
+		<article class="subContArticle mt20" id="stopResult">
+			<div class="subContWrap subContWrap--popularDevice">
+				<div class="subCont">
+					<div class="scTxt fz16 fwb">인기 조회 단말기 <span class="scTxt__span fwn">(기준: 최근 7일)</span></div>
+					<ul class="bestDeviceList mt10">
+						
+						<li class="bdlItem">
+							<a href="javascript:danOneProductSearch('5G','삼성전자','SM-S942N', 'SKT','갤럭시 S26');" class="bdlLink fz14"><span class="order">1</span><p class="deviceName">갤럭시 S26</p></a>
+						</li>
+						
+						<li class="bdlItem">
+							<a href="javascript:danOneProductSearch('5G','삼성전자','SM-S948N', 'SKT','갤럭시 S26 울트라 ');" class="bdlLink fz14"><span class="order">2</span><p class="deviceName">갤럭시 S26 울트라 </p></a>
+						</li>
+						
+						<li class="bdlItem">
+							<a href="javascript:danOneProductSearch('5G','삼성전자','SM-S947N', 'SKT','갤럭시 S26+ ');" class="bdlLink fz14"><span class="order">3</span><p class="deviceName">갤럭시 S26+ </p></a>
+						</li>
+						
+					</ul>
+				</div>
+			</div>
+		</article>
+
+		<article class="subContArticle">
+			<form name="dantongForm" id="dantongForm" action="/smc/mobile/" method="POST" onsubmit="return false">
+				<input type="hidden" id="datType" name="datType">
+				<input type="hidden" name="p_Group" value="PHONE">
+				<input type="hidden" popupnum="paymentPopup">
+				<input type="hidden" popupnum="devicePrice">
+			<div class="subCont subCont--searchWrapper subCont--searchDevice">
+				<div class="sdWrapper" sdservice="LTE" sdmadeby="삼성전자" sddevice="disable" sdpayment="disable">
+					<!-- 2024-05-10 3개 셀(sd)로 수정 s 
+						 sd__row div 하나에 sd 3개 넣음
+					-->
+					<div class="sd__row">
+						<!--
+						<div class="sd pr20">
+							<p class="sd__tit"><label for="dan_Service">서비스</label></p>
+							<div class="sd__itemWrap">
+								<select id="dan_Service" name="dan_Service" onChange="choiceService();"  title="서비스 선택" class="sdSelBox scwSelBox select">
+									<option value="">서비스</option>
+									<option value="5G">5G</option>
+									<option value="LTE">LTE</option>
+								</select>
+							</div>
+						</div>
+						-->
+						<input type="hidden" id="dan_Service" name="dan_Service" value="">
+						<div class="sd pr20"><!--2024-05-10 3개 셀(sd)로 수정 : pr20 클래스로 변경 -->
+							<p class="sd__tit"><label for="dan_Mau">제조사</label></p>
+							<div class="sd__itemWrap">
+								<select name="dan_Mau" id="dan_Mau" title="제조사 선택하기" class="sdSelBox scwSelBox select" onchange="chgMau();"><!-- 2025-02-10 title 추가 웹접근성 -->
+									<option value="">제조사</option>
+									<option value="삼성전자">삼성전자</option>
+									<option value="애플">애플</option>
+									<option value="기타">기타</option>
+								</select>
+							</div>
+						</div><!--//sd-->
+	
+						<div class="sd pr20 pl20"><!--2024-05-10 3개 셀(sd)로 수정 : pl20 클래스로 추가 -->
+							<p class="sd__tit"><label for="productName">휴대폰</label></p>
+							<div class="sd__itemWrap">
+								<!-- 2024 개선 s -->
+								<button type="button" popupnum="selectPhone" title="휴대폰 선택하기" id="selectPhone_BTN" class="sdSelBox_st_btn">갤럭시 A17</button><!-- 2025-02-10 title 추가 웹접근성 -->
+								<input type="hidden" id="productName" name="productName" value="-SM-A175N">
+								<input type="hidden" id="dan_Pc_Name" name="dan_Pc_Name" value="갤럭시 A17">
+								
+							</div>
+						</div><!--//sd-->
+						<div class="sd pl20">
+							<p class="sd__tit"><label for="plan5GChoice">요금수준 선택</label></p>
+							<div class="sd__itemWrap">
+								<select name="plan5GChoice" id="plan5GChoice" title="요금수준 선택하기" onchange="danAllType('5G')" class="sdSelBox scwSelBox select"><!-- 2025-02-10 title 추가 웹접근성 -->
+									<option value="all">요금수준 선택</option>
+									<option value="all"> - 전체보기</option>
+									<option value="A"> ~ 3.9만원</option>
+									<option value="B"> ~ 4.7만원</option>
+									<option value="C"> ~ 5.9만원</option>
+									<option value="D"> ~ 6.6만원</option>
+									<option value="E"> ~ 7.9만원</option>
+									<option value="F"> ~ 11만원</option>
+									<option value="G"> ~ 13만원</option>
+								</select>
+								<select name="planLteChoice" id="planLteChoice" title="요금수준 선택하기" onchange="danAllType('LTE')" class="sdSelBox scwSelBox select" style="display:none;"><!-- 2025-02-10 title 추가 웹접근성 -->
+									<option value="all">요금수준 선택</option>
+									<option value="all"> - 전체보기</option>
+									<option value="A"> ~ 3.3만원</option>
+									<option value="B"> ~ 4.5만원</option>
+									<option value="C"> ~ 5만원</option>
+									<option value="D"> ~ 6.9만원</option>
+									<option value="E"> ~ 8.5만원</option>
+									<option value="F"> ~ 11만원</option>
+								</select>
+								<select name="plan3GChoice" id="plan3GChoice" title="요금수준 선택하기" onchange="danAllType('3G')" class="sdSelBox scwSelBox select" style="display:none;"><!-- 2025-02-10 title 추가 웹접근성 -->
+									<option value="all">요금수준 선택</option>
+									<option value="all"> - 전체보기</option>
+									<option value="A"> ~ 4만원</option>
+									<option value="B"> ~ 5만원</option>
+									<option value="C"> ~ 6만원</option>
+									<option value="D"> ~ 7만원</option>
+									<option value="E"> ~ 8만원</option>
+									<option value="G"> ~ 10.5만원</option>
+								</select>
+							</div>
+						</div><!--//sd-->
+						<!-- //2024-05-10 3개 셀(sd)로 수정 e -->
+					</div>
+				</div>
+
+				<div class="sdBotBtns scwBotBtns">
+					<button type="button" class="dftBtn btn resetBtn resetBtn--sd" onclick="resetSD()"><span class="resetIcon"></span>선택 초기화</button>
+					<a href="javascript:danAllSearch('web');" class="dftBtn dftBtn--bg btn search">조회</a>
+				</div>
+			</div>
+			</form>
+		</article>
+
+		
+		
+		
+		
+		
+		
+		
+		
+		<article class="subContArticle">
+			
+			
+			
+			
+			<!-- 2024-05-13 결과노출 상단 s -->
+			<div class="dantong_result_top">
+				<div class="fixed_area">
+					<div class="select_result flexBox gap10">
+						<!-- 2024-05-13 결과노출 상단 2nd s -->
+						<div class="round_inblock fz18"><span class="txtGray wd100p tac">삼성전자</span></div>
+						<div class="round_inblock wide flexBox gap10 fz18"><span class="block_tit txtBlack">휴대폰</span> <span class="block_txt txtBlue"><strong>갤럭시 A17</strong></span></div>
+						<!-- //2024-05-13 결과노출 상단 2nd e -->
+					</div>
+					<div class="table_wrap">
+						<table class="tbl sdrTbl" summary="단말기 기준으로 조회 한 결과">
+							<caption>출고가 및 이동통신사별 가격 비교 표</caption><!-- 2025-02-10 웹접근성 -->
+							<!-- 2024-05-13 결과노출 상단 2nd s -->
+							<colgroup>
+							<col style="width:227px;">
+							<col style="width:195px;">
+							<col style="width:195px;">
+							<col>
+							</colgroup>
+							<tbody>
+								<tr>
+									<th scope="col" rowspan="2" class="bg_fff fw_thin fz16">출고가</th>
+									<th scope="col" class="fw_thin txtBlack fz16">SKT</th>
+									<th scope="col" class="fw_thin txtBlack fz16">KT</th>
+									<th scope="col" class="fw_thin txtBlack fz16">LGU+</th>
+								</tr>
+								<tr>
+									<td class="fwb fz16">
+										
+										
+											해당사항 없음
+										
+									</td>
+									<td class="fwb fz16">
+										
+											319,000원
+										
+										
+									</td>
+									<td class="fwb fz16">
+										
+											319,000원
+										
+										
+									</td>
+								</tr>
+							</tbody>
+							<!-- //2024-05-13 결과노출 상단 2nd e -->
+						</table>
+					</div>
+				</div>
+			</div>
+			
+			<div class="subCont subCont--searchDeviceResult">
+				<table class="tbl sdrTbl" summary="단말기 기준으로 조회 한 결과">
+					<caption>요금 구간별 이동통신 3사(SKT, KT, LGU+) 요금제 및 월정액 비교 표</caption><!-- 2025-02-10 웹접근성 -->
+					<colgroup>
+						<!-- 2024-05-13 결과노출 상단 2nd s -->
+						<col style="width:208px;">
+						<col>
+	                    <col>
+						<col style="width:195px;">
+						<col style="width:195px;">
+						<col style="width:195px;">
+						<!-- //2024-05-13 결과노출 상단 2nd e -->
+					</colgroup>
+					<thead>
+					<tr>
+						<th scope="col">요금구간</th>
+						<th colspan="2" scope="col">구분</th>
+						<th scope="col"><img src="/smc/resources/pis/image/sub/70x28--sk.png" alt="SK로고"></th>
+						<th scope="col"><img src="/smc/resources/pis/image/sub/70x28--kt.png" alt="KT로고"></th>
+						<th scope="col"><img src="/smc/resources/pis/image/sub/70x28--lg.png" alt="LG U+로고"></th>
+					</tr>
+					</thead>
+					
+					
+						
+					
+					
+						
+					
+					<tbody id="planTable">
+					
+					
+					
+					
+						
+							
+                            
+                            
+                        	
+                            	
+                            	
+									<tr id="A01">
+										<td class="txtBlue fwb" rowspan="5" id="case1">~3.9만원</td>
+                            	
+                            	
+                           											
+							<th class="isBg fwn" colspan="2" scope="row" headers="case1 divide">
+								<p class="tbl__txt">요금제 및 월정액</p>
+								<span class="fz14">(VAT 포함가)</span>
+							</th>
+							
+                            
+                                <td rowspan="5" class="tisBg" headers="case1 divSK">해당사항 없음<br>(비출시 단말기,<br>지원금 비제공 등)</td>
+                            
+                            
+                            
+                                <td class="isBg" id="box_kt_472" headers="case1 divKT">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'472','kt','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">베이직4GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 37,000원</span>
+                                </td>
+                            
+                            
+                            
+                            
+                                <td class="isBg" id="box_lg_420" headers="case1 divLG">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'420','lg','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">데이터플랜5GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 37,000원</span>
+                                </td>
+                            
+                            
+                            
+						</tr>
+						
+						
+						
+							<tr id="A02">
+						
+						
+						
+							<th class="noBg fwn" colspan="2">
+								<p class="tbl__txt">선택약정할인 (2년)</p>
+							</th>
+							
+							
+								<td headers="case1 divKT">
+									<div class="dib posr">
+									222,000원
+									</div>
+								</td>
+							
+							
+								<td headers="case1 divLG">
+									<div class="dib posr">
+										222,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="A03">
+						
+						
+						
+							<th class="isBg--02 fwn" rowspan="2" headers="case1 divide"><!-- 2025-02-10 tabindex 삭제 웹접근성 -->
+								공통 <br> 지원금
+							
+							</th><th class="isBg--02 fwn" scope="row" headers="case1 divide">기기변경</th>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case1 divKT"><strong>69,000원</strong></td>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case1 divLG"><strong>161,000원</strong></td>
+							
+						</tr>
+						
+						
+						
+							<tr id="A04">
+						
+						
+						
+							<th class="isBg--02 fwn" headers="case1 divide" scope="row"> <p class="tbl__txt">번호이동 </p></th>
+							
+							
+								<td class="isBg--02" headers="case1 divKT">
+									<div class="dib posr">
+										69,000원
+									</div>
+								</td>
+							
+							
+								<td class="isBg--02" headers="case1 divLG">
+									<div class="dib posr">
+										161,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="A05">
+						
+						
+						
+							<th class="noBg fwn" colspan="2" scope="row" headers="case1 divide">공시일
+							
+							
+								</th><td class="date" headers="case1 divKT">2026-01-20</td>
+							
+							
+								<td class="date" headers="case1 divLG">2026-05-29</td>
+							
+						</tr>
+						
+						
+						
+							
+                            
+                            
+                        	
+                            	
+                            	
+									<tr id="B01">
+										<td class="txtBlue fwb" rowspan="5" id="case2">~4.7만원</td>
+                            	
+                            	
+                           											
+							<th class="isBg fwn" colspan="2" scope="row" headers="case2 divide">
+								<p class="tbl__txt">요금제 및 월정액</p>
+								<span class="fz14">(VAT 포함가)</span>
+							</th>
+							
+                            
+                                <td rowspan="5" class="tisBg" headers="case2 divSK">해당사항 없음<br>(비출시 단말기,<br>지원금 비제공 등)</td>
+                            
+                            
+                            
+                                <td class="isBg" id="box_kt_473" headers="case2 divKT">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'473','kt','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">베이직7GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 45,000원</span>
+                                </td>
+                            
+                            
+                            
+                            
+                                <td class="isBg" id="box_lg_421" headers="case2 divLG">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'421','lg','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">데이터플랜9GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 47,000원</span>
+                                </td>
+                            
+                            
+                            
+						</tr>
+						
+						
+						
+							<tr id="B02">
+						
+						
+						
+							<th class="noBg fwn" colspan="2">
+								<p class="tbl__txt">선택약정할인 (2년)</p>
+							</th>
+							
+							
+								<td headers="case2 divKT">
+									<div class="dib posr">
+									270,000원
+									</div>
+								</td>
+							
+							
+								<td headers="case2 divLG">
+									<div class="dib posr">
+										282,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="B03">
+						
+						
+						
+							<th class="isBg--02 fwn" rowspan="2" headers="case1 divide"><!-- 2025-02-10 tabindex 삭제 웹접근성 -->
+								공통 <br> 지원금
+							
+							</th><th class="isBg--02 fwn" scope="row" headers="case1 divide">기기변경</th>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case2 divKT"><strong>85,000원</strong></td>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case2 divLG"><strong>319,000원</strong></td>
+							
+						</tr>
+						
+						
+						
+							<tr id="B04">
+						
+						
+						
+							<th class="isBg--02 fwn" headers="case1 divide" scope="row"> <p class="tbl__txt">번호이동 </p></th>
+							
+							
+								<td class="isBg--02" headers="case2 divKT">
+									<div class="dib posr">
+										85,000원
+									</div>
+								</td>
+							
+							
+								<td class="isBg--02" headers="case2 divLG">
+									<div class="dib posr">
+										319,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="B05">
+						
+						
+						
+							<th class="noBg fwn" colspan="2" scope="row" headers="case2 divide">공시일
+							
+							
+								</th><td class="date" headers="case2 divKT">2026-01-20</td>
+							
+							
+								<td class="date" headers="case2 divLG">2026-06-01</td>
+							
+						</tr>
+						
+						
+						
+							
+                            
+                            
+                        	
+                            	
+                            	
+									<tr id="C01">
+										<td class="txtBlue fwb" rowspan="5" id="case3">~5.9만원</td>
+                            	
+                            	
+                           											
+							<th class="isBg fwn" colspan="2" scope="row" headers="case3 divide">
+								<p class="tbl__txt">요금제 및 월정액</p>
+								<span class="fz14">(VAT 포함가)</span>
+							</th>
+							
+                            
+                                <td rowspan="5" class="tisBg" headers="case3 divSK">해당사항 없음<br>(비출시 단말기,<br>지원금 비제공 등)</td>
+                            
+                            
+                            
+                                <td class="isBg" id="box_kt_476" headers="case3 divKT">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'476','kt','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">베이지21GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 58,000원</span>
+                                </td>
+                            
+                            
+                            
+                            
+                                <td class="isBg" id="box_lg_423" headers="case3 divLG">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'423','lg','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">데이터플랜24GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 59,000원</span>
+                                </td>
+                            
+                            
+                            
+						</tr>
+						
+						
+						
+							<tr id="C02">
+						
+						
+						
+							<th class="noBg fwn" colspan="2">
+								<p class="tbl__txt">선택약정할인 (2년)</p>
+							</th>
+							
+							
+								<td headers="case3 divKT">
+									<div class="dib posr">
+									348,000원
+									</div>
+								</td>
+							
+							
+								<td headers="case3 divLG">
+									<div class="dib posr">
+										354,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="C03">
+						
+						
+						
+							<th class="isBg--02 fwn" rowspan="2" headers="case1 divide"><!-- 2025-02-10 tabindex 삭제 웹접근성 -->
+								공통 <br> 지원금
+							
+							</th><th class="isBg--02 fwn" scope="row" headers="case1 divide">기기변경</th>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case3 divKT"><strong>107,000원</strong></td>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case3 divLG"><strong>319,000원</strong></td>
+							
+						</tr>
+						
+						
+						
+							<tr id="C04">
+						
+						
+						
+							<th class="isBg--02 fwn" headers="case1 divide" scope="row"> <p class="tbl__txt">번호이동 </p></th>
+							
+							
+								<td class="isBg--02" headers="case3 divKT">
+									<div class="dib posr">
+										107,000원
+									</div>
+								</td>
+							
+							
+								<td class="isBg--02" headers="case3 divLG">
+									<div class="dib posr">
+										319,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="C05">
+						
+						
+						
+							<th class="noBg fwn" colspan="2" scope="row" headers="case3 divide">공시일
+							
+							
+								</th><td class="date" headers="case3 divKT">2026-01-20</td>
+							
+							
+								<td class="date" headers="case3 divLG">2026-05-29</td>
+							
+						</tr>
+						
+						
+						
+							
+                            
+                            
+                        	
+                            	
+                            	
+									<tr id="D01">
+										<td class="txtBlue fwb" rowspan="5" id="case4">~6.6만원</td>
+                            	
+                            	
+                           											
+							<th class="isBg fwn" colspan="2" scope="row" headers="case4 divide">
+								<p class="tbl__txt">요금제 및 월정액</p>
+								<span class="fz14">(VAT 포함가)</span>
+							</th>
+							
+                            
+                                <td rowspan="5" class="tisBg" headers="case4 divSK">해당사항 없음<br>(비출시 단말기,<br>지원금 비제공 등)</td>
+                            
+                            
+                            
+                                <td class="isBg" id="box_kt_479" headers="case4 divKT">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'479','kt','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">베이직70GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 65,000원</span>
+                                </td>
+                            
+                            
+                            
+                            
+                                <td class="isBg" id="box_lg_426" headers="case4 divLG">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'426','lg','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">데이터플랜80GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 66,000원</span>
+                                </td>
+                            
+                            
+                            
+						</tr>
+						
+						
+						
+							<tr id="D02">
+						
+						
+						
+							<th class="noBg fwn" colspan="2">
+								<p class="tbl__txt">선택약정할인 (2년)</p>
+							</th>
+							
+							
+								<td headers="case4 divKT">
+									<div class="dib posr">
+									390,000원
+									</div>
+								</td>
+							
+							
+								<td headers="case4 divLG">
+									<div class="dib posr">
+										396,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="D03">
+						
+						
+						
+							<th class="isBg--02 fwn" rowspan="2" headers="case1 divide"><!-- 2025-02-10 tabindex 삭제 웹접근성 -->
+								공통 <br> 지원금
+							
+							</th><th class="isBg--02 fwn" scope="row" headers="case1 divide">기기변경</th>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case4 divKT"><strong>119,000원</strong></td>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case4 divLG"><strong>319,000원</strong></td>
+							
+						</tr>
+						
+						
+						
+							<tr id="D04">
+						
+						
+						
+							<th class="isBg--02 fwn" headers="case1 divide" scope="row"> <p class="tbl__txt">번호이동 </p></th>
+							
+							
+								<td class="isBg--02" headers="case4 divKT">
+									<div class="dib posr">
+										119,000원
+									</div>
+								</td>
+							
+							
+								<td class="isBg--02" headers="case4 divLG">
+									<div class="dib posr">
+										319,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="D05">
+						
+						
+						
+							<th class="noBg fwn" colspan="2" scope="row" headers="case4 divide">공시일
+							
+							
+								</th><td class="date" headers="case4 divKT">2026-01-20</td>
+							
+							
+								<td class="date" headers="case4 divLG">2026-05-29</td>
+							
+						</tr>
+						
+						
+						
+							
+                            
+                            
+                        	
+                            	
+                            	
+									<tr id="E01">
+										<td class="txtBlue fwb" rowspan="5" id="case5">~7.9만원</td>
+                            	
+                            	
+                           											
+							<th class="isBg fwn" colspan="2" scope="row" headers="case5 divide">
+								<p class="tbl__txt">요금제 및 월정액</p>
+								<span class="fz14">(VAT 포함가)</span>
+							</th>
+							
+                            
+                                <td rowspan="5" class="tisBg" headers="case5 divSK">해당사항 없음<br>(비출시 단말기,<br>지원금 비제공 등)</td>
+                            
+                            
+                            
+                                <td class="isBg" id="box_kt_481" headers="case5 divKT">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'481','kt','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">베이직110GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 69,000원</span>
+                                </td>
+                            
+                            
+                            
+                            
+                                <td class="isBg" id="box_lg_429" headers="case5 divLG">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'429','lg','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">데이터플랜150GB</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 75,000원</span>
+                                </td>
+                            
+                            
+                            
+						</tr>
+						
+						
+						
+							<tr id="E02">
+						
+						
+						
+							<th class="noBg fwn" colspan="2">
+								<p class="tbl__txt">선택약정할인 (2년)</p>
+							</th>
+							
+							
+								<td headers="case5 divKT">
+									<div class="dib posr">
+									414,000원
+									</div>
+								</td>
+							
+							
+								<td headers="case5 divLG">
+									<div class="dib posr">
+										450,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="E03">
+						
+						
+						
+							<th class="isBg--02 fwn" rowspan="2" headers="case1 divide"><!-- 2025-02-10 tabindex 삭제 웹접근성 -->
+								공통 <br> 지원금
+							
+							</th><th class="isBg--02 fwn" scope="row" headers="case1 divide">기기변경</th>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case5 divKT"><strong>127,000원</strong></td>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case5 divLG"><strong>319,000원</strong></td>
+							
+						</tr>
+						
+						
+						
+							<tr id="E04">
+						
+						
+						
+							<th class="isBg--02 fwn" headers="case1 divide" scope="row"> <p class="tbl__txt">번호이동 </p></th>
+							
+							
+								<td class="isBg--02" headers="case5 divKT">
+									<div class="dib posr">
+										127,000원
+									</div>
+								</td>
+							
+							
+								<td class="isBg--02" headers="case5 divLG">
+									<div class="dib posr">
+										319,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="E05">
+						
+						
+						
+							<th class="noBg fwn" colspan="2" scope="row" headers="case5 divide">공시일
+							
+							
+								</th><td class="date" headers="case5 divKT">2026-01-20</td>
+							
+							
+								<td class="date" headers="case5 divLG">2026-05-29</td>
+							
+						</tr>
+						
+						
+						
+							
+                            
+                            
+                        	
+                            	
+                            	
+									<tr id="F01">
+										<td class="txtBlue fwb" rowspan="5" id="case6">~11만원</td>
+                            	
+                            	
+                           											
+							<th class="isBg fwn" colspan="2" scope="row" headers="case6 divide">
+								<p class="tbl__txt">요금제 및 월정액</p>
+								<span class="fz14">(VAT 포함가)</span>
+							</th>
+							
+                            
+                                <td rowspan="5" class="tisBg" headers="case6 divSK">해당사항 없음<br>(비출시 단말기,<br>지원금 비제공 등)</td>
+                            
+                            
+                            
+                                <td class="isBg" id="box_kt_485" headers="case6 divKT">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'485','kt','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">초이스110</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 110,000원</span>
+                                </td>
+                            
+                            
+                            
+                            
+                                <td class="isBg" id="box_lg_432" headers="case6 divLG">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'432','lg','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">플러스플랜105</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 105,000원</span>
+                                </td>
+                            
+                            
+                            
+						</tr>
+						
+						
+						
+							<tr id="F02">
+						
+						
+						
+							<th class="noBg fwn" colspan="2">
+								<p class="tbl__txt">선택약정할인 (2년)</p>
+							</th>
+							
+							
+								<td headers="case6 divKT">
+									<div class="dib posr">
+									660,000원
+									</div>
+								</td>
+							
+							
+								<td headers="case6 divLG">
+									<div class="dib posr">
+										630,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="F03">
+						
+						
+						
+							<th class="isBg--02 fwn" rowspan="2" headers="case1 divide"><!-- 2025-02-10 tabindex 삭제 웹접근성 -->
+								공통 <br> 지원금
+							
+							</th><th class="isBg--02 fwn" scope="row" headers="case1 divide">기기변경</th>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case6 divKT"><strong>201,000원</strong></td>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case6 divLG"><strong>319,000원</strong></td>
+							
+						</tr>
+						
+						
+						
+							<tr id="F04">
+						
+						
+						
+							<th class="isBg--02 fwn" headers="case1 divide" scope="row"> <p class="tbl__txt">번호이동 </p></th>
+							
+							
+								<td class="isBg--02" headers="case6 divKT">
+									<div class="dib posr">
+										201,000원
+									</div>
+								</td>
+							
+							
+								<td class="isBg--02" headers="case6 divLG">
+									<div class="dib posr">
+										319,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="F05">
+						
+						
+						
+							<th class="noBg fwn" colspan="2" scope="row" headers="case6 divide">공시일
+							
+							
+								</th><td class="date" headers="case6 divKT">2026-01-20</td>
+							
+							
+								<td class="date" headers="case6 divLG">2026-05-01</td>
+							
+						</tr>
+						
+						
+						
+							
+                            
+                            
+                        	
+                            	
+                            	
+									<tr id="G01">
+										<td class="txtBlue fwb" rowspan="5" id="case7">~13.5만원</td>
+                            	
+                            	
+                           											
+							<th class="isBg fwn" colspan="2" scope="row" headers="case7 divide">
+								<p class="tbl__txt">요금제 및 월정액</p>
+								<span class="fz14">(VAT 포함가)</span>
+							</th>
+							
+                            
+                                <td rowspan="5" class="tisBg" headers="case7 divSK">해당사항 없음<br>(비출시 단말기,<br>지원금 비제공 등)</td>
+                            
+                            
+                            
+                                <td class="isBg" id="box_kt_486" headers="case7 divKT">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'486','kt','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">초이스130</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 130,000원</span>
+                                </td>
+                            
+                            
+                            
+                            
+                                <td class="isBg" id="box_lg_434" headers="case7 divLG">
+                                    <a href="javascript:void(0)" data-onclick="detailPop" data-args="'434','lg','plan'" class="tbl__item__link fwb tdu" popupnum="paymentPopup" title="상세 요금제 팝업">플러스플랜130</a><!-- 2020-04-21 수정 -->
+									<span class="fz14">월 130,000원</span>
+                                </td>
+                            
+                            
+                            
+						</tr>
+						
+						
+						
+							<tr id="G02">
+						
+						
+						
+							<th class="noBg fwn" colspan="2">
+								<p class="tbl__txt">선택약정할인 (2년)</p>
+							</th>
+							
+							
+								<td headers="case7 divKT">
+									<div class="dib posr">
+									780,000원
+									</div>
+								</td>
+							
+							
+								<td headers="case7 divLG">
+									<div class="dib posr">
+										780,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="G03">
+						
+						
+						
+							<th class="isBg--02 fwn" rowspan="2" headers="case1 divide"><!-- 2025-02-10 tabindex 삭제 웹접근성 -->
+								공통 <br> 지원금
+							
+							</th><th class="isBg--02 fwn" scope="row" headers="case1 divide">기기변경</th>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case7 divKT"><strong>250,000원</strong></td>
+							
+							
+								<td class="isBg--02 fwb txtBlue" headers="case7 divLG"><strong>319,000원</strong></td>
+							
+						</tr>
+						
+						
+						
+							<tr id="G04">
+						
+						
+						
+							<th class="isBg--02 fwn" headers="case1 divide" scope="row"> <p class="tbl__txt">번호이동 </p></th>
+							
+							
+								<td class="isBg--02" headers="case7 divKT">
+									<div class="dib posr">
+										250,000원
+									</div>
+								</td>
+							
+							
+								<td class="isBg--02" headers="case7 divLG">
+									<div class="dib posr">
+										319,000원
+									</div>
+								</td>
+							
+						</tr>
+						
+						
+						
+							<tr id="G05">
+						
+						
+						
+							<th class="noBg fwn" colspan="2" scope="row" headers="case7 divide">공시일
+							
+							
+								</th><td class="date" headers="case7 divKT">2026-01-20</td>
+							
+							
+								<td class="date" headers="case7 divLG">2026-05-01</td>
+							
+						</tr>
+						
+						
+						
+					
+					</tbody>
+				</table>
+				<!--<p class="sdrDesc fz14">※ 조회결과에서 "지원금" 또는 "요금할인"을 클릭시 예상 월납부액 정보를, "기준공시일"을 클릭시 지원금 변동이력 정보를 확인할 수 있습니다.</p>-->
+			</div>
+		</article>
+
+		<article class="subContArticle">
+			<div class="subCont subCon--addendum">
+				<div class="scTxtBox">
+					<p class="scCaution fwb"><span class="cautionIcon blue"></span><span class="txtBlue">24개월 약정을 기준으로 하며, 부가세 포함 금액입니다.</span></p>
+					<!--2024-04-25 dantongList_pop_select_phone_result s-->
+					<p class="scTxt txtDot">할부수수료, 가입비, USIM 구입비 등 부대비용은 포함되어 있지 않습니다.</p>
+					<p class="scTxt txtDot">판매점, 대리점 등 유통망에서 단말기를 구매할 때 통신사 제공하는 공통지원금 외 <strong class="fwb">추가지원금을 제공</strong>할 수 있습니다. <br></p>
+					<p class="scTxt txtDot">이용중인 통신사는 유지하면서 단말기를 바꾸는 경우를 <strong class="fwb">기기변경</strong>이라고 하며, 단말기를 바꾸면서 통신사까지 바꾸는 경우를 <strong class="fwb">번호이동</strong>이라고 합니다.</p>
+					<!--//2024-04-25 dantongList_pop_select_phone_result e-->
+				</div>
+			</div>
+		</article>
+
+		<article class="subContArticle">
+			<div class="subCon subCon--leftArrow bdt10">
+				<h4 class="scTit--02 fz18 fwb">단말기 공통지원금 변동 알림 안내</h4>
+				<a href="javascript:void(0);" class="scLink wd320" popupnum="noticeSMSPopup" id="noticeSMSPopup_BTN">공통지원금 변동 알림 신청</a>
+			</div>
+		</article>
+
+		<article class="subContArticle mtNo">
+			<div class="subContWrap mtNo">
+				<div class="subCon subCon--leftArrow bdt10 scTitWrap--isArrow dantong">
+					<h4 class="scTit--02 fz18 fwb">요금할인(선택약정할인) 안내</h4>
+					<a href="javascript:void(0);" class="arrow upArrow"><p class="txtHidden">하위콘텐츠 닫기</p></a>
+				</div>
+				<div class="subCont posr">
+					<p class="txtBlue">단말기 공통지원금 대신 25% 요금할인 지원금을 선택할 수도 있습니다.</p>
+					<div class="txtWrap mt10">
+						<p class="scDesc--03 txtDot">요금할인 지원금은 단말기 공통지원금 대신 12~24개월간 요금할인으로 지원해드리는 제도입니다.</p>
+						<p class="scDesc--03 txtDot">선택약정 할인율 : 25%</p>
+						<p class="scDesc--03 txtDot">할인금액 : (월정액 – 기본 요금약정 할인액) X 선택약정 할인율 25%</p>
+						<p class="scDesc--03 txtDot">청소년, 실버, 복지 등 특수 요금제도 지원받을 수 있습니다.</p>
+					</div>
+					<p class="txtBlue mt20">가입 조건 등 자세한 내용은 각 통신사 홈페이지에서 확인해 주세요. </p>
+
+					<a href="/smc/service/danpageNew.do" class="basicBtn btn--discountDetail">25%요금할인 상세내용 보기</a>
+					<div class="agencyWrap agencyWrap--discountDetail">
+						<a href="https://www.tworld.co.kr/poc/html/product/TS3.5.1T.1.html" target="_blank" class="agency sk" title="새창으로 열기"><p class="txtHidden">SK 로고</p></a>
+						<a href="https://product.kt.com/wDic/productDetail.do?ItemCode=1657" target="_blank" class="agency kt" title="새창으로 열기"><p class="txtHidden">KT 로고</p></a>
+						<a href="https://www.lguplus.com/benefit-uplus/price-discount/B400000003" target="_blank" class="agency lg" title="새창으로 열기"><p class="txtHidden">LG U+ 로고</p></a>
+					</div>
+				</div>
+			</div>
+		</article>
+	</article>
+	
+	<form name="monthlyPaymentForm" action="/smc/mobile/monthlyPaymentView.do" method="POST">
+		<input type="hidden" name="dan_Company" value="">
+		<input type="hidden" name="dan_Service" value="">
+		<input type="hidden" name="dan_Mau" value="">
+		<input type="hidden" name="productName" value="-SM-A175N">
+		<input type="hidden" name="dan_Plan_Code" value="">
+		<input type="hidden" name="danConvGubun" value="">
+		<input type="hidden" name="searchType" value="searchDantong">
+	</form>
+</section>
+<script>
+function resetSD(){
+	scwResetFunc();
+	
+	// 휴대폰 선택 팝업 비활성화
+	$("#selectPhone_BTN").addClass("popupDisable");
+
+	$("input[name=datType]").val("");
+	$("input[name=p_Group]").val("PHONE");
+
+	$("#dan_Service").val("");
+	$("#dan_Mau").val("");
+	$("#productName").val("");
+	$("#selectPhone_BTN").text('휴대폰 선택');
+	$("#dan_Pc_Name").val('');
+
+	$("#plan5GChoice").val("");
+	$("#planLteChoice").val("");
+	$("#plan3GChoice").val("");
+
+
+	$("#planTable").html('<tr><td class="tac" colspan="6" style="border-left:0">옵션사항을 선택해 주세요.</td></tr>');
+	$("#productName option:eq(0)").prop('selected',true);
+	$("#plan5GChoice option:eq(0)").prop('selected',true);
+	$("#planLteChoice option:eq(0)").prop('selected',true);
+	$("#plan3GChoice option:eq(0)").prop('selected',true);
+}
+
+	$("td[tabindex]").focusin(function(){
+		//console.log("focusin!!");
+		$(this).find(".infoWrap").show();
+	});
+
+	$("td[tabindex]").focusout(function(){
+		//console.log("focusin!!");
+		$(this).find(".infoWrap").hide();
+	});
+
+	$("td .tbl__item__link").focusin(function(){
+		$(this).siblings(".infoWrapper").find(".infoWrap").show();
+	});
+
+	$("td .tbl__item__link").focusout(function(){
+		$(this).siblings(".infoWrapper").find(".infoWrap").hide();
+	});
+
+
+</script>
+
+			<article class="sideBanner sideBanner--sub fixed">
+				<!--  S: sidebanner -->
+				
+
+
+
+
+
+<div class="quickBannerWrap">
+    <a href="https://www.mvnohub.kr" target="_blank" class="quickBanner__link" title="알뜰폰 페이지로 가기 (새 창 열림)"><!-- 2025-02-10 웹접근성 -->
+        <img src="/smc/resources/pis/image/common/quickBannerImg.png" alt="알뜰폰에 대해 많은 정보를 얻고 싶다면 Click" class="quickBanner__img">
+    </a>
+</div>
+<a href="javascript:void(0);" class="goTopBtn" title="맨 위로 가기">TOP</a>
+				<!--  E: sidebanner -->
+			</article>
+		</div>
+	</div>
+
+</div>
+<!-- //E: container -->
+
+<!-- S: footer -->
+<footer class="footer">
+	
+
+
+<div class="footer__top">
+	<div class="innerWrap">
+		<ul class="footer__top__list">
+			<li class="ftlItem ftlItem--01">
+				<a href="javascript:void(0);" popupnum="joinCompanys" class="ftlLink">
+					<p class="ftlTxt">통신사별<br>홈페이지</p>
+					<span class="ftlIcon ftlIcon--01"><p class="txtHidden">통신사별 홈페이지</p></span>
+				</a>
+			</li>
+			<li class="ftlItem ftlItem--02">
+				<a href="/smc/support/faq.do" class="ftlLink">
+					<p class="ftlTxt">자주 묻는<br>질문</p>
+					<span class="ftlIcon ftlIcon--02"><p class="txtHidden">자주 묻는 질문</p></span>
+				</a>
+			</li>
+			<li class="ftlItem ftlItem--03">
+				<a href="/smc/support/questionWrite.do" class="ftlLink">
+					<p class="ftlTxt">이용자<br>의견접수</p>
+					<span class="ftlIcon ftlIcon--03"><p class="txtHidden">이용자 의견접수</p></span>
+				</a>
+			</li>
+			<li class="ftlItem ftlItem--04">
+				<a href="/smc/guide/steal_check.do" class="ftlLink">
+					<p class="ftlTxt">명의도용<br>방지서비스</p>
+					<span class="ftlIcon ftlIcon--04"><p class="txtHidden">명의도용 방지서비스</p></span>
+				</a>
+			</li>
+			<li class="ftlItem ftlItem--05">
+				<a href="/smc/guide/find_phone02.do" class="ftlLink">
+					<p class="ftlTxt">휴대폰<br>분실시 안내</p>
+					<span class="ftlIcon ftlIcon--05"><p class="txtHidden">휴대폰 분실시 안내</p></span>
+				</a>
+			</li>
+		</ul>
+	</div>
+</div>
+<div class="footer__mid">
+	<div class="innerWrap">
+		<div class="footer__notice">
+			
+			
+				
+					<a href="/smc/support/noticeview.do?sm_Seq=12180" class="fnRow" id="foot_notice">
+						<div class="fnBadge fwb">공지사항</div>
+						<h6 class="fnTit fz16 fwn">시스템 점검 안내 (8/23)</h6>
+						<p class="fnDate">26-08-18</p>
+					</a>
+				
+			
+			<a href="/smc/support/notice.do" class="fnMoreView">더보기 +</a>
+		</div>
+	</div>
+</div>
+
+<div class="footer__bot">
+	<div class="innerWrap">
+		<div class="footer__bot__listWrap">
+			<ul class="footer__bot__list">
+				<li class="fblItem fblItem--01">
+					<a href="/smc/etc/introduce.do" class="fblLink">스마트초이스 소개</a>
+				</li>
+				<li class="fblItem fblItem--02">
+					<a href="/smc/etc/useRule.do" class="fblLink">이용약관</a>
+				</li>
+				<li class="fblItem fblItem--03">
+					<a href="/smc/etc/privateRule.do" class="fblLink fblLink--02 fwb">개인정보처리방침</a>
+				</li>
+				<li class="fblItem fblItem--04">
+					<a href="/smc/etc/rightsRule.do" class="fblLink">저작권 보호 정책</a>
+				</li>
+				<li class="fblItem fblItem--05">
+					<a href="/smc/etc/lawGuide.do" class="fblLink">책임의 한계와 법적고지</a>
+				</li>
+				<li class="fblItem fblItem--06">
+					<a href="/smc/openapi/openapiguide_01.do" class="fblLink">개발자</a>
+				</li>
+			</ul>
+		</div>
+
+		<div class="footer__bot__info">
+			<p class="fbiTxt">사이트 이용 문의 및 안내 : smartchoice@ktoa.or.kr / <a href="/smc/support/questionWrite.do" style="display:inline-block;">이용자 의견 접수</a></p>
+			<p class="fbiTxt">(06097) 서울특별시 강남구 봉은사로 435</p>
+			<p class="footer__copyright">COPYRIGHT ⓒ KTOA. ALL RIGHTS RESERVED.</p>
+		</div>
+
+		<div class="footer__bot__logos">
+			<!--2024-02-08 웹접근성 마크 수정 s -->
+			<div class="waLogo"><a href="http://www.webwatch.or.kr/Situation/WA_Situation.html?MenuCD=110" title="WA 품질인증 마크, 웹와치(WebWatch) 2026.1.18 ~ 2027.1.17"><img src="/smc/resources/pis/image/common/WA_BADGE.png" border="0" alt="과학기술정보통신부 WA(WEB접근성) 품질인증 마크, 웹와치(WebWatch) 2026.1.18 ~ 2027.1.17"></a></div>
+			<!--//2024-02-08 웹접근성 마크 수정 e -->
+			<div class="ktoaLogo"><img src="/smc/resources/pis/image/common/ktoa-logo.png" alt="KTOA한국통신사업자연합회 로고" class="ktoaLogo__img"></div>
+		</div>
+	</div>
+</div>
+</footer>
+
+<article class="popupWrapper">
+	
+
+
+
+
+
+<!-- S : 기본 팝업 -->
+<link rel="stylesheet" href="/smc/resources/pis/css/subNew_add.css">
+
+<!-- E : 기본 팝업 -->
+
+<!-- S : 전체메뉴 팝업 -->
+
+<div class="popup popup--wd1280 match" popupcontnum="allMenu">
+    <div class="popupTitWrap">
+        <h4 class="popupTit flexBox aic fz22 fwb txtNavy">전체메뉴</h4>
+    </div>
+
+    <div class="popupCont">
+        <ul class="allMenuList scBarCustom">
+            <li class="amItem">
+                <div class="amDep01">휴대폰 구매</div>
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">단말기 지원금 조회<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="javascript:chkWaitPage('dantong');" class="amDep03 txtDot">단말기 기준으로 조회</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="javascript:chkWaitPage('dantongTel');" class="amDep03 txtDot">통신사 기준으로 조회</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">중고폰 시세조회<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성 -->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/mobile/phoneUsedSaleSummary.do" class="amDep03 txtDot">서비스 안내</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/mobile/phoneUsedSalePrice.do" class="amDep03 txtDot">중고폰 시세조회</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/mobile/phoneUsedBuyNote.do" class="amDep03 txtDot">중고폰 구매시 참고사항</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/mobile/find_guide.do" class="amDep02">분실·도난 단말기 조회</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/mobile/find_discount02.do" class="amDep02">요금할인 대상단말기 조회</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/mobile/mobile01.do" class="amDep02">단말기 자급제</a>
+                    </li>
+                </ul>
+            </li>
+            <li class="amItem">
+                <div class="amDep01">요금제 찾기</div>
+				<!-- 2023-11-13 수정 s -->
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="/smc/plan/recomend_search03_2_3.do" class="amDep02">이동전화 요금제 추천</a>
+                    </li>
+					<li class="amDep02Item">
+                        <a href="/smc/plan/planCompare.do" class="amDep02">모바일 요금제 비교</a>
+                    </li>
+					<li class="amDep02Item">
+                        <a href="/smc/plan/planExpantionBillTest3.do" class="amDep02">유·무선 결합상품 추천</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/plan/planExpantionBillNew2.do" class="amDep02">인터넷/IPTV 요금제 비교</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/plan/ottPdt.do" class="amDep02">OTT 결합상품</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/plan/termsMain.do" class="amDep02">약관 가이드</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">요금제 둘러보기<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/plan/prepay01.do" class="amDep03 txtDot">선불요금제</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/plan/prepay02.do" class="amDep03 txtDot">전용 요금제</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/plan/prepay03.do" class="amDep03 txtDot">알뜰폰(MVNO) 요금제</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/plan/prepay04.do" class="amDep03 txtDot">유·무선 결합상품</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+				<!-- // 2023-11-13 수정 e -->
+            </li>
+            <li class="amItem">
+                <div class="amDep01">환급/혜택</div>
+
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">통신 미환급액 조회<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/service/refund01.do" class="amDep03 txtDot">서비스 안내</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="javascript:chkWaitPage('refund');" class="amDep03 txtDot">통신 미환급액 조회</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/service/refund_05.do" class="amDep03 txtDot">환급신청 결과 조회</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/service/tvrefund.do" class="amDep02">유료방송 미환급액 조회</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">선택약정할인<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/service/danpageNew.do" class="amDep03 txtDot">신청대상</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/service/danpageNew2.do" class="amDep03 txtDot">신청방법</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/service/danpageNew3.do" class="amDep03 txtDot">지원금vs요금할인 꼭! 비교</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/service/vulnerable.do" class="amDep02">취약계층 요금감면</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/service/teleMerit01.do" class="amDep02">장기고객 혜택</a> <!-- 2023 상반기 점검 -->
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/service/teleMerit02.do" class="amDep02">멤버십 혜택</a>
+                    </li>
+                </ul>
+            </li>
+            <li class="amItem">
+                <div class="amDep01">통신생활 가이드</div>
+
+                <ul class="amDep02List">
+               		 <li class="amDep02Item">
+                        <a href="/smc/guide/cardNews.do" class="amDep02">사례중심 통신소비 가이드</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/guide/ringSeason4.do" class="amDep02">5분 통신 레시피</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/guide/ahha.do" class="amDep02">아하! 그렇구나</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">할인반환금 조회<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/guide/discountRefundSummary.do" class="amDep03 txtDot">서비스 안내</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/guide/discountRefundProduct.do" class="amDep03 txtDot">상품별 할인반환금 조회</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">휴대폰 분실·습득 안내<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/guide/find_phone02.do" class="amDep03 txtDot">휴대폰 분실시 안내</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/guide/find_phone03.do" class="amDep03 txtDot">휴대폰 습득시 안내</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/guide/steal_check.do" class="amDep02">명의도용방지서비스</a>
+                    </li>
+                </ul>
+            </li>
+            <li class="amItem">
+                <div class="amDep01">통신정보</div>
+
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="/smc/info/telNews.do" class="amDep02">통신 뉴스</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">통신사 트래픽 관리<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/info/traffic.do" class="amDep03 txtDot">관리기준 전문보기</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/info/traffic.do?page=Qna" class="amDep03 txtDot">트래픽 관리 Q&amp;A</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/info/traffic.do?page=KT" class="amDep03 txtDot">통신사별 현황</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">통신서비스 품질평가<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/info/evaluateComparison.do" class="amDep03 txtDot">국내&amp;해외 품질비교</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/info/evaluatePage.do" class="amDep03 txtDot">국내 통신서비스 품질평가</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/info/evaluateForeignPage.do" class="amDep03 txtDot">해외 통신서비스 품질평가</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/info/serviceCoverage.do" class="amDep02">통신서비스 커버리지</a>
+                    </li>
+                </ul>
+            </li>
+            <li class="amItem">
+                <div class="amDep01">이벤트/고객센터</div>
+
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">이벤트<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/support/eventMain.do" class="amDep03 txtDot">스초 이벤트</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/support/eventTele.do" class="amDep03 txtDot">통신사 이벤트</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:void(0);" class="amDep02">고객센터<span class="amArrowIcon downArrow"><p class="txtHidden">하위메뉴 닫힘</p></span></a><!-- 2025-02-07 웹접근성-->
+                        <ul class="amDep03List">
+                            <li class="amDep03Item">
+                                <a href="/smc/support/notice.do" class="amDep03 txtDot">공지사항</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/support/faq.do" class="amDep03 txtDot">자주 묻는 질문</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/support/survey.do" class="amDep03 txtDot">고객만족도 조사</a>
+                            </li>
+                            <li class="amDep03Item">
+                                <a href="/smc/support/questionWrite.do" class="amDep03 txtDot">이용자 의견접수</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li class="amItem">
+                <div class="amDep01">로그인</div>
+
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="/smc/member/join01.do" class="amDep02">회원가입</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="javascript:chkWaitPage('login');" id="popLogin" class="amDep02">로그인</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/member/findPwd01.do" class="amDep02">비밀번호 찾기</a>
+                    </li>
+                </ul>
+            </li>
+            <li class="amItem">
+                <div class="amDep01">이용안내</div>
+
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="/smc/etc/introduce.do" class="amDep02">스마트초이스 소개</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/etc/useRule.do" class="amDep02">이용약관</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/etc/privateRule.do" class="amDep02">개인정보처리방침</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/etc/rightsRule.do" class="amDep02">저작권 보호 정책</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/etc/lawGuide.do" class="amDep02">책임의 한계와 법적 고지</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/etc/promo.do" class="amDep02">요금제 개편 안내</a>
+                    </li>
+                </ul>
+            </li>
+            <li class="amItem">
+                <div class="amDep01">open API</div>
+                <ul class="amDep02List">
+                    <li class="amDep02Item">
+                        <a href="/smc/openapi/openapiguide_01.do" class="amDep02">이용안내</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/openapi/openapiguide_02.do" class="amDep02">API 둘러보기</a>
+                    </li>
+                    <li class="amDep02Item">
+                        <a href="/smc/openapi/openapiguide_03.do" class="amDep02">인증키 발급 및 관리</a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+    <a href="javascript:void(0);" class="popupCloseBtn" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a>
+</div>
+
+<!-- E : 전체메뉴 팝업 -->
+
+
+<!-- S : paymentPopup 팝업 -->
+
+<div class="popup match new detailPop paymentpop" popupcontnum="paymentPopup" style="padding: 20px 0 0;"><!-- 2025-02-10 웹접근성-->
+     <div class="popupTitle">
+          <h4 class="popupTit flexBox aife fz18 fwb txtNavy">요금제 상세보기</h4>
+          <!-- <a href="javascript:void(0);" onclick="close_popup()" class="popupCloseBtn" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a> 2025-02-10 웹접근성 위치이동 -->
+        </div>
+        <div class="popupContent" id="popupContent">
+          <div class="contLogo" style="height: 13%;">
+            <img id="PLAN_IMG" src="" alt="" style="max-width:80px;">
+            <div style="display: flex;">
+            <span id="MVNO_PAY_TYPE" style="margin-right: 10px;"></span>
+            <span id="PLAN_SERVICE_GB"></span>
+            </div>
+          </div>
+          <div class="cont priceCont">
+            <div class="category" id="MVNO_GB">
+              <span class="newsAgency" id="MVNO_NETWORK"></span>
+              <span class="chip" id="MVNO_GOODS_TYPE"></span>
+            </div>
+            <div class="top">
+              <strong class="dataName" id="PLAN_NAME" style="font-size: 23px;">요금제명</strong>
+              <a target="_blank" id="PLAN_URL" href="undefined" title="새창 이동"><img src="/smc/resources/pis/image/sub/linkIcon.svg" alt="새창"> <!--2025-02-10 웹접근성 이미지 중복, 2026 웹접근성--></a><!--2024  웹접근성 a title값, img alt값 추가-->
+            </div>
+            <div class="mid">
+              <p class="colorBlue"><em id="PLAN_PRICE" style="font-size: 23px;"></em><span>(VAT 포함)</span></p>
+              <p class="colorRed" id="PLAN_RANGE">[-]</p>
+            </div>
+            <div class="bottom" id="PLAN_PUBLIC">
+              <p>5G 콘텐츠와 서비스를 데이터 완전 무제한으로 자유롭게!</p>
+            </div>
+            <div id="PLAN_SERVICE" style="font-size: 14px;">
+              <p></p>
+            </div>
+          </div>
+          <div class="cont textCont">
+            <h5 class="title colorBlue">기본제공량</h5>
+            <div class="textBox">
+              <table>
+				<!-- <caption>데이터, 음성, 문자 기본제공량 정보제공</caption> --><!--2024  웹접근성 : caption추가 --><!-- 2025-02-10 웹접근성 -->
+                <tbody>
+                  <tr>
+                    <td rowspan="2" class="back" id="DATA_TITLE" style="width: 163px;">데이터 <span id="PLAN_DATA">(0.011원/0.5KB)</span></td>
+                    <td id="PLAN_FREE_DATA">완전 무제한</td>
+                  </tr> 
+                  <tr id="PLAN_SHARE_DATA">
+                    <td><em id="PLAN_SHARE"> 공유데이터 </em>
+                      <em id="PLAN_SHARE_DETAIL"></em></td>
+                  </tr>
+                  <tr>
+                    <td class="back">음성 <span id="PLAN_CALL">(1.98원/초)</span></td>
+                    <td id="PLAN_FREE_VOICE"></td>
+                  </tr>
+                  <tr>
+                    <td class="back">문자 <span id="PLAN_SMS">(22원/건)</span></td>
+                    <td id="PLAN_FREE_SMS"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="plus_info">
+            <h5 class="title colorBlue">요금제 혜택</h5>
+            <div class="textBox">
+              <ul class="benefits" id="plus_list">
+
+              </ul>
+            </div>
+            </div>
+            <div id="DIS_INFO">
+            <h5 class="title title02 colorBlue">요금제 약정할인을 신청할 경우 요금할인이 제공됩니다.</h5>
+            <div class="textBox textBox02">
+              <table>
+                <tbody>
+                  <tr>
+                    <td class="back">약정기간</td>
+                    <td id="PLAN_DIS_YEAR1">1년</td>
+                    <td id="PLAN_DIS_YEAR2">2년</td>
+                  </tr>
+                  <tr>
+                    <td class="back">할인금액</td>
+                    <td id="PLAN_DIS_PRICE1">2,400원</td>
+                    <td id="PLAN_DIS_PRICE2">4,800원</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>※ 이용 기간 중도에 약정 할인 해지 시 할인금액의 일부를 반환하는 할인반환금이 발생합니다.</p>
+            </div>
+            </div>
+          </div>
+        </div>
+		<a href="javascript:void(0);" onclick="close_popup()" class="popupCloseBtn" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a><!-- 2025-02-10 웹접근성 위치이동 -->
+		<div style="display:flex; justify-content:center; align-items: center; margin-bottom: 10px;">
+        	<button type="button" style="margin-top:3px; border:solid 1px #10254a; display: inline-block; min-width: 110px; border-radius: 6px; padding: 0 20px; font-weight: bold; text-align: center; height: 40px; line-height: 38px; box-sizing: border-box;" id="downloadButton" onclick="clickDownload();">이미지로 저장하기</button>
+        </div>
+        <script type="text/javascript" src="/smc/resources/js/html2canvas.min.js"></script>
+        <script type="text/javascript">
+				function clickDownload(){
+					var captureDiv = document.getElementById('popupContent');
+			    var downloadButton = document.getElementById('downloadButton');
+
+			    const orginHeight = captureDiv.style.height;
+	        const scrollHeight = captureDiv.scrollHeight;
+	        captureDiv.style.height = scrollHeight + 'px';
+
+	        html2canvas(captureDiv, {
+	        }).then(canvas => {
+            saveImg(canvas.toDataURL('image/jpg'), 'image.jpg');
+	        	captureDiv.style.height = orginHeight;
+	        });
+
+			    const saveImg = (uri, filename) => {
+			        let link = document.createElement('a');
+			        document.body.appendChild(link);
+			        link.href = uri;
+			        link.download = filename;
+			        link.click();
+			        document.body.removeChild(link);
+			    };
+				}
+				</script>
+</div>
+
+
+<!-- E : paymentPopup 팝업 -->
+
+<!-- S : devicePrice 팝업 -->
+<div class="popup popup--wd740 match" popupcontnum="devicePrice">
+    <div class="popupTitWrap fz22 txtNavy flexBox aic gap20">
+        <h4 class="popupTit fwb"><img src="" alt="로고" id="productUpdateListPopLogo" style="height:22px;"></h4><span class="popupTit__span" id="productUpdateListPopTit"></span>
+    </div>
+    <div class="popupCont ptNo">
+        <table class="tbl dpTbl mtNo" summary="최신 공시일의 기기 출고가와 지원금">
+            <caption>최신 공시일에 따른 기기 출고가와 지원금 표</caption>
+            <colgroup>
+                <col width="25%">
+                <col width="25%">
+                <col width="25%">
+                <col width="25%">
+            </colgroup>
+            <thead>
+            <tr>
+                <th scope="col">출고가</th>
+                <th scope="col">공시지원금</th>
+                <th scope="col">전환지원금</th>
+                <th scope="col">공시일</th>
+            </tr>
+            </thead>
+            <tbody id="productUpdateListPopBody">
+            </tbody>
+        </table>
+    </div>
+    <a href="javascript:void(0);" class="popupCloseBtn" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a>
+</div>
+<!-- E : devicePrice 팝업 -->
+
+<!-- S : usedDevicePrice 팝업 -->
+
+<!-- E : usedDevicePrice 팝업 -->
+
+<!-- S : lookEX 팝업 -->
+
+<!-- E : lookEX 팝업 -->
+
+<!-- S : selectPayment--mobile 팝업 -->
+
+<!-- E : selectPayment--mobile 팝업 -->
+
+<!-- S : selectPayment--internet 팝업 -->
+
+<!-- E : selectPayment--internet 팝업 -->
+
+<!-- S : selectPayment--tv 팝업 -->
+
+
+<!-- E : selectPayment--tv 팝업-->
+
+<!-- S : selectPayment--phone 팝업 -->
+
+
+
+<script>
+    // const selectPaymentPhone = function(){
+    //     $("[popupNum='selectPayment--phone']").on("click", function(){
+    //         var str;
+    //         for(var j = 0; j < $(".pcSplItem").length; j++){
+    //             if($(".pcSplItem").eq(j).find(".pcSpl__tit").text() == $(this).text()){
+    //                 $(".pcSplItem").eq(j).addClass("active");
+    //                 $(".pcSplItem").eq(j).attr("title", "선택되었습니다");
+    //             }
+    //         }
+    //
+    //         $(this).addClass("change");
+    //
+    //         $(".pcSplItem").on("click", function(){
+    //             $(".pcSplItem").removeClass("active");
+    //             $(".pcSplItem").removeAttr("title");
+    //             $(this).addClass("active");
+    //             $(this).attr("title", "선택되었습니다");;
+    //             str = $(this).find(".pcSpl__tit").text();
+    //             $(".prs__badge.change").text(str);
+    //         });
+    //
+    //         $("[popupContNum='selectPayment--phone'] .btn--reflect").on("click", function(){
+    //             $(".prs__badge").removeClass("change");
+    //             $(this).parents("[popupContNum]").find(".popupCloseBtn").trigger("click");
+    //         })
+    //     });
+    // }
+    //
+    // $("#addTime").on("click", function(){
+    //     if(AuthTimer.comSecond !== 0){
+    //         AuthTimer.comSecond = 180;
+    //     }
+    // });
+
+</script>
+
+<!-- E : selectPayment--phone 팝업-->
+
+<!-- S : selectPaymentFunc() -->
+
+<script>
+    const selectPaymentFunc = function(){
+        $(document).on("click", ".prs__badge.on", function(){
+            var str;
+            for(var j = 0; j < $(".pcSplItem").length; j++){
+                if($(".pcSplItem").eq(j).find(".pcSpl__tit").text() == $(this).text()){
+                    $(".pcSplItem").eq(j).addClass("active");
+                    $(".pcSplItem").eq(j).attr("title", "선택되었습니다");
+                    break;
+                }
+            }
+
+            $(this).addClass("change");
+            $(this).attr("title", "선택되었습니다");
+
+            $(document).on("click", "[popupContNum='" + $(this).attr("popupNum") + "'] .pcSplItem", function(){
+                $(".pcSplItem").removeClass("active");
+                $(this).addClass("active");
+                $(".pcSplItem").removeAttr("title");
+                $(this).attr("title", "선택되었습니다");
+
+                // $(this).parent("li").find("input[name=company]").val();
+            });
+            //
+            $("[popupContNum='" + $(this).attr("popupNum") + "'] .btn--reflect").on("click", function(){
+                str = $(".pcSplItem.active").find(".pcSpl__tit").text();
+                $(".prs__badge.change").text(str);
+                $(".prs__badge.change").siblings(".prs__badgeInput").val($(".pcSplItem.active").parent("li").find("input[name=company]").val());
+                $(this).parents("[popupContNum]").find(".popupCloseBtn").trigger("click");
+            });
+
+
+            $("[popupContNum='" + $(this).attr("popupNum") + "'] .popupCloseBtn").on("click", function(){
+                $(".prs__badge").removeClass("change");
+                $(".prs__badge").removeAttr("title");
+                $(".pcSplItem").removeClass("active");
+                $(".pcSplItem").removeAttr("title");
+                $(".pcSpWrap.scBarCustom").scrollTop(0);
+            })
+        });
+    }
+</script>
+
+<!-- E : selectPaymentFunc() -->
+
+<!-- S : pdlDetailPopup--mobile 팝업 -->
+
+<!-- E : pdlDetailPopup--mobile 팝업 -->
+
+<!-- S : pdlDetailPopup--internet 팝업 -->
+
+<!-- E : pdlDetailPopup--internet 팝업 -->
+
+<!-- S : popup--etcPaymentDetail 팝업 -->
+
+<!-- E : popup--etcPaymentDetail 팝업 -->
+
+<!-- S : plzLogin 팝업 -->
+
+<!-- E : plzLogin 팝업 -->
+
+<!-- S : joinCompanys 팝업 -->
+<div class="popup popup--wd740 match" popupcontnum="joinCompanys">
+    <div class="popupTitWrap">
+        <h4 class="popupTit flexBox aife fz22 fwb txtNavy">전체 참여사업자</h4>
+    </div>
+	<!-- 2023 상반기 점검 s -->
+    <div class="popupCont">
+        <ul class="companyList scBarCustom flexBox fww gap10"> 
+			
+        </ul>
+    </div>
+	<!-- // 2023 상반기 점검 e -->
+    <a href="javascript:void(0);" class="popupCloseBtn" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a>
+</div>
+<!-- E : joinCompanys 팝업 -->
+
+<!-- S : joinMvnoCompanys 팝업 -->
+
+<!-- E : joinMvnoCompanys 팝업 -->
+
+<!-- S : cheapPhone 팝업 -->
+
+<!-- E : cheapPhone 팝업 -->
+
+<!-- S : 데이터 무제한 팝업 -->
+
+
+
+<script>
+    $("[popupContNum=dataUnlimitPopup] .btn--reflect").on("click", function(){
+        var val = $(this).siblings(".radioBoxWrap").find("input[type='radio']:checked").attr('title');
+        $(".rps__unlimited--data").text(val);
+        setDataSpeed();
+        $("[popupContNum=dataUnlimitPopup] .popupCloseBtn").trigger("click");
+    });
+</script>
+
+<!-- E : 데이터 무제한 팝업 -->
+
+<!-- S : 음성통화 무제한 팝업 -->
+
+
+
+<!-- S : 음성통화 무제한 팝업 -->
+
+<!-- S : 데이터 3G/피처폰 무제한 팝업 -->
+
+
+
+<!-- S : 데이터 3G/피처폰 무제한 팝업 -->
+
+<!-- S : deviceSelector 팝업 -->
+
+
+
+<script>
+    // $(document).on("click", ".pcDslItem", function() {
+    //     console.log("click!@#!@#:");
+    //     $(this).siblings().removeClass("active");
+    //     $(this).addClass("active");
+    //
+    //     // var str = $(this).find(".pcDsl__tit").text();
+    //     // $("[popupNum='deviceSelector']").find(".btnTxt").text(str);
+    //     // $(".spCard--device .spCard__tit").text(str);
+    //     // $(".spmWrapper").attr("spmDevice", str);
+    //
+    //     // if ($("[popupNum='deviceSelector']").hasClass("selected")) {
+    //     //     $(".spCard.unSel--device").hide();
+    //     //     $(".spCard--device").show();
+    //     // }
+    // });
+
+    $("[popupContNum='deviceSelector'] .btn--reflect").on("click", function () {
+        // $("[popupNum='deviceSelector']").addClass("selected");
+        $(this).parents("[popupContNum]").find(".popupCloseBtn").trigger("click");
+    });
+</script>
+
+<!-- E : deviceSelector 팝업 -->
+
+<!-- S : paymentSelector 팝업 -->
+
+
+
+<script>
+    $(document).on("click", ".pcPslItem", function(){
+        $(this).siblings().removeClass("active");
+        $(this).addClass("active");
+
+        var str = $(this).find(".pcPsl__tit").text();
+        $("[popupNum='paymentSelector']").find(".btnTxt").text(str);
+        $(".spCard--payment .spCard__tit").text(str);
+        $("[popupNum='paymentSelector']").addClass("selected");
+        $(".spmWrapper").attr("spmPayment", str);
+
+        if($("[popupNum='paymentSelector']").hasClass("selected")){
+            $(".spCard.unSel--payment").hide();
+            $(".spCard--payment").show();
+        }
+    });
+
+    $("[popupContNum='paymentSelector'] .btn--reflect").on("click", function(){
+        $(this).parents("[popupContNum]").find(".popupCloseBtn").trigger("click");
+    });
+</script>
+
+<!-- E : paymentSelector 팝업 -->
+
+<!-- S : noticeSMSPopup 팝업 -->
+
+<div class="popup popup--wd740 match" popupcontnum="noticeSMSPopup">
+    <div class="popupTitWrap">
+        <h4 class="popupTit flexBox aic fz22 fwb txtNavy">단말기 공시지원금 변동 알림 안내</h4>
+    </div>
+
+    <div class="popupCont">
+        <div class="pcNs__top">
+            <p class="pcTxt txtDot">공통지원금 변동 알림 문자는 평일 13시에 발송됩니다.</p>
+            <table class="tbl pcNsTbl mt10" summary="공통지원금 변동 알림 문자 발송 시간">
+                <caption>공통지원금 변동 알림 문자 발송 시간</caption>
+                <colgroup>
+                    <col width="25%">
+                    <col width="25%">
+                    <col width="25%">
+                    <col width="25%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col">지원금 변동</th>
+                    <th scope="col">평일</th>
+                    <th scope="col">토요일</th>
+                    <th scope="col">일요일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>알림문자</td>
+                    <td>당일 13시</td>
+                    <td>차주 월요일 13시</td>
+                    <td>익일 13시</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="pcTxt txtDot mt20">알림 신청일을 기준으로 30일간 알림이 제공됩니다.<br>알림 기간 연장을 원하실 경우, 알림 종료일 이후에 다시 신청해주세요.</p>
+            <p class="pcTxt txtRef fz14 txtBlue mt20">스마트초이스는 각 통신사로부터 정보를 수집하여 게시하고 있으며, 수집과정에서 게시가 지연되거나 누락될 수 있어 지원금 변동 알림 문자가 평일 13시에 발송되지 않을 수 있음을 양해 부탁 드립니다</p>
+        </div>
+        <div class="pcNs__bot">
+            <div class="pcNsBox pcNsBox--checkAgency mt20">
+                <p class="pcTxt fwb">통신사</p>
+                <div class="checkAgency">
+                    <div class="checkBoxWrap mtNo">
+                        <div class="checkBox">
+                            <input type="checkbox" name="agency" id="agency--all" value="agency--all" title="전체">
+                            <label for="agency--all">
+                                <span class="ckBox__span">전체</span>
+                            </label>
+                        </div>
+                        <div class="checkBox">
+                            <input type="checkbox" name="agency" id="agency--sk" value="agency--sk" title="sk텔레콤">
+                            <label for="agency--sk">
+                                <span class="ckBox__span">SK텔레콤</span>
+                            </label>
+                        </div>
+                        <div class="checkBox">
+                            <input type="checkbox" name="agency" id="agency--kt" value="agency--kt" title="kt">
+                            <label for="agency--kt">
+                                <span class="ckBox__span">KT</span>
+                            </label>
+                        </div>
+                        <div class="checkBox">
+                            <input type="checkbox" name="agency" id="agency--lg" value="agency--lg" title="lg u플러스">
+                            <label for="agency--lg">
+                                <span class="ckBox__span">LG유플러스</span>
+                            </label>
+                        </div>
+                    </div>
+                    <p class="pcTxt txtBlue fz14 mt10">공통지원금 변동 알림을 받고 싶은 통신사를 선택해주세요.</p>
+                </div>
+            </div>
+
+            <div class="pcNsBox pcNsBox--cer mt20 active">
+                <div class="secuWrap flexCenter gap10">
+                    <div class="secuNumImg" id="catpcha" style="border:1px solid #CCC; width:215px; height:80px;'"><img src="/smc/ajax/getCaptChaImg.do?rand=0.44671851382464334" alt="보안문자 이미지"></div>
+                    <div class="secuNumBtns">
+                        <a id="reLoad" href="javascript:void(0);" class="secuBtn secuBtn--refresh"><p class="txtHidden">보안문자 새로고침 버튼</p></a>
+                        <a href="javascript:audioCaptcha();" class="secuBtn secuBtn--read"><p class="txtHidden">보안문자 읽어주기 버튼</p></a>
+                    </div>
+                    <input type="text" class="input secuNum" name="captchaCode" id="zsfCode" title="보안문자를 입력해주세요" maxlength="6" placeholder="보안 문자 입력">
+                    <input type="hidden" id="isProveSecuNum" value="N">
+                </div>
+
+                <div class="inputRow flexBox jcsb aic mt20">
+                    <p class="pcTxt fwb"><label for="smsPhoneNum">휴대폰 번호</label></p>
+                    <input type="text" class="input phoneNum" id="smsPhoneNum" title="핸드폰 번호를 입력해주세요" placeholder="휴대폰 번호 '-'없이 입력" onkeyup="isNumberOrHyphen(this);cvtPhoneNumber(this);">
+                    <button class="dftBtn dftBtn--bg btn" id="smsPhoneSend" onclick="sendCertNum();">인증번호 요청</button>
+                </div>
+                <div class="inputRow flexBox jcsb aic mt10 posr">
+                    <p class="pcTxt fwb"><label for="smsCerNum">인증번호</label></p>
+                    <input type="text" class="input cerNum" id="smsCerNum" title="인증번호를 입력해주세요" placeholder="인증번호 입력" readonly="readonly">
+                    <span class="cerInputTimer" id="certTime">00:00</span>
+                    <button type="button" id="noticeAddTime" class="txtGray tdu">시간연장</button>
+                    <button class="dftBtn btn btn--confirm" id="smsCerNumComfirm" onclick="checkCertNum();">인증번호 확인</button>
+                    <input type="hidden" id="isProveContact" value="N">
+                </div>
+
+                <div class="checkBox mt20">
+                    <input type="checkbox" name="noticeSMSAgr" id="noticeSMSAgr" value="noticeSMSAgr" title="위 내용을 확인 후 동의하면 체크해주세요" dep2popupnum="agreementPersnalInfo">
+                    <label for="noticeSMSAgr">
+                        <span class="ckBox__span">개인정보 수집 및 이용에 동의합니다.</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="pcNsBox pcNsBox--complate mt20" id="resultContents">
+            
+            
+            
+            
+
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+
+            
+        </div>
+
+        <button type="button" class="dftBtn btn--pcNs btn--pcNsApp" onclick="regiStimulusNoti();">신청하기</button>
+    </div>
+    <a href="javascript:void(0);" class="popupCloseBtn" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a>
+
+</div>
+
+<!-- E : noticeSMSPopup 팝업 -->
+
+
+<!---`--------- S : 할인반환금 조회 팝업 --------------->
+<!-- S : dcRefundInquiry--content 팝업 -->
+
+<!-- E : dcRefundInquiry--content 팝업 -->
+
+
+
+
+
+
+
+<script>
+    /*const popupDriAgencyFunc = function(){
+        if($("[popupContNum='dcRefundInquiry--internet']").attr("driAgency") == "SK"){
+            $("[popupContNum='dcRefundInquiry--internet']").find(".pcDcrTab").show();
+            $("[popupContNum='dcRefundInquiry--internet']").find(".pcDcrTab").addClass("flexBox");
+            $("[popupContNum='dcRefundInquiry--internet']").find(".pcDcrTab .tab").removeClass("active");
+            $("[popupContNum='dcRefundInquiry--internet']").find(".pcDcrTab .tab").first().addClass("active");
+
+            $("[popupContNum='dcRefundInquiry--internet']").find(".tabCont").addClass("mt20");
+            $("[popupContNum='dcRefundInquiry--internet']").find(".tabCont").removeClass("active");
+            $("[popupContNum='dcRefundInquiry--internet']").find(".tabCont").first().addClass("active");
+        } else {
+            $("[popupContNum='dcRefundInquiry--internet']").find(".pcDcrTab").removeClass("flexBox");
+            $("[popupContNum='dcRefundInquiry--internet']").find(".pcDcrTab").hide();
+
+            $("[popupContNum='dcRefundInquiry--internet']").find(".tabCont").removeClass("mt20");
+            $("[popupContNum='dcRefundInquiry--internet']").find(".tabCont").removeClass("active");
+            $("[popupContNum='dcRefundInquiry--internet']").find(".tabCont").first().addClass("active");;
+        }
+    }*/
+
+    var thisItem;
+
+    const pcDcrlItemResetAttr = function($this){
+        $this.removeAttr("pcDcrDetailBenefits");
+        $this.removeAttr("pcDcrDetailInput");
+        $this.removeAttr("pcDcrlItemProdName");
+        $this.removeAttr("pcDcrlItemPrice");
+    }
+</script>
+
+<!-- S : 이벤트 알림 문자 팝업 -->
+
+<script>
+    $(function(){
+        changeCaptcha();
+    });
+</script>
+<!-- E : 이벤트 알림 문자 팝업 -->
+<!------------ E : 할인반환금 조회 팝업 --------------->
+
+<!-- S : 유료방송 미환급액 조회 팝업 -->
+
+
+
+<!-- E : 유료방송 미환급액 조회 팝업 -->
+
+<!-- S : 품질평가 항목 해설 팝업 -->
+<!-- 2023 상반기 점검 s -->
+<!-- 해외 (2015 ~ 2018) -->
+
+
+<!-- 국내 2025 -->
+
+
+<!-- 국내 2023, 2024 -->
+
+
+<!-- 국내 2022 -->
+
+
+<!-- 국내 2020 ~ 2021 -->
+
+
+<!-- 국내 2012 ~ 2018 -->
+
+
+<!-- 국내 2019 -->
+
+
+<!-- 해외 (2026) -->
+
+
+<!-- 해외 (2023 ~ 2025) -->
+
+
+<!-- 해외 (2019) -->
+
+<!-- // 2023 상반기 점검 e -->
+<!-- E : 품질평가 항목 해설 팝업 -->
+
+<!-- S : IMEI 확인방법 팝업 -->
+
+
+
+<!-- E : IMEI 확인방법 팝업 -->
+
+<!-- S : IMEI 확인방법 팝업 -->
+
+
+
+<script>
+    $(document).on("click", "[popupContNum='IMEIInquiryResult'] .confirmBtn, [popupContNum='IMEIInquiryResult'] .popupCloseBtn", function(){
+       $("[popupNum='IMEIInquiryResult']").addClass("popupDisable");
+    });
+</script>
+
+<!-- E : IMEI 확인방법 팝업 -->
+
+<!-- S : quizPopup 퀴즈 이벤트 퀴즈 -->
+
+
+<!-- E : quizPopup 퀴즈 이벤트 퀴즈 -->
+
+
+<!-- S : 나의 사용량 확인하기 팝업 -->
+
+<!-- E : 나의 사용량 확인하기 팝업 -->
+
+<!-- S : 당첨자 발표 팝업 -->
+
+<!-- E : 당첨자 발표 팝업 -->
+
+<!-- S : SKT 알뜰폰 사업자 고객센터 -->
+
+
+
+<!-- E : SKT 알뜰폰 사업자 고객센터 -->
+
+
+<!-- S : ageSelector -->
+
+
+
+<script>
+    $("[popupContNum='ageSelector'] .btn--reflect").on("click", function(){
+        for(var i = 0; i < $("[popupContNum='ageSelector'] input[type='radio']").length; i++){
+            if($("[popupContNum='ageSelector'] input[type='radio']").eq(i).is(":checked")){
+                $(".ageSelector .btnTxt span").text($("[popupContNum='ageSelector'] input[type='radio']").eq(i).val());
+            }
+        }
+        $("[popupContNum='ageSelector'] .popupCloseBtn").trigger("click");
+    });
+
+    $("[popupContNum='ageSelector'] .popupCloseBtn").on("click", function(){
+        $("[popupContNum='ageSelector'] input[type='radio']").eq(0).prop("checked", true);
+    });
+</script>
+
+<!-- E : ageSelector -->
+
+<!--OTT 서비스 요금제 popup s-->
+<div class="popup popup--wd1200 match" popupcontnum="ottServieInfo">
+	<div class="popupTitWrap">
+		<h4 class="popupTit flexBox aic fz22 fwb txtNavy">OTT 서비스별 요금제</h4>
+	</div>
+	<div class="popupCont h584 scrollable">
+		<table class="tbl sdrTbl ott" summary="OTT 서비스 요금제">
+			<caption>OTT 서비스 상품정보 - 구분, 요금제, 월 구독료(원), 동시 시청 인원, 화질, 이용 기기, 기타 정보제공</caption>
+			<colgroup>
+                   <col width="90px;">
+                   <col width="150px">
+                   <col width="100px">
+                   <col width="100px">
+                   <col width="120px">
+                   <col>
+                   <col>
+               </colgroup>
+			<thead>
+				<tr>
+					<th scope="col">구분</th>
+					<th scope="col">요금제</th>
+					<th scope="col">가격(월)</th>
+					<th scope="col">동시 시청</th>
+					<th scope="col">화질</th>
+					<th scope="col">이용 기기</th>
+					<th scope="col">기타</th>
+				</tr>
+			</thead>
+			<tbody id="ottPdtList">
+				
+			</tbody>
+		</table>
+	</div>
+	<!--//.popupCont-->
+	<a href="javascript:void(0);" class="popupCloseBtn" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다">
+		<p class="txtHidden">팝업 닫기 버튼</p>
+	</a>
+</div>
+<!--//OTT 서비스 요금제 popup e-->
+
+<!-- 2024 개편 s  -->
+<!-- S : 단말기 기준으로 조회 > 휴대폰 선택 -->
+<div class="popup popup--wd740 selectPhone_popup match" popupcontnum="selectPhone">
+	<div class="popupTitWrap">
+		<h4 class="popupTit flexBox aife fz22 fwb txtNavy">휴대폰 선택</h4>
+	</div>
+	<div class="popupCont">
+
+		<div class="subContWrap subContWrap--tab mtNo">
+			<a href="javascript:void(0);" tabnum="1" class="tabLink active" title="선택됨" onclick="productPopup('삼성전자', 'D', '');">삼성</a>
+			<a href="javascript:void(0);" tabnum="2" class="tabLink" onclick="productPopup('애플', 'D', '');">애플</a>
+			<a href="javascript:void(0);" tabnum="3" class="tabLink" onclick="productPopup('기타', 'D', '');" style="border-right: none;">기타</a>
+		</div>
+
+		<div class="pop_ctgr_select mt15">
+			<!--
+            2024 개선 내용 :
+            http://www.smartchoice.or.kr/smc/mobile/phoneUsedSalePrice.do 
+            위 페이지와 기능동일. txtHidden내용 다름
+
+            1. orderBtn 버튼에 active 클래스 추가됐을시 title="선택됨" 추가됨, 선택안된 orderBtn 버튼에는  title="비선택됨" ==> /smc/resources/pis/js/script.js 적용해둠(주석 : 2024 개선).
+
+            2. <span class="arrow downArrow">일 경우 <span class="txtHidden">내림차순</span>
+               <span class="arrow upArrow">일 경우 <span class="txtHidden">오름차순</span>
+               ==> 개발파트에서 적용 필요
+          -->
+			<div class="orderBtns mtNo mbNo flexBox aic gap10">
+				<a href="javascript:" class="orderBtn flexCenter active" title="선택됨" onclick="productPopup('', 'D', '');">최근출시순<span class="arrow downArrow"><span class="txtHidden">내림차순</span></span></a>
+				<a href="javascript:;" class="orderBtn flexCenter" title="비선택됨" onclick="productPopup('', '', 'A');">이름정렬순<span class="arrow upArrow"><span class="txtHidden">오름차순</span></span>
+				</a>
+			</div>
+		</div>
+
+		<div class="phone_wrap thin_type scroll_area" id="selectPhoneResult">
+			조회된 정보가 없습니다.
+		</div>
+		<!--//phone_wrap-->
+
+		<div class="flexCenter">
+			<a href="javascript:void(0);" class="dftBtn dftBtn--bg wd300 h48" id="selectPhone" onclick="applySelectedItem('', '', '');">선택하기</a>
+		</div>
+	</div>
+	<a href="javascript:void(0);" class="popupCloseBtn">
+		<p class="txtHidden">팝업 닫기 버튼</p>
+	</a>
+</div>
+<!-- E : 단말기 기준으로 조회 > 휴대폰 선택 -->
+
+<!-- S : 통신사 기준으로 조회 >  단말기 선택 -->
+<div class="popup popup--wd740 selectPhone_popup match" popupcontnum="selectTelPhone">
+	<div class="popupTitWrap">
+		<h4 class="popupTit flexBox aife fz22 fwb txtNavy">
+			<span class="logo_img" id="spanLogoImg">
+				<img src="/smc/resources/pis/image/sub/70x28--sk.png" alt="SK텔레콤" id="imgLogoSK" style="display:none;">
+				<img src="/smc/resources/pis/image/sub/70x28--kt.png" alt="KT" id="imgLogoKT" style="display:none;">
+				<img src="/smc/resources/pis/image/sub/70x28--lg.png" alt="LG U+" id="imgLogoLG" style="display:none;">
+			</span>
+			단말기 선택(<span id="spanSelService"></span>)
+		</h4>
+	</div>
+	<div class="popupCont">
+
+		<div class="subContWrap subContWrap--tab mtNo" id="divTelProductTab">
+			<a href="javascript:void(0);" tabnum="1" class="tabLink active" title="선택됨" onclick="telProductPopup('SS', 'D', '');">삼성</a>
+			<a href="javascript:void(0);" tabnum="2" class="tabLink" onclick="telProductPopup('AP', 'D', '');">애플</a>
+			<a href="javascript:void(0);" tabnum="3" class="tabLink" onclick="telProductPopup('ETC', 'D', '');" style="border-right: none;">기타</a>
+		</div>
+
+		<div class="pop_ctgr_select mt15">
+			<!--
+            2024 개선 내용 :
+            http://www.smartchoice.or.kr/smc/mobile/phoneUsedSalePrice.do 
+            위 페이지와 기능동일. txtHidden내용 다름
+
+            1. orderBtn 버튼에 active 클래스 추가됐을시 title="선택됨" 추가됨, 선택안된 orderBtn 버튼에는  title="비선택됨" ==> /smc/resources/pis/js/script.js 적용해둠(주석 : 2024 개선).
+
+            2. <span class="arrow downArrow">일 경우 <span class="txtHidden">내림차순</span>
+               <span class="arrow upArrow">일 경우 <span class="txtHidden">오름차순</span>
+               ==> 개발파트에서 적용 필요
+          -->
+			<div class="orderBtns mtNo mbNo flexBox aic gap10" id="divOrderBtns">
+				<a href="javascript:" class="orderBtn flexCenter active" title="선택됨" onclick="telProductPopup('', 'D', '');">최근출시순<span class="arrow downArrow"><span class="txtHidden">내림차순</span></span></a>
+				<a href="javascript:;" class="orderBtn flexCenter" title="비선택됨" onclick="telProductPopup('', '', 'A');">이름정렬순<span class="arrow upArrow"><span class="txtHidden">오름차순</span></span>
+				</a>
+			</div>
+		</div>
+
+		<div class="phone_wrap thin_type scroll_area" id="selectTelPhoneResult">
+			조회된 정보가 없습니다.
+		</div>
+		<!--//phone_wrap-->
+
+		<div class="flexCenter">
+			<a href="javascript:void(0);" class="dftBtn dftBtn--bg wd300 h48" id="selectTelPhone" onclick="applySelectedItem('', '', '');">선택하기</a>
+		</div>
+	</div>
+	<a href="javascript:void(0);" class="popupCloseBtn">
+		<p class="txtHidden">팝업 닫기 버튼</p>
+	</a>
+</div>
+<!-- E : 통신사 기준으로 조회 단말기 선택 -->
+
+<!-- S : 통신사 기준으로 조회 >  요금제 선택 -->
+<div class="popup popup--wd740 selectPhone_popup match" popupcontnum="selectTelPlan">
+	<div class="popupTitWrap">
+		<h4 class="popupTit flexBox aife fz22 fwb txtNavy">
+			<span class="logo_img" id="spanTelLogoImg">
+				<img src="/smc/resources/pis/image/sub/70x28--sk.png" id="imgTelLogoSK" style="display:none;">
+				<img src="/smc/resources/pis/image/sub/70x28--kt.png" id="imgTelLogoKT" style="display:none;">
+				<img src="/smc/resources/pis/image/sub/70x28--lg.png" id="imgTelLogoLG" style="display:none;">
+			</span>
+			요금제 선택(<span id="spanTelPlanSelService"></span>)
+		</h4>
+	</div>
+	<div class="popupCont">
+
+		<div class="phone_wrap thin_type scroll_area" id="selectTelPlanResult">
+			조회된 정보가 없습니다.
+		</div>
+		<!--//phone_wrap-->
+
+		<div class="flexCenter">
+			<a href="javascript:void(0);" class="dftBtn dftBtn--bg wd300 h48" id="selectTelPlan" onclick="applySelectedItemTelPlan('', '');">선택하기</a>
+		</div>
+	</div>
+	<a href="javascript:void(0);" class="popupCloseBtn">
+		<p class="txtHidden">팝업 닫기 버튼</p>
+	</a>
+</div>
+<!-- E : 통신사 기준으로 조회 단말기 선택 -->
+<!-- //2024 개편 e  -->
+
+<!-- 2024 개편 s  -->
+<!-- 2024-05-02 팝업 전체 수정 s-->
+<!-- S : 단말기 지원금 자세히보기 -->
+<div class="popup popup--wd740 choiceBenefit_popup match" popupcontnum="choiceBenefit">
+	<div class="popupTitWrap">
+       <h4 class="popupTit flexBox aife fz22 fwb txtNavy">단말기 지원금 vs 선택약정할인</h4><!--  2024-05-02 팝업 크기 조정 -->
+     </div>
+	<!-- 2024-05-09 중간 팝업 s -->
+	<div class="popupCont scrollable max-h90vh" tabindex="0" style=""><!-- 2025-02-10 팝업초점 웹접근성--><!--  2024-05-02 팝업 크기 조정 --><!--내용길어질시 클래스 추가 : scrollable max-h90vh-->
+
+		<p class="pop_text txtBlue fz18">휴대폰 살 때, 더 유리한 할인혜택을 선택하세요.</p>
+		<p class="pop_text txtRed fz14">1개만 선택할 수 있으니, 구매전에 꼭! 비교해 보세요.</p>
+		<ul>
+		  <li class="mt15 fz14">
+			<strong class="fwb fz16">① 단말기 지원금</strong> <span class="txtBlue">(휴대폰 할인)</span> <span class="txtRed">2년 약정!
+			</span>
+			<ul class="pl10 list_bullet_dash fwn mt5">
+			  <li>단말기 구매 시 통신사에서 주는 1회성 지원금으로 단말기 가격을 할인 받는 혜택<br>
+				(단말기, 요금제 등에 따라 달라 단말기 지원금이 달라질 수 있습니다.)</li>
+			</ul>
+		  </li>
+		  <li class="mt15 fz14">
+			<strong class="fz16 fwb">② 선택약정할인</strong> <span class="txtBlue">(통신요금 할인)</span> <span class="txtRed">1년 또는 2년
+			  약정!
+			</span>
+			<ul class="pl10 list_bullet_dash fwn">
+			  <li>약정 기간동안 매월 요금제 월정액의 25%를 할인 받는 혜택</li>
+			</ul>
+		  </li>
+		</ul>
+		<p class="ex_tit fz14">예시)</p>
+		<div class="gray_box tac">
+		  <p class="fz14"><strong><span class="txtBlue">출고가 100만원</span> 단말기</strong>를
+			<strong><span class="txtBlue">월정액 55,000원</span> 요금제</strong>로 구매시
+		  </p>
+		</div>
+		<div class="grid_wrap">
+		  <div class="grid_cell choice1">
+			<div class="img_box">
+			  <div class="img_wrap">
+				<img src="/smc/resources/pis/image/sub/choice_benefit_icon1.png" alt="">
+			  </div>
+			  <strong class="main_text">단말기 지원금</strong>
+			  <span class="sub_text fwn">(휴대폰 할인)</span>
+			</div>
+
+			<div class="ex_box">
+			  <ul class="price_info highlight_bg fz14">
+				<li>
+				  <span class="txt txtBlack fwb">단말기 지원금(2년)</span>
+				  <span class="price fwb txtBlue">-530,000원</span>
+				</li>
+			  </ul>
+			  <ul class="price_info_list fz12">
+				<li><span class="txt txtBlue">이통사 공통지원금</span><span class="price txtBlue">-530,000원</span></li>
+				<li></li>
+				<li class="txtBlue"></li>
+				<li><span class="txt">추가지원금<br>(대리점∙판매점)</span><span class="price">-</span></li>
+			  </ul>
+			  <hr class="line">
+			  <ul class="price_info fz14">
+				<li>
+				  <span class="txt txtBlack">단말기 실구매가</span>
+				  <span class="price fwb txtRed">470,000원</span>
+				</li>
+				<li>
+				  <span class="txt txtBlack">월 통신요금</span>
+				  <span class="price fwb txtBlack">55,000원</span>
+				</li>
+			  </ul>
+			</div>
+		  </div><!--//grid_cell-->
+		  <div class="vs_wrap"><span class="vs">VS</span> <span class="fz14 txtRed">2년 기준</span></div>
+		  <div class="grid_cell choice2">
+			<div class="img_box">
+			  <div class="img_wrap">
+				<img src="/smc/resources/pis/image/sub/choice_benefit_icon2.png" alt="">
+			  </div>
+			  <strong class="main_text">선택약정할인</strong>
+			  <span class="sub_text fwn">(통신요금 할인)</span>
+			</div>
+			<div class="ex_box">
+			  <ul class="price_info highlight_bg fz14">
+				<li>
+				  <span class="txt txtBlack fwb">선택약정할인(2년)</span>
+				  <span class="price fwb txtBlue">-330,000원</span>
+				</li>
+			  </ul>
+			  <ul class="price_info_list fwn fz12">
+				<li><span class="txt txtBlue">월 요금할인<br><span class="txtGray">(월정액의 25%)</span></span><span class="price txtBlue">-13,750원</span></li>
+				<li><span class="txt">추가지원금<br>(대리점∙판매점)</span><span class="price">-</span></li>
+			  </ul>
+			  <hr class="line">
+			  <ul class="price_info fz14">
+				<li>
+				  <span class="txt txtBlack">단말기 실구매가</span>
+				  <span class="price fwb txtBlack">1,000,000원</span>
+				</li>
+				<li>
+				  <span class="txt txtBlack">월 통신요금</span>
+				  <span class="price fwb txtRed">41,250원</span>
+				</li>
+			  </ul>
+			</div>
+
+		  </div><!--//grid_cell-->
+		</div>
+		<ul class="ref_mark_list fw_thin fz14">
+		  <li><strong>공통지원금?</strong> 이동통신사가 단말기 구매자에게 제공하는 지원금으로 모든 유통점에서 동일하게 적용</li>
+		  <li class="mt0"><strong>추가지원금?</strong> 대리점·판매점이 자율적으로 책정하는 지원금으로 유통점마다 금액이 다를 수 있음</li>
+		  <li class="mt0"><span class="txt txtRed">스마트초이스는 이동통신사가 공시한 공통지원금 정보만 제공합니다</span></li>
+		  <li class="mt0"><span class="txt txtBlue">추가지원금을 적용 받는 경우, 실제 단말기 구매가격이 더 낮아질 수 있습니다.</span></li>
+		</ul>
+	</div>
+	<!-- //2024-05-09 중간 팝업 e -->
+	<a href="javascript:void(0);" class="popupCloseBtn">
+		<p class="txtHidden">팝업 닫기 버튼</p>
+	</a>
+</div>
+<!-- E : 단말기 지원금 자세히보기 -->
+<!-- //2024-05-02 팝업 전체 수정 e-->
+<!-- //2024 개편 e  -->
+
+<!-- S : usageCheck 팝업 -->
+    
+    <!-- E : usageCheck 팝업 -->
+    <!-- //2024 개선 e -->
+
+
+<!-- 단말기지원금 비교하기 팝업 s -->
+
+
+
+
+
+
+
+
+
+
+	
+
+
+	
+
+
+<!-- 2024-05-03 팝업 수정 s -->
+
+
+	
+		
+        
+        
+        
+        
+		
+		
+			<!-- KT 비교하기 팝업 s -->
+			
+			<!-- //KT 비교하기 팝업 e -->
+		
+		
+		
+			<!-- LGU+ 비교하기 팝업 s -->
+			
+			<!-- //LGU+ 비교하기 팝업 e -->
+		
+	
+	
+		
+        
+        
+        
+        
+		
+		
+			<!-- KT 비교하기 팝업 s -->
+			
+			<!-- //KT 비교하기 팝업 e -->
+		
+		
+		
+			<!-- LGU+ 비교하기 팝업 s -->
+			
+			<!-- //LGU+ 비교하기 팝업 e -->
+		
+	
+	
+		
+        
+        
+        
+        
+		
+		
+			<!-- KT 비교하기 팝업 s -->
+			
+			<!-- //KT 비교하기 팝업 e -->
+		
+		
+		
+			<!-- LGU+ 비교하기 팝업 s -->
+			
+			<!-- //LGU+ 비교하기 팝업 e -->
+		
+	
+	
+		
+        
+        
+        
+        
+		
+		
+			<!-- KT 비교하기 팝업 s -->
+			
+			<!-- //KT 비교하기 팝업 e -->
+		
+		
+		
+			<!-- LGU+ 비교하기 팝업 s -->
+			
+			<!-- //LGU+ 비교하기 팝업 e -->
+		
+	
+	
+		
+        
+        
+        
+        
+		
+		
+			<!-- KT 비교하기 팝업 s -->
+			
+			<!-- //KT 비교하기 팝업 e -->
+		
+		
+		
+			<!-- LGU+ 비교하기 팝업 s -->
+			
+			<!-- //LGU+ 비교하기 팝업 e -->
+		
+	
+	
+		
+        
+        
+        
+        
+		
+		
+			<!-- KT 비교하기 팝업 s -->
+			
+			<!-- //KT 비교하기 팝업 e -->
+		
+		
+		
+			<!-- LGU+ 비교하기 팝업 s -->
+			
+			<!-- //LGU+ 비교하기 팝업 e -->
+		
+	
+	
+		
+        
+        
+        
+        
+		
+		
+			<!-- KT 비교하기 팝업 s -->
+			
+			<!-- //KT 비교하기 팝업 e -->
+		
+		
+		
+			<!-- LGU+ 비교하기 팝업 s -->
+			
+			<!-- //LGU+ 비교하기 팝업 e -->
+		
+	
+	
+
+<!--// 단말기지원금 비교하기 팝업 e -->
+
+
+<!-- 통신사 기준으로 조회하기 팝업 s  -->
+	<!-- 비교하기 팝업 s -->
+	
+	<!-- //SKT 비교하기 팝업 e -->
+<!-- 통신사 기준으로 조회하기 팝업 e  -->
+<!-- // 2024-05-03 팝업 수정 e -->
+
+
+
+
+<!----------------------------------- popupWrapper--02 ----------------------------------->
+
+<article class="popupWrapper--02">
+    <!-- S : agreementPersnalInfo 팝업 -->
+    <div class="popup--02 popup--wd600 match" dep2popupcontnum="agreementPersnalInfo">
+        <div class="popupTitWrap">
+            <h4 class="popupTit flexBox aic fz22 fwb txtNavy">개인정보 수집ㆍ이용 동의</h4>
+        </div>
+
+        <div class="popupCont">
+            <p class="pcTxt txtGray fz14">공통지원금 변경 알림신청 시 다음과 같이 최소한의 개인정보를 수집 및 이용합니다.<br>자세히 읽은 후 동의하여 주시기 바랍니다.</p>
+            <table class="tbl pcAgpiTbl mt20" summary="개인정보 수집 항목 및 이용 목적 안내 표"><!-- 2025-02-10 웹접근성 -->
+                <caption>개인정보 수집 항목 및 이용 목적 안내 표</caption><!-- 2025-02-10 웹접근성 -->
+                <colgroup>
+                    <col width="260">
+                    <col width="130">
+                    <col width="128">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th class="noBg" scope="col">개인정보 수집 및 이용목적</th>
+                    <th class="noBg" scope="col">항목</th>
+                    <th class="noBg" scope="col">보유 및 이용기간</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>공통지원금 변경 정보제공 및 민원처리</td>
+                    <td>휴대전화번호</td>
+                    <td>신청일로부터 1년</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="pcTxt txtGray fz14 mt20">서비스 이용과정에서 기기정보, IP주소, 쿠키, 서비스 이용기록이 자동으로 수집될 수 있습니다. 위 동의를 거부할 권리가 있으며, 동의를 거부할 경우 공통지원금 변경 알림신청이 제한됩니다.</p>
+            <a href="javascript:void(0);" class="dftBtn dftBtn--bg wd200 mt20 confirmBtn">확인</a>
+        </div>
+        <a href="javascript:void(0);" class="popupCloseBtn--02" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a>
+    </div>
+    <!-- E : agreementPersnalInfo 팝업 -->
+
+    <!-- S : -->
+
+    
+
+    <!-- E : -->
+
+    <!-- S : dcRefundInquiry--detail 팝업 -->
+    
+
+    <script>
+        const pcDcrDetailFunc = function(parentPopup, $item){
+            var $target = $("[dep2PopupContNum='dcRefundInquiry--detail']");
+            $target.attr("pcDcrDetailBenefits", "");
+            $target.attr("pcDcrDetailInput", "");
+
+            $(".radioBox").show();
+            $(".pcDcrInput__row").show();
+            $target.find("#contractPeriod option").show();
+            if(parentPopup == "mobile"){
+                $(".radioBox > input[type='radio']#dcBenefits--01").prop("checked", true);
+                $target.attr("pcDcrDetailBenefits", $(".radioBox > input[type='radio']#dcBenefits--01").attr("title"));
+                $target.find("#contractPeriod option").last().hide();
+                $target.attr("pcDcrDetailInput", $target.find("#contractPeriod option:selected").val());
+                $(".pcDcrInput__row").eq(2).hide();
+
+                $target.find(".radioBox").on("click", function(){
+                    if($(this).find("input[type='radio']#dcBenefits--01").prop("checked") == true){
+                        $(".pcDcrInput__row").eq(1).show();
+                        $(".pcDcrInput__row").eq(2).hide();
+                        $target.attr("pcDcrDetailInput", $target.find("#contractPeriod option:selected").val());
+                        $target.attr("pcDcrDetailBenefits", $(this).find("input[name='optionType']").attr("title"));
+                    } else if($(this).find("input[type='radio']#dcBenefits--02").prop("checked") == true){
+                        $(".pcDcrInput__row").eq(1).hide();
+                        $(".pcDcrInput__row").eq(2).show();
+                        $target.attr("pcDcrDetailInput", "");
+                        $target.attr("pcDcrDetailBenefits", $(this).find("input[name='optionType']").attr("title"));
+                    } else if($(this).find("input[type='radio']#dcBenefits--03").prop("checked") == true){
+                        $target.attr("pcDcrDetailBenefits", $(this).find("input[name='optionType']").attr("title"));
+                    }
+                });
+            } else {
+                $(".pcDcrInput__row").show();
+                $(".pcDcrInput__row").last().hide();
+                $target.find("#contractPeriod option").show();
+
+                $(".radioBox > input[type='radio']#dcBenefits--03").eq(0).prop("checked", true);
+                $target.attr("pcDcrDetailBenefits", addComma($(".radioBox > input").eq(0).attr("title")));
+                $target.attr("pcDcrDetailInput", $target.find("#contractPeriod option:selected").val());
+            }
+
+            $("#supportPrice").on("change", function(){
+                $target.attr("pcDcrDetailInput", addComma($(this).val()));
+            });
+
+            $("#contractPeriod").on("change", function(){
+                $target.attr("pcDcrDetailInput", $(this).find("option:selected").val());
+            });
+
+            $(".pcDcrConfirm").on("click", function(){
+                var $target = $(this).parents("[dep2PopupContNum='dcRefundInquiry--detail']");
+
+                // if($target.attr("pcDcrDetailBenefits") != "" && $target.attr("pcDcrDetailInput") != ""){
+                //
+                //     /* $item이 갯수가 여러개임 $item을 제대로 받아오지 못하고있음 */
+                // }
+
+                $target.find(".popupCloseBtn--02").trigger("click");
+            });
+
+            $target.find(".popupCloseBtn--02").on("click", function(){
+                $target.attr("pcDcrDetailBenefits", "");
+                $target.attr("pcDcrDetailInput", "");
+                // $(".pcDcrInput__row--01").html("");
+                const html_ = '<p class="pcDcrInput__tit">할인혜택</p>'+
+                    '<div class="radioBox">'+
+                    '<input type="radio" name="dcBenefits" id="dcBenefits--01" value="1" onclick="refund.setPlanOptionType(1);" title="선택약정할인">'+
+                    '<label for="dcBenefits--01">'+
+                    '<span class="ssRadio__span fz18">선택약정할인</span>'+
+            '</label>'+
+            '</div>'+
+                '<div class="radioBox">'+
+                    '<input type="radio" name="dcBenefits" id="dcBenefits--02" value="2"onclick="refund.setPlanOptionType(2);"  title="단말기지원금">'+
+                        '<label for="dcBenefits--02">'+
+                            '<span class="ssRadio__span fz18">단말기지원금</span>'+
+                        '</label>'+
+                '</div>'+
+                    '<div class="radioBox">'+
+                    ' <input type="radio" name="dcBenefits" id="dcBenefits--03" value="1" onclick="refund.setPlanOptionType(1);" title="약정할인">'+
+                    '<label for="dcBenefits--03">'+
+                    ' <span class="ssRadio__span fz18">약정할인</span>'+
+                    '</label>'+
+                    '</div>';
+                $(".pcDcrInput__row--01").html(html_);
+                $("#contractPeriod").find("option").prop("selected", false);
+                $("#contractPeriod").find("option").first().prop("selected", true);
+                $("#supportPrice").val("");
+            })
+        }
+
+
+    </script>
+    <!-- E : dcRefundInquiry--detail 팝업 -->
+
+</article>
+
+
+
+
+<!----------------------------------- popupWrapper--header ----------------------------------->
+
+
+<div class="popup popup--wd740 popup--headerSearch" headerpopupcontnum="search">
+    <form name="topForm" action="/smc/searchNewView.do" method="post">
+        <div class="popupTitWrap bdNone"></div>
+        <div class="popupCont ptNo">
+            <div class="pcSearchWrap">
+                <input type="text" class="pcSearchInput" id="pcSearchInput" name="kwd" title="검색어를 입력하세요">
+                <a href="javascript:topForm.submit();" class="pcSearchBtn"><p class="txtHidden" onkeydown="topForm.submit()">검색아이콘</p></a>
+            </div>
+        </div>
+    </form>
+    <form name="sub_searchForm" action="/smc/searchNewView.do" method="post">
+        <input type="hidden" name="kwd" id="kwd" value="">
+    </form>
+    <a href="javascript:void(0);" class="popupCloseBtn--header" title="현재 팝업 닫기 esc키로 바로 닫을 수 있습니다"><p class="txtHidden">팝업 닫기 버튼</p></a>
+</div>
+
+<script>
+    // 인기검색어 링크
+    function subSearchRecommand(recommandKwd){
+        sub_searchForm.kwd.value=recommandKwd;
+        subRecommandMSubmit();
+    }
+
+    function subRecommandMSubmit(){
+        sub_searchForm.submit();
+    }
+</script>
+
+</article>
+<!-- //E: footer -->
+<script type="text/javascript" src="/smc/resources/js/common_ui.js?v=171130"></script><!-- 2016-03-14 버전 수정 -->
+
+</body></html>

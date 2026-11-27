@@ -1,0 +1,37 @@
+# 통신사 공개 정보 매일 수집 (2026-11-27)
+# 매장 PC가 꺼져 있어도 깃허브 서버에서 매일 아침 돕니다. 수집 결과는 public-data 가지에 날짜별로 남고, CRM에도 올라갑니다.
+# 필요한 저장소 비밀값(Settings → Secrets and variables → Actions): CRM_URL · CRM_TOKEN
+# 실패하면(사이트 구조가 바뀜 · 스마트초이스가 막힘) 이 작업이 빨간불이 되고 깃허브가 저장소 주인에게 메일을 보냅니다.
+name: 공개 정보 수집 (매일)
+on:
+  schedule:
+    - cron: '37 21 * * *'   # 매일 06:37 (한국 시간) — 정각을 피해 깃허브 지연을 줄임
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: public-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 브라우저 준비
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: 전날 자료 가져오기
+        run: |
+          mkdir -p prev
+          if git fetch origin public-data 2>/dev/null; then git show FETCH_HEAD:최신.json > prev/최신.json 2>/dev/null || rm -f prev/최신.json; fi
+      - name: 수집
+        env:
+          CRM_URL: ${{ secrets.CRM_URL }}
+          CRM_TOKEN: ${{ secrets.CRM_TOKEN }}
+        run: node tools/공개정보/수집.js --밖 out --전날 prev/최신.json
+      - name: 자료 남기기 (public-data 가지)
+        if: always()
+        run: bash tools/공개정보/남기기.sh out

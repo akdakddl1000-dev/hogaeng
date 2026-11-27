@@ -1,0 +1,115 @@
+"use strict";
+/* ============================================================
+   상담사 화면 — 통신사 공개 정보 (매일 아침 자동 수집 · 2026-11-27)
+   · CRM(public_get)에서 받아 이 컴퓨터에 보관 → chamsem/공개정보.js로 팩트체크·기한 판정
+   · 공통지원금 칸(기기변경 · 번호이동 SK/KT/LG)을 자동값으로 채워 둡니다. 사람이 고치면 「사람이 고침」으로 남깁니다.
+   · 출처끼리 「다름」이면 칸을 비워 둡니다 → 그 갈래는 「확인 필요」로 멈춤. 수집 실패·3일 지남도 비워 둠.
+   · 제로노트 캡처(사진 읽기)로 읽은 값은 이 컴퓨터에만 더해 대조합니다(추가값).
+   ============================================================ */
+const 공개_저장키 = "참셈_공개정보", 공개_추가키 = "참셈_공개_추가";
+var 공개상태 = {묶음:null, 준비:null, 받은때:null, 말:"", 고침:{}};   // 고침: 칸 id → {자동, 사람, 시각}
+
+function 공개_오늘(){ return ISO(new Date()); }
+function 공개_때(시각){ const m = String(시각||"").match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${+m[2]}월 ${+m[3]}일 ${m[4]}:${m[5]}` : "—"; }
+function 공개_추가값(){ try{ const d = JSON.parse(localStorage.getItem(공개_추가키)||"{}"); return d.날===공개_오늘() ? (d.값||[]) : []; }catch(e){ return []; } }
+function 공개_추가더하기(값들){
+  try{ const 지금 = 공개_추가값(); localStorage.setItem(공개_추가키, JSON.stringify({날:공개_오늘(), 값:[...지금, ...값들]})); }catch(e){}
+  공개_다시준비();
+}
+function 공개_다시준비(){
+  공개상태.준비 = 공개상태.묶음 ? 공개_준비({...공개상태.묶음, 추가값:공개_추가값()}, 공개_오늘()) : null;
+  공개칸채우기(); 공개판그리기();
+}
+function 공개_불러두기(){
+  try{ const d = JSON.parse(localStorage.getItem(공개_저장키)||"null"); if(d){ 공개상태.묶음 = d.묶음; 공개상태.받은때 = d.받은때; } }catch(e){}
+  공개_다시준비();
+}
+async function 공개받기(조용히){
+  공개상태.말 = "받는 중…"; 공개판그리기();
+  try{
+    const j = await CRM부르기({action:"public_get"});
+    if(!j.data){ 공개상태.말 = "CRM에 아직 공개 정보가 없습니다 (깃허브 액션 첫 수집 전)"; }
+    else {
+      공개상태.묶음 = j.data; 공개상태.받은때 = new Date().toISOString();
+      try{ localStorage.setItem(공개_저장키, JSON.stringify({묶음:j.data, 받은때:공개상태.받은때})); }catch(e){}
+      공개상태.말 = "";
+    }
+  }catch(e){ 공개상태.말 = (조용히 ? "" : "CRM에 닿지 못했습니다: ") + e.message; }
+  공개_다시준비();
+}
+
+/* 공통지원금 칸 4개: 기기변경(지금 통신사) · 번호이동 SK/KT/LG */
+function 공개_칸들(){
+  const c = $("carrier").value;
+  return [{id:"subsidy", 통신사:c, 유형:"기변"}, ...["SK","KT","LG"].map(x=>({id:"mnp_"+x, 통신사:x, 유형:"번이"}))]
+    .filter(x=>["SK","KT","LG"].includes(x.통신사));
+}
+function 공개칸채우기(){
+  if(typeof $!=="function" || !$("subsidy")) return;
+  const 기종 = $("want").value, 정가 = (상태.사람[0]||{}).요금제정가, 방식 = $("wantPath").value;
+  공개_칸들().forEach(k=>{
+    const el = $(k.id), 힌트 = $(k.id==="subsidy" ? "subHint" : "mnpHint_"+k.통신사);
+    if(!el) return;
+    const 고침 = 공개상태.고침[k.id];
+    if(방식!=="공통지원금" || !기종){ if(el.dataset.자동!=null && !고침){ el.value = ""; } delete el.dataset.자동; return; }
+    const r = 공개_공통지원금(공개상태.준비, {통신사:k.통신사, 기종, 유형:k.유형, 요금제정가:정가});
+    el.dataset.공개 = JSON.stringify({판정:r.판정, 구간:r.구간, 시각:r.시각, 출처:(r.출처들[0]||{}).출처, 변동:r.변동, 전날:r.전날});
+    if(고침){ 힌트 && (힌트.innerHTML = `<b class="g-warn">사람이 고침</b> (자동값 ${won(고침.자동)} → ${won(고침.사람)})`); return; }
+    if(r.값!=null){
+      el.value = r.값; el.dataset.자동 = r.값;
+      if(힌트) 힌트.innerHTML = `<b class="${r.판정==="확인됨"?"g-ok":"g-warn"}">${r.판정==="확인됨"?"확인됨":"스마트초이스만 (공식 대조 못 함)"}</b> · ${공개_때(r.시각)} · ${esc(r.구간)}${r.변동?` <b class="g-stop">변동 (전날 ${won(r.전날)})</b>`:""}`;
+    } else {
+      if(el.dataset.자동!=null) el.value = "";
+      delete el.dataset.자동;
+      if(힌트 && 공개상태.준비) 힌트.innerHTML = `<b class="g-stop">${esc(r.이유||"확인 필요")}</b>`;
+    }
+  });
+}
+// 사람이 자동값을 고치면 기록
+document.addEventListener("input", e=>{
+  const el = e.target; if(!el || !el.id || !/^(subsidy|mnp_(SK|KT|LG))$/.test(el.id)) return;
+  if(el.dataset.자동==null && !공개상태.고침[el.id]) return;
+  const 자동 = 공개상태.고침[el.id] ? 공개상태.고침[el.id].자동 : +el.dataset.자동;
+  if(el.value==="" || +el.value===자동){ delete 공개상태.고침[el.id]; return; }
+  공개상태.고침[el.id] = {자동, 사람:+el.value, 시각:new Date().toISOString()};
+}, true);
+
+/* 읽기()에 붙일 출처 글: 「공개정보 · 스마트초이스 · 11월 27일 06:40 · 한곳만」 / 「공개정보(사람이 고침 …)」 */
+function 공개_출처들(){
+  const out = {};
+  공개_칸들().forEach(k=>{
+    const el = $(k.id); if(!el || el.value==="") return;
+    const 키 = k.id==="subsidy" ? "기변" : k.통신사;
+    const 고침 = 공개상태.고침[k.id];
+    let 공 = null; try{ 공 = JSON.parse(el.dataset.공개||"null"); }catch(e){}
+    if(고침) out[키] = `직접 입력 (사람이 고침 · 자동값 ${won(고침.자동)} · ${공개_때(고침.시각)})`;
+    else if(el.dataset.자동!=null && 공) out[키] = `공개정보 · ${공.출처||"스마트초이스"} · ${공개_때(공.시각)} 통신사 공개 기준 · ${공.판정}`;
+  });
+  return out;
+}
+
+/* 보스 보기 판 — 출처 상태 · 요약 · 다름/변동은 출처별 값·출처·시각을 나란히 */
+function 공개판그리기(){
+  const 칸 = document.getElementById("공개판"); if(!칸) return;
+  const P = 공개상태.준비;
+  let h = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="sm" onclick="공개받기()">공개 정보 새로 받기 (CRM)</button>
+    <span class="note">${esc(공개상태.말||"")}</span></div>`;
+  if(!P){ 칸.innerHTML = h + `<p class="note">아직 받은 공개 정보가 없습니다. 깃허브 액션이 매일 아침 모아 CRM에 올리면 여기서 받습니다.</p>`; return; }
+  const 요 = 공개_요약(P.칸);
+  h += `<p style="margin:8px 0 4px"><b>수집 ${공개_때(P.수집시각)}</b> ${P.지남?`<b class="g-stop">· ${P.지난일}일 지남 — 지난 값 안 씀 (확인 필요)</b>`:`<span class="g-ok">· 기한 안</span>`}</p>
+    <table><tr><th style="text-align:left">출처</th><th style="text-align:left">상태</th></tr>` +
+    Object.entries(P.출처상태).map(([k,v])=>`<tr><td style="text-align:left">${esc(k)}</td><td style="text-align:left" class="${v.상태==="됨"?"g-ok":v.상태==="캡처로"?"":"g-warn"}">${esc(v.상태)} — ${esc(v.말||"")}</td></tr>`).join("") +
+    (공개_추가값().length ? `<tr><td style="text-align:left">제로노트(캡처) · 이 컴퓨터</td><td style="text-align:left" class="g-ok">오늘 ${공개_추가값().length}칸</td></tr>` : "") +
+    `</table><p class="mono" style="margin:6px 0">칸 ${요.칸} · <span class="g-ok">확인됨 ${요.확인됨}</span> · 한곳만 ${요.한곳만} · <b class="${요.다름?"g-stop":""}">다름 ${요.다름}</b> · <b class="${요.변동?"g-warn":""}">변동 ${요.변동}</b> · <b class="${요.이상?"g-warn":""}">이상 ${요.이상}</b></p>`;
+  const 줄 = (c) => `<tr><td style="text-align:left">${esc(c.통신사)} · ${esc(c.기종||"")} ${esc(c.구간||"")} ${esc(c.유형||c.종류)}</td>` +
+    `<td style="text-align:left">${c.출처들.map(s=>`${esc(s.출처)} <b>${won(s.값)}</b> <span class="note">${공개_때(s.시각)}${s.url?` · <a href="${esc(String(s.url).split(" ")[0])}" target="_blank" rel="noopener">출처</a>`:""}</span>`).join("<br>")}</td>` +
+    `<td>${c.변동?`전날 ${won(c.전날)}`:""}</td></tr>`;
+  if(요.다름) h += `<h3 class="g-stop">다름 — 이 칸들은 쓰지 않고 그 갈래를 멈춥니다</h3><table>${요.다름목록.slice(0,30).map(줄).join("")}</table>`;
+  if(요.이상) h += `<h3 class="g-warn">이상 — 윗 요금 구간이 아래보다 적음 (자동으로 안 채움)</h3><table>${요.이상목록.slice(0,30).map(줄).join("")}</table>`;
+  if(요.변동) h += `<h3 class="g-warn">변동 — 전날보다 10만 원 넘게 바뀜</h3><table>${요.변동목록.slice(0,30).map(줄).join("")}</table>`;
+  const 비 = P.요금제비교;
+  if(비) h += `<h3>요금표(carriers.json)와 비교</h3><p class="note">같음 ${비.같음} · 가격 다름 ${비.가격다름.length} · 요금표에 없음 ${비.표에없음.length}</p>` +
+    (비.가격다름.length ? `<table>${비.가격다름.slice(0,20).map(p=>`<tr><td style="text-align:left">${esc(p.통신사)} ${esc(p.이름)}</td><td>공개 ${won(p.월)} · 요금표 ${won(p.표가격)}</td></tr>`).join("")}</table>` : "") +
+    (비.표에없음.length ? `<p class="note">요금표에 없음: ${비.표에없음.slice(0,20).map(p=>`${esc(p.통신사)} ${esc(p.이름)} ${won(p.월)}`).join(" · ")}</p>` : "");
+  칸.innerHTML = h;
+}

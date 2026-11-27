@@ -849,6 +849,112 @@ try:
 except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
+# 19. 통신사 공개 정보 — 수집 읽기(저장한 페이지로 구조 확인) · 팩트체크 규칙 · CRM 보관 · 상담사 화면 자동값·사람이 고침·다름 멈춤·처방전 표시
+제목('19. 통신사 공개 정보 (자동 수집 · 팩트체크)')
+js = r"""
+const P=require('./chamsem/공개정보.js');
+const v=(출처,값,o={})=>({종류:'공통지원금',통신사:'KT',기종:'갤럭시 S26',구간:'~13.5만원',유형:'번이',값,출처,url:'u',시각:'2026-11-27T06:40:00+09:00',...o});
+const 둘같음=P.공개_대조([v('공식',600000),v('스마트초이스',600000)]);
+const 다름=P.공개_대조([v('스마트초이스',600000),v('제로노트(캡처)',550000)]);
+const 하나=P.공개_대조([v('스마트초이스',600000)]);
+const 변동=P.공개_대조([v('스마트초이스',600000)],[v('스마트초이스',450000)]);
+const 묶=(값,날)=>({수집시각:날+'T06:40:00+09:00',출처상태:{},값});
+const 구간들=['~3.9만원','~11만원','~13.5만원'].map((g,i)=>v('스마트초이스',[200000,500000,600000][i],{구간:g}));
+const 준=P.공개_준비(묶(구간들,'2026-11-27'),'2026-11-27'), 지남=P.공개_준비(묶(구간들,'2026-11-23'),'2026-11-27');
+const q=정가=>P.공개_공통지원금(준,{통신사:'KT',기종:'갤럭시 S26',유형:'번이',요금제정가:정가});
+const 다준=P.공개_준비({...묶(구간들,'2026-11-27'),추가값:[v('제로노트(캡처)',580000)]},'2026-11-27');
+const 이준=P.공개_준비(묶(['~11만원','~13.5만원'].map((g,i)=>v('스마트초이스',[500000,0][i],{통신사:'SK',구간:g})),'2026-11-27'),'2026-11-27');
+const 이=P.공개_공통지원금(이준,{통신사:'SK',기종:'갤럭시 S26',유형:'번이',요금제정가:129000});
+const 비=P.공개_요금제비교([{통신사:'SK',이름:'베스트 Max',월:129000},{통신사:'SK',이름:'라이트 69',월:99000},{통신사:'KT',이름:'없는요금제',월:1}],JSON.parse(require('fs').readFileSync('data/carriers.json','utf8')).plans);
+const k=o=>Object.values(o)[0];
+console.log(JSON.stringify({둘같음:[k(둘같음).판정,k(둘같음).값],다름:[k(다름).판정,k(다름).값],하나:k(하나).판정,변동:[k(변동).변동,k(변동).전날],
+  구간:[q(39000).값,q(100000).값,q(115000).값,q(200000).값,q(null).값],지남:[P.공개_공통지원금(지남,{통신사:'KT',기종:'갤럭시 S26',유형:'번이',요금제정가:115000}).값,지남.지남],
+  다른출처:[P.공개_공통지원금(다준,{통신사:'KT',기종:'갤럭시 S26',유형:'번이',요금제정가:115000}).값,P.공개_공통지원금(다준,{통신사:'KT',기종:'갤럭시 S26',유형:'번이',요금제정가:115000}).판정],
+  비교:[비.같음,비.가격다름.length,비.표에없음.length], 이상:[이.값, !!이.이상]}));
+"""
+r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    줄 = [
+        ('두 출처가 같으면 「확인됨」', o['둘같음'] == ['확인됨', 600000]),
+        ('하나라도 다르면 「다름」 → 값 안 씀', o['다름'] == ['다름', None]),
+        ('출처 하나면 「한곳만」', o['하나'] == '한곳만'),
+        ('전날보다 10만 원 넘게 바뀌면 「변동」', o['변동'] == [True, 450000]),
+        ('손님 요금제 정가 → 그 요금 구간의 공통지원금 (정가 모르면 비움)', o['구간'] == [200000, 500000, 600000, 600000, None]),
+        ('수집한 지 3일 넘으면 지난 값 안 씀 (확인 필요)', o['지남'] == [None, True]),
+        ('제로노트 캡처가 다르면 그 칸 「다름」 → 비움', o['다른출처'] == [None, '다름']),
+        ('요금표 비교: 같음·가격 다름·요금표에 없음', o['비교'] == [1, 1, 1]),
+        ('윗 요금 구간이 아래보다 적으면 「이상」 → 자동으로 안 채움 (스마트초이스 SK 최고 구간 0원 같은 경우)', o['이상'] == [None, True]),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('공개 정보 ' + 이름)
+except Exception:
+    print(r.stdout[-300:], r.stderr[-800:]); 실패.append('공개 정보 (node)')
+r = subprocess.run(['node', os.path.join(ROOT, 'tests', 'crm_문진시험.js')], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    ok = o.get('공개없음') is None and o.get('공개') == [True, 1, True, 1254000, False, False]
+    print(f"   {'✔' if ok else '✘'} CRM 보관: 액션이 올리고(public_put) 매장이 받음(public_get) · 토큰 틀리면·형식 틀리면 거절")
+    if not ok: 실패.append('공개 정보 CRM 보관')
+except Exception:
+    print(r.stderr[-500:]); 실패.append('공개 정보 CRM 보관')
+wf = open(os.path.join(ROOT, '.github', 'workflows', 'public-data.yml'), encoding='utf-8').read()
+ok = 'schedule:' in wf and 'cron:' in wf and 'tools/공개정보/수집.js' in wf and 'secrets.CRM_TOKEN' in wf and 'sk-ant' not in wf
+print(f"   {'✔' if ok else '✘'} 매일 예약 실행(깃허브 액션) · 비밀값은 저장소 비밀값에서만")
+if not ok: 실패.append('공개 정보 예약 실행 파일')
+try:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        # 수집이 깨졌는지: 저장해 둔 스마트초이스 결과 페이지에 수집기와 같은 뽑기()를 돌림
+        pg = b.new_page()
+        pg.set_content(open(os.path.join(ROOT, 'tests', '공개정보_보기', '스마트초이스_갤럭시S26.html'), encoding='utf-8').read(), wait_until='domcontentloaded')
+        뽑 = pg.evaluate("(" + subprocess.run(['node', '-e', "process.stdout.write(require('./tools/공개정보/스마트초이스.js').뽑기.toString())"], cwd=ROOT, capture_output=True, text=True).stdout + ")()")
+        pg.close()
+        print(f"   {'✔' if not 뽑['문제'] and len(뽑['구간']) == 7 and 뽑['출고가'] == {'SK': 1254000, 'KT': 1254000, 'LG': 1254000} else '✘'} 스마트초이스 결과 표 읽기 (구조가 바뀌면 여기서 빨간불 · 매일 수집도 끝 코드 2로 알림): 구간 {len(뽑['구간'])} · 문제 {뽑['문제']}")
+        if 뽑['문제'] or len(뽑['구간']) != 7: 실패.append('공개 정보 스마트초이스 구조')
+        # 상담사 화면
+        def 값(c, 기, g, 유, 원, 출처='스마트초이스'):
+            return {'종류': '공통지원금', '통신사': c, '기종': 기, '구간': g, '유형': 유, '값': 원, '출처': 출처, 'url': 'https://www.smartchoice.or.kr/x', '시각': '2026-11-20T06:40:00+09:00', '요금제': {'이름': 'x', '월': 1}}
+        묶 = {'수집시각': '2026-11-20T06:40:00+09:00', '출처상태': {'스마트초이스': {'상태': '됨', '말': '기종 1/1'}, 'KT 공식': {'상태': '막힘', '말': '봇 확인'}},
+             '값': [값(c, '갤럭시 S26', g, 유, 원) for c in ['SK', 'KT', 'LG'] for g, 원 in [('~11만원', 500000), ('~13.5만원', 600000)] for 유 in ['기변', '번이']]
+                  + [값('LG', '갤럭시 S26', '~13.5만원', '번이', 650000, '공식')], '전날값': [값('SK', '갤럭시 S26', '~13.5만원', '번이', 450000)]}
+        cx = b.new_context(viewport={'width': 1250, 'height': 1000}); cx.add_init_script(날짜고정('2026-11-20'))
+        cx.route('https://script.google.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'data': 묶} if 'public_get' in r.request.post_data else {'ok': True, 'rows': []}, ensure_ascii=False)))
+        pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(400)
+        pg.evaluate("localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/T/exec', token:'tok'}))")
+        pg.evaluate("공개받기()"); pg.wait_for_timeout(400)
+        pg.evaluate("""preset('NEW',false); $('carrier').value='KT'; 폼다시그리기(false); 상태.사람=[];
+          addPerson({이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,선약경과월:'',약정개월:24,공시지원금:'',지원금사용일수:'',약정시작:'',유예:'없음',유예금액:'',유예기존약정시작:'',월데이터GB:10});
+          $('want').value='갤럭시 S26'; 폼다시그리기(true);""")
+        자동 = pg.evaluate("[$('subsidy').value, $('mnp_SK').value, $('mnp_LG').value]")
+        힌트 = pg.evaluate("[$('mnpHint_SK').innerText, $('mnpHint_LG').innerText]")
+        pg.click('nav button[data-t="in"]'); pg.fill('#subsidy', '550000')
+        pg.evaluate('run()')
+        R = pg.evaluate("(()=>{const R=window.__진단.R,f=n=>[...R.계산됨,...R.못함].find(x=>x.이름===n);return {기변:[f('기기변경 (새 폰)').상태, f('기기변경 (새 폰)').기기&&f('기기변경 (새 폰)').기기.공통출처], SK:[f('번호이동 → SK').상태, f('번호이동 → SK').기기&&f('번호이동 → SK').기기.공통출처], LG:f('번호이동 → LG').상태}})()")
+        pg.click('#보스보기'); pg.click('nav button[data-t="price"]'); 판 = pg.inner_text('#공개판')
+        with cx.expect_page() as 새창: pg.evaluate('처방전열기()')
+        처 = 새창.value; 처.wait_for_timeout(900); 처.select_option('#갈래고르기', '번호이동 → SK'); 처글 = 처.inner_text('body')
+        b.close()
+    줄 = [
+        ('공통지원금 칸이 자동값으로 채워짐 (요금 구간 ~13.5만원)', 자동[0] == '600000' and 자동[1] == '600000'),
+        ('출처끼리 다른 칸(LG)은 비워 둠 → 「확인 필요」', 자동[2] == '' and '다릅니다' in 힌트[1]),
+        ('전날보다 10만 원 넘게 바뀐 칸은 「변동」 표시', '변동' in 힌트[0]),
+        ('사람이 고친 값은 「사람이 고침」으로 남음', R['기변'][0] == '계산됨' and '사람이 고침' in (R['기변'][1] or '')),
+        ('자동값 갈래는 출처·시각을 들고 계산', R['SK'][0] == '계산됨' and (R['SK'][1] or '').startswith('공개정보 · 스마트초이스 · 11월 20일 06:40')),
+        ('다름 → 그 갈래 멈춤 (번호이동 → LG)', R['LG'] == '확인필요'),
+        ('보스 보기: 출처 상태 · 다름은 출처별 값을 나란히', 'KT 공식' in 판 and '막힘' in 판 and '650,000원' in 판 and '600,000원' in 판),
+        ('처방전: 「공통지원금 ○월 ○일 ○시 통신사 공개 기준」', '공통지원금: 11월 20일 06:40 통신사 공개 기준 (스마트초이스)' in 처글),
+        ('화면 오류 0', not 오류),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('공개 정보 ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)

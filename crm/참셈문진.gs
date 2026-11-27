@@ -1,5 +1,5 @@
 /* 참셈문진.gs — 자동 생성 (tools/build_munjin.js). 고치지 말고 참셈 저장소의 부품을 고친 뒤 다시 만드십시오.
-   들어 있는 것: 단가표읽기.js(사진 읽기 공용) · 문진.js · 문진읽기.js · 참셈문진_서버.js */
+   들어 있는 것: 단가표읽기.js(사진 읽기 공용) · 문진.js · 문진읽기.js · 참셈문진_서버.js(셀프 문진) · 참셈공개정보_서버.js(공개 정보 보관) */
 
 // ===== chamsem/단가표읽기.js =====
 /* ============================================================
@@ -752,4 +752,28 @@ function showMunjinLink() {
   Logger.log(url);
   try { SpreadsheetApp.getUi().alert('셀프 문진 주소', url + '\n\n크롬에서 이 주소를 열고 주소창 오른쪽 「공유 → QR 코드」로 QR을 만드세요.', SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) {}
   return url;
+}
+
+// ===== crm/참셈공개정보_서버.js =====
+/* ───────── 통신사 공개 정보 보관 (2026-11-27) ─────────
+   · 깃허브 액션(매일 아침 수집) → doPost public_put → 드라이브 「호갱약방_가입안내서」 폴더의 참셈_공개정보.json 하나에 덮어씀
+   · 매장 참셈 화면 → doPost public_get → 그 파일을 그대로 받아 감 (팩트체크·기한 판정은 화면의 chamsem/공개정보.js가)
+   · 둘 다 연결 토큰이 있어야 합니다. 마진·RB는 없습니다 (공개 페이지 값만). */
+const PUBLIC_FILE = '참셈_공개정보.json';
+
+function publicPut_(data) {
+  if (!data || !data.수집시각 || !Array.isArray(data.값)) return { ok: false, error: '공개 정보 형식이 아닙니다' };
+  const text = JSON.stringify(data);
+  if (text.length > 20000000) return { ok: false, error: '너무 큽니다' };
+  const folder = folder_();
+  const it = folder.getFilesByName(PUBLIC_FILE);
+  if (it.hasNext()) it.next().setContent(text);
+  else folder.createFile(PUBLIC_FILE, text, 'application/json');
+  return { ok: true, 수집시각: data.수집시각, 값: data.값.length };
+}
+
+function publicGet_() {
+  const it = folder_().getFilesByName(PUBLIC_FILE);
+  if (!it.hasNext()) return { ok: true, data: null };
+  return { ok: true, data: JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) };
 }

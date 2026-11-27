@@ -34,6 +34,11 @@ module.exports = function 만들기(옵션 = {}) {
     insertSheet: (n, i) => { const s = new 시트(ss, n, 1000 + 시트들.length); i === 0 ? 시트들.unshift(s) : 시트들.push(s); return s; },
     getSheets: () => 시트들.slice(), deleteSheet: s => 시트들.splice(시트들.indexOf(s), 1), toast: () => {}
   };
+  const 반복 = arr => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
+  const 파일들 = [];
+  const 폴더 = { getId: () => 'FOLDER1', getFilesByName: n => 반복(파일들.filter(f => f.이름 === n)),
+    createFile: (n, t) => { const f = { 이름: n, 글: String(t), getName() { return this.이름; }, setContent(x) { this.글 = String(x); return this; },
+      getBlob() { const 글 = this.글; return { getDataAsString: () => 글 }; }, getUrl: () => 'https://drive/' + n }; 파일들.push(f); return f; } };
   const 캘린더 = { getId: () => 'CAL1', createEvent: () => ({ removeAllReminders() {}, addPopupReminder() {}, setColor() {}, getId: () => 'EV' + Math.random() }) };
   const g = {
     console, JSON, Math, Date, String, Number, Object, Array, RegExp, Error, Set, Promise, isFinite, encodeURIComponent,
@@ -50,7 +55,7 @@ module.exports = function 만들기(옵션 = {}) {
       return { getResponseCode: () => r.code, getContentText: () => r.body }; } },
     ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/TEST/exec' }), getProjectTriggers: () => [] },
     CalendarApp: { getCalendarById: () => 캘린더, getCalendarsByName: () => [캘린더], createCalendar: () => 캘린더, Color: {}, EventColor: {} },
-    DriveApp: {}, FormApp: {}, Logger: { log: x => 기록.push(x) }, Session: {}
+    DriveApp: { getFolderById: () => 폴더, getFoldersByName: () => 반복([폴더]), createFolder: () => 폴더 }, FormApp: {}, Logger: { log: x => 기록.push(x) }, Session: {}
   };
-  return { g, ss, 속성, 캐시, 보낸, 기록 };
+  return { g, ss, 속성, 캐시, 보낸, 기록, 파일들 };
 };
