@@ -14,6 +14,13 @@ def 제목(t):
     print(f'\n━━ {t} ━━')
 
 
+# 브라우저의 「오늘」을 바꿉니다 — 단가표 7일 잠금 때문에, 내장 단가표(11-16) 기한 안의 날로 화면을 엽니다
+def 날짜고정(날):
+    return ("(()=>{const 차=new Date('%sT11:00:00').getTime()-Date.now();const D=Date;"
+            "function F(...a){ if(!new.target) return new D(D.now()+차).toString(); return a.length?new D(...a):new D(D.now()+차); }"
+            "F.prototype=D.prototype;F.now=()=>D.now()+차;F.UTC=D.UTC;F.parse=D.parse;window.Date=F;})();" % 날)
+
+
 # 1. 창고 검사
 제목('1. 창고 검사')
 r = subprocess.run([sys.executable, '-I', '검사.py'], cwd=os.path.join(ROOT, 'chamsem', '창고'),
@@ -187,19 +194,37 @@ try:
     보이는보스칸 = "[...document.querySelectorAll('.bossonly')].filter(e=>e.offsetParent!==null||e.getClientRects().length).length"
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=크롬) if 크롬 else p.chromium.launch()
-        pg = b.new_page()
+        cx = b.new_context(); cx.add_init_script(날짜고정('2026-11-20'))
+        pg = cx.new_page()
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(800)
         RB들 = pg.evaluate(준비)
         보인것 = {}
-        for 탭 in ['rx', 'why', 'cal']:
+        # 고객 화면 · 처방전 — 상담사 화면이 넘긴 데이터로 그린 글자 전부
+        with cx.expect_page() as 새창: pg.evaluate('고객화면열기()')
+        고 = 새창.value; 고.wait_for_timeout(700); 고.click('.건너뛰기') if 고.query_selector('.건너뛰기') else None; 고.wait_for_timeout(400)
+        with cx.expect_page() as 새창: pg.evaluate('처방전열기()')
+        처 = 새창.value; 처.wait_for_timeout(900)
+        보인것['고객화면'] = (고.inner_text('body'), 0)
+        보인것['처방전'] = (처.inner_text('body'), 0)
+        for 옵 in 처.eval_on_selector_all('#갈래고르기 option', 'os=>os.map(o=>o.value)'):
+            처.select_option('#갈래고르기', 옵); 보인것['처방전 ' + (옵 or '지금 그대로')] = (처.inner_text('body'), 0)
+        for 탭 in ['price', 'rx', 'why', 'cal']:
             pg.click(f'nav button[data-t="{탭}"]'); pg.wait_for_timeout(200)
             보인것[탭] = (pg.inner_text('body'), pg.evaluate(보이는보스칸))
         새는것 = sorted({(탭, w) for 탭, (t, n) in 보인것.items() for w in 금지 if _re.search(w, t)} |
-                       {(탭, f'보스 칸 {n}개 보임') for 탭, (t, n) in 보인것.items() if n})
+                       {(탭, f'보스 칸 {n}개 보임') for 탭, (t, n) in 보인것.items() if n} |
+                       # 손님이 보는 두 화면은 더 엄하게: 마진·도매 글자 · 이 손님 RB 금액 그대로도 안 됨
+                       {(탭, w) for 탭, (t, _) in 보인것.items() if 탭.startswith(('고객', '처방'))
+                        for w in ['마진', '도매', '리베이트'] if w in t})
+        # (RB 금액 숫자는 화면 글자로 찾지 않습니다 — 총액과 우연히 같을 수 있음. 넘기는 데이터 자체를 12번에서 검사)
+        엔진불러옴 = [x for pgx in (고, 처) for x in pgx.eval_on_selector_all('script[src]', 'ss=>ss.map(s=>s.getAttribute("src"))')
+                     if not x.endswith('고객받기.js')]
+        if 엔진불러옴: 새는것.append(('고객화면·처방전', f'고객받기.js 말고 다른 파일을 불러옴 {엔진불러옴}'))
         pg.click('#보스보기'); 보스 = ''
         for 탭 in ['rx', 'why']:
             pg.click(f'nav button[data-t="{탭}"]'); pg.wait_for_timeout(200); 보스 += pg.inner_text('body')
         b.close()
+    print(f'읽은 화면 {len(보인것)}개 (상담사 탭 4 · 고객 화면 · 처방전 갈래별)')
     print('보스 보기 꺼짐: ' + ('새는 곳 없음' if not 새는것 else '✘ ' + str(새는것)))
     보임 = bool(RB들) and any(x in 보스 for x in RB들)
     print(f'번호이동 갈래 RB {RB들}')
@@ -293,6 +318,139 @@ try:
         if not ok: 실패.append('할부·36개월 ' + 이름)
 except Exception:
     print(r.stderr[-600:]); 실패.append('할부·36개월')
+
+# 11. 오늘 단가표 넣기 · 7일 잠금 (2단계 1번) — node(규칙) + 브라우저(손으로 넣는 흐름)
+제목('11. 오늘 단가표 — 7일 지나면 진단 잠김')
+js = ("const c=require('./chamsem/load.js')();const out=[];"
+      "for(const d of ['2026-11-16','2026-11-23','2026-11-24','2026-12-01']){c.run('기준일='+JSON.stringify(d));c.ctx.__d=d;out.push([d,c.run('진단잠금(__d)').잠김])}"
+      "c.run('기준일=\"2026-11-20\"');out.push(['기준일 11-20 · 오늘 11-30',c.run('진단잠금(\"2026-11-30\")').잠김]);"
+      "console.log(JSON.stringify(out))")
+r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+기대 = [['2026-11-16', False], ['2026-11-23', False], ['2026-11-24', True], ['2026-12-01', True], ['기준일 11-20 · 오늘 11-30', True]]
+try:
+    나온 = json.loads(r.stdout)
+    for (이름, 잠), (_, 기) in zip(나온, 기대):
+        print(f"   {'✔' if 잠 == 기 else '✘'} 단가표 11-16 · {이름}: {'잠김' if 잠 else '열림'} (기대 {'잠김' if 기 else '열림'})")
+    if 나온 != 기대: 실패.append('단가표 잠금 규칙')
+except Exception:
+    print(r.stderr[-500:]); 실패.append('단가표 잠금 규칙')
+try:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        cx = b.new_context(); cx.add_init_script(날짜고정('2026-11-24'))
+        pg = cx.new_page(); 오류 = []
+        pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(700)
+        잠김버튼 = pg.eval_on_selector_all('.진단버튼', 'bs=>bs.every(b=>b.disabled)')
+        pg.evaluate("preset('B01')")
+        잠김화면 = '진단이 잠겨 있습니다' in pg.inner_text('#rx') and pg.evaluate('고객화면보내기()') is None
+        pg.click('#보스보기')
+        # LG는 첫 줄(첫 기종)만 넣고 나머지는 비움 → 빈 칸은 0이 아니라 확인 필요여야 함 · SK·KT는 전부 「지난 값과 같음」
+        def 넣기(c, 줄수):
+            pg.evaluate(f"단가편집시작('{c}')")
+            # SK는 개통방식 × 채널마다 따로 보이는 표 — 전부 돌며 채웁니다
+            보기 = pg.evaluate("(()=>{const v=단가편집.초안.값;return v.RB.유통망?[[null,null]]:Object.keys(v.RB).flatMap(m=>v.채널.map(ch=>[m,ch]))})()")
+            for 방, 채 in 보기:
+                if 방: pg.evaluate(f"단가편집.방식='{방}';단가편집.채널='{채}';단가편집그리기()")
+                n = pg.eval_on_selector_all('#단가편집 tr button.sm', 'bs=>bs.length')
+                for i in range(min(n, 줄수)): pg.evaluate(f'단가줄같음({i})')
+            pg.fill('#단가출처', f'{c} 검사용'); pg.check('#단가대조'); pg.click('#단가저장'); pg.wait_for_timeout(150)
+            return pg.inner_text('#단가저장결과')
+        결과들 = [넣기('SK', 999), 넣기('KT', 999), 넣기('LG', 1)]
+        열림 = pg.eval_on_selector_all('.진단버튼', 'bs=>bs.every(b=>!b.disabled)')
+        표 = pg.evaluate("""(()=>{const T=단가표고르기('LG');const 옛=단가표들['LG_오프라인_2026-11-16'].값.RB.유통망;const m=Object.keys(옛);
+            return {키:T.키, 첫:T.표.값.RB.유통망[m[0]]['115'], 옛첫:옛[m[0]]['115'], 둘째:T.표.값.RB.유통망[m[1]]['115']}})()""")
+        pg.evaluate("$('carrier').value='KT';폼다시그리기(false);$('want').value='갤럭시 S26';폼다시그리기(true);run()")
+        R = pg.evaluate("(()=>{const R=window.__진단.R;return {lg:[...R.계산됨,...R.못함].find(x=>x.이름==='번호이동 → LG'), sk:[...R.계산됨,...R.못함].find(x=>x.이름==='번호이동 → SK').상태}})()")
+        저장됨 = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('참셈_단가표')||'{}'))")
+        b.close()
+    줄 = [
+        ('11-24(8일째): 진단 버튼 잠김', 잠김버튼),
+        ('잠긴 동안 결과·고객 화면 안 나감', 잠김화면),
+        ('세 통신사 오늘 표 저장', all('저장했습니다' in x for x in 결과들)),
+        ('저장 뒤 진단 버튼 열림', 열림),
+        ('오늘 표 키 = LG_오프라인_2026-11-24', 표['키'] == 'LG_오프라인_2026-11-24'),
+        ('「지난 값과 같음」 줄 = 지난 표 값', 표['첫'] == 표['옛첫']),
+        ('안 넣은 줄은 null (0 아님)', 표['둘째'] == [None, None, None]),
+        ('빈 칸 기종(S26)의 LG 번호이동 = 확인 필요', R['lg']['상태'] == '확인필요' and 'null' in R['lg']['왜']),
+        ('채운 SK 표는 계산됨', R['sk'] == '계산됨'),
+        ('이 컴퓨터에 저장 (localStorage)', len(저장됨) == 3),
+        ('화면 오류 0', not 오류),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('단가표 넣기 ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
+# 12. 고객 데이터 화이트리스트 — 손님에게 넘기는 객체에 마진·RB·사은품 여력이 아예 없는지
+제목('12. 고객 데이터 — 마진·RB를 넘기지 않음')
+경우 = []
+for 사 in ['SK', 'KT', 'LG', '알뜰']:
+    for 기종 in ['갤럭시 S26', '갤럭시 S26 울트라', '아이폰 17 PRO', None]:
+        for 방식 in ['공통지원금', '선택약정']:
+            경우.append({**기본, '통신사': 사, '기종': 기종, '개통방식': 방식, '구간': None, '사람': [{**사람, '지금폰': 'IP 15 PRO 256G', '폰상태': 'B+'}]})
+경우.append(가족)
+js = ("const c=require('./chamsem/load.js')();c.run('기준일=\"2026-11-20\"');let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{const out={n:0,갈래:0,기기:0,걸림:[],여유숨김:0,틀린추가:[]};"
+      "for(const 입력 of JSON.parse(t)){ if(!입력.구간) 입력.구간=c.run('구간추정')(입력.통신사,입력.사람[0].요금제정가);"
+      "const R=c.run('갈래들')(입력);const d=c.run('고객용결과')(입력,R,{오늘:'2026-11-20',공시취득일:'2026-11-16',공시기한:3,단가표:[]});"
+      "out.n++;out.갈래+=d.갈래.length;out.걸림.push(...c.run('고객데이터검사')(d));"
+      "R.계산됨.filter(g=>g.기기).forEach(g=>{out.기기++;const x=d.갈래.find(y=>y.이름===g.이름).기기;const 필요=g.기기.출고가-(g.기기.공통지원금||0);"
+      "if(x.추가지원금!==Math.min(g.기기.매장지원금,필요)) out.틀린추가.push(g.이름);if(g.기기.여유>0&&x.추가지원금<g.기기.매장지원금) out.여유숨김++;"
+      "if(JSON.stringify(d).includes('\"RB\"')) out.걸림.push('RB 키');});}"
+      "console.log(JSON.stringify(out))})")
+r = subprocess.run(['node', '-e', js], cwd=ROOT, input=json.dumps(경우, ensure_ascii=False), capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    print(f"입력 {o['n']}건 · 갈래 {o['갈래']}개 · 기기 갈래 {o['기기']}개")
+    print(f"   {'✔' if not o['걸림'] else '✘'} 금지 키·말 {len(o['걸림'])}개 {o['걸림'][:5]}")
+    print(f"   {'✔' if not o['틀린추가'] else '✘'} 추가지원금 = 기기값을 줄이는 데 쓴 금액만 (틀림 {len(o['틀린추가'])})")
+    print(f"   · 매장지원금이 기기값보다 커서 남는 몫(보스 전용)을 뺀 갈래 {o['여유숨김']}개")
+    if o['걸림'] or o['틀린추가'] or not o['기기']: 실패.append('고객 데이터 화이트리스트')
+except Exception:
+    print(r.stderr[-800:]); 실패.append('고객 데이터 화이트리스트')
+
+# 13. CRM 기록 — 운영 중인 doPost(stage quote)로 가는 내용 · 패치가 사본에 그대로 붙는지
+제목('13. CRM 기록 (doPost · 접수고객)')
+import re as _re2
+gs = open(os.path.join(ROOT, 'crm', '호갱약방_대장_캘린더.gs'), encoding='utf-8').read()
+블록 = _re2.findall(r'```javascript\n(.*?)```', open(os.path.join(ROOT, 'crm', '참셈연결_패치.md'), encoding='utf-8').read(), _re2.S)
+붙음 = len(블록) == 6 and all(gs.count(a) == 1 for a in 블록[0::2])
+print(f"   {'✔' if 붙음 else '✘'} 패치 「바꾸기 전」 3줄이 CRM 사본에 정확히 한 번씩 있음")
+if not 붙음: 실패.append('CRM 패치 위치')
+try:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        cx = b.new_context(); cx.add_init_script(날짜고정('2026-11-20'))
+        보낸 = []; 알림 = []
+        def 받기(route):
+            보낸.append(json.loads(route.request.post_data))
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'receipt_id': 'J검사', 'status': '상담'}))
+        cx.route('https://script.google.com/**', 받기)
+        pg = cx.new_page(); pg.on('dialog', lambda d: (알림.append(d.message), d.accept()))
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(600)
+        pg.evaluate("""localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/검사/exec', token:'검사토큰'}));
+          preset('B01'); $('고객명').value='검사손님'; $('고객연락처').value='010-0000-0000';""")
+        pg.evaluate('CRM저장()'); pg.wait_for_timeout(600)
+        걸림 = pg.evaluate('d=>고객데이터검사(d)', 보낸[0]['diagnosis']) if 보낸 else ['안 보냄']
+        b.close()
+    x = 보낸[0] if 보낸 else {}
+    cu = x.get('customer', {})
+    줄 = [
+        ('한 번 보냄 · stage quote · 토큰', len(보낸) == 1 and x.get('stage') == 'quote' and x.get('token') == '검사토큰'),
+        ('고객명·연락처·상담사', cu.get('name') == '검사손님' and cu.get('phone') == '010-0000-0000' and cu.get('staff') == '김민우'),
+        ('상품요약에 참셈 결과', cu.get('summary', '').startswith('참셈 2026-11-20')),
+        ('보낸 진단 데이터에 마진·RB 없음', not 걸림),
+        ('저장 알림', any('저장했습니다' in m for m in 알림)),
+    ]
+    print(f"   상품요약: {cu.get('summary')}")
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('CRM ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
 제목('결과')
 if 실패:

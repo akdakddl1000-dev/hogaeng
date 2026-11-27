@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>참셈 진단 — 호갱약방</title>
+<style>
+:root{
+  --bg:#f6f4f1; --card:#fff; --ink:#1b1d21; --dim:#6d6964; --line:#e4e0da;
+  --seal:#8C2B22; --head:#2B2F36; --good:#0b7a4b; --bad:#b4342b; --warn:#a15c00;
+  --base:#8e8a84; --bar:#c9c3bb; --pick:#0b7a4b; --soft:#eef6f1;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#141312; --card:#1e1d1b; --ink:#eeebe6; --dim:#a39e97; --line:#34322f;
+    --seal:#d2675b; --head:#0f1013; --good:#4ec38b; --bad:#f2736d; --warn:#e0a33c;
+    --base:#8e8a84; --bar:#4a4743; --pick:#3fb67c; --soft:#16261d; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.55}
+header{background:var(--head);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 22px}
+header img{height:46px;width:46px;border-radius:6px;background:#fff}
+header h1{font-size:21px;margin:0;font-weight:800;letter-spacing:-.4px}
+header .r{margin-left:auto;font-size:14px;opacity:.8;text-align:right}
+main{max-width:1060px;margin:0 auto;padding:22px 18px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 16px}
+.mono{font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}
+/* ── 대기 ── */
+#대기{text-align:center;padding:90px 20px;color:var(--dim)}
+#대기 b{display:block;font-size:26px;color:var(--ink);margin:0 0 8px}
+/* ── 진단 연출 ── */
+#연출{max-width:640px;margin:40px auto}
+#연출 h2{font-size:24px;margin:0 0 4px;letter-spacing:-.5px}
+.진행틀{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:18px 0 22px}
+.진행{height:100%;width:0;background:linear-gradient(90deg,var(--seal),#d08a56);transition:width .5s ease}
+.단계{display:flex;gap:12px;align-items:flex-start;padding:10px 0;opacity:.25;transition:opacity .35s}
+.단계.보임{opacity:1}
+.표{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;font-size:14px;margin-top:2px}
+.단계.도는중 .표{border-color:var(--seal);border-top-color:transparent;animation:돌기 .8s linear infinite}
+.단계.끝 .표{background:var(--good);border-color:var(--good);color:#fff}
+.단계 .말{font-weight:700}
+.단계 .값{color:var(--dim);font-size:15px;min-height:1.5em}
+@keyframes 돌기{to{transform:rotate(360deg)}}
+.건너뛰기{margin-top:18px;font-size:14px;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer;font-family:inherit}
+/* ── 결과 ── */
+#결과{display:none}
+.나타남{animation:나타남 .5s ease both}
+@keyframes 나타남{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.결론{border:2px solid var(--pick);background:var(--soft)}
+.결론.없음{border-color:var(--line);background:var(--card)}
+.결론 .k{font-size:15px;color:var(--dim)}
+.결론 .이름{font-size:30px;font-weight:800;letter-spacing:-.8px;margin:2px 0 6px}
+.결론 .큰{font-size:40px;font-weight:800;color:var(--pick);letter-spacing:-1px}
+.배지{display:inline-block;font-size:13px;border-radius:6px;padding:2px 9px;margin-left:6px;vertical-align:3px;font-weight:600}
+.배지.예상{background:#fbecd2;color:#7a4500}
+.배지.확정{background:#d9f0e3;color:#0b5a37}
+@media (prefers-color-scheme:dark){ .배지.예상{background:#3a2b12;color:#f0c27a} .배지.확정{background:#173525;color:#8fe0b5} }
+.이유{font-size:14px;color:var(--warn);margin:6px 0 0}
+/* 막대 */
+.막대들{position:relative;margin:6px 0 0}
+.줄{display:grid;grid-template-columns:200px 1fr 130px;gap:12px;align-items:center;padding:7px 0}
+.줄 .n{font-size:15px;line-height:1.3}
+.줄 .트랙{position:relative;height:26px}
+.줄 .막{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--bar);width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.줄.기준 .막{background:repeating-linear-gradient(45deg,var(--base) 0 6px,transparent 6px 11px);border:1.5px dashed var(--base)}
+.줄.이김 .막{background:var(--pick);opacity:.55}
+.줄.일위 .막{opacity:1}
+.줄.짐 .막{background:var(--bad);opacity:.45}
+.줄 .v{text-align:right;font-size:16px;font-weight:700}
+.줄 .v small{display:block;font-weight:500;font-size:13px}
+.기준선{position:absolute;top:0;bottom:0;border-left:2px dashed var(--base);pointer-events:none}
+.차이좋음{color:var(--good)} .차이나쁨{color:var(--bad)}
+/* 갈래 카드 */
+.갈래들{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.갈래 h3{margin:0 0 4px;font-size:19px}
+.갈래 table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.갈래 td{padding:4px 0;border-bottom:1px solid var(--line)}
+.갈래 td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.갈래 .합 td{font-weight:800;border-bottom:0}
+.쪽지{font-size:14px;color:var(--dim);margin:6px 0 0}
+.참고{border-left:3px solid var(--line);padding:4px 10px;font-size:14px;color:var(--dim);margin:8px 0 0}
+details summary{cursor:pointer;color:var(--dim);font-size:15px;margin:4px 0}
+.발{font-size:13px;color:var(--dim);text-align:center;margin-top:22px}
+@media (max-width:640px){
+  body{font-size:16px}
+  .줄{grid-template-columns:1fr 100px}
+  .줄 .트랙{grid-column:1 / -1;order:3}
+  .결론 .이름{font-size:24px} .결론 .큰{font-size:32px}
+  header{padding:12px 16px}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.png" alt="호갱약방">
+  <div><h1>참셈 통신비 진단</h1><div style="font-size:13px;opacity:.75">호갱 없는 정직한 통신 처방 · 호갱약방</div></div>
+  <div class="r" id="머리오른쪽"></div>
+</header>
+<main>
+  <div id="대기"><b>진단을 기다리고 있습니다</b>상담사가 진단을 시작하면 이 화면에 결과가 나타납니다.</div>
+  <div id="연출" style="display:none"></div>
+  <div id="결과"></div>
+</main>
+<script src="고객받기.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let 연출타이머 = [];
+
+function 단계목록(d){
+  const 사 = d.가구, 셈 = d.갈래.length, 못 = d.못함.length;
+  const 표날 = d.출처.단가표.length ? d.출처.단가표.map(x=>`${x.통신사} ${x.취득일.slice(5).replace("-","/")}`).join(" · ") : "—";
+  return [
+    ["지금 내고 계신 요금 읽는 중", `${사.인원}명 · ${사.통신사}${사.결합?" · 결합 있음":""}${사.인터넷?" · 인터넷 있음":""} · 지금 월 ${원(d.기준선.월)}`],
+    ["약정·위약금·할부 확인", d.관문.합 ? `지금 옮기면 먼저 내야 할 돈 ${원(d.관문.합)}` : "지금 옮겨도 먼저 낼 돈이 없습니다"],
+    ["세 통신사 오늘 단가 맞춰 보기", `단가표 ${표날}`],
+    ["갈 수 있는 길 전부 계산", `${셈}개 계산${못?` · ${못}개는 자료가 모자라 보류`:""}`],
+    [`${d.기간}개월 총액으로 ‘지금 그대로’와 비교`, d.추천 ? "더 싼 길을 찾았습니다" : "지금보다 싼 길이 없는지 확인했습니다"],
+  ];
+}
+
+function 연출하기(d, 즉시){
+  연출타이머.forEach(clearTimeout); 연출타이머 = [];
+  $("대기").style.display = "none";
+  $("결과").style.display = "none";
+  const 단 = 단계목록(d);
+  if(즉시){ 결과그리기(d); return; }
+  const 틀 = $("연출"); 틀.style.display = "";
+  틀.innerHTML = `<h2>${d.고객명?이스(d.고객명)+" 고객님 ":""}통신비를 진단하고 있습니다</h2>
+    <div class="dim">가족 전체를 ${d.기간}개월 총액으로 셉니다</div>
+    <div class="진행틀"><div class="진행" id="진행"></div></div>
+    ${단.map((s,i)=>`<div class="단계" id="단${i}"><div class="표"></div><div><div class="말">${이스(s[0])}</div><div class="값" id="값${i}"></div></div></div>`).join("")}
+    <button class="건너뛰기" onclick="연출타이머.forEach(clearTimeout);결과그리기(window.__데이터)">바로 결과 보기</button>`;
+  const 간격 = 900;
+  단.forEach((s,i)=>{
+    연출타이머.push(setTimeout(()=>{ const e=$("단"+i); e.classList.add("보임","도는중"); $("진행").style.width = ((i+.5)/단.length*100)+"%"; }, i*간격));
+    연출타이머.push(setTimeout(()=>{ const e=$("단"+i); e.classList.remove("도는중"); e.classList.add("끝"); e.querySelector(".표").textContent="✓";
+      $("값"+i).textContent = s[1]; $("진행").style.width = ((i+1)/단.length*100)+"%"; }, i*간격 + 간격*.8));
+  });
+  연출타이머.push(setTimeout(()=>결과그리기(d), 단.length*간격 + 500));
+}
+
+function 배지(g){ return g.확정 ? `<span class="배지 확정">확정 계산</span>` : `<span class="배지 예상">예상 금액</span>`; }
+
+function 결과그리기(d){
+  $("연출").style.display = "none"; $("대기").style.display = "none";
+  const 결 = $("결과"); 결.style.display = "block";
+  const 개월 = d.기간, 기준 = d.기준선, 일위 = d.갈래.find(g=>g.이름===d.추천) || null;
+  let h = "";
+
+  // ① 결론
+  if(일위){
+    h += `<div class="card 결론 나타남"><div class="k">${d.고객명?이스(d.고객명)+" 고객님께 ":""}가장 싼 길</div>
+      <div class="이름">${이스(일위.이름)} ${배지(일위)}</div>
+      <div>지금 그대로보다 ${개월}개월 동안</div>
+      <div class="큰 mono" id="아낌수">${원(일위.아낌)}</div><div>덜 내십니다.</div>
+      ${일위.확정 ? "" : `<div class="이유">예상 금액인 이유: ${일위.확정아닌이유.map(이스).join(" · ")} — 개통 전에 오늘 조건으로 다시 확인해 드립니다.</div>`}
+    </div>`;
+  } else {
+    h += `<div class="card 결론 없음 나타남"><div class="k">진단 결과</div>
+      <div class="이름">권해 드릴 갈래가 없습니다</div>
+      <div>${이스(d.결론)}</div>
+      <div class="dim" style="margin-top:6px">억지로 바꾸시라고 하지 않습니다. 지금 ${개월}개월 총액 <b class="mono">${원(기준.총액)}</b>.</div></div>`;
+  }
+
+  // ② 지금 그대로(기준선) vs 갈래 — 총액 막대
+  const 줄들 = [{이름:"지금 그대로", 총액:기준.총액, 기준:true}, ...d.갈래];
+  const 최대 = Math.max(...줄들.map(x=>x.총액)) * 1.04;
+  const 퍼 = v => (v/최대*100).toFixed(2) + "%";
+  h += `<div class="card 나타남" style="animation-delay:.15s"><h2 style="margin:0 0 2px;font-size:20px">${개월}개월 동안 내실 돈 — 가족 전체 합계</h2>
+    <div class="dim" style="font-size:14px">점선이 <b>지금 그대로</b>(기준선)입니다. 점선보다 짧으면 아끼는 길, 길면 손해인 길입니다. 요금 · 새 폰 할부 · 옮길 때 내는 돈까지 모두 넣었습니다.</div>
+    <div class="막대들">` +
+    줄들.map(x=>{
+      const 차 = x.기준 ? null : 기준.총액 - x.총액;
+      const 종류 = x.기준 ? "기준" : (차>0 ? "이김" : "짐") + (x.이름===d.추천 ? " 일위" : "");
+      return `<div class="줄 ${종류}"><div class="n">${이스(x.이름)}${x.기준?"":(x.확정?"":` <span class="배지 예상" style="margin:0;font-size:11px">예상</span>`)}</div>
+        <div class="트랙"><div class="막" data-w="${퍼(x.총액)}"></div><div class="기준선" style="left:${퍼(기준.총액)}"></div></div>
+        <div class="v mono">${원(x.총액)}<small class="${차==null?"dim":차>0?"차이좋음":"차이나쁨"}">${차==null?"기준선":차>0?`${원(차)} 덜 냄`:차<0?`${원(-차)} 더 냄`:"같음"}</small></div></div>`;
+    }).join("") + `</div></div>`;
+
+  // ③ 갈래마다 자세히
+  h += `<div class="갈래들 나타남" style="animation-delay:.3s">`;
+  d.갈래.forEach(g=>{ h += 갈래카드(g, d); });
+  h += `</div>`;
+
+  // ④ 옮길 때 먼저 내는 돈
+  if(d.관문 && d.관문.합){
+    h += `<div class="card 나타남"><h2 style="margin:0 0 6px;font-size:19px">지금 옮기면 먼저 내야 하는 돈 ${원(d.관문.합)}</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:15px">${d.관문.항목.map(x=>`<tr><td style="padding:4px 0;border-bottom:1px solid var(--line)">${이스(x.이름)}</td><td class="mono" style="text-align:right;border-bottom:1px solid var(--line)">${원(x.금액)}</td></tr>`).join("")}</table>
+      ${d.관문.풀리는날?`<div class="쪽지">${날짜말(d.관문.풀리는날)}이 지나면 이 돈이 0원이 됩니다.</div>`:""}
+      <div class="쪽지">위 막대 총액에 이미 넣었습니다.</div></div>`;
+  }
+
+  // ⑤ 아직 못 센 길 · 확인할 것
+  if(d.못함.length || d.단서.length){
+    h += `<div class="card 나타남"><h2 style="margin:0 0 6px;font-size:19px">숨기지 않고 적습니다</h2>`;
+    if(d.못함.length) h += `<div style="font-weight:700;margin:6px 0 2px">아직 계산하지 못한 길 ${d.못함.length}개</div><ul style="margin:0;padding-left:20px">${d.못함.map(x=>`<li>${이스(x.이름)} — <span class="dim">${이스(x.이유)}</span></li>`).join("")}</ul>`;
+    if(d.단서.length) h += `<div style="font-weight:700;margin:10px 0 2px">확인이 필요한 것</div><ul style="margin:0;padding-left:20px">${d.단서.map(x=>`<li class="dim">${이스(x)}</li>`).join("")}</ul>`;
+    h += `</div>`;
+  }
+
+  const 공 = d.출처.공통지원금;
+  h += `<div class="발">금액은 전부 정해진 계산식으로 셉니다 — AI가 숫자를 만들지 않습니다. 호갱약방이 남기는 돈은 순위에 넣지 않습니다.<br>
+    기준일 ${이스(d.기준일)} · 단가표 ${d.출처.단가표.map(x=>`${x.통신사} ${x.취득일}`).join(" · ")||"—"}${공?` · 공통지원금 ${공.취득일}`:""} · 실제 청구는 사용량·부가서비스에 따라 다를 수 있습니다.</div>`;
+
+  결.innerHTML = h;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>결.querySelectorAll(".막").forEach(m=>m.style.width=m.dataset.w)));
+}
+
+function 갈래카드(g, d){
+  const 개월 = d.기간;
+  let t = `<div class="card 갈래"><h3>${이스(g.이름)} ${배지(g)}</h3>
+    <div class="mono" style="font-size:15px">첫 달 <b>${원(g.월)}</b> · ${개월}개월 <b>${원(g.총액)}</b>
+    <span class="${g.아낌>0?"차이좋음":"차이나쁨"}">(${g.아낌>0?원(g.아낌)+" 덜 냄":원(-g.아낌)+" 더 냄"})</span></div>`;
+  if(g.기기){
+    const k = g.기기;
+    t += `<table><tr><td>${이스(k.기종)} 출고가</td><td>${원(k.출고가)}</td></tr>
+      ${k.공통지원금!=null?`<tr><td>공통지원금 <span class="dim" style="font-size:13px">(통신사)</span></td><td>− ${원(k.공통지원금)}</td></tr>`:""}
+      <tr><td>추가지원금 <span class="dim" style="font-size:13px">(호갱약방)</span></td><td>− ${원(k.추가지원금)}</td></tr>
+      <tr class="합"><td>내실 기계값</td><td>${원(k.기기값)}</td></tr></table>
+      <div class="쪽지">${k.기기값 ? (k.할부개월 ? `${k.할부개월}개월 할부 · 월 ${원(k.월할부)}` : "일시불") : "기기 할부금 0원"} · ${이스(k.개통방식)}</div>`;
+  }
+  if(g.요금제) t += `<table>${g.요금제.map(x=>`<tr><td>${이스(x.사람)} → ${이스(x.요금제)}</td><td>월 ${원(x.월)}</td></tr>`).join("")}</table>`;
+  if(g.하향) t += `<div class="쪽지">처음 ${g.하향.개월}개월은 지금 요금제, <b>${날짜말(g.날짜&&g.날짜.하향가능일)}</b>부터 <b>${이스(g.하향.요금제)}</b>로 내려 월 <b>${원(g.하향.저월)}</b>.</div>`;
+  else if(g.날짜) t += `<div class="쪽지">요금제는 <b>${날짜말(g.날짜.하향가능일)}</b>부터 내릴 수 있습니다.</div>`;
+  if(g.날짜) t += `<div class="쪽지">해지·정지·명의변경은 ${날짜말(g.날짜.회선유지끝)}까지 안 됩니다.</div>`;
+  if(g.중고참고) t += `<div class="참고">지금 폰(${이스(g.중고참고.폰)})을 직접 파시면 약 <b>${만원(g.중고참고.금액)}</b> — <b>참고 금액</b>이며 위 총액에는 넣지 않았습니다. 호갱약방은 중고폰을 사지 않습니다.${g.중고참고.지남?` (시세 ${g.중고참고.시세일} 기준이라 지금은 다를 수 있습니다)`:""}</div>`;
+  if(!g.확정) t += `<div class="이유">예상 금액인 이유: ${g.확정아닌이유.map(이스).join(" · ")}</div>`;
+  return t + `</div>`;
+}
+
+const 지금받은것 = 고객데이터받기((d, 새로)=>{
+  window.__데이터 = d;
+  $("머리오른쪽").innerHTML = `기준일 ${이스(d.기준일)}${d.고객명?`<br>${이스(d.고객명)} 고객님`:""}`;
+  연출하기(d, !새로);
+});
+</script>
+</body>
+</html>

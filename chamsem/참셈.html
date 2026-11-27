@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>참셈 매장 v1 — 호갱약방</title>
+<title>참셈 상담사 화면 — 호갱약방</title>
 <style>
 :root{
   --bg:#faf9f7; --card:#fff; --ink:#1a1a1a; --dim:#6b6b6b; --line:#e2e0dc;
@@ -84,50 +84,46 @@ svg text{font-family:inherit}
 .bossonly{border:1px dashed var(--accent);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:13px}
 span.bossonly{display:inline-block;padding:2px 8px;margin:2px 0}
 body:not(.boss) .bossonly{display:none !important}
+.ok-box{border:1px solid var(--ok);border-radius:9px;padding:12px;margin:8px 0;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.단가표격자 td,.단가표격자 th{padding:2px 3px}
+.단가표격자 button{white-space:nowrap}
+.단가칸{width:46px;padding:3px 4px;font-size:13px;text-align:right}
+.단가칸::placeholder{color:#b9b6ae}
+.단가칸.다름{background:#fff6d6;color:#000;border-color:var(--warn)}
+button.sm.on{background:var(--ink);color:var(--bg)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;
  border-bottom:1px solid var(--line);background:var(--chip);font-size:13px}
 
-/* ── 처방전 인쇄 — 손님이 종이로 들고 가는 것 ── */
-#rxpaper{display:none}
-@media print{
-  nav,.bar,header,#tip,button,.bossonly{display:none !important}
-  body{background:#fff;color:#000;font-size:12px}
-  main{padding:0;max-width:none}
-  section{display:none !important}
-  #rxpaper{display:block !important}
-  .card{border:1px solid #bbb;break-inside:avoid;page-break-inside:avoid;margin:0 0 8px;padding:10px}
-  .verdict{border:2px solid #000}
-  svg{break-inside:avoid}
-  a[href]:after{content:""}
-  @page{margin:12mm}
-}
-#rxpaper h1{font-size:17px;margin:0 0 2px}
-#rxpaper .ph{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;
- display:flex;justify-content:space-between;align-items:flex-end}
-#rxpaper .foot{border-top:1px solid #bbb;margin-top:10px;padding-top:6px;font-size:11px;color:#555}
+/* 인쇄는 새 처방전(처방전.html)에서 합니다 — 이 화면을 그대로 찍으면 보스 칸이 섞일 수 있어 막습니다 */
+@media print{ body>*{display:none !important} body::after{content:"처방전은 「처방전」 버튼으로 여는 창에서 인쇄하십시오.";display:block;padding:40px;font-size:16px} }
 </style>
 </head>
 <body>
 <div id="tip"></div>
 
 <div class="bar">
-  <b>매장 모드</b>
+  <b>상담사 화면</b> <span id="잠금표시"></span>
+  <button class="act 진단버튼" style="padding:5px 12px;font-size:13px" onclick="run()">진단하기</button>
   <span>기준일 <input id="asof" type="date" style="width:150px;display:inline-block"> <span class="note">(비워 두면 오늘)</span></span>
   <button class="sm" onclick="단가표끼우기()">단가표 json 끼우기</button>
   <input type="file" id="tabfile" accept=".json" multiple style="display:none">
-  <button class="sm" onclick="window.print()">처방전 인쇄</button>
+  <button class="sm" onclick="고객화면열기()">고객 화면 열기</button>
+  <button class="sm" onclick="처방전열기()">처방전</button>
+  <button class="sm" onclick="CRM저장()">CRM 저장</button>
   <button class="sm" onclick="손님저장()">이 손님 저장</button>
-  <button class="sm" id="보스보기" onclick="document.body.classList.toggle('boss');this.textContent=document.body.classList.contains('boss')?'보스 보기 끄기':'보스 보기'">보스 보기</button>
+  <button class="sm" id="보스보기" onclick="document.body.classList.toggle('boss');this.textContent=document.body.classList.contains('boss')?'보스 보기 끄기':'보스 보기';$('단가편집안내').style.display=document.body.classList.contains('boss')?'none':''">보스 보기</button>
   <select id="손님목록" style="width:auto;display:inline-block" onchange="손님불러오기(this.value)"><option value="">저장된 손님</option></select>
   <span id="끼운표" class="note"></span>
 </div>
 
 <header>
-  <h1>참셈 — 가구 총액 계산기 <span class="note">호갱약방</span></h1>
+  <h1>참셈 — 상담사 화면 <span class="note">호갱약방 · 손님에게는 「고객 화면」을 보여 주십시오</span></h1>
   <div class="sub">창고 값 그대로 · 없는 값은 <b class="g-stop">확인 필요</b>로 멈춤 · 금액은 전부 결정론 엔진 계산 · 기준일 <b id="기준일표시">—</b></div>
 </header>
 <nav>
-  <button data-t="in" class="on">① 넣기</button>
+  <button data-t="price" class="on">⓪ 오늘 단가표</button>
+  <button data-t="in">① 문진</button>
   <button data-t="rx">② 계산 과정 → 결론</button>
   <button data-t="why">③ 다까보기</button>
   <button data-t="cal">④ 달력</button>
@@ -136,7 +132,31 @@ body:not(.boss) .bossonly{display:none !important}
 </nav>
 <main>
 
-<section id="in" class="on">
+<section id="price" class="on">
+  <div class="card">
+    <h2>⓪ 오늘 단가표 넣기 — 진단 전에 먼저</h2>
+    <p class="note">단가표는 넣은 날로부터 <b>7일</b>까지만 씁니다. 세 통신사 중 하나라도 지나면 진단 버튼이 잠깁니다 (번호이동 갈래가 세 통신사 표를 다 씁니다).
+    공통지원금(스마트초이스)은 기한이 <b>3일</b>이라, 지나면 기기 갈래 금액을 손님께 <b>예상</b>으로만 보여 드립니다.</p>
+    <div id="단가잠금"></div>
+    <div id="공시신선"></div>
+  </div>
+  <div class="card bossonly">
+    <h2>오늘 단가표 입력 <span class="note">(보스 보기에서만 보입니다 — 도매 금액)</span></h2>
+    <div id="단가편집"></div>
+  </div>
+  <div class="card" id="단가편집안내"><p class="note">단가표 숫자는 도매 금액이라 <b>보스 보기</b>를 켜야 입력 칸이 보입니다.</p></div>
+</section>
+
+<section id="in">
+  <div class="card">
+    <h2>손님 <span class="note">(처방전 제목 · CRM 기록용 — 주민번호·카드·계좌번호는 넣지 않습니다)</span></h2>
+    <div class="row">
+      <div><label>고객명</label><input id="고객명" placeholder="예: 홍길동"></div>
+      <div><label>연락처</label><input id="고객연락처" inputmode="tel" placeholder="010-0000-0000"></div>
+      <div><label>상담사</label><input id="상담사" value="김민우"></div>
+      <div style="grid-column:span 2"><label>메모</label><input id="상담메모" placeholder="CRM 메모 칸으로 갑니다"></div>
+    </div>
+  </div>
   <div class="card">
     <h2>손님 불러오기 (연습용 프리셋)</h2>
     <div class="row">
@@ -219,7 +239,7 @@ body:not(.boss) .bossonly{display:none !important}
     </div>
   </div>
 
-  <button class="act" onclick="run()">계산해서 처방전 보기</button>
+  <button class="act 진단버튼" onclick="run()">진단하기</button>
 </section>
 
 <section id="rx"></section>
@@ -228,7 +248,6 @@ body:not(.boss) .bossonly{display:none !important}
 <section id="test"></section>
 <section id="hole"></section>
 
-<div id="rxpaper"></div>
 
 </main>
 <script src="engine.js"></script>
@@ -237,6 +256,9 @@ body:not(.boss) .bossonly{display:none !important}
 <script src="data/공시.js"></script>
 <script src="data/요금제.js"></script>
 <script src="data/중고.js"></script>
+<script src="단가표넣기.js"></script>
+<script src="고객데이터.js"></script>
+<script src="상담연결.js"></script>
 <script src="golden.js"></script>
 <script>
 "use strict";
@@ -389,14 +411,14 @@ function 폼다시그리기(구간유지){
   }));
   $("policies").innerHTML = pol.length ? pol.map(r=>`
     <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;color:var(--ink);font-size:14px">
-      <input type="checkbox" value="${r.id}" style="width:auto;margin-top:4px" onchange="run()">
+      <input type="checkbox" value="${r.id}" style="width:auto;margin-top:4px" onchange="run(false)">
       <span><b>${esc(r.이름)}</b> <b class="${r.금액<0?"g-stop":"g-ok"}">${r.금액<0?"−":"+"}${won(Math.abs(r.금액))}</b>
       <span class="chip">${esc(r.유형표시)}</span>${r.미유치!=null?` <span class="chip g-warn">안 켜면 ${won(r.미유치)}</span>`:""}
       <br><span class="note">${esc(r.메모||"")}</span></span></label>`).join("")
     : `<span class="note">이 조건(기종·구간·개통방식)에 붙는 정책이 단가표에 없습니다.</span>`;
 }
 ["carrier","want","band","chan","wantPath"].forEach(id=>{
-  const el=$(id); if(el) el.addEventListener("change", ()=>{ 폼다시그리기(true); run(); });
+  const el=$(id); if(el) el.addEventListener("change", ()=>{ 폼다시그리기(true); run(false); });
 });
 
 /* ── 단가표 끼우기 ── */
@@ -413,7 +435,7 @@ $("tabfile").addEventListener("change", e=>{
           단가표들[`${j.값.carrier}_${j.값.경로||"?"}_${j.취득일||"?"}`] = j;
         }
       }catch(err){ alert(f.name+": json 읽기 실패 — "+err.message); }
-      if(--남===0){ 단가표상태(); 폼다시그리기(true); run(); }
+      if(--남===0){ 단가표상태(); 폼다시그리기(true); 잠금그리기(); 단가편집시작(단가편집.통신사); }
     };
     r.readAsText(f, "utf-8");
   });
@@ -452,13 +474,13 @@ function 손님불러오기(k){
   drawPeople(); drawExtras(); run();
 }
 
-function preset(k){
+function preset(k, 탭이동=true){
   상태 = {사람:[], 추가:[]};
   const Y = {유예:"모름", 유예금액:"", 유예기존약정시작:""};
   const set = (c,b,n,s,f,t)=>{ $("carrier").value=c; $("bundle").value=b||"";
     $("netOn").value=n?"1":"0"; $("netSpeed").value=s||500; $("netFee").value=f||33000; $("iptv").value=t||0;
     $("netGrade").value=""; $("shipPrice").value=""; $("subsidy").value=""; 폼다시그리기(false); $("want").value=""; 폼다시그리기(false); };
-  if(k==="NEW"){ set("SK","",0); drawExtras(); addPerson(); run(); return; }
+  if(k==="NEW"){ set("SK","",0); drawExtras(); addPerson(); run(탭이동); return; }
   if(k==="B01"){
     set("LG","LG_투게더",1,500,33000,0);
     [["아빠",130000,null],["엄마",130000,null],["자녀1",85000,16],["자녀2",85000,14]]
@@ -487,18 +509,37 @@ function preset(k){
       선약경과월:6,약정개월:24,약정시작:(()=>{const d=new Date(기준일+"T00:00:00"); d.setMonth(d.getMonth()-6); return ISO(d);})(),
       유예:"있음", 유예금액:185625, 유예기존약정시작:기존}); }
   if(k==="E04"){ set("SK","",1); $("askMonthly").value="260000"; $("askPeople").value=4; $("askNet").value="1"; }
-  drawPeople(); drawExtras(); run();
+  drawPeople(); drawExtras(); run(탭이동);
 }
 
-function run(){
+function run(탭이동=true){
   기준일설정();
+  const L = 잠금그리기();
+  if(L.잠김){
+    const 막 = `<div class="card"><div class="stop-box"><b>진단이 잠겨 있습니다</b> — ⓪ 오늘 단가표를 먼저 넣어 주십시오.<ul class="tight">${L.이유.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+    ["rx","why","cal"].forEach(id=>$(id).innerHTML = 막);
+    window.__진단 = null;
+    if(탭이동) 탭열기("price");
+    return;
+  }
   const 입력 = 읽기();
   const R = 입력.사람.length ? 갈래들(입력) : null;
-  drawRx(입력, R); drawWhy(입력, R); drawCal(입력, R); drawPaper(입력, R);
-  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
-  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
-  document.querySelector('nav button[data-t="rx"]').classList.add("on");
-  $("rx").classList.add("on");
+  drawRx(입력, R); drawWhy(입력, R); drawCal(입력, R);
+  window.__진단 = {입력, R};
+  if(탭이동) 고객화면보내기();
+  if(탭이동) 탭열기("rx");
+}
+function 공시신선그리기(){
+  const 오늘 = ISO(new Date()), 취 = 공시.공시지원금.취득일, 기한 = 창고.신선도.공통지원금;
+  const 경과 = Math.max(일수차(취, 오늘), 일수차(취, 기준일));
+  $("공시신선").innerHTML = 경과 > 기한
+    ? `<div class="warn-box"><b>공통지원금(스마트초이스) ${취} — ${경과}일 지남 (기한 ${기한}일).</b> 기기변경·번호이동 금액은 손님 화면·처방전에 <b>예상</b>으로만 나갑니다.
+       정확히 하려면 상담 당일 스마트초이스 값을 ① 문진의 <b>공통지원금</b> 칸에 넣어 주십시오 (지금 통신사 기기변경에 씁니다).</div>`
+    : `<div class="ok-box">공통지원금(스마트초이스) ${취} — ${경과}일 지남 (기한 ${기한}일 안)</div>`;
+}
+function 탭열기(t){
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x.dataset.t===t));
+  document.querySelectorAll("section").forEach(x=>x.classList.toggle("on", x.id===t));
 }
 
 /* ── 툴팁 ── */
@@ -1039,65 +1080,6 @@ function drawCal(입력, R){
   $("cal").innerHTML = h;
 }
 
-/* ── ④ 처방전 인쇄 — 손님이 종이로 들고 가는 것 ── */
-function drawPaper(입력, R){
-  if(!R){ $("rxpaper").innerHTML = `<div class="ph"><div><h1>호갱약방 통신비 처방전</h1>
-    <div class="note">기준일 ${기준일}</div></div></div>
-    <div class="card">자료가 없어 범위로만 답했습니다.</div>`; return; }
-  const G=R.관문, 일위=R.이기는것[0], 개월=입력.기간;
-  let h = `<div class="ph">
-    <div><h1>호갱약방 통신비 처방전</h1>
-      <div class="note">참셈 — 가구 총액 기준 · 아무것도 숨기지 않습니다</div></div>
-    <div style="text-align:right" class="note">기준일 <b>${기준일}</b><br>${입력.통신사} · ${입력.사람.length}명 · ${입력.결합||"결합 없음"} · ${개월}개월 기준</div>
-  </div>`;
-
-  h += `<div class="card"><b>지금 서 계신 자리</b>
-    <table><tr><th>지금 월 통신비 (가구 전체)</th><td class="mono">${won(R.기준선.월)}</td></tr>
-    <tr><th>${개월}개월 총액 (기준선)</th><td class="mono">${won(R.기준선.총액)}</td></tr>
-    <tr><th>지금 움직이면 물어야 하는 돈 (관문)</th><td class="mono">${won(G.합)}</td></tr></table></div>`;
-
-  if(G.항목.length){
-    h += `<div class="card"><b>관문 내역 — 지금 움직이지 않을 유일한 이유</b><table>`;
-    G.항목.forEach(it=>h+=`<tr><td>${it.이름}</td><td class="mono">${won(it.금액)}</td></tr>`);
-    h += `<tr><th>합계</th><td class="mono"><b>${won(G.합)}</b></td></tr></table></div>`;
-  }
-
-  h += `<div class="card verdict"><b>처방</b><br>`;
-  if(일위){
-    h += `<div class="big">${일위.이름}</div>
-      <div class="mono">월 ${won(일위.월)} · ${개월}개월 ${won(일위.총액)} · 기준선보다 ${won(R.기준선.총액-일위.총액)} 아낌</div>
-      <div>${일위.왜.replace(/<br>/g," ")}</div>`;
-  } else {
-    h += `<div class="big">${R.계산됨.length?"기준선을 이긴 갈래가 없습니다":"아직 권해 드릴 갈래가 없습니다"}</div>
-      <div>절약액 0원 · 추천안 없음 · 개통 유도 안 함.${R.못함.length?` 다만 갈래 ${R.못함.length}개를 아직 못 셌으므로 “지금이 최적”이라고는 말하지 않습니다.`:" 지금이 최적입니다."}</div>`;
-  }
-  h += `</div>`;
-
-  // 달력
-  let rows="";
-  입력.사람.forEach(p=>{
-    if(p.약정시작){
-      const s1=만료일(p.약정시작,731), s2=만료일(p.약정시작,735);
-      rows+=`<tr><td>${p.이름} 선택약정 만료</td><td class="mono">${s1}</td><td class="mono">${남은일(s1)}일</td></tr>`;
-      rows+=`<tr><td>${p.이름} 지원금약정 만료</td><td class="mono">${s2}</td><td class="mono">${남은일(s2)}일</td></tr>`;
-    }
-    const Y=유예읽기(p);
-    if(Y.상태==="있음"&&Y.소멸일) rows+=`<tr><td><b>★${p.이름} 유예 소멸</b> — 이 날 전에 타사로 가시면 ${won(Y.부채[0].금액)}</td><td class="mono">${Y.소멸일}</td><td class="mono">${남은일(Y.소멸일)}일</td></tr>`;
-  });
-  if(rows) h += `<div class="card"><b>앞으로의 달력</b><table><tr><th>무엇</th><th>날짜</th><th>남음</th></tr>${rows}</table></div>`;
-
-  if(R.못함.length){
-    h += `<div class="card"><b>아직 못 센 갈래 ${R.못함.length}개 — 숨기지 않고 적습니다</b><ul class="tight">`;
-    R.못함.forEach(x=>h+=`<li>${x.이름} — ${(x.막는값||"확인 필요").replace(/□\s*/g,"미확보: ")}</li>`);
-    h += `</ul></div>`;
-  }
-  (G.미확보||[]).length && (h += `<div class="card"><b>확인 필요</b><ul class="tight">${G.미확보.map(m=>`<li>${m.replace(/<[^>]+>/g,"").replace(/□\s*/g,"미확보: ").replace(/&gt;/g,">")}</li>`).join("")}</ul></div>`);
-
-  h += `<div class="foot">호갱약방 · 의정부시 가능로 — 참셈은 마진을 순위에 반영하지 않습니다.
-    값이 없는 칸은 0으로 채우지 않고 "확인 필요"로 남겼습니다. 이 종이의 금액은 기준일 ${기준일} 기준이며, 단가표·시세는 날짜가 지나면 달라집니다.</div>`;
-  $("rxpaper").innerHTML = h;
-}
-
 function drawTest(){
   const T = 골든실행(), C = 후보실행();
   const 통과 = T.filter(x=>x.판정==="통과").length;
@@ -1186,10 +1168,12 @@ function drawHole(){
 /* 시작 */
 $("중고목록").innerHTML = 중고목록().map(n=>`<option value="${esc(n)}">`).join("");
 기준일설정();
+try{ 저장된단가표끼우기(window.localStorage); }catch(e){}
 단가표상태();
 폼다시그리기(false);
 손님목록();
-drawTest(); drawHole(); preset("B01");
+drawTest(); drawHole(); preset("B01", false);
+단가편집시작("LG"); 잠금그리기(); 공시신선그리기();
 </script>
 </body>
 </html>
