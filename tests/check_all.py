@@ -1360,6 +1360,14 @@ o = json.loads(subprocess.run(['node', 'tools/엑셀모양만들기.js', '--chec
 o = json.loads(subprocess.run(['node', 'tools/검산/엑셀사진대조.js', '--check'], cwd=ROOT, capture_output=True, text=True).stdout or '{}')
 줄.append((f"엑셀 ↔ 같은 날 사진 칸마다: KT {o.get('KT',{}).get('같음')}/{o.get('KT',{}).get('비교')} · SK {o.get('SK',{}).get('같음')}/{o.get('SK',{}).get('비교')} · docs/엑셀_사진_대조.md 최신",
            o.get('같') and o.get('KT') == {'비교': 600, '같음': 600} and o.get('SK') == {'비교': 4032, '같음': 4032}))
+js = ("const c=require('./chamsem/load.js')();const 머=['모델명','LG-오프라인','','','LG-오프라인','',''];"
+      "const 표=b=>({'단가':[['공통지원금 RB','x'],머,['','115군','','',b,'',''],['','신규','MNP','기변','신규','MNP','기변'],['플립8-256 [x]',23,60,56,17,74,48]]});"
+      "const a=c.ctx.엑셀로단가표(c.ctx.엑셀표읽기(표('105군')),'2026-11-28','t');"
+      "const 겹={'단가':[['공통지원금 RB','x'],['모델명','LG-오프라인','',''],['','105군','95군',''],['','MNP','MNP',''],['플립8-256',74,70]]};"
+      "const b=c.ctx.엑셀로단가표(c.ctx.엑셀표읽기(겹),'2026-11-28','t');"
+      "console.log(JSON.stringify([a.반영&&a.표.값.RB.유통망['플립8-256']['115'],a.반영&&a.표.값.RB.유통망['플립8-256']['1'],b.반영]))")
+o = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True).stdout or 'null')
+줄.append(('LG도 엑셀로 (지시 18): LG 구간 이름 115군·105군 → 참셈 LG 115그룹·1그룹 · 엑셀 구간 둘이 한 칸에 겹치고 값이 다르면 멈춤', o == [[23, 60, 56], [17, 74, 48], False]))
 try:
     import tempfile as _tf2, openpyxl as _ox
     _t = _tf2.mkdtemp(); 이상 = os.path.join(_t, '이상한표.xlsx')
