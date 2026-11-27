@@ -125,7 +125,9 @@ function 저장된단가표끼우기(저장소){
 /* ============================================================
    화면 (브라우저)
    ============================================================ */
-var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채널:null, 대조:false};
+var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채널:null, 대조:false,
+    초안들:{}, 표시들:{}};   // 통신사마다 오늘 초안 · 칸 색 표시(사진 읽기에서 옴: 경로 → ["흐림","큰변화",…])
+  const 단가표시말 = {흐림:"AI가 흐리다고 한 칸", 큰변화:"지난 표와 20만 원 이상 차이", 이상:"이상한 값 (음수·150만 초과·0.5 단위 아님)", 새칸:"지난 표에 없던 칸", 새기종:"새 기종"};
 
   function 실제오늘(){ return ISO(new Date()); }
   function 저장소(){ try{ return window.localStorage; }catch(e){ return null; } }
@@ -156,11 +158,19 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     return L;
   }
 
-  function 단가편집시작(c){
+  function 단가편집시작(c, 새로){
     단가편집.통신사 = c;
-    const T = 단가표고르기(c);
-    단가편집.지난 = T ? T.표 : null;
-    단가편집.초안 = 단가표초안(c, 실제오늘());
+    const 오늘 = 실제오늘();
+    const 있던 = 단가편집.초안들[c];
+    if(있던 && 있던.취득일===오늘 && !새로){          // 오늘 하던 초안(사진으로 채운 것 포함)은 그대로 이어서
+      단가편집.초안 = 있던; 단가편집.지난 = 있던.__지난 || null;
+    } else {
+      const T = 단가표고르기(c);
+      단가편집.지난 = T ? T.표 : null;
+      단가편집.초안 = 단가표초안(c, 오늘);
+      if(단가편집.초안) Object.defineProperty(단가편집.초안, "__지난", {value:단가편집.지난, enumerable:false, writable:true});
+      단가편집.초안들[c] = 단가편집.초안; 단가편집.표시들[c] = {};
+    }
     단가편집.대조 = false;
     const v = 단가편집.초안 && 단가편집.초안.값;
     단가편집.방식 = v && !v.RB.유통망 ? Object.keys(v.RB)[0] : null;
@@ -178,6 +188,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     if(!D){ 칸.innerHTML = `<div class="row" style="display:flex;gap:6px">${머리}</div><div class="stop-box">${c} 단가표 틀이 없습니다 — json 끼우기로 처음 표를 넣어 주십시오.</div>`; return; }
     const 틀 = 단가표틀(D, 단가편집.방식, 단가편집.채널);
     const n = 단가표세기(D, P);
+    const 표시수 = {}; Object.values(단가편집.표시들[c]||{}).flat().forEach(x=>표시수[x]=(표시수[x]||0)+1);
     let h = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${머리}
       <span class="note">틀: ${esc(D.지난표)} · 오늘 날짜 <b>${D.취득일}</b>로 저장됩니다 · 단위 <b>만원</b></span></div>`;
     if(틀.종류==="SK"){
@@ -187,7 +198,9 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     }
     h += `<p class="note" style="margin:8px 0">빈 칸은 <b>확인 필요</b>로 남습니다(0이 아닙니다). 회색 숫자는 지난 표(${P.취득일}) 값 — 보기만 합니다.
       엑셀에서 여러 칸을 복사해 한 칸에 붙여넣으면 오른쪽·아래로 채워집니다.</p>`;
-    h += `<div class="wrap"><table class="단가표격자"><tr><th rowspan="2" style="text-align:left">기종</th>` +
+    if(Object.keys(표시수).length) h += `<p class="note" style="margin:4px 0">사진에서 읽은 칸 중 <b>꼭 사진과 대조할 칸</b>: ` +
+      Object.entries(표시수).map(([k,v])=>`<span class="단가칸 표-${k}" style="display:inline-block;width:auto;padding:0 6px">${단가표시말[k]} ${v}</span>`).join(" ") + ` — 칸을 고치면 표시가 사라집니다</p>`;
+    h += `<div class="사진나란히"><div id="사진판"></div><div class="wrap" style="min-width:0"><table class="단가표격자"><tr><th rowspan="2" style="text-align:left">기종</th>` +
       틀.구간.map(g=>`<th colspan="${틀.열.length}" style="text-align:center;border-left:2px solid var(--line)">${esc(g)}</th>`).join("") + `<th rowspan="2"></th></tr><tr>` +
       틀.구간.map(()=>틀.열.map((e,i)=>`<th style="${i===0?"border-left:2px solid var(--line);":""}font-size:11px">${e==="010신규"?"신규":e}</th>`).join("")).join("") + `</tr>`;
     틀.기종.forEach((m,r)=>{
@@ -197,13 +210,15 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
         const 지 = 단가표칸읽기(P, 경), 지금 = 단가표칸읽기(D, 경);
         const 없는칸 = false;   // 지난 표에 없던 칸(예: SK I·F·L·M·R 구간)도 오늘 원본에 있으면 넣을 수 있습니다
         const 다름 = 지금!=null && 지금!==지;
+        const 표 = (단가편집.표시들[c]||{})[JSON.stringify(경)] || [];
         h += `<td style="${i===0?"border-left:2px solid var(--line);":""}padding:2px">${없는칸 ? `<span class="note">·</span>` :
-          `<input class="단가칸${다름?" 다름":""}" data-r="${r}" data-c="${gi*틀.열.length+i}" data-path='${esc(JSON.stringify(경))}'
-            value="${셀표시(지금)}" placeholder="${셀표시(지)}" inputmode="decimal" onchange="단가칸바꿈(this)" onpaste="단가칸붙여넣기(event,this)">`}</td>`;
+          `<input class="단가칸${다름?" 다름":""}${표.map(x=>" 표-"+x).join("")}" data-r="${r}" data-c="${gi*틀.열.length+i}" data-path='${esc(JSON.stringify(경))}'
+            value="${셀표시(지금)}" placeholder="${셀표시(지)}" inputmode="decimal" onchange="단가칸바꿈(this)" onpaste="단가칸붙여넣기(event,this)"
+            title="${esc([m, g, e, ...표.map(x=>단가표시말[x]), 지!=null?`지난 값 ${지}`:""].filter(Boolean).join(" · "))}">`}</td>`;
       }));
       h += `<td><button class="sm" onclick="단가줄같음(${r})" title="이 줄을 지난 값으로 채웁니다 — 원본과 같은지 보셨을 때만">지난 값과 같음</button></td></tr>`;
     });
-    h += `</table></div>`;
+    h += `</table></div></div>`;
     if(틀.종류==="SK"){
       const 칸 = 단가표칸들(D);
       h += `<p class="note">SK는 개통방식 × 채널마다 표가 따로입니다 — 채운 칸: ` + 틀.방식목록.flatMap(방=>틀.채널목록.map(ch=>{
@@ -236,6 +251,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
         <button class="sm" onclick="단가표끼우기()">json 파일로 넣기</button>
       </div><div id="단가저장결과" class="note" style="margin-top:6px"></div>`;
     칸.innerHTML = h;
+    if(typeof 사진판그리기==="function") 사진판그리기(c);
   }
 
   function 숫자읽기(t){
@@ -249,6 +265,9 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     if(Number.isNaN(n)){ el.style.outline="2px solid var(--stop)"; return; }
     el.style.outline="";
     단가표칸쓰기(단가편집.초안, JSON.parse(el.dataset.path), n);
+    // 사람이 칸을 고치면 그 칸의 사진 읽기 표시는 지웁니다 (사람이 봤다는 뜻)
+    const 표 = 단가편집.표시들[단가편집.통신사]; if(표) delete 표[el.dataset.path];
+    el.className = el.className.split(" ").filter(x=>!x.startsWith("표-")).join(" ");
     const 지 = 단가표칸읽기(단가편집.지난, JSON.parse(el.dataset.path));
     el.classList.toggle("다름", n!=null && n!==지);
     단가세기갱신();
@@ -287,6 +306,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     if(typeof 단가표상태==="function") 단가표상태();
     if(typeof 폼다시그리기==="function") 폼다시그리기(true);
     잠금그리기();
+    if(typeof 폴더에저장==="function") 폴더에저장(표).then(m=>{ if(m) 결과.innerHTML += ` · ${m}`; });
   }
   function 단가편집내려받기(){
     const D = 단가편집.초안; if(!D) return;

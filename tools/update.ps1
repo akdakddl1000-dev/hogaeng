@@ -1,0 +1,71 @@
+﻿# 호갱약방 참셈 — 최신판 받기
+# 「최신판으로_바꾸기.bat」을 더블클릭하면 이 파일이 돕니다.
+#  1) 처음 한 번만 GitHub 읽기 토큰을 묻고, 이 컴퓨터(%APPDATA%\hogaeng)에만 저장합니다 (저장소에 안 들어감)
+#  2) GitHub에서 main 최신판 zip을 받아 이 폴더에 덮어씁니다
+#  3) 매장 데이터(브라우저에 저장한 단가표, 「호갱약방 단가표」 폴더)는 건드리지 않습니다
+param([string]$Folder)
+$ErrorActionPreference = 'Stop'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+$repo = 'akdakddl1000-dev/hogaeng'
+$Folder = (Resolve-Path -LiteralPath $Folder).Path
+
+function Done([string]$msg, [int]$rc) { Write-Host ''; Write-Host $msg; exit $rc }
+
+if (-not (Test-Path -LiteralPath (Join-Path $Folder 'chamsem'))) {
+  Done "✘ 이 파일이 참셈 폴더(chamsem 폴더가 있는 곳) 안에 있지 않습니다: $Folder" 1
+}
+
+$tokenDir = Join-Path $env:APPDATA 'hogaeng'
+$tokenFile = Join-Path $tokenDir 'github_token.txt'
+if (-not (Test-Path -LiteralPath $tokenFile)) {
+  Write-Host '처음 한 번만: GitHub 읽기 토큰을 붙여넣고 Enter를 누르십시오.'
+  Write-Host '(GitHub → Settings → Developer settings → Fine-grained tokens · 저장소 hogaeng만 · Contents 읽기만)'
+  $t = Read-Host '토큰'
+  if (-not $t.Trim()) { Done '✘ 토큰이 비어 있어 멈춥니다.' 1 }
+  New-Item -ItemType Directory -Force -Path $tokenDir | Out-Null
+  Set-Content -LiteralPath $tokenFile -Value $t.Trim() -Encoding ASCII
+}
+$token = (Get-Content -LiteralPath $tokenFile -Raw).Trim()
+
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$h = @{ Authorization = "Bearer $token"; 'User-Agent' = 'hogaeng-updater'; Accept = 'application/vnd.github+json' }
+
+Write-Host '최신판 확인 중…'
+try {
+  $c = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/main" -Headers $h -UseBasicParsing
+} catch {
+  $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}
+  if ($code -eq 401 -or $code -eq 403 -or $code -eq 404) {
+    Remove-Item -LiteralPath $tokenFile -Force -ErrorAction SilentlyContinue
+    Done "✘ GitHub 토큰이 맞지 않거나 기한이 지났습니다 ($code). 다시 더블클릭하면 새 토큰을 묻습니다." 1
+  }
+  Done ('✘ 인터넷 연결을 확인해 주십시오: ' + $_.Exception.Message) 1
+}
+$sha = $c.sha.Substring(0, 7)
+$when = ([datetime]$c.commit.committer.date).ToLocalTime().ToString('yyyy-MM-dd HH:mm')
+$title = ($c.commit.message -split "`n")[0]
+
+$verFile = Join-Path $Folder 'chamsem\판.js'
+if (Test-Path -LiteralPath $verFile) {
+  $cur = Get-Content -LiteralPath $verFile -Raw -Encoding UTF8
+  if ($cur -match [regex]::Escape("""$sha""")) { Done "✔ 이미 최신판입니다 ($when · $sha · $title)" 0 }
+}
+
+$tmp = Join-Path $env:TEMP ('hogaeng_' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $tmp | Out-Null
+try {
+  Write-Host "받는 중… ($when · $sha)"
+  $zip = Join-Path $tmp 'main.zip'
+  Invoke-WebRequest -Uri "https://api.github.com/repos/$repo/zipball/main" -Headers $h -OutFile $zip -UseBasicParsing
+  Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+  $src = Get-ChildItem -LiteralPath $tmp -Directory | Select-Object -First 1
+  if (-not (Test-Path -LiteralPath (Join-Path $src.FullName 'chamsem\참셈.html'))) { Done '✘ 받은 파일이 이상합니다 (참셈.html 없음) — 바꾸지 않았습니다.' 1 }
+  # 덮어쓰기 — 지금 돌고 있는 .bat 파일만 빼고 (돌고 있는 동안 바뀌면 cmd가 꼬입니다)
+  robocopy $src.FullName $Folder /E /XF '최신판으로_바꾸기.bat' /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+  if ($LASTEXITCODE -ge 8) { Done "✘ 파일 복사 실패 (robocopy $LASTEXITCODE) — 참셈 창을 모두 닫고 다시 해 주십시오." 1 }
+  $ver = "// 최신판 받기가 쓰는 파일 — 고치지 마십시오`r`nvar 받은판 = {sha:""$sha"", 날:""$when"", 제목:" + (ConvertTo-Json $title) + ", 받은때:""" + (Get-Date).ToString('yyyy-MM-dd HH:mm') + """};`r`n"
+  [IO.File]::WriteAllText($verFile, $ver, (New-Object Text.UTF8Encoding($false)))
+} finally {
+  Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
+Done "✔ 최신판으로 바꿨습니다: $when · $sha · $title`n   열려 있는 참셈 창은 F5(새로고침)를 눌러 주십시오." 0

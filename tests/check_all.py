@@ -454,18 +454,21 @@ except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
 # 14. 번호이동 공통지원금 — 통신사별 칸 (2026-11-27 보스 지시: 그 통신사 칸 값만 · 비우면 확인 필요)
-제목('14. 번호이동 공통지원금 — 통신사별 칸')
+제목('14. 오늘 공통지원금 — 기기변경 칸 · 번호이동 통신사별 칸 (비우면 확인 필요)')
 기14 = {**기본, '통신사': 'KT', '구간': '110K', '사람': [{**사람}]}
 js = ("const c=require('./chamsem/load.js')();c.run('기준일=\"2026-11-20\"');c.ctx.__b=" + json.dumps(기14, ensure_ascii=False) + ";"
       "const 찾=(R,n)=>[...R.계산됨,...R.못함].find(x=>x.이름===n);"
       "const A=c.run('갈래들({...__b,공통지원금이동:{SK:\"\",KT:\"\",LG:\"500000\"}})');"
       "const B=c.run('갈래들({...__b,공통지원금이동:{SK:\"\",KT:\"\",LG:\"\"},개통방식:\"선택약정\"})');"
       "const O=c.run('갈래들(__b)');"
+      "const V=c.run('갈래들({...__b,공통지원금이동:{SK:\"\",KT:\"\",LG:\"\"},공통지원금입력:\"550000\"})');"
       "const D=c.run('고객용결과')(c.run('({...__b,공통지원금이동:{SK:\"\",KT:\"\",LG:\"500000\"}})'),A,{오늘:'2026-11-20',공시취득일:'2026-11-16',공시기한:3,단가표:[]});"
-      "const lg=찾(A,'번호이동 → LG'),sk=찾(A,'번호이동 → SK'),dl=D.갈래.find(x=>x.이름==='번호이동 → LG'),dv=D.갈래.find(x=>x.이름==='기기변경 (새 폰)');"
+      "const lg=찾(A,'번호이동 → LG'),sk=찾(A,'번호이동 → SK'),dl=D.갈래.find(x=>x.이름==='번호이동 → LG');"
+      "const DO=c.run('고객용결과')(c.ctx.__b,O,{오늘:'2026-11-20',공시취득일:'2026-11-16',공시기한:3,단가표:[]}),dv=DO.갈래.find(x=>x.이름==='기기변경 (새 폰)');"
       "console.log(JSON.stringify({sk:[sk.상태,sk.막는값],lg:[lg.상태,lg.기기&&lg.기기.공통지원금,lg.기기&&lg.기기.공통출처],"
       "선약:[찾(B,'번호이동 → SK').상태,찾(B,'번호이동 → LG').상태],옛:[찾(O,'번호이동 → LG').상태,찾(O,'번호이동 → LG').기기.공통지원금],"
-      "기변:찾(A,'기기변경 (새 폰)').상태,lg이유:dl.확정아닌이유,기변이유:dv.확정아닌이유}))")
+      "기변빈칸:[찾(A,'기기변경 (새 폰)').상태,찾(A,'기기변경 (새 폰)').막는값],기변넣음:[찾(V,'기기변경 (새 폰)').상태,찾(V,'기기변경 (새 폰)').기기.공통지원금],"
+      "lg이유:dl.확정아닌이유,기변이유:dv.확정아닌이유}))")
 r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
 try:
     o = json.loads(r.stdout)
@@ -474,9 +477,10 @@ try:
         ('LG 칸 500,000 → 번호이동 → LG가 그 값으로 계산', o['lg'] == ['계산됨', 500000, '직접 입력']),
         ('선택약정이면 칸을 안 씀 (확인 필요로 멈추지 않음)', o['선약'] == ['계산됨', '계산됨']),
         ('칸 객체 없는 호출(골든·정답지)은 예전 그대로', o['옛'] == ['계산됨', 600000]),
-        ('기기변경은 영향 없음', o['기변'] == '계산됨'),
+        ('기기변경 칸 비움 → 기기변경도 확인 필요', o['기변빈칸'] == ['확인필요', 'KT 오늘 공통지원금 (기기변경)']),
+        ('기기변경 칸 550,000 → 그 값으로 계산', o['기변넣음'] == ['계산됨', 550000]),
         ('오늘 넣은 값이면 「공통지원금 자료 지남」 예상 사유 없음', not any('공통지원금 자료' in x for x in o['lg이유'])),
-        ('지난 자료를 쓴 기기변경에는 그 사유가 남음', any('공통지원금 자료' in x for x in o['기변이유'])),
+        ('(칸 없는 예전 호출) 지난 자료를 쓴 기기변경에는 그 사유가 남음', any('공통지원금 자료' in x for x in o['기변이유'])),
     ]
     for 이름, ok in 줄:
         print(f"   {'✔' if ok else '✘'} {이름}")
@@ -510,6 +514,134 @@ try:
         if not ok: 실패.append('번호이동 공통지원금 ' + 이름)
 except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
+# 15. 단가표 사진 읽기 — 부품(node) + 폴더 감시·사진 옆 표·저장본·되살리기(브라우저, 가짜 폴더 · 가짜 AI)
+제목('15. 단가표 사진 읽기 (AI) · 폴더 연결 · 폴더 저장본')
+js = r"""
+const 읽기=require('./chamsem/단가표읽기.js');const c=require('./chamsem/load.js')();
+const 표들=['SK','KT','LG'].map(x=>c.run('단가표고르기('+JSON.stringify(x)+').표'));
+const 틀=읽기.사진읽기_틀정보(표들);
+const 본문=읽기.사진읽기_요청(틀,{b64:'AAAA',종류:'image/jpeg'});
+const 몸글=JSON.stringify(본문);
+const R=(통신사,날짜,행,단위)=>({단가표인가:true,통신사,날짜,개통방식:'구분없음',단위:단위||'만원',표제목:'',행,못읽은것:[],메모:''});
+const 초안=()=>c.run('단가표초안("LG","2026-11-27")'), 지난=c.run('단가표고르기("LG").표');
+const A=읽기.사진읽기_적용(초안(),R('LG','2026-11-27',[{기종:'S26',사진글자:'S26',칸:[{구간:'115',채널:'',신규:23,MNP:79,기변:null,흐림:['신규']}]}]),지난,{오늘:'2026-11-27'});
+const B=읽기.사진읽기_적용(초안(),R('LG','2026-11-26',[]),지난,{오늘:'2026-11-27'});
+const C=읽기.사진읽기_적용(초안(),R('KT','2026-11-27',[]),지난,{오늘:'2026-11-27'});
+const D0=초안();const D=읽기.사진읽기_적용(D0,R('LG','2026-11-27',[{기종:'S26',사진글자:'S26',칸:[{구간:'115',채널:'',신규:230000,MNP:null,기변:null,흐림:[]}]}],'원'),지난,{오늘:'2026-11-27'});
+const 풀=읽기.사진읽기_풀기({model:'claude-opus-5-5',stop_reason:'end_turn',usage:{input_tokens:1000000,output_tokens:100000},content:[{type:'text',text:'{"단가표인가":false}'}]},{환율:1450});
+const 큰=읽기.사진읽기_풀기({model:'claude-opus-5-5',stop_reason:'max_tokens',usage:{},content:[]});
+console.log(JSON.stringify({모델:본문.model,형식:본문.output_config.format.type,그림:본문.messages[0].content[0].type,
+ 금액없음:!/"RB"|마진|\b(82|99|88)\b,/.test(JSON.stringify(본문.system).replace(/\d+만원 이상/g,'')),
+ A:[A.채운,A.표시],B:B.막힘,C:C.막힘,D:[D.채운,c.run('x=>x')(D0).값.RB.유통망['S26']['115'][0]],풀:풀.비용,큰:큰.문제}));
+"""
+r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    줄 = [
+        ('요청: claude-opus-5-5 · 사진 · json 형식', o['모델'] == 'claude-opus-5-5' and o['형식'] == 'json_schema' and o['그림'] == 'image'),
+        ('AI에게 보내는 안내에 금액(RB)을 넣지 않음 — 이름·구간만', o['금액없음']),
+        ('읽은 칸만 채움 · 못 읽은 칸(null)은 비움', o['A'][0] == 2),
+        ('흐린 칸·큰 변화 칸 표시', set(sum(o['A'][1].values(), [])) == {'흐림', '큰변화'}),
+        ('사진 날짜가 오늘이 아니면 안 채움', '오늘' in (o['B'] or '')),
+        ('다른 통신사 사진이면 안 채움', 'KT' in (o['C'] or '')),
+        ('단위 「원」이면 만원으로 바꿔 넣음', o['D'] == [1, 23]),
+        ('비용: 입력 100만·출력 10만 토큰 = 6달러 = 8,700원 (Opus 5.5 4/20달러 · 환율 1,450)', round(o['풀']['달러'], 4) == 6.0 and o['풀']['원'] == 8700),
+        ('출력이 잘리면 「사진 나눠서 다시」', '나눠' in (o['큰'] or '')),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('사진 읽기 ' + 이름)
+except Exception:
+    print(r.stdout[-300:], r.stderr[-800:]); 실패.append('사진 읽기 (node)')
+try:
+    from playwright.sync_api import sync_playwright
+    가짜 = open(os.path.join(ROOT, 'tests', '가짜폴더.js'), encoding='utf-8').read()
+    def AI응답(통신사, 날짜, 행):
+        return {'model': 'claude-opus-5-5', 'stop_reason': 'end_turn', 'usage': {'input_tokens': 6900, 'output_tokens': 5400},
+                'content': [{'type': 'text', 'text': json.dumps({'단가표인가': True, '통신사': 통신사, '날짜': 날짜, '개통방식': '구분없음', '단위': '만원',
+                             '표제목': f'{통신사} 시험', '행': 행, '못읽은것': [], '메모': ''}, ensure_ascii=False)}]}
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        cx = b.new_context(); cx.add_init_script(날짜고정('2026-11-27')); cx.add_init_script(가짜)
+        받은 = []
+        def AI(route):
+            q = route.request; 몸 = json.loads(q.post_data); h = q.headers
+            받은.append({'키': h.get('x-api-key'), '판': h.get('anthropic-version'), '브라우저': h.get('anthropic-dangerous-direct-browser-access'),
+                        '종류': 몸['messages'][0]['content'][0]['source']['media_type']})
+            LG = 'LG' in 몸['messages'][0]['content'][1]['text']
+            몸2 = AI응답('LG', '2026-11-27', [{'기종': 'S26', '사진글자': 'S26', '칸': [{'구간': '115', '채널': '', '신규': 23, 'MNP': 79, '기변': 58, '흐림': ['MNP']}]}]) if LG \
+                else AI응답('KT', '2026-11-26', [{'기종': '갤럭시 S26 256GB', '사진글자': 'S26', '칸': [{'구간': '120K', '채널': '', '신규': 30, 'MNP': 70, '기변': 50, '흐림': []}]}])
+            route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(몸2, ensure_ascii=False))
+        cx.route('https://api.anthropic.com/**', AI)
+        pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(500)
+        pg.evaluate("localStorage.setItem('참셈_AI키','sk-ant-test-key-1234')"); pg.click('#보스보기')
+        pg.evaluate("(async()=>{ window.폴더 = 가짜폴더('호갱약방 단가표', [await 표사진('LG_단가표.png','LG 단가표 11/27')]); await 폴더연결됨(window.폴더, true); })()")
+        pg.wait_for_timeout(1500)
+        LG상태 = pg.evaluate("단가사진.목록.map(x=>x.상태)")
+        나란히 = pg.evaluate("document.querySelector('.사진나란히').classList.contains('있음') && !!document.querySelector('#사진판 img')")
+        색칸 = pg.evaluate("document.querySelectorAll('input.단가칸.표-흐림').length")
+        비용 = pg.evaluate("단가사진.목록[0].비용 && 단가사진.목록[0].비용.원")
+        pg.evaluate("(async()=>{ 폴더.파일들.push(await 표사진('KT_단가표.png','KT 단가표 11/26')); })()")
+        pg.wait_for_timeout(6000)
+        KT상태 = pg.evaluate("단가사진.목록[1] && [단가사진.목록[1].상태, 단가사진.목록[1].막힘]")
+        pg.evaluate("사진날짜확인(단가사진.목록[1].id)"); pg.wait_for_timeout(300)
+        KT값 = pg.evaluate("단가표칸읽기(단가편집.초안,['유통망','갤럭시 S26 256GB','120K',1])")
+        pg.evaluate("단가편집시작('LG')"); 출처 = pg.input_value('#단가출처')
+        pg.click('#단가저장'); pg.wait_for_timeout(300)
+        안저장 = pg.evaluate("!단가표들['LG_오프라인_2026-11-27']")       # 「대조했습니다」 안 하면 저장 안 됨
+        pg.check('#단가대조'); pg.click('#단가저장'); pg.wait_for_timeout(500)
+        저장본 = pg.evaluate("(async()=>Promise.all(폴더.하위['참셈_저장본'].파일들.map(async f=>[f.name, await f.text()])))()")
+        cx2 = b.new_context(); cx2.add_init_script(날짜고정('2026-11-27')); cx2.add_init_script(가짜)
+        q = cx2.new_page(); q.on('dialog', lambda d: d.accept())
+        q.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); q.wait_for_timeout(500)
+        지운뒤 = q.evaluate("!!단가표들['LG_오프라인_2026-11-27']")
+        q.evaluate("(async(글)=>{ const f=가짜폴더('호갱약방 단가표',[]); const d=await f.getDirectoryHandle('참셈_저장본',{create:true}); for(const [n,t] of 글) d.파일들.push(new File([t],n,{type:'application/json'})); await 폴더연결됨(f,true); })", 저장본)
+        q.wait_for_timeout(500)
+        되살림 = q.evaluate("!!단가표들['LG_오프라인_2026-11-27'] && JSON.parse(localStorage.getItem('참셈_단가표')||'{}')['LG_오프라인_2026-11-27']!=null")
+        # 보스 보기 꺼짐이면 키·사진 칸이 안 보임
+        보스끔 = pg.evaluate("document.body.classList.remove('boss'); getComputedStyle(document.getElementById('사진받기').closest('.card')).display")
+        b.close()
+    줄 = [
+        ('폴더 연결 → 오늘 사진 자동으로 읽어 채움', LG상태 == ['채움']),
+        ('사진과 채운 표를 나란히', 나란히),
+        (f'AI가 흐리다고 한 칸 색 표시 ({색칸}칸)', 색칸 == 1),
+        ('사진 1장 비용을 원으로 표시', 비용 == round((6900 * 4 + 5400 * 20) / 1e6 * 1450)),
+        ('나중에 들어온 사진도 자동으로 (폴더 감시)', KT상태 is not None and KT상태[0] == '멈춤' and '오늘' in KT상태[1]),
+        ('날짜 다른 사진은 사람이 확인해야 채움', KT값 == 70),
+        ('출처 자동 기록 (사진 이름 · AI 읽기)', 'LG_단가표.png' in 출처 and 'AI 읽기' in 출처),
+        ('「대조했습니다」 없이는 저장 안 됨 (기존 규칙 유지)', 안저장),
+        ('저장할 때 폴더 「참셈_저장본」에도 json', [n for n, _ in 저장본] == ['prices_2026-11-27_LG.json']),
+        ('크롬 기록 지운 뒤 폴더 다시 연결 → 되살림', (not 지운뒤) and 되살림),
+        ('AI 요청: 키·API 판·브라우저 머리글·jpg로 줄여 보냄', 받은 and all(x['키'] == 'sk-ant-test-key-1234' and x['판'] == '2026-10-21' and x['브라우저'] == 'true' and x['종류'] == 'image/jpeg' for x in 받은)),
+        ('보스 보기 꺼지면 AI 키·사진 칸 안 보임', 보스끔 == 'none'),
+        ('화면 오류 0', not 오류),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('사진 읽기 ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
+# 16. 최신판 받기 (더블클릭) — 파일 모양만 검사 (윈도우에서만 실제로 돎)
+제목('16. 최신판 받기 — 더블클릭 파일')
+bat = open(os.path.join(ROOT, '최신판으로_바꾸기.bat'), 'rb').read()
+ps1 = open(os.path.join(ROOT, 'tools', 'update.ps1'), 'rb').read()
+판 = open(os.path.join(ROOT, 'chamsem', '판.js'), encoding='utf-8').read()
+import re as _re3
+줄 = [
+    ('.bat: 영문만 · 윈도우 줄바꿈(CRLF)', all(c < 128 for c in bat) and b'\r\n' in bat and b'\n' not in bat.replace(b'\r\n', b'')),
+    ('.bat: tools\\update.ps1 을 부름', b'tools\\update.ps1' in bat),
+    ('update.ps1: UTF-8 BOM (윈도우 파워셸 5.1이 한글을 읽게)', ps1.startswith(b'\xef\xbb\xbf')),
+    ('update.ps1: 변수·함수 이름은 영문', not _re3.findall(r'\$[가-힣]|function [가-힣]', ps1.decode('utf-8-sig'))),
+    ('update.ps1: 토큰은 저장소 밖(%APPDATA%)에만', 'APPDATA' in ps1.decode('utf-8-sig') and not _re3.search(r'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_', ps1.decode('utf-8-sig'))),
+    ('update.ps1: 돌고 있는 .bat은 덮어쓰지 않음', "/XF '최신판으로_바꾸기.bat'" in ps1.decode('utf-8-sig')),
+    ('판.js: 저장소 판은 null (받으면 덮어씀)', 'var 받은판 = null;' in 판),
+]
+for 이름, ok in 줄:
+    print(f"   {'✔' if ok else '✘'} {이름}")
+    if not ok: 실패.append('최신판 받기 ' + 이름)
 
 제목('결과')
 if 실패:
