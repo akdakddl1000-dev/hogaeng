@@ -75,7 +75,7 @@ function munjinSubmit(m) {
   } finally { try { lock.releaseLock(); } catch (x) {} }
 }
 
-// 상담사 화면 → 대기 손님 (상태 「접수」 + 셀프 문진이 있는 줄)
+// 상담사 화면 → 대기 손님 (상태 「접수」 + 셀프 문진이 있는 줄) · 제출 순서대로 = 대기 순번
 function munjinList_() {
   const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
   const sh = jSheet_(ss), last = sh.getLastRow(), out = [];
@@ -88,6 +88,8 @@ function munjinList_() {
     out.push({ receipt_id: r[J['접수ID'] - 1], 접수일시: String(r[J['접수일시'] - 1]), 고객명: r[J['고객명'] - 1], 연락처: r[J['연락처'] - 1],
                정확도: 문진_정확도(data.munjin).정확도, munjin: data.munjin });
   });
+  out.sort((a, b) => a.접수일시.localeCompare(b.접수일시));
+  out.forEach((r, i) => r.순번 = i + 1);
   return out;
 }
 

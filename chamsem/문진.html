@@ -100,7 +100,7 @@ let 문, 순번 = -1, 임시 = {};   // 순번 -1 = 동의 화면
 function 새세션(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function 저장(){ try{ localStorage.setItem(초안키, JSON.stringify({문, 순번})); }catch(e){} }
 function 불러오기(){
-  try{ const s = JSON.parse(localStorage.getItem(초안키)||"null"); if(s && s.문 && s.문.판===문진_판 && Date.now()-(+new Date(s.문.시작||0)) < 6*3600e3){ 문 = s.문; 순번 = s.순번; return; } }catch(e){}
+  try{ const s = JSON.parse(localStorage.getItem(초안키)||"null"); if(s && s.문 && 문진_읽는판.includes(s.문.판) && Date.now()-(+new Date(s.문.시작||0)) < 6*3600e3){ 문 = 문진_올리기(s.문); 순번 = s.순번; return; } }catch(e){}
   문 = 문진_새로(새세션()); 문.시작 = new Date().toISOString(); 순번 = -1;
 }
 

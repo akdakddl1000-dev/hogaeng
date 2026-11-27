@@ -339,7 +339,7 @@ function drawPeople(){
       <div><label>할부 잔액</label><input type="number" ${문표(`사람.${i}.할부잔액`)} value="${p.할부잔액==null?"":p.할부잔액}" placeholder="모르면 비움" oninput="상태.사람[${i}].할부잔액=this.value===''?null:+this.value"></div>
       <div><label>한 달 데이터 (GB)</label><input type="number" step="0.5" ${문표(`사람.${i}.월데이터GB`)} placeholder="3개월 평균" value="${p.월데이터GB==null?"":p.월데이터GB}" oninput="상태.사람[${i}].월데이터GB=this.value===''?'':+this.value"></div>
       <div><label>지금 폰</label><input list="중고목록" ${문표(`사람.${i}.지금폰`)} placeholder="예: IP 15 PRO 256G" value="${p.지금폰||""}" oninput="상태.사람[${i}].지금폰=this.value"></div>
-      <div><label>폰 상태</label><select onchange="상태.사람[${i}].폰상태=this.value">
+      <div><label>폰 상태</label><select ${문표(`사람.${i}.폰상태`)} onchange="상태.사람[${i}].폰상태=this.value">
         <option value="">모름</option>${폰상태목록.map(x=>`<option value="${x.코드}" ${p.폰상태===x.코드?"selected":""}>${x.말}</option>`).join("")}</select></div>
       <div><label>새 폰 받으면 지금 폰</label><select onchange="상태.사람[${i}].폰판매=this.value">
         <option value="" ${!p.폰판매?"selected":""}>모름</option><option value="판다" ${p.폰판매==="판다"?"selected":""}>판다</option><option value="안판다" ${p.폰판매==="안판다"?"selected":""}>안 판다 (가족에게 등)</option></select></div>
@@ -348,7 +348,7 @@ function drawPeople(){
     </div>
     <details><summary>위약금·약정 (알면 넣습니다 — 모르면 비워 두십시오)</summary>
       <div class="row" style="margin-top:8px">
-        <div><label>선약 경과 개월</label><input type="number" value="${p.선약경과월==null?"":p.선약경과월}" oninput="상태.사람[${i}].선약경과월=this.value===''?null:+this.value"></div>
+        <div><label>선약 경과 개월</label><input type="number" ${문표(`사람.${i}.선약경과월`)} value="${p.선약경과월==null?"":p.선약경과월}" oninput="상태.사람[${i}].선약경과월=this.value===''?null:+this.value"></div>
         <div><label>선약 약정 개월</label><input type="number" value="${p.약정개월||24}" oninput="상태.사람[${i}].약정개월=+this.value"></div>
         <div><label>받은 공통지원금</label><input type="number" value="${p.공시지원금==null?"":p.공시지원금}" oninput="상태.사람[${i}].공시지원금=this.value===''?null:+this.value"></div>
         <div><label>지원금 약정 사용일수</label><input type="number" value="${p.지원금사용일수==null?"":p.지원금사용일수}" oninput="상태.사람[${i}].지원금사용일수=this.value===''?null:+this.value"></div>

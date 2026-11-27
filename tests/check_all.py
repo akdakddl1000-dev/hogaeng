@@ -757,6 +757,98 @@ try:
 except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
+# 18. 문진 사전 — 질문마다 이름·문구·답 형식·참셈 칸·필수·가중치·사진 · 판 번호(예전 판 읽힘) · 사전에서 자동 생성 · 참셈 칸↔질문 양방향
+제목('18. 문진 사전 (판 · 양방향 연결 · 대기 순번)')
+js = r"""
+const M=require('./chamsem/문진.js');const S=M.문진_사전;
+const 형식=['글','전화','고르기','사진','요금제','할부','약정','결합','인터넷','희망폰','지금폰','확인'];
+const 빠짐=[];const 이름들=new Set();
+S.항목.forEach(h=>{ if(이름들.has(h.이름)) 빠짐.push('겹친 이름 '+h.이름); 이름들.add(h.이름);
+  if(h.질문!==false && !['사진','확인'].includes(h.답형식) && !h.문구) 빠짐.push(h.이름+' 문구');
+  if(!형식.includes(h.답형식)) 빠짐.push(h.이름+' 답형식');
+  if(!Array.isArray(h.참셈칸)) 빠짐.push(h.이름+' 참셈칸');
+  if(typeof h.필수!=='boolean') 빠짐.push(h.이름+' 필수');
+  if(!(typeof h.가중치==='number' || (h.가중치 && typeof h.가중치.사람몫==='number'))) 빠짐.push(h.이름+' 가중치');
+  if(typeof h.사진!=='boolean') 빠짐.push(h.이름+' 사진');
+  if(!h.짧게) 빠짐.push(h.이름+' 짧게'); });
+const 합=[1,2,3,4,5,6].map(n=>{const 문=M.문진_새로('m');M.문진_답(문,'인원',n);return Math.round(Object.values(M.문진_무게(문)).reduce((a,b)=>a+b,0)*1000)/1000;});
+const v1={판:'참셈 문진 v1',세션:'mold123',시작:'2026-11-27T01:00:00Z',동의:{개인정보:true,혜택:null,시각:'x'},
+  답:{이름:{값:'예전손님',상태:'답',출처:'손님'},연락처:{값:'010-1111-2222',상태:'답',출처:'손님'},통신사:{값:'SK',상태:'답',출처:'손님'},'사람.0.요금제':{값:{이름:null,정가:69000},상태:'답',출처:'손님'},'사람.0.선약':{값:null,상태:'모름',출처:'손님'}},사진:[],다름:[]};
+const 다=M.문진_다듬기(v1), 입=M.문진을입력으로(v1);
+const 문=M.문진_새로('m'); M.문진_답(문,'통신사','KT'); M.문진_답(문,'결합',{있음:false,이름:null}); M.문진_모름(문,'사람.0.선약');
+const 요=M.문진_요약(문);
+console.log(JSON.stringify({판:S.판,빠짐,합,v1:[다.판,다.원래판,다.답['사람.0.요금제']&&다.답['사람.0.요금제'].값.정가,입.사람[0].요금제정가,입.표시['사람.0.선약'],M.문진_검사(다).된다],
+  요약:[요.includes('통신사 KT'),요.includes('결합 없음'),요.includes('모름 1칸')],
+  사전형식:[...new Set(M.문진_질문목록((()=>{const x=M.문진_새로('m');M.문진_답(x,'인원',2);return x})()).map(q=>q.종류))]}));
+"""
+r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
+try:
+    o = json.loads(r.stdout)
+    줄 = [
+        (f"사전 판 {o['판']} · 질문마다 이름·문구·답 형식·참셈 칸·필수·가중치·사진 다 있음", not o['빠짐']),
+        ('가중치 합 = 100 (가족 1~6명)', o['합'] == [100] * 6),
+        ('예전 판(v1) 문진도 읽힘 → 올리기·다듬기·상담사 칸', o['v1'] == ['참셈 문진 v2', '참셈 문진 v1', 69000, 69000, '모름', True]),
+        ('CRM 문진표 열이 사전에서 만들어짐 (짧은 이름 · 모름 수)', all(o['요약'])),
+    ]
+    if o['빠짐']: print('   빠짐: ' + ', '.join(o['빠짐']))
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('문진 사전 ' + 이름)
+    사전형식 = o['사전형식']
+except Exception:
+    print(r.stdout[-300:], r.stderr[-800:]); 실패.append('문진 사전 (node)'); 사전형식 = []
+try:
+    from playwright.sync_api import sync_playwright
+    가짜서버 = open(os.path.join(ROOT, 'tests', '가짜문진서버.js'), encoding='utf-8').read()
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        # 손님 폰: 사전의 답 형식마다 화면 그리는 틀이 있음 · 화면 순서 = 사전 순서
+        cx = b.new_context(**p.devices['iPhone 13']); cx.add_init_script(가짜서버)
+        pg = cx.new_page(); pg.goto('file://' + os.path.join(ROOT, 'chamsem', '문진.html').replace('\\', '/')); pg.wait_for_timeout(300)
+        폰틀 = pg.evaluate("Object.keys(입력틀)")
+        폰순서 = pg.evaluate("(()=>{문.답['인원']={값:2,상태:'답',출처:'손님'};return 질문들().map(q=>q.키)})()")
+        사전순서 = pg.evaluate("문진_펼친사전({답:{인원:{값:2,상태:'답'}}}).filter(h=>h.질문!==false).map(h=>h.이름)")
+        cx.close()
+        # 상담사: 6명 문진을 불러와 칸을 찾음 (대기 목록은 일부러 섞어서 돌려줌)
+        def 문진(이름, 시각):
+            return {'판': '참셈 문진 v2', '세션': 'm' + 이름, '시작': 시각, '동의': {'개인정보': True, '혜택': None, '시각': 시각},
+                    '답': {'이름': {'값': 이름, '상태': '답', '출처': '손님'}, '연락처': {'값': '010-1234-5678', '상태': '답', '출처': '손님'},
+                          '인원': {'값': 6, '상태': '답', '출처': '손님'}}, '사진': [], '다름': []}
+        행 = [{'receipt_id': 'J3', '접수일시': '2026-11-20 10:40', '고객명': '셋째', '연락처': '010-1234-5678', '정확도': 10, 'munjin': 문진('셋째', 'c')},
+             {'receipt_id': 'J1', '접수일시': '2026-11-20 10:05', '고객명': '첫째', '연락처': '010-1234-5678', '정확도': 10, 'munjin': 문진('첫째', 'a')},
+             {'receipt_id': 'J2', '접수일시': '2026-11-20 10:21', '고객명': '둘째', '연락처': '010-1234-5678', '정확도': 10, 'munjin': 문진('둘째', 'b')}]
+        cx = b.new_context(viewport={'width': 1250, 'height': 1000}); cx.add_init_script(날짜고정('2026-11-20'))
+        cx.route('https://script.google.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'rows': 행}, ensure_ascii=False)))
+        pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
+        pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(500)
+        pg.evaluate("localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/T/exec', token:'tok'}))")
+        pg.click('nav button[data-t="in"]'); pg.click('text=대기 손님 새로 고침'); pg.wait_for_timeout(400)
+        순번글 = pg.evaluate("[...document.querySelectorAll('#대기손님 tr')].slice(1).map(t=>t.querySelector('.대기순번').textContent+' '+t.querySelector('td b:nth-of-type(2)').textContent)")
+        pg.click('#대기손님 button:has-text(\"불러오기\")'); pg.wait_for_timeout(400)
+        양방향 = pg.evaluate("""(()=>{
+          const 사전칸 = new Set(문진_펼친사전({답:{인원:{값:6,상태:'답'}}}).flatMap(h=>h.참셈칸)); const 상담사만 = new Set(문진_상담사만칸());
+          const 있나 = c => c==='people' ? !!document.getElementById('people') : !!(document.querySelector(`[data-m="${c}"]`) || document.getElementById(c));
+          const 화면에없음 = [...사전칸].filter(c=>!있나(c));
+          const 화면칸 = new Set([...document.querySelectorAll('#in [data-m]')].map(e=>e.dataset.m));
+          const 사전에없음 = [...화면칸].filter(c=>!사전칸.has(c) && !상담사만.has(c));
+          return {화면에없음, 사전에없음, 화면칸수:화면칸.size, 사전칸수:사전칸.size};
+        })()""")
+        b.close()
+    줄 = [
+        ('손님 폰: 사전의 답 형식마다 화면 틀이 있음', set(사전형식) <= set(폰틀)),
+        ('손님 폰: 질문 순서 = 사전 순서 (가족은 한 명씩)', 폰순서 == 사전순서 and 폰순서.index('사람.0.할부') < 폰순서.index('사람.1.요금제')),
+        (f"사전 → 상담사 칸: 사전의 참셈 칸 {양방향['사전칸수']}개가 전부 상담사 화면에 있음", not 양방향['화면에없음']),
+        (f"상담사 칸 → 사전: 문진 칸 {양방향['화면칸수']}개가 전부 사전 질문에 이어짐", not 양방향['사전에없음']),
+        ('대기 손님: 제출 순서 = 대기 순번 (1번 첫째 · 2번 둘째 · 3번 셋째)', 순번글 == ['1번 첫째', '2번 둘째', '3번 셋째']),
+        ('화면 오류 0', not 오류),
+    ]
+    if 양방향['화면에없음'] or 양방향['사전에없음']: print(f"   화면에 없음 {양방향['화면에없음']} · 사전에 없음 {양방향['사전에없음']}")
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('문진 사전 ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)

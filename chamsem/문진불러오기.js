@@ -40,8 +40,7 @@ function 문_남은(){
   const 남 = Object.keys(m.표시).filter(k=>m.표시[k]!=="사진");
   return {필수:남.filter(k=>m.필수.includes(k)), 나머지:남.filter(k=>!m.필수.includes(k))};
 }
-const 문_칸이름 = k => ({고객명:"고객명", 고객연락처:"연락처", carrier:"통신사", bundle:"결합", netOn:"인터넷", netFee:"인터넷 요금", want:"바꿀 폰"})[k]
-  || k.replace(/^사람\.(\d+)\./, (_, i)=>(상태.사람[+i]||{}).이름 + " ").replace("요금제정가","요금제").replace("월데이터GB","데이터").replace("월할부금","할부금").replace("할부잔액","할부 잔액");
+const 문_칸이름 = k => 문진_칸이름(k);   // 이름은 문진 사전의 「짧게」에서 옵니다
 
 function 대기손님그리기(){
   const 칸 = $("대기손님"); if(!칸) return;
@@ -50,7 +49,7 @@ function 대기손님그리기(){
     <button class="sm" onclick="대기손님새로고침()">대기 손님 새로 고침</button>
     <span class="note">${esc(대기.상태)}</span></div>`;
   if(대기.목록.length) h += `<table style="margin-top:8px"><tr><th style="text-align:left">손님</th><th>접수</th><th>정확도</th><th></th></tr>` +
-    대기.목록.map((r,i)=>`<tr${m && m.접수ID===r.receipt_id?' style="background:var(--chip)"':""}><td style="text-align:left"><b>${esc(r.고객명)}</b> <span class="note">${esc(String(r.연락처).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/, "$1-****-$3"))}</span></td>
+    대기.목록.map((r,i)=>`<tr${m && m.접수ID===r.receipt_id?' style="background:var(--chip)"':""}><td style="text-align:left"><b class="대기순번">${i+1}번</b> <b>${esc(r.고객명)}</b> <span class="note">${esc(String(r.연락처).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/, "$1-****-$3"))}</span></td>
       <td class="note">${esc(String(r.접수일시).slice(11,16))}</td><td class="mono">${r.정확도}%</td>
       <td><button class="sm" onclick="문진불러오기(${i})">불러오기</button></td></tr>`).join("") + `</table>`;
   if(m){
@@ -78,7 +77,8 @@ async function 대기손님새로고침(){
   대기.상태 = "불러오는 중…"; 대기손님그리기();
   try{
     const j = await CRM부르기({action:"munjin_list"});
-    대기.목록 = j.rows||[];
+    // 제출 순서 = 대기 순번 (먼저 낸 손님이 1번)
+    대기.목록 = (j.rows||[]).slice().sort((a,b)=>String(a.접수일시).localeCompare(String(b.접수일시)) || String(a.receipt_id).localeCompare(String(b.receipt_id)));
     대기.상태 = 대기.목록.length ? `셀프 문진 ${대기.목록.length}명 대기 (${new Date().toTimeString().slice(0,5)})` : "대기 손님 없음";
   }catch(e){ 대기.상태 = "CRM에 닿지 못했습니다: " + e.message; }
   대기손님그리기();
