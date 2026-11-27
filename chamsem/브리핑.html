@@ -51,6 +51,10 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,32%) 1fr;gap:22px;pa
 .그림장면{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(60,40,20,.25)}
 .그림장면 img{display:block;width:100%;max-height:62vh;object-fit:cover}
 .그림장면 .그림글{position:absolute;left:0;right:0;bottom:0;padding:16px 22px;background:linear-gradient(transparent,rgba(30,18,8,.82));color:#fdf6e6;font-size:22px;line-height:1.55;font-weight:700}
+/* 그림 + 장면 그래픽 나란히 (약장 서랍·인장 같은 그래픽은 그대로 보임) */
+.그림나란히{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:center}
+.그림나란히 .그림장면 img{max-height:52vh}
+@media (max-width:760px){ .그림나란히{grid-template-columns:1fr} }
 .아바타말{position:absolute;top:12px;left:12px;right:12px;background:rgba(244,236,220,.92);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--먹2);text-align:center}
 /* 무대 */
 .무대{position:relative;min-height:360px}
@@ -198,7 +202,9 @@ function 보이기(i){
   지금 = Math.max(0, Math.min(i, 대본.장면.length-1));
   const s = 대본.장면[지금];
   const 그림으로 = 그림있음 && 그림장면번호.includes(s.번호) && !(s.영상 && 영상있음[s.영상]);   // 말하는 영상 파일이 실제로 열리기 전까지는 그림 + 글자
-  $("무대").innerHTML = 그림으로 ? `<div class="그림장면 장면"><img src="${한의사가로}" alt="호갱약방 한의사"><div class="그림글">${이스(s.글)}</div></div>` : 무대(s, window.__데이터);
+  // 그림 장면(①③⑥, 영상 전): 왼쪽 액자의 한의사 그림 + 아래 자막 글 + 그 장면 그래픽 그대로 (같은 그림을 두 번 넣지 않음)
+  $("무대").innerHTML = 무대(s, window.__데이터);
+  document.body.classList.toggle("그림장면중", 그림으로);
   const 액 = document.querySelector(".액자");
   if(액 && 그림있음 && !액.querySelector(".한의사그림")){ 액.classList.add("그림있음"); 액.querySelector(".안").insertAdjacentHTML("afterbegin", `<img class="한의사그림" src="${한의사가로}" alt="호갱약방 한의사">`); }
   $("자막").textContent = s.글;

@@ -1485,6 +1485,7 @@ try:
         ('4명 모두 CRM 저장까지 (가짜 CRM이 받음) · CRM 내용에 RB·마진 0', all(x['CRM_보냄'] and not x['CRM_내용_새는말'] for x in 결)),
         ('손님 화면·처방전에 RB·마진·도매·환수·보스 글자 0', all(not x['손님화면_새는말'] and not x['처방전_새는말'] for x in 결)),
         ('진단 결과·손님 화면·처방전에 개발용 글자(undefined·NaN·null·json·골든·표 키) 0', all(not x['진단결과_개발글'] and not x['손님화면_개발글'] and not x['처방전_개발글'] for x in 결)),
+        ('[지시 24] 한의사 그림이 실제로 뜸 — 손님 화면 맨 위 가로 · 처방전 머리 세로 (4명 모두)', all(x.get('그림') == [True, True] for x in 결)),
         ('화면 오류 0 (상담사·손님 화면·처방전 창)', all(not x['화면오류'] for x in 결)),
     ]
 except Exception as e:

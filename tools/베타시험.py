@@ -92,12 +92,14 @@ with sync_playwright() as p:
         손님글 = sw.inner_text('body')
         새는말 = [w for w in ['RB', '마진', '리베이트', '도매', '환수', '보스'] if w in 손님글]
         확인칸 = '상담사가 확인해 드릴 부분' in 손님글
+        손님그림 = sw.evaluate("[...document.images].some(i=>/한의사_가로/.test(decodeURIComponent(i.src)) && i.naturalWidth>0)")
         찍기(4, '손님화면', 쪽=sw)
         # 처방전
         with cx.expect_page() as 새창2: pg.click('button:has-text("처방전")')
         rxw = 새창2.value; rxw.on('pageerror', lambda e: 새창오류.append(str(e))); rxw.wait_for_timeout(1500)
         처방글 = rxw.inner_text('body')
         처방확인칸 = '상담사가 확인해 드릴 부분' in 처방글 or bool(R)
+        처방그림 = rxw.evaluate("[...document.images].some(i=>/한의사_세로/.test(decodeURIComponent(i.src)) && i.naturalWidth>0)")
         처방새는말 = [w for w in ['RB', '마진', '리베이트', '도매', '환수', '보스'] if w in 처방글]
         찍기(5, '처방전', 쪽=rxw)
         # CRM 저장
@@ -109,7 +111,7 @@ with sync_playwright() as p:
                     '엔진': R, '기대': 기대, '진단결과_개발글': 개발글찾기(rx글), '손님화면_새는말': 새는말, '손님화면_개발글': 개발글찾기(손님글),
                     '처방전_새는말': 처방새는말, '처방전_개발글': 개발글찾기(처방글), 'CRM_경고창': CRM말,
                     'CRM_보냄': bool(보낸), 'CRM_내용_새는말': [w for w in ['RB', '마진', '리베이트'] if 보낸 and w in json.dumps(보낸[0], ensure_ascii=False)],
-                    '화면오류': 오류 + 새창오류, '계산전_손님화면_이유': 확인칸 if not R else None, '계산전_처방전_이유': 처방확인칸 if not R else None})
+                    '화면오류': 오류 + 새창오류, '그림': [손님그림, 처방그림], '계산전_손님화면_이유': 확인칸 if not R else None, '계산전_처방전_이유': 처방확인칸 if not R else None})
         cx.close()
     b.close()
 json.dump(결과, open(os.path.join(OUT, '결과.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
