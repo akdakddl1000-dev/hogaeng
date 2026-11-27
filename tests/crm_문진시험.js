@@ -13,13 +13,18 @@ for (let i = 0; i < 블록.length; i += 2) {
   const 전 = 블록[i], 후 = 블록[i + 1];
   if (gs.split(전).length === 2) { gs = gs.replace(전, () => 후); 결과.패치.붙음++; }
 }
+// 보스가 실제로 붙이는 것은 「완성본」 전체 — 패치를 붙인 사본과 글자 하나까지 같은지 본 뒤, 완성본 그 자체를 돌립니다
+const 완성본 = fs.readFileSync(path.join(뿌리, 'crm', '완성본', '호갱약방_대장_캘린더.gs'), 'utf8');
+결과.완성본같음 = 완성본.split('\n').slice(2).join('\n') === gs;
+gs = 완성본;
 const 문진gs = fs.readFileSync(path.join(뿌리, 'crm', '참셈문진.gs'), 'utf8');
 
 const AI글 = JSON.stringify({ 요금화면인가: true, 통신사: 'KT', 회선: [{ 요금제이름: '베이직', 월정액: 80000, 선택약정: '있음', 약정개월: 24, 약정남은개월: 15,
   할부: '있음', 월할부금: 41500, 할부잔액: 400000, 할부남은개월: 10, 데이터사용GB: 12 }], 결합: '있음', 결합이름: 'KT_총액결합', 인터넷: '있음', 인터넷월요금: 33000, 못읽은것: [] });
 const 앱 = 만들기({
   속성: { SHEET_ID: 'SHEET1', TOKEN: 'tok123' },
-  AI응답: (url, o) => ({ code: 200, body: JSON.stringify({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: { input_tokens: 2400, output_tokens: 1800 }, content: [{ type: 'text', text: AI글 }] }) })
+  // 키 시험: 「sk-ant-api…」는 x-api-key만 받고, 그 밖의 키(sk-ant-usr…)는 Bearer + oauth 베타만 받는 서버로 흉내
+  AI응답: (url, o) => (/^sk-ant-api/.test(o.headers['x-api-key'] || '') || (/^Bearer sk-ant-usr/.test(o.headers['authorization'] || '') && /oauth-2025-04-20/.test(o.headers['anthropic-beta']))) ? ({ code: 200, body: JSON.stringify({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: { input_tokens: 2400, output_tokens: 1800 }, content: [{ type: 'text', text: AI글 }] }) }) : ({ code: 401, body: JSON.stringify({ error: { type: 'authentication_error', message: 'invalid x-api-key' } }) })
 });
 const ctx = vm.createContext(앱.g);
 vm.runInContext(gs + '\n' + 문진gs + '\n;globalThis.__부르기 = (식) => eval(식);', ctx, { filename: 'CRM+문진.gs' });
@@ -38,18 +43,28 @@ try {
   결과.doGet옛 = 부(`doGet({parameter:{}}).getContent()`);
   // 사진: 키 없음 → 멈춤 / 키 넣으면 읽음 / 3장 넘으면 멈춤 / 동의 없으면 멈춤
   결과.사진키없음 = 부(`munjinPhoto('mtest1234','AAAA','image/jpeg',true)`).문제;
-  앱.속성.ANTHROPIC_API_KEY = 'sk-ant-test';
+  앱.속성.ANTHROPIC_API_KEY = 'sk-ant-usr01-test';
   결과.사진동의없음 = 부(`munjinPhoto('mtest1234','AAAA','image/jpeg',false)`).문제;
   const p1 = 부(`munjinPhoto('mtest1234','AAAA','image/jpeg',true)`);
   결과.사진읽음 = p1.결과 ? p1.결과.통신사 + '/' + p1.결과.회선.length : p1.문제;
   결과.사진비용숨김 = !('비용' in p1);
   const 보낸 = 앱.보낸[0];
-  결과.AI요청 = 보낸 ? { 주소: 보낸.url, 키: 보낸.o.headers['x-api-key'], 판: 보낸.o.headers['anthropic-version'], 모델: JSON.parse(보낸.o.payload).model,
+  결과.AI요청 = 보낸 ? { 주소: 보낸.url, 키: 보낸.o.headers['authorization'], x키: 보낸.o.headers['x-api-key'] || null, 판: 보낸.o.headers['anthropic-version'], 모델: JSON.parse(보낸.o.payload).model,
+    보낸수: 앱.보낸.length, 기억: 앱.속성.ANTHROPIC_AUTH_MODE,
     주민칸없음: !/주민|계좌|카드번호/.test(JSON.stringify(JSON.parse(보낸.o.payload).output_config.format.schema)) } : null;
   부(`munjinPhoto('mtest1234','AAAA','image/jpeg',true)`); 부(`munjinPhoto('mtest1234','AAAA','image/jpeg',true)`);
   결과.사진4장째 = 부(`munjinPhoto('mtest1234','AAAA','image/jpeg',true)`).문제;
   const 로그 = 앱.ss.getSheetByName('문진사진기록');
   결과.비용기록 = 로그 ? 로그.getRange(2, 1, 1, 8).getValues()[0].slice(2, 7) : null;
+  // 옛 Console 키(sk-ant-api…)도 됨 — Bearer가 거절되면 x-api-key로 (새 손님 세션)
+  앱.속성.ANTHROPIC_API_KEY = 'sk-ant-api03-test'; delete 앱.속성.ANTHROPIC_AUTH_MODE;
+  const n0 = 앱.보낸.length;
+  const p2 = 부(`munjinPhoto('mtest5678','AAAA','image/jpeg',true)`);
+  결과.api키 = { 읽음: !!p2.결과, 첫머리: Object.keys(앱.보낸[n0].o.headers).filter(h => /x-api-key|authorization/.test(h)), 기억: 앱.속성.ANTHROPIC_AUTH_MODE };
+  // 틀린 키 → 손님에게는 쉬운 말, 「문진사진기록」에 원인
+  앱.속성.ANTHROPIC_API_KEY = 'sk-ant-zzz-wrong'; delete 앱.속성.ANTHROPIC_AUTH_MODE;
+  const p3 = 부(`munjinPhoto('mtest9999','AAAA','image/jpeg',true)`);
+  결과.틀린키 = p3.문제 || null;
   // 제출
   결과.동의없이제출 = 부(`munjinSubmit(${JSON.stringify({ ...문, 동의: { 개인정보: false } })})`).ok;
   const s1 = 부(`munjinSubmit(${JSON.stringify(문)})`);

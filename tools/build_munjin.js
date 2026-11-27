@@ -44,4 +44,6 @@ if (process.argv.includes('--check')) {
 } else {
   만들.forEach(([p, t]) => fs.writeFileSync(path.join(뿌리, p), t));
   console.log('만들었습니다: ' + 만들.map(([p]) => p).join(', '));
+  // 붙여넣기 안내 페이지(crm/붙여넣기_안내.html)가 참셈문진.gs·문진화면.html 전체를 담고 있어 같이 다시 만듭니다
+  require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'build_crm_완성본.js')], { stdio: 'inherit' });
 }

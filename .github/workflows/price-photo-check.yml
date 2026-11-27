@@ -1,0 +1,53 @@
+# 단가표 사진 정답지 대조 (2026-11-27)
+# tests/정답지_단가표/<날짜>/사진 의 실제 카톡 사진을 AI로 읽어(참셈 화면과 같은 부품·같은 묶음 규칙) 정답과 칸마다 맞춰 봅니다.
+# 필요한 저장소 비밀값: ANTHROPIC_API_KEY (매장 키와 같은 것 · 저장소 파일에는 넣지 않음)
+# 결과: 이 작업 화면의 Summary에 「칸별 일치율」 표 · AI 응답은 같은 폴더 응답/ 에 저장해 커밋 (검사 21번이 AI 없이 다시 대조)
+# 비용: 사진 12장 기준 한 번에 약 5천 원 (Opus 5.5 · 실측 전 예상) — 손으로 누를 때만 돕니다.
+name: 단가표 사진 정답지 대조
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '정답지 폴더 날짜 (tests/정답지_단가표/<날짜>)'
+        default: '2026-11-27'
+        required: true
+      again:
+        description: '저장된 AI 응답이 있어도 다시 읽기 (프롬프트를 고친 뒤)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: price-photo-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 사진 읽기 + 대조
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FOLDER: tests/정답지_단가표/${{ inputs.date }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::저장소 Secrets에 ANTHROPIC_API_KEY가 없습니다"; exit 2; fi
+          set +e
+          node tools/단가표정답대조.js "$FOLDER" ${{ inputs.again && '--다시' || '--읽기' }} --요약 "$GITHUB_STEP_SUMMARY" --json out.json
+          CODE=$?
+          set -e
+          echo "exit code $CODE (0 = no wrong cells)"
+          echo "$CODE" > exit_code.txt
+      - name: AI 응답 저장 (커밋)
+        env:
+          FOLDER: tests/정답지_단가표/${{ inputs.date }}
+        run: |
+          git config user.name "hogaeng-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "$FOLDER/응답" 2>/dev/null || true
+          if git diff --cached --quiet; then echo "새 응답 없음"; else git commit -m "단가표 사진 정답지: AI 응답 저장 ($FOLDER)" && git push; fi
+      - name: 결과
+        run: exit "$(cat exit_code.txt)"

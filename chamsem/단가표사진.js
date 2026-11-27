@@ -8,13 +8,24 @@
    · 저장할 때마다 같은 폴더의 「참셈_저장본」에 json을 같이 씁니다. 크롬 기록을 지워도 폴더를 다시 연결하면 되살립니다.
    · AI 키는 「보스 보기」 설정에만 보이고, 이 컴퓨터의 브라우저에만 저장됩니다 (저장소·문서에 안 넣음).
    ============================================================ */
-const 사진_키저장 = "참셈_AI키", 사진_환율저장 = "참셈_환율", 사진_본것저장 = "참셈_사진_본것";
+const 사진_키저장 = "참셈_AI키", 사진_환율저장 = "참셈_환율", 사진_본것저장 = "참셈_사진_본것", 사진_만료저장 = "참셈_AI키만료", 사진_인증저장 = "참셈_AI인증";
 const 사진_저장폴더 = "참셈_저장본";
 const 사진_확장자 = /\.(jpe?g|png|webp)$/i;
 var 단가사진 = {목록:[], 폴더:null, 폴더상태:"없음", 감시:null, 고른:null, 처리중:false};
 
 function 사진_저장소(){ try{ return window.localStorage; }catch(e){ return null; } }
 function 사진_AI키(){ const s = 사진_저장소(); return s ? (s.getItem(사진_키저장)||"") : ""; }
+function 사진_키만료(){ const s = 사진_저장소(); return s ? (s.getItem(사진_만료저장)||"") : ""; }
+/* 키 만료 알림 — 만료 7일 전부터 보스 보기에 (만료일은 Console에서 키를 만들 때 정한 날을 보스가 적어 둠) */
+function 사진_만료남은(오늘){
+  const d = 사진_키만료(); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  return Math.round((new Date(d+"T00:00:00Z") - new Date((오늘||사진_오늘())+"T00:00:00Z"))/864e5);
+}
+function 사진_만료말(){
+  const n = 사진_만료남은(); if(n==null || n > 7) return "";
+  return n < 0 ? `<b class="g-stop">⚠ AI 키가 ${사진_키만료()}에 만료됐습니다 — 사진 읽기가 안 됩니다. Console에서 새 키를 만들어 아래에 넣어 주십시오.</b>`
+    : `<b class="g-warn">⚠ AI 키가 ${n===0?"오늘":n+"일 뒤"}(${사진_키만료()}) 만료됩니다 — 미리 Console에서 새 키를 만들어 아래에 넣어 주십시오.</b>`;
+}
 function 사진_환율(){ const s = 사진_저장소(); return +(s && s.getItem(사진_환율저장)) || 사진읽기_설정.환율; }
 function 사진_오늘(){ return ISO(new Date()); }
 function 사진_파일날(f){ return ISO(new Date(f.lastModified)); }
@@ -37,23 +48,38 @@ async function 사진_손잡이읽기(){
 function 사진설정그리기(){
   const 칸 = document.getElementById("사진설정"); if(!칸) return;
   const k = 사진_AI키();
-  칸.innerHTML = `<div class="row" style="align-items:end">
+  const 만 = 사진_만료말();
+  const 인증 = (사진_저장소()||{getItem:()=>null}).getItem(사진_인증저장);
+  칸.innerHTML = (만 ? `<div class="stop-box" id="키만료알림" style="margin-bottom:6px">${만}</div>` : "") + `<div class="row" style="align-items:end">
     <div style="grid-column:span 2"><label>AI 키 (Claude API · 사진 읽기용) ${k?`<b class="g-ok">저장됨 …${esc(k.slice(-4))}</b>`:`<b class="g-warn">없음 — 사진은 보이지만 자동으로 안 채웁니다</b>`}</label>
       <input id="AI키입력" type="password" autocomplete="off" placeholder="${k?"바꾸려면 새 키를 넣으십시오":"sk-ant-…"}"></div>
+    <div><label>키 만료일 (Console에서 정한 날 · 없으면 비움)</label><input id="AI키만료" type="date" value="${esc(사진_키만료())}"></div>
     <div><label>환율 (원/달러, 비용 표시용)</label><input id="환율입력" type="number" value="${사진_환율()}"></div>
     <div style="display:flex;gap:6px"><button class="sm" onclick="사진설정저장()">저장</button>${k?`<button class="sm" onclick="사진키지우기()">키 지우기</button>`:""}</div></div>
-    <p class="note" style="margin:2px 0 0">키는 이 컴퓨터의 크롬에만 저장되고, 사진을 읽을 때 Anthropic으로 직접 갑니다. 매장 컴퓨터 말고는 넣지 마십시오.</p>`;
+    <p class="note" style="margin:2px 0 0">키는 이 컴퓨터의 크롬에만 저장되고, 사진을 읽을 때 Anthropic으로 직접 갑니다. 매장 컴퓨터 말고는 넣지 마십시오.
+      「sk-ant-」로 시작하는 키면 됩니다 (sk-ant-api… · sk-ant-usr… 둘 다). 보내는 방식(Bearer / x-api-key)은 자동으로 맞춥니다${인증?` — 지금 키는 <b>${esc(인증)}</b>로 됨`:""}.</p>`;
 }
 function 사진설정저장(){
   const s = 사진_저장소(); if(!s) return;
   const k = document.getElementById("AI키입력").value.trim(), 환 = +document.getElementById("환율입력").value;
-  if(k && !/^sk-ant-[\x21-\x7e]+$/.test(k)){ alert("AI 키 모양이 아닙니다 — 「sk-ant-」로 시작하는 영문·숫자 키를 그대로 붙여넣어 주십시오."); return; }
-  if(k) s.setItem(사진_키저장, k);
+  const 만 = (document.getElementById("AI키만료")||{}).value || "";
+  if(k && !사진읽기_키모양(k)){ alert("AI 키 모양이 아닙니다 — 「sk-ant-」로 시작하는 영문·숫자 키를 그대로 붙여넣어 주십시오."); return; }
+  if(k){ s.setItem(사진_키저장, k); s.removeItem(사진_인증저장); }
+  if(만) s.setItem(사진_만료저장, 만); else s.removeItem(사진_만료저장);
   if(환>0) s.setItem(사진_환율저장, String(환));
   사진설정그리기(); 사진받기그리기();
   if(k) 단가사진.목록.filter(p=>p.상태==="키없음").forEach(p=>{ p.상태="대기"; }), 사진처리();
 }
-function 사진키지우기(){ const s = 사진_저장소(); if(s) s.removeItem(사진_키저장); 사진설정그리기(); 사진받기그리기(); }
+function 사진키지우기(){ const s = 사진_저장소(); if(s){ s.removeItem(사진_키저장); s.removeItem(사진_인증저장); } 사진설정그리기(); 사진받기그리기(); }
+/* AI에 보내기 — 키 · 이 컴퓨터에서 지난번에 된 인증 방식 먼저 · 된 방식을 기억 */
+async function 사진_AI보내기(본문){
+  const s = 사진_저장소();
+  const 응답 = await 사진읽기_보내기(본문, {키:사진_AI키(), 브라우저:true, 인증방식:(s && s.getItem(사진_인증저장)) || null});
+  if(s && 응답.__인증방식 && s.getItem(사진_인증저장)!==응답.__인증방식){ s.setItem(사진_인증저장, 응답.__인증방식); 사진설정그리기(); }
+  return 응답;
+}
+/* 카톡이 한 번에 보낸 사진 묶음: 「KakaoTalk_날짜_시각_01·_11·_21」 → 같은 「KakaoTalk_날짜_시각」 */
+function 사진_묶음키(이름){ return 사진읽기_묶음키(이름); }
 
 /* ── 사진 받기 칸 (폴더 · 끌어다 놓기 · 받은 사진 목록) ── */
 function 사진받기그리기(){
@@ -76,7 +102,7 @@ function 사진받기그리기(){
         <td style="text-align:left">${esc(p.이름)}<div class="note">${p.출처==="폴더"?"폴더":"끌어다 놓음"}</div></td>
         <td>${p.통신사||"—"}</td>
         <td style="text-align:left">${사진상태말(p)}</td>
-        <td class="mono">${p.비용?`${p.비용.원.toLocaleString("ko-KR")}원`:"—"}</td></tr>`).join("") +
+        <td class="mono">${p.비용?(p.비용.묶음?`<span class="note">묶음</span>`:`${p.비용.원.toLocaleString("ko-KR")}원`):"—"}</td></tr>`).join("") +
       `<tr><td colspan="3" style="text-align:right" class="note">오늘 사진 읽기 비용 합계</td><td class="mono"><b>${총원.toLocaleString("ko-KR")}원</b></td></tr></table>` : ""}
   </div>`;
   const 놓 = document.getElementById("놓는곳");
@@ -89,7 +115,8 @@ function 사진상태말(p){
   const 말 = {
     대기:()=>`<span class="note">기다리는 중</span>`, 읽는중:()=>`<b>AI가 읽는 중…</b>`,
     키없음:()=>`<span class="g-warn">AI 키 없음 — 사진만 보임</span>`,
-    채움:()=>`<b class="g-ok">${p.적용.채운}칸 채움</b>${표?` · <b class="g-warn">대조할 칸 ${표}</b>`:""}${p.적용.건너뜀.length?` · 건너뜀 ${p.적용.건너뜀.length}`:""}`,
+    채움:()=>`<b class="g-ok">${p.적용.채운}칸 채움</b>${p.적용.못읽음?` · <b class="g-stop">못 읽은 칸 ${p.적용.못읽음}</b>`:""}${표?` · <b class="g-warn">대조할 칸 ${표}</b>`:""}${p.적용.건너뜀.length?` · 건너뜀 ${p.적용.건너뜀.length}`:""}${p.묶음장수>1?` <span class="note">(${p.묶음장수}장 묶어 읽음)</span>`:""}${p.지원금칸?` · <span class="note">이통사지원금 ${p.지원금칸}칸 → 공개 정보 대조</span>`:""}`,
+    따로:()=>`<b class="g-warn">「${esc(p.표종류)}」 — 휴대폰 단가표에 안 넣음</b>${p.묶음장수>1?` <span class="note">(${p.묶음장수}장 묶음 중)</span>`:""}`,
     멈춤:()=>`<b class="g-warn">멈춤: ${esc(p.막힘||"")}</b>${p.날짜다름?` <button class="sm" onclick="event.stopPropagation();사진날짜확인('${p.id}')">날짜 확인함 — 채우기</button>`:""}`,
     오류:()=>`<b class="g-stop">${esc(p.오류||"오류")}</b> <button class="sm" onclick="event.stopPropagation();사진다시('${p.id}')">다시</button>`,
     안됨:()=>`<span class="g-warn">${esc(p.오류||"")}</span>`
@@ -198,7 +225,7 @@ async function 사진처리(){
         const 이미지 = await 사진준비(p.파일);
         // 제로노트·공시 캡처 (파일 이름으로 구분) → 공통지원금 표로 읽어 팩트체크 셋째 출처로
         if(/제로|zero|공시/i.test(p.이름) && typeof 공시읽기_요청==="function"){
-          const 풀 = 사진읽기_풀기(await 사진읽기_보내기(공시읽기_요청(이미지, 공통기종목록()), {키, 브라우저:true}), {환율:사진_환율()});
+          const 풀 = 사진읽기_풀기(await 사진_AI보내기(공시읽기_요청(이미지, 공통기종목록())), {환율:사진_환율()});
           p.비용 = 풀.비용;
           if(풀.문제){ p.상태 = "오류"; p.오류 = 풀.문제; continue; }
           const r = 공시읽기_값으로(풀.결과, typeof 공개상태!=="undefined" ? 공개상태.준비 : null, p.이름, new Date(Date.now()+9*3600e3).toISOString().replace("Z","+09:00").slice(0,19)+"+09:00");
@@ -207,13 +234,27 @@ async function 사진처리(){
           p.상태 = "채움"; p.통신사 = "공시"; p.적용 = {채운:r.값.length, 건너뜀:r.못, 표시:{}};
           continue;
         }
+        // 같은 카톡 묶음(같은 시각에 받은 사진)은 한 번에 묶어 읽습니다 — 한 통신사 단가표가 여러 장이어도 한 번에
+        const 키묶 = 사진_묶음키(p.이름);
+        const 장들 = 키묶 ? 단가사진.목록.filter(x=>x.상태==="대기" && x.url && 사진_묶음키(x.이름)===키묶 && !/제로|zero|공시/i.test(x.이름)) : [];
+        const 묶 = [p, ...장들.filter(x=>x!==p)].slice(0, 6);
+        묶.forEach(x=>{ x.상태 = "읽는중"; }); 사진받기그리기();
+        const 이미지들 = 묶.length===1 ? 이미지 : [이미지, ...(await Promise.all(묶.slice(1).map(x=>사진준비(x.파일))))];
         const 틀 = 사진읽기_틀정보(["SK","KT","LG"].map(c=>{ const T = 단가표고르기(c); return T && T.표; }));
-        const 풀린 = await 사진읽기(이미지, 틀, {키, 브라우저:true, 환율:사진_환율(), 올해:사진_오늘().slice(0,4)});
+        const 풀린 = 사진읽기_풀기(await 사진_AI보내기(사진읽기_요청(틀, 이미지들, {올해:사진_오늘().slice(0,4)})), {환율:사진_환율()});
         p.비용 = 풀린.비용;
-        if(풀린.문제){ p.상태 = "오류"; p.오류 = 풀린.문제; continue; }
-        p.결과 = 풀린.결과; p.통신사 = 풀린.결과.통신사;
-        사진채우기(p, false);
-      }catch(e){ p.상태 = "오류"; p.오류 = e.message; }
+        묶.forEach(x=>{ x.묶음장수 = 묶.length; if(x!==p) x.비용 = {원:0, 묶음:true}; });
+        if(풀린.문제){ 묶.forEach(x=>{ x.상태 = "오류"; x.오류 = 풀린.문제; }); continue; }
+        const 나눔 = 사진읽기_나누기(풀린.결과);
+        나눔.따로.forEach(z=>{ const x = 묶[z.번호-1]; if(x){ x.상태 = "따로"; x.표종류 = z.표종류; x.통신사 = z.통신사!=="모름" ? z.통신사 : null; } });
+        나눔.표들.forEach(t=>{
+          const 이것들 = t.사진번호들.map(n=>묶[n-1]).filter(Boolean);
+          if(!이것들.length) 이것들.push(p);
+          이것들.forEach(x=>{ x.결과 = t.결과; x.통신사 = t.통신사; });
+          사진채우기(이것들[0], false);
+        });
+        묶.filter(x=>x.상태==="읽는중").forEach(x=>{ x.상태 = "멈춤"; x.막힘 = "이 사진에서 읽은 표가 없습니다"; });
+      }catch(e){ 단가사진.목록.filter(x=>x===p || x.상태==="읽는중").forEach(x=>{ x.상태 = "오류"; x.오류 = e.message; }); }
       사진받기그리기();
     }
   } finally { 단가사진.처리중 = false; 사진받기그리기(); }
@@ -224,9 +265,17 @@ function 사진채우기(p, 날짜무시){
   단가편집시작(c);                       // 그 통신사의 오늘 초안(있으면 이어서)으로 화면을 옮깁니다
   if(c==="SK" && ["공통지원금","선택약정"].includes(r.개통방식)) 단가편집.방식 = r.개통방식;
   const 적 = 사진읽기_적용(단가편집.초안, r, 단가편집.지난, {오늘:사진_오늘(), 날짜무시, 기본방식:단가편집.방식||"선택약정", 새기종허용:true});
-  p.적용 = 적; p.날짜다름 = false;
-  if(적.막힘){ p.상태 = "멈춤"; p.막힘 = 적.막힘; p.날짜다름 = /날짜/.test(적.막힘); 단가편집그리기(); return; }
-  p.상태 = "채움";
+  const 같은것 = 단가사진.목록.filter(x=>x.결과===r);
+  if(!같은것.includes(p)) 같은것.push(p);
+  같은것.forEach(x=>{ x.적용 = 적; x.날짜다름 = false; });
+  if(적.막힘){ 같은것.forEach(x=>{ x.상태 = "멈춤"; x.막힘 = 적.막힘; x.날짜다름 = /날짜/.test(적.막힘); }); 단가편집그리기(); return; }
+  같은것.forEach(x=>{ x.상태 = "채움"; });
+  // 사진의 「이통사지원금」 칸 → 공개 정보 둘째 출처(카톡 단가표)로 대조 — 단가표 칸에는 넣지 않음
+  if(!r.__지원금넣음 && typeof 공개_추가더하기==="function" && typeof 공개상태!=="undefined"){
+    const 지 = 사진읽기_지원금값(r, 공개상태.준비, {공통기종, 파일이름:p.이름, 시각:new Date(Date.now()+9*3600e3).toISOString().replace("Z","+09:00").slice(0,19)+"+09:00"});
+    if(지.값.length){ 공개_추가더하기(지.값); Object.defineProperty(r, "__지원금넣음", {value:true}); }
+    p.지원금칸 = 지.값.length; if(지.못.length) 적.경고.push(...지.못.map(x=>"이통사지원금: " + x));
+  }
   Object.assign(단가편집.표시들[c] = 단가편집.표시들[c]||{}, 적.표시);
   if(c==="SK"){ const 첫 = (r.행.flatMap(x=>x.칸).find(k=>k.채널)||{}).채널; if(첫) 단가편집.채널 = 첫; }
   if(!단가편집.초안.출처) 단가편집.초안.출처 = `${r.표제목||c+" 단가표"} · 카톡 사진 ${p.이름} (AI 읽기${날짜무시?" · 날짜는 사람이 확인":""})`;

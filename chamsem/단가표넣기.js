@@ -5,7 +5,8 @@
    · 단가표는 넣은 날(취득일)로부터 7일(창고.신선도.단가표)까지만 씁니다. 지나면 진단이 잠깁니다.
      (2026-11-26 주찬우 건: 10일 지난 단가표로 RB가 18만 원 틀렸습니다)
    · 새 표는 지난 표의 「틀」(기종·구간·유형)만 가져오고, 칸은 전부 비워서 시작합니다(null).
-     안 채운 칸은 0이 아니라 「확인 필요」로 남습니다. 지난 값은 회색 글씨로 보여 주기만 합니다.
+     안 채운 칸은 0이 아니라 「확인 필요」로 남습니다. 지난 값은 칸 밖(아래) 회색 글씨로 보여 주기만 합니다 — 칸 안(placeholder)에 넣지 않습니다.
+     (11-27 LG ver.47 사고: 못 읽은 MNP 칸 안에 지난 값이 회색으로 떠서 읽은 값처럼 보였음)
    · 지난 값을 그대로 옮기려면 「이 줄 지난 값과 같음」을 눌러야 합니다 — 대조했다는 손의 확인.
    · 저장은 이 컴퓨터(localStorage)에 + json 파일로 내려받기. 저장소의 data/단가표.js는 고치지 않습니다.
    위쪽(순수 함수)은 node에서도 돌고, 아래쪽(화면)은 브라우저에서만 돕니다.
@@ -127,7 +128,7 @@ function 저장된단가표끼우기(저장소){
    ============================================================ */
 var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채널:null, 대조:false,
     초안들:{}, 표시들:{}};   // 통신사마다 오늘 초안 · 칸 색 표시(사진 읽기에서 옴: 경로 → ["흐림","큰변화",…])
-  const 단가표시말 = {흐림:"AI가 흐리다고 한 칸", 큰변화:"지난 표와 20만 원 이상 차이", 이상:"이상한 값 (음수·150만 초과·0.5 단위 아님)", 새칸:"지난 표에 없던 칸", 새기종:"새 기종"};
+  const 단가표시말 = {흐림:"AI가 흐리다고 한 칸", 큰변화:"지난 표와 20만 원 이상 차이", 이상:"이상한 값 (음수·150만 초과·0.5 단위 아님)", 새칸:"지난 표에 없던 칸", 새기종:"새 기종", 못읽음:"사진에서 못 읽은 칸 (확인 필요)"};
 
   function 실제오늘(){ return ISO(new Date()); }
   function 저장소(){ try{ return window.localStorage; }catch(e){ return null; } }
@@ -196,7 +197,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
         <div><label>개통 방식</label><select onchange="단가편집.방식=this.value;단가편집그리기()">${틀.방식목록.map(x=>`<option${x===틀.방식?" selected":""}>${x}</option>`).join("")}</select></div>
         <div><label>채널</label><select onchange="단가편집.채널=this.value;단가편집그리기()">${틀.채널목록.map(x=>`<option${x===틀.채널?" selected":""}>${x}</option>`).join("")}</select></div></div>`;
     }
-    h += `<p class="note" style="margin:8px 0">빈 칸은 <b>확인 필요</b>로 남습니다(0이 아닙니다). 회색 숫자는 지난 표(${P.취득일}) 값 — 보기만 합니다.
+    h += `<p class="note" style="margin:8px 0">빈 칸은 <b>확인 필요</b>로 남습니다(0이 아닙니다). 칸 아래 작은 회색 「지난 ○○」은 지난 표(${P.취득일}) 값 — 칸 안에는 넣지 않습니다(보기만).
       엑셀에서 여러 칸을 복사해 한 칸에 붙여넣으면 오른쪽·아래로 채워집니다.</p>`;
     if(Object.keys(표시수).length) h += `<p class="note" style="margin:4px 0">사진에서 읽은 칸 중 <b>꼭 사진과 대조할 칸</b>: ` +
       Object.entries(표시수).map(([k,v])=>`<span class="단가칸 표-${k}" style="display:inline-block;width:auto;padding:0 6px">${단가표시말[k]} ${v}</span>`).join(" ") + ` — 칸을 고치면 표시가 사라집니다</p>`;
@@ -213,8 +214,8 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
         const 표 = (단가편집.표시들[c]||{})[JSON.stringify(경)] || [];
         h += `<td style="${i===0?"border-left:2px solid var(--line);":""}padding:2px">${없는칸 ? `<span class="note">·</span>` :
           `<input class="단가칸${다름?" 다름":""}${표.map(x=>" 표-"+x).join("")}" data-r="${r}" data-c="${gi*틀.열.length+i}" data-path='${esc(JSON.stringify(경))}'
-            value="${셀표시(지금)}" placeholder="${셀표시(지)}" inputmode="decimal" onchange="단가칸바꿈(this)" onpaste="단가칸붙여넣기(event,this)"
-            title="${esc([m, g, e, ...표.map(x=>단가표시말[x]), 지!=null?`지난 값 ${지}`:""].filter(Boolean).join(" · "))}">`}</td>`;
+            data-old="${셀표시(지)}" value="${셀표시(지금)}" inputmode="decimal" onchange="단가칸바꿈(this)" onpaste="단가칸붙여넣기(event,this)"
+            title="${esc([m, g, e, ...표.map(x=>단가표시말[x]), 지!=null?`지난 값 ${지}`:""].filter(Boolean).join(" · "))}"><span class="지난값">${지!=null?`지난 ${셀표시(지)}`:"&nbsp;"}</span>`}</td>`;
       }));
       h += `<td><button class="sm" onclick="단가줄같음(${r})" title="이 줄을 지난 값으로 채웁니다 — 원본과 같은지 보셨을 때만">지난 값과 같음</button></td></tr>`;
     });
@@ -288,7 +289,7 @@ var 단가편집 = {통신사:"LG", 초안:null, 지난:null, 방식:null, 채�
     }));
   }
   function 단가줄같음(r){
-    document.querySelectorAll(`.단가칸[data-r="${r}"]`).forEach(x=>{ x.value = x.placeholder; 단가칸바꿈(x); });
+    document.querySelectorAll(`.단가칸[data-r="${r}"]`).forEach(x=>{ x.value = x.dataset.old; 단가칸바꿈(x); });
   }
   function 단가편집저장(){
     const 결과 = document.getElementById("단가저장결과");

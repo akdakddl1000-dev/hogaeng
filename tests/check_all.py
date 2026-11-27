@@ -422,10 +422,13 @@ try:
     o = json.loads(r.stdout)
     줄 = [
         (f"패치 {o['패치']['블록']}곳이 CRM 사본에 정확히 한 번씩 붙음", o['패치']['블록'] >= 8 and o['패치']['붙음'] == o['패치']['블록']),
-        ('패치 붙인 CRM + 참셈문진.gs 가 돎 (오류 없음)', '오류' not in o),
+        ('완성본(crm/완성본/호갱약방_대장_캘린더.gs) = 운영 사본 + 패치 8곳 (글자 하나까지 같음)', o.get('완성본같음') is True),
+        ('완성본 + 참셈문진.gs 가 돎 (오류 없음)', '오류' not in o),
         ('?p=munjin → 문진 화면 · 그냥 주소는 예전 그대로', o.get('doGet') == '문진화면|호갱약방 셀프 문진' and '고객대장' in o.get('doGet옛', '')),
         ('사진: 키 없으면 멈춤 · 동의 없으면 멈춤', '켜지' in (o.get('사진키없음') or '') and '동의' in (o.get('사진동의없음') or '')),
         ('사진: 서버가 AI 부름 (Opus 5.5 · 키는 서버에만 · 주민번호 칸 없음)', o.get('사진읽음') == 'KT/1' and o.get('AI요청', {}).get('모델') == 'claude-opus-5-5' and o['AI요청']['주민칸없음']),
+        ('AI 키: 새 사용자 키(sk-ant-usr…) → Authorization: Bearer(+oauth 베타) 한 번에 · 된 방식 기억', (o.get('AI요청') or {}).get('키') == 'Bearer sk-ant-usr01-test' and o['AI요청'].get('x키') is None and o['AI요청'].get('보낸수') == 1 and o['AI요청'].get('기억') == 'Bearer'),
+        ('AI 키: 옛 Console 키(sk-ant-api…) → x-api-key 먼저 · 틀린 키는 둘 다 거절되면 손님에게 쉬운 말', (o.get('api키') or {}).get('읽음') and o['api키']['첫머리'] == ['x-api-key'] and o['api키']['기억'] == 'x-api-key' and '사진 읽기 설정' in (o.get('틀린키') or '')),
         ('사진 비용은 손님에게 안 보내고 「문진사진기록」에만', o.get('사진비용숨김') and o.get('비용기록') and o['비용기록'][4] == round((2400 * 4 + 1800 * 20) / 1e6 * 1450)),
         ('손님 한 명 사진 3장까지', '3장' in (o.get('사진4장째') or '')),
         ('동의 없이 제출 안 됨', o.get('동의없이제출') is False),
@@ -476,6 +479,40 @@ except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
 
 # 14. 번호이동 공통지원금 — 통신사별 칸 (2026-11-27 보스 지시: 그 통신사 칸 값만 · 비우면 확인 필요)
+# 13-2. 붙여넣기 안내 페이지 — 파일별 [복사] 버튼이 파일 전체를 그대로 복사하는지 (브라우저)
+r = subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_crm_완성본.js'), '--check'], cwd=ROOT, capture_output=True, text=True)
+print(f"   {'✔' if r.returncode == 0 else '✘'} 완성본·붙여넣기 안내가 부품과 같음 (node tools/build_crm_완성본.js)")
+if r.returncode != 0: 실패.append('CRM 완성본 동기화 (node tools/build_crm_완성본.js)')
+try:
+    from playwright.sync_api import sync_playwright
+    원본 = {k: open(os.path.join(ROOT, p_), encoding='utf-8').read() for k, p_ in [('crm', 'crm/완성본/호갱약방_대장_캘린더.gs'), ('munjin', 'crm/참셈문진.gs'), ('page', 'crm/문진화면.html')]}
+    with sync_playwright() as p:
+        b = p.chromium.launch(); cx = b.new_context(permissions=['clipboard-read', 'clipboard-write'])
+        pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e)))
+        pg.goto('file://' + os.path.join(ROOT, 'crm', '붙여넣기_안내.html').replace('\\', '/')); pg.wait_for_timeout(300)
+        복사 = {}
+        for k in 원본:
+            pg.click(f'button.복사[data-for="t-{k}"]'); pg.wait_for_timeout(200)
+            복사[k] = pg.evaluate("navigator.clipboard.readText()")
+        버튼말 = pg.inner_text('button.복사[data-for="t-page"]')
+        글 = pg.inner_text('main')
+        폭 = pg.set_viewport_size({'width': 390, 'height': 800}) or pg.evaluate("document.documentElement.scrollWidth <= 392")
+        b.close()
+    줄 = [
+        ('[복사] 버튼 3개가 파일 전체를 글자 하나까지 그대로 복사 (완성본 · 참셈문진 · 문진화면)', all(복사[k] == 원본[k] for k in 원본)),
+        ('누르면 「복사됨」 표시', '복사됨' in 버튼말),
+        ('클릭 순서: 백업 → Ctrl+A → 붙여넣기 → Ctrl+S', all(x in 글 for x in ['메모장', 'Ctrl', '+A', '+V', '+S', '백업'])),
+        ('스크립트 속성 ANTHROPIC_API_KEY · TOKEN · 새 버전 배포 · showMunjinLink · QR', all(x in 글 for x in ['ANTHROPIC_API_KEY', 'TOKEN', '새 버전', 'showMunjinLink', 'QR 코드'])),
+        ('깃허브 Secrets CRM_URL·CRM_TOKEN · Actions 「공개 정보 수집」 Run workflow', all(x in 글 for x in ['CRM_URL', 'CRM_TOKEN', 'New repository secret', '공개 정보 수집 (매일)', 'Run workflow'])),
+        ('페이지에 키·토큰 값 없음 (sk-ant- 뒤 실제 키 없음)', not _re2.search(r'sk-ant-[A-Za-z0-9]{8,}', ''.join(원본.values()) + 글)),
+        ('폰 폭(390px)에서도 옆으로 안 넘침 · 화면 오류 0', 폭 and not 오류),
+    ]
+    for 이름, ok in 줄:
+        print(f"   {'✔' if ok else '✘'} {이름}")
+        if not ok: 실패.append('붙여넣기 안내 ' + 이름)
+except ImportError:
+    print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
 제목('14. 오늘 공통지원금 — 기기변경 칸 · 번호이동 통신사별 칸 (비우면 확인 필요)')
 기14 = {**기본, '통신사': 'KT', '구간': '110K', '사람': [{**사람}]}
 js = ("const c=require('./chamsem/load.js')();c.run('기준일=\"2026-11-20\"');c.ctx.__b=" + json.dumps(기14, ensure_ascii=False) + ";"
@@ -553,9 +590,38 @@ const C=읽기.사진읽기_적용(초안(),R('KT','2026-11-27',[]),지난,{오�
 const D0=초안();const D=읽기.사진읽기_적용(D0,R('LG','2026-11-27',[{기종:'S26',사진글자:'S26',칸:[{구간:'115',채널:'',신규:230000,MNP:null,기변:null,흐림:[]}]}],'원'),지난,{오늘:'2026-11-27'});
 const 풀=읽기.사진읽기_풀기({model:'claude-opus-5-5',stop_reason:'end_turn',usage:{input_tokens:1000000,output_tokens:100000},content:[{type:'text',text:'{"단가표인가":false}'}]},{환율:1450});
 const 큰=읽기.사진읽기_풀기({model:'claude-opus-5-5',stop_reason:'max_tokens',usage:{},content:[]});
+// 11-27 LG ver.47: 못 읽은 MNP 칸은 비워 두고 「못읽음」 — 지난 값(99)을 넣지 않음
+const L0=초안();const L=읽기.사진읽기_적용(L0,R('LG','2026-11-27',[{기종:'S26',사진글자:'S26',칸:[{구간:'115',채널:'',신규:23,MNP:null,기변:58,흐림:[]}]}]),지난,{오늘:'2026-11-27'});
+const L칸=L0.값.RB.유통망['S26']['115'];
+const 유선=읽기.사진읽기_적용(초안(),Object.assign(R('LG','2026-11-27',[]),{표종류:'유선 정책'}),지난,{오늘:'2026-11-27'});
+// 여러 장 묶음: 사진1 LG 단가표 · 사진2 LG 단가표 · 사진3 LG 유선 정책
+const 묶결과=Object.assign(R('LG','2026-11-27',[{사진번호:1,기종:'S26',사진글자:'S26',칸:[{구간:'115',채널:'',신규:23,MNP:81,기변:58,흐림:[]}]},{사진번호:2,기종:'플립8-256',사진글자:'플립8',칸:[{구간:'115',채널:'',신규:23,MNP:60,기변:56,흐림:[]}]}]),
+  {표종류:'휴대폰 단가표',사진별:[{번호:1,표종류:'휴대폰 단가표',통신사:'LG',날짜:'2026-11-27',개통방식:'구분없음',채널:'',표제목:'LG ver.47'},{번호:2,표종류:'휴대폰 단가표',통신사:'LG',날짜:'2026-11-27',개통방식:'구분없음',채널:'',표제목:'LG ver.47'},{번호:3,표종류:'유선 정책',통신사:'LG',날짜:'2026-11-17',개통방식:'모름',채널:'',표제목:'LG 유선 정책'}]});
+const 나눔=읽기.사진읽기_나누기(묶결과);
+const 여럿=읽기.사진읽기_요청(틀,[{b64:'A',종류:'image/jpeg',파일이름:'a_01.png'},{b64:'B',종류:'image/jpeg',파일이름:'a_11.png'}]);
+// 이통사지원금 → 공개 정보 둘째 출처 (115군 기준 → 공개 구간 ~13.5만원)
+const 공=require('./chamsem/공개정보.js');
+const 스=(기종,값)=>({종류:'공통지원금',통신사:'LG',기종,구간:'~13.5만원',유형:'번이',값,출처:'스마트초이스',url:'u',시각:'2026-11-27T06:40:00+09:00'});
+const 스2=(기종,값)=>({...스(기종,값),구간:'~8.5만원'});
+const 준비=공.공개_준비({수집시각:'2026-11-27T06:40:00+09:00',값:[스('갤럭시 S26',500000),스2('갤럭시 S26',300000),스('갤럭시 Z 플립8',450000),스('갤럭시 Z 폴드8',600000),{...스('갤럭시 Z 폴드8',650000),유형:'기변'}]},'2026-11-27');
+const 지결과=Object.assign(R('LG','2026-11-27',[
+  {기종:'S26',사진글자:'S26',이통사지원금:{MNP:500000,기변:500000},칸:[]},
+  {기종:'플립8-256',사진글자:'플립8-256',이통사지원금:{MNP:500000,기변:500000},칸:[]},
+  {기종:'폴드8-256',사진글자:'폴드8-256',이통사지원금:{MNP:600000,기변:600000},칸:[]},{기종:'플립8-256',사진글자:'플립8(사진2)',이통사지원금:{MNP:550000,기변:null},칸:[]}]),{이통사지원금기준:{글:'115군 기준',월정액:null}});
+const 지=읽기.사진읽기_지원금값(지결과,준비,{공통기종:(t,m)=>c.run('공통기종('+JSON.stringify(t)+','+JSON.stringify(m)+')'),파일이름:'KakaoTalk_261127_135035.png',시각:'2026-11-27T13:50:00+09:00'});
+const 준비2=공.공개_준비({수집시각:'2026-11-27T06:40:00+09:00',값:준비.원본.값,추가값:지.값},'2026-11-27');
+const 판=k=>(준비2.칸[k]||{}).판정;
+// 키 → 인증 머리
+const 인=k=>읽기.사진읽기_인증들(k).map(a=>a.방식);
 console.log(JSON.stringify({모델:본문.model,형식:본문.output_config.format.type,그림:본문.messages[0].content[0].type,
  금액없음:!/"RB"|마진|\b(82|99|88)\b,/.test(JSON.stringify(본문.system).replace(/\d+만원 이상/g,'')),
- A:[A.채운,A.표시],B:B.막힘,C:C.막힘,D:[D.채운,c.run('x=>x')(D0).값.RB.유통망['S26']['115'][0]],풀:풀.비용,큰:큰.문제}));
+ A:[A.채운,A.표시],B:B.막힘,C:C.막힘,D:[D.채운,c.run('x=>x')(D0).값.RB.유통망['S26']['115'][0]],풀:풀.비용,큰:큰.문제,
+ L:{칸:L칸,MNP표시:L.표시[JSON.stringify(['유통망','S26','115',1])]||[],못읽음:L.못읽음,다른구간:L.표시[JSON.stringify(['유통망','S26','1',0])]||[]},유선:유선.막힘,
+ 나눔:{표:나눔.표들.map(t=>[t.통신사,t.사진번호들,t.결과.행.length,t.결과.날짜]),따로:나눔.따로.map(z=>[z.번호,z.표종류])},
+ 여럿:{그림:여럿.messages[0].content.filter(x=>x.type==='image').length,최대:여럿.max_tokens,글:여럿.messages[0].content.filter(x=>x.type==='text').map(x=>x.text.slice(0,12))},
+ 열안내:/이통사지원금/.test(본문.system)&&/출고가/.test(본문.system),스키마:Object.keys(읽기.사진읽기_요청(틀,{b64:'A'}).output_config.format.schema.properties),
+ 지:{값:지.값.map(v=>[v.기종,v.구간,v.유형,v.값,v.출처]),못:지.못},판:{S26번이:판('공통지원금|LG|갤럭시 S26|~13.5만원|번이'),S26기변:판('공통지원금|LG|갤럭시 S26|~13.5만원|기변'),플립번이:판('공통지원금|LG|갤럭시 Z 플립8|~13.5만원|번이'),폴드번이:판('공통지원금|LG|갤럭시 Z 폴드8|~13.5만원|번이'),폴드기변:판('공통지원금|LG|갤럭시 Z 폴드8|~13.5만원|기변'),S26아래:판('공통지원금|LG|갤럭시 S26|~8.5만원|번이')},
+ 인:{usr:인('sk-ant-usr01-x'),api:인('sk-ant-api03-x'),모양:[읽기.사진읽기_키모양('sk-ant-usr01-AbC_9-x'),읽기.사진읽기_키모양('sk-ant-api03-x'),읽기.사진읽기_키모양('sk-proj-x'),읽기.사진읽기_키모양('sk-ant-한글')]}}));
 """
 r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True)
 try:
@@ -564,7 +630,16 @@ try:
         ('요청: claude-opus-5-5 · 사진 · json 형식', o['모델'] == 'claude-opus-5-5' and o['형식'] == 'json_schema' and o['그림'] == 'image'),
         ('AI에게 보내는 안내에 금액(RB)을 넣지 않음 — 이름·구간만', o['금액없음']),
         ('읽은 칸만 채움 · 못 읽은 칸(null)은 비움', o['A'][0] == 2),
-        ('흐린 칸·큰 변화 칸 표시', set(sum(o['A'][1].values(), [])) == {'흐림', '큰변화'}),
+        ('흐린 칸·큰 변화 칸 표시', {'흐림', '큰변화'} <= set(sum(o['A'][1].values(), []))),
+        ('[LG ver.47 사고] 못 읽은 칸은 비움 + 「못읽음」 표시 — 지난 값(99)을 칸에 넣지 않음', o['L']['칸'] == [23, None, 58] and o['L']['MNP표시'] == ['못읽음'] and '못읽음' in o['L']['다른구간'] and o['L']['못읽음'] >= 1),
+        ('유선(인터넷·TV) 정책 사진은 휴대폰 단가표에 안 넣음', '유선 정책' in (o['유선'] or '')),
+        ('여러 장 묶음 → 통신사별로 나눔 · 유선 정책 사진은 따로', o['나눔']['표'] == [['LG', [1, 2], 2, '2026-11-27']] and o['나눔']['따로'] == [[3, '유선 정책']]),
+        ('여러 장은 한 요청에 사진 여러 장(번호 붙여) · 출력 한도 늘림', o['여럿']['그림'] == 2 and o['여럿']['최대'] == 64000 and o['여럿']['글'][:2] == ['사진 1 (파일 이름:', '사진 2 (파일 이름:']),
+        ('안내: 출고가·이통사지원금 열은 그룹 칸에 넣지 말 것 · 답 틀에 표종류·사진별·이통사지원금', o['열안내'] and {'표종류', '사진별', '이통사지원금기준'} <= set(o['스키마'])),
+        ('이통사지원금 → 공개 정보 「카톡 단가표」 값 (115군 기준 → ~13.5만원 구간)', ['갤럭시 S26', '~13.5만원', '번이', 500000, '카톡 단가표'] in o['지']['값']),
+        ('사진에서 같은 기종 값이 둘인데 다르면 대조에 안 씀 (플립8 500,000 / 550,000)', not any(v[0] == '갤럭시 Z 플립8' and v[2] == '번이' for v in o['지']['값']) and any('플립8' in x and '서로 다름' in x for x in o['지']['못'])),
+        ('스마트초이스와 같으면 「확인됨」 · 다르면 「다름」 · 한 곳뿐이면 「한곳만」', o['판'] == {'S26번이': '확인됨', 'S26기변': '한곳만', '플립번이': '한곳만', '폴드번이': '확인됨', '폴드기변': '다름', 'S26아래': '한곳만'}),
+        ('AI 키: sk-ant-usr… → Bearer 먼저 · sk-ant-api… → x-api-key 먼저 · 「sk-ant-」면 통과', o['인']['usr'][0] == 'Bearer' and 'x-api-key' in o['인']['usr'] and o['인']['api'][0] == 'x-api-key' and o['인']['모양'] == [True, True, False, False]),
         ('사진 날짜가 오늘이 아니면 안 채움', '오늘' in (o['B'] or '')),
         ('다른 통신사 사진이면 안 채움', 'KT' in (o['C'] or '')),
         ('단위 「원」이면 만원으로 바꿔 넣음', o['D'] == [1, 23]),
@@ -589,8 +664,11 @@ try:
         받은 = []
         def AI(route):
             q = route.request; 몸 = json.loads(q.post_data); h = q.headers
-            받은.append({'키': h.get('x-api-key'), '판': h.get('anthropic-version'), '브라우저': h.get('anthropic-dangerous-direct-browser-access'),
+            받은.append({'키': h.get('authorization'), 'x키': h.get('x-api-key'), '베타': h.get('anthropic-beta', ''), '판': h.get('anthropic-version'), '브라우저': h.get('anthropic-dangerous-direct-browser-access'),
                         '종류': 몸['messages'][0]['content'][0]['source']['media_type']})
+            # 새 사용자 키는 Bearer + oauth 베타일 때만 받는 서버로 흉내 (11-27 「invalid x-api-key」 사고)
+            if not ((h.get('authorization') or '').startswith('Bearer sk-ant-usr') and 'oauth-2025-04-20' in h.get('anthropic-beta', '')):
+                route.fulfill(status=401, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}})); return
             LG = 'LG' in 몸['messages'][0]['content'][1]['text']
             몸2 = AI응답('LG', '2026-11-27', [{'기종': 'S26', '사진글자': 'S26', '칸': [{'구간': '115', '채널': '', '신규': 23, 'MNP': 79, '기변': 58, '흐림': ['MNP']}]}]) if LG \
                 else AI응답('KT', '2026-11-26', [{'기종': '갤럭시 S26 256GB', '사진글자': 'S26', '칸': [{'구간': '120K', '채널': '', '신규': 30, 'MNP': 70, '기변': 50, '흐림': []}]}])
@@ -598,11 +676,15 @@ try:
         cx.route('https://api.anthropic.com/**', AI)
         pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(500)
-        pg.evaluate("localStorage.setItem('참셈_AI키','sk-ant-test-key-1234')"); pg.click('#보스보기')
+        pg.evaluate("localStorage.setItem('참셈_AI키','sk-ant-usr01-test-1234')"); pg.click('#보스보기')
         pg.evaluate("(async()=>{ window.폴더 = 가짜폴더('호갱약방 단가표', [await 표사진('LG_단가표.png','LG 단가표 11/27')]); await 폴더연결됨(window.폴더, true); })()")
         pg.wait_for_timeout(1500)
         LG상태 = pg.evaluate("단가사진.목록.map(x=>x.상태)")
         나란히 = pg.evaluate("document.querySelector('.사진나란히').classList.contains('있음') && !!document.querySelector('#사진판 img')")
+        기억 = pg.evaluate("localStorage.getItem('참셈_AI인증')")
+        # 지난 값은 칸 밖 회색 글씨로만 — 칸 안(placeholder·value)에 없음
+        지난칸 = pg.evaluate("""(()=>{ const x=[...document.querySelectorAll('input.단가칸')].find(e=>e.dataset.path===JSON.stringify(['유통망','S26','1',1]));
+          return x && {값:x.value, 자리:x.getAttribute('placeholder'), 아래:(x.nextElementSibling||{}).textContent||'', 못:x.classList.contains('표-못읽음')}; })()""")
         색칸 = pg.evaluate("document.querySelectorAll('input.단가칸.표-흐림').length")
         비용 = pg.evaluate("단가사진.목록[0].비용 && 단가사진.목록[0].비용.원")
         pg.evaluate("(async()=>{ 폴더.파일들.push(await 표사진('KT_단가표.png','KT 단가표 11/26')); })()")
@@ -622,6 +704,37 @@ try:
         q.evaluate("(async(글)=>{ const f=가짜폴더('호갱약방 단가표',[]); const d=await f.getDirectoryHandle('참셈_저장본',{create:true}); for(const [n,t] of 글) d.파일들.push(new File([t],n,{type:'application/json'})); await 폴더연결됨(f,true); })", 저장본)
         q.wait_for_timeout(500)
         되살림 = q.evaluate("!!단가표들['LG_오프라인_2026-11-27'] && JSON.parse(localStorage.getItem('참셈_단가표')||'{}')['LG_오프라인_2026-11-27']!=null")
+        # 카톡 한 번에 받은 3장(LG 단가표 2장 + LG 유선 정책 1장) → 한 번에 묶어 읽기 · 유선 정책은 따로
+        cx3 = b.new_context(); cx3.add_init_script(날짜고정('2026-11-27')); cx3.add_init_script(가짜)
+        묶받음 = []
+        def AI3(route):
+            몸 = json.loads(route.request.post_data); 그림 = [x for x in 몸['messages'][0]['content'] if x['type'] == 'image']
+            묶받음.append(len(그림))
+            결과 = {'단가표인가': True, '표종류': '휴대폰 단가표', '통신사': 'LG', '날짜': '2026-11-27', '개통방식': '구분없음', '단위': '만원', '표제목': 'LG ver.47',
+                  '사진별': [{'번호': 1, '표종류': '휴대폰 단가표', '통신사': 'LG', '날짜': '2026-11-27', '개통방식': '구분없음', '채널': '', '표제목': 'LG ver.47'},
+                           {'번호': 2, '표종류': '휴대폰 단가표', '통신사': 'LG', '날짜': '2026-11-27', '개통방식': '구분없음', '채널': '', '표제목': 'LG ver.47'},
+                           {'번호': 3, '표종류': '유선 정책', '통신사': 'LG', '날짜': '2026-11-17', '개통방식': '모름', '채널': '', '표제목': 'LG 유선 정책'}],
+                  '이통사지원금기준': {'글': '115군 기준', '월정액': None},
+                  '행': [{'사진번호': 1, '기종': 'S26', '사진글자': 'S26', '출고가': 1254000, '이통사지원금': {'MNP': 600000, '기변': 600000}, '칸': [{'구간': '115', '채널': '', '신규': 23, 'MNP': 81, '기변': None, '흐림': []}]},
+                         {'사진번호': 2, '기종': '플립8-256', '사진글자': '플립8', '출고가': 1633000, '이통사지원금': {'MNP': 500000, '기변': 500000}, '칸': [{'구간': '115', '채널': '', '신규': 23, 'MNP': 60, '기변': 56, '흐림': []}]}],
+                  '못읽은것': [], '메모': ''}
+            route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'},
+                          body=json.dumps({'model': 'claude-opus-5-5', 'stop_reason': 'end_turn', 'usage': {'input_tokens': 20000, 'output_tokens': 9000}, 'content': [{'type': 'text', 'text': json.dumps(결과, ensure_ascii=False)}]}, ensure_ascii=False))
+        cx3.route('https://api.anthropic.com/**', AI3)
+        r3 = cx3.new_page(); 오류3 = []; r3.on('pageerror', lambda e: 오류3.append(str(e))); r3.on('dialog', lambda d: d.accept())
+        r3.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); r3.wait_for_timeout(500)
+        r3.evaluate("localStorage.setItem('참셈_AI키','sk-ant-usr01-x'); localStorage.setItem('참셈_AI키만료','2026-12-02')"); r3.click('#보스보기')
+        r3.evaluate("공개상태.묶음={수집시각:'2026-11-27T06:40:00+09:00',출처상태:{},값:[{종류:'공통지원금',통신사:'LG',기종:'갤럭시 S26',구간:'~13.5만원',유형:'번이',값:600000,출처:'스마트초이스',url:'u',시각:'2026-11-27T06:40:00+09:00'}]}; 공개_다시준비(); 사진설정그리기();")
+        만료알림 = r3.evaluate("(document.getElementById('키만료알림')||{}).textContent||''")
+        r3.evaluate("(async()=>{ const f=가짜폴더('호갱약방 단가표',[await 표사진('KakaoTalk_261127_135035_01.png','LG 1'), await 표사진('KakaoTalk_261127_135035_11.png','LG 2'), await 표사진('KakaoTalk_261127_135035_21.png','LG 유선')]); await 폴더연결됨(f,true); })()")
+        r3.wait_for_timeout(2000)
+        묶상태 = r3.evaluate("단가사진.목록.map(x=>x.상태)")
+        묶값 = r3.evaluate("[단가표칸읽기(단가편집.초안,['유통망','S26','115',1]), 단가표칸읽기(단가편집.초안,['유통망','플립8-256','115',1])]")
+        묶비용 = r3.evaluate("단가사진.목록.map(x=>x.비용 && (x.비용.묶음?'묶음':x.비용.원))")
+        카톡판정 = r3.evaluate("(공개상태.준비.칸['공통지원금|LG|갤럭시 S26|~13.5만원|번이']||{}).판정")
+        자동칸 = r3.evaluate("($('carrier').value='SK', 폼다시그리기(true), $('wantPath').value='공통지원금', $('want').value='갤럭시 S26', 상태.사람[0]=Object.assign(상태.사람[0]||{}, {요금제정가:115000}), 공개칸채우기(), [$('mnp_LG').value, ($('mnpHint_LG')||{}).textContent||''])")
+        r3.evaluate("localStorage.setItem('참셈_AI키만료','2026-12-20'); 사진설정그리기();")
+        먼만료 = r3.evaluate("!document.getElementById('키만료알림')")
         # 보스 보기 꺼짐이면 키·사진 칸이 안 보임
         보스끔 = pg.evaluate("document.body.classList.remove('boss'); getComputedStyle(document.getElementById('사진받기').closest('.card')).display")
         b.close()
@@ -636,8 +749,16 @@ try:
         ('「대조했습니다」 없이는 저장 안 됨 (기존 규칙 유지)', 안저장),
         ('저장할 때 폴더 「참셈_저장본」에도 json', [n for n, _ in 저장본] == ['prices_2026-11-27_LG.json']),
         ('크롬 기록 지운 뒤 폴더 다시 연결 → 되살림', (not 지운뒤) and 되살림),
-        ('AI 요청: 키·API 판·브라우저 머리글·jpg로 줄여 보냄', 받은 and all(x['키'] == 'sk-ant-test-key-1234' and x['판'] == '2026-10-21' and x['브라우저'] == 'true' and x['종류'] == 'image/jpeg' for x in 받은)),
+        ('AI 요청: 새 사용자 키(sk-ant-usr…) → Authorization: Bearer · API 판·브라우저 머리글·jpg로 줄여 보냄', 받은 and all(x['키'] == 'Bearer sk-ant-usr01-test-1234' and x['x키'] is None and 'oauth-2025-04-20' in x['베타'] and x['판'] == '2026-10-21' and x['브라우저'] == 'true' and x['종류'] == 'image/jpeg' for x in 받은)),
+        ('된 인증 방식을 기억 (다음부터 401 없이 한 번에)', 기억 == 'Bearer'),
         ('보스 보기 꺼지면 AI 키·사진 칸 안 보임', 보스끔 == 'none'),
+        ('[LG ver.47 사고] 지난 값은 칸 밖 회색 글씨로만 — 칸 안(placeholder·값)에 없음 · 못 읽은 칸은 빨간 점선', 지난칸 and 지난칸['값'] == '' and 지난칸['자리'] is None and '지난' in 지난칸['아래'] and 지난칸['못']),
+        ('카톡 한 번에 받은 3장 → AI 요청 한 번(사진 3장)으로 묶어 읽음', 묶받음 == [3]),
+        ('유선(인터넷·TV) 정책 사진은 「따로」 — 휴대폰 단가표 2장만 채움', 묶상태 == ['채움', '채움', '따로'] and 묶값 == [81, 60]),
+        ('묶음 비용은 첫 장에 한 번만', 묶비용[0] == round((20000 * 4 + 9000 * 20) / 1e6 * 1450) and 묶비용[1:] == ['묶음', '묶음']),
+        ('사진의 이통사지원금 = 스마트초이스 → 「확인됨」 → 번호이동 LG 칸 자동 채움', 카톡판정 == '확인됨' and 자동칸[0] == '600000' and '확인됨' in 자동칸[1] and '카톡 단가표' in 자동칸[1]),
+        ('AI 키 만료 7일 전부터 보스 보기에 알림 (5일 남음 → 알림 · 23일 남음 → 없음)', '5일 뒤' in 만료알림 and 먼만료),
+        ('묶음 화면 오류 0', not 오류3),
         ('화면 오류 0', not 오류),
     ]
     for 이름, ok in 줄:
@@ -1030,6 +1151,62 @@ try:
         if not ok: 실패.append('브리핑 ' + 이름)
 except ImportError:
     print('   (브라우저 부분 건너뜀 — playwright 없음)')
+
+# 21. 단가표 사진 정답지 — 실제 카톡 사진 12장(2026-11-27)을 AI로 읽은 결과를 칸마다 정답과 대조 (tools/단가표정답대조.js)
+제목('21. 단가표 사진 정답지 (칸별 일치율)')
+import tempfile, shutil as _sh21
+def _대조(폴더):
+    r = subprocess.run(['node', 'tools/단가표정답대조.js', 폴더, '--json', os.path.join(폴더, '_결과.json')], cwd=ROOT, capture_output=True, text=True)
+    try: return r.returncode, json.load(open(os.path.join(폴더, '_결과.json'), encoding='utf-8')), r.stdout
+    except Exception: return r.returncode, None, r.stdout + r.stderr
+가 = tempfile.mkdtemp()
+try:
+    os.makedirs(os.path.join(가, '사진')); os.makedirs(os.path.join(가, '응답'))
+    for f in ['KakaoTalk_261127_000001_01.png', 'KakaoTalk_261127_000001_11.png']: open(os.path.join(가, '사진', f), 'wb').write(b'\x89PNG')
+    결 = {'단가표인가': True, '표종류': '휴대폰 단가표', '통신사': 'LG', '날짜': '2026-11-27', '개통방식': '구분없음', '단위': '만원', '표제목': 'LG ver.47',
+         '사진별': [{'번호': 1, '표종류': '휴대폰 단가표', '통신사': 'LG', '날짜': '2026-11-27', '개통방식': '구분없음', '채널': '', '표제목': 'LG'},
+                  {'번호': 2, '표종류': '유선 정책', '통신사': 'LG', '날짜': '2026-11-17', '개통방식': '모름', '채널': '', '표제목': 'LG 유선'}],
+         '이통사지원금기준': {'글': '', '월정액': None},
+         '행': [{'사진번호': 1, '기종': 'S26', '사진글자': 'S26', '출고가': None, '이통사지원금': {'MNP': None, '기변': None}, '칸': [{'구간': '115', '채널': '', '신규': 23, 'MNP': 99, '기변': 58, '흐림': []}]}],
+         '못읽은것': [], '메모': ''}
+    json.dump({'model': 'claude-opus-5-5', 'stop_reason': 'end_turn', 'usage': {'input_tokens': 10000, 'output_tokens': 5000}, 'content': [{'type': 'text', 'text': json.dumps(결, ensure_ascii=False)}]},
+              open(os.path.join(가, '응답', 'KakaoTalk_261127_000001.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    답 = {'날짜': '2026-11-27', '사진': {'KakaoTalk_261127_000001_01.png': {'표종류': '휴대폰 단가표', '통신사': 'LG'}, 'KakaoTalk_261127_000001_11.png': {'표종류': '유선 정책', '통신사': 'LG'}},
+          '칸': [{'통신사': 'LG', '경로': ['유통망', 'S26', '115', 0], '값': 23}, {'통신사': 'LG', '경로': ['유통망', 'S26', '115', 1], '값': 81}, {'통신사': 'LG', '경로': ['유통망', 'S26', '1', 1], '값': 73}]}
+    json.dump(답, open(os.path.join(가, '정답.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    끝1, o1, 글1 = _대조(가)
+    결['행'][0]['칸'][0]['MNP'] = 81
+    json.dump({'model': 'claude-opus-5-5', 'stop_reason': 'end_turn', 'usage': {'input_tokens': 10000, 'output_tokens': 5000}, 'content': [{'type': 'text', 'text': json.dumps(결, ensure_ascii=False)}]},
+              open(os.path.join(가, '응답', 'KakaoTalk_261127_000001.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    끝2, o2, 글2 = _대조(가)
+finally:
+    _sh21.rmtree(가, ignore_errors=True)
+줄 = [
+    ('도구: 카톡 같은 시각 2장 = 한 묶음 · 저장된 AI 응답으로 대조 (AI 안 부름)', o1 and o1['사진'] == 2 and o1['묶음'] == 1 and o1['응답'] == 1),
+    ('도구: 사진 분류 대조 (휴대폰 단가표 · 유선 정책)', o1 and all(x['맞음'] for x in o1['분류'])),
+    ('도구: 칸별 맞음·틀림·못 읽음 · 틀린 칸이 있으면 빨간불', o1 and o1['통']['LG'] == {'정답': 3, '맞음': 1, '틀림': 1, '못읽음': 1} and 끝1 == 1 and '사진 81 · AI 99' in 글1),
+    ('도구: 틀린 칸 0이면 통과 (못 읽은 칸은 확인 필요로 따로 셈)', o2 and o2['전체']['틀림'] == 0 and o2['못읽음'] == 1 and 끝2 == 0),
+]
+for 이름, ok in 줄:
+    print(f"   {'✔' if ok else '✘'} {이름}")
+    if not ok: 실패.append('정답지 ' + 이름)
+# 실제 사진 (11-27 · 12장)
+실폴더 = os.path.join(ROOT, 'tests', '정답지_단가표', '2026-11-27')
+실답 = json.load(open(os.path.join(실폴더, '정답.json'), encoding='utf-8'))
+실사진 = [f for f in os.listdir(os.path.join(실폴더, '사진')) if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
+실응답 = os.listdir(os.path.join(실폴더, '응답')) if os.path.isdir(os.path.join(실폴더, '응답')) else []
+print(f"   · 실제 사진 {len(실사진)}/{len(실답['사진'])}장 · AI 응답 {len(실응답)}/6묶음 · 정답 칸 {len(실답['칸'])}개 (보스 확인 LG 5칸 + 대조 저장본에서 더할 것)")
+if 실사진 and 실응답:
+    끝, o, 글 = _대조(실폴더)
+    try: os.remove(os.path.join(실폴더, '_결과.json'))
+    except Exception: pass
+    if o:
+        for c, v in o['통'].items(): print(f"   · {c}: 정답 {v['정답']} · 맞음 {v['맞음']} · 틀림 {v['틀림']} · 못 읽음 {v['못읽음']}")
+    ok = 끝 == 0
+    print(f"   {'✔' if ok else '✘'} 실제 사진: 틀린 칸 0 · 사진 분류 틀림 0")
+    if not ok: 실패.append('정답지 실제 사진 틀린 칸')
+else:
+    print('   ⚠ 실제 사진 대조는 아직 못 함 — 사진이 저장소에 없거나(드라이브에서 직접 못 가져옴) AI 응답이 없음 (이 작업 환경에 AI 키 없음) → 깃허브 Actions 「단가표 사진 정답지 대조」로')
 
 제목('결과')
 if 실패:

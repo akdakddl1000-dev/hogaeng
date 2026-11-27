@@ -4,7 +4,7 @@
    · CRM(public_get)에서 받아 이 컴퓨터에 보관 → chamsem/공개정보.js로 팩트체크·기한 판정
    · 공통지원금 칸(기기변경 · 번호이동 SK/KT/LG)을 자동값으로 채워 둡니다. 사람이 고치면 「사람이 고침」으로 남깁니다.
    · 출처끼리 「다름」이면 칸을 비워 둡니다 → 그 갈래는 「확인 필요」로 멈춤. 수집 실패·3일 지남도 비워 둠.
-   · 제로노트 캡처(사진 읽기)로 읽은 값은 이 컴퓨터에만 더해 대조합니다(추가값).
+   · 카톡 단가표 사진의 이통사지원금 칸 · 제로노트 캡처(사진 읽기)로 읽은 값은 이 컴퓨터에만 더해 대조합니다(추가값).
    ============================================================ */
 const 공개_저장키 = "참셈_공개정보", 공개_추가키 = "참셈_공개_추가";
 var 공개상태 = {묶음:null, 준비:null, 받은때:null, 말:"", 고침:{}};   // 고침: 칸 id → {자동, 사람, 시각}
@@ -57,7 +57,7 @@ function 공개칸채우기(){
     if(고침){ 힌트 && (힌트.innerHTML = `<b class="g-warn">사람이 고침</b> (자동값 ${won(고침.자동)} → ${won(고침.사람)})`); return; }
     if(r.값!=null){
       el.value = r.값; el.dataset.자동 = r.값;
-      if(힌트) 힌트.innerHTML = `<b class="${r.판정==="확인됨"?"g-ok":"g-warn"}">${r.판정==="확인됨"?"확인됨":"스마트초이스만 (공식 대조 못 함)"}</b> · ${공개_때(r.시각)} · ${esc(r.구간)}${r.변동?` <b class="g-stop">변동 (전날 ${won(r.전날)})</b>`:""}`;
+      if(힌트) 힌트.innerHTML = `<b class="${r.판정==="확인됨"?"g-ok":"g-warn"}">${r.판정==="확인됨"?"확인됨 ("+r.출처들.map(x=>x.출처).join(" = ")+")":esc((r.출처들[0]||{}).출처||"한 곳")+"만 — 다른 출처와 대조 못 함 · 손님 화면은 예상"}</b> · ${공개_때(r.시각)} · ${esc(r.구간)}${r.변동?` <b class="g-stop">변동 (전날 ${won(r.전날)})</b>`:""}`;
     } else {
       if(el.dataset.자동!=null) el.value = "";
       delete el.dataset.자동;
@@ -99,7 +99,7 @@ function 공개판그리기(){
   h += `<p style="margin:8px 0 4px"><b>수집 ${공개_때(P.수집시각)}</b> ${P.지남?`<b class="g-stop">· ${P.지난일}일 지남 — 지난 값 안 씀 (확인 필요)</b>`:`<span class="g-ok">· 기한 안</span>`}</p>
     <table><tr><th style="text-align:left">출처</th><th style="text-align:left">상태</th></tr>` +
     Object.entries(P.출처상태).map(([k,v])=>`<tr><td style="text-align:left">${esc(k)}</td><td style="text-align:left" class="${v.상태==="됨"?"g-ok":v.상태==="캡처로"?"":"g-warn"}">${esc(v.상태)} — ${esc(v.말||"")}</td></tr>`).join("") +
-    (공개_추가값().length ? `<tr><td style="text-align:left">제로노트(캡처) · 이 컴퓨터</td><td style="text-align:left" class="g-ok">오늘 ${공개_추가값().length}칸</td></tr>` : "") +
+    [...new Set(공개_추가값().map(v=>v.출처))].map(출=>`<tr><td style="text-align:left">${esc(출)} · 이 컴퓨터</td><td style="text-align:left" class="g-ok">오늘 ${공개_추가값().filter(v=>v.출처===출).length}칸</td></tr>`).join("") +
     `</table><p class="mono" style="margin:6px 0">칸 ${요.칸} · <span class="g-ok">확인됨 ${요.확인됨}</span> · 한곳만 ${요.한곳만} · <b class="${요.다름?"g-stop":""}">다름 ${요.다름}</b> · <b class="${요.변동?"g-warn":""}">변동 ${요.변동}</b> · <b class="${요.이상?"g-warn":""}">이상 ${요.이상}</b></p>`;
   const 줄 = (c) => `<tr><td style="text-align:left">${esc(c.통신사)} · ${esc(c.기종||"")} ${esc(c.구간||"")} ${esc(c.유형||c.종류)}</td>` +
     `<td style="text-align:left">${c.출처들.map(s=>`${esc(s.출처)} <b>${won(s.값)}</b> <span class="note">${공개_때(s.시각)}${s.url?` · <a href="${esc(String(s.url).split(" ")[0])}" target="_blank" rel="noopener">출처</a>`:""}</span>`).join("<br>")}</td>` +

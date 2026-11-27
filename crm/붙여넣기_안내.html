@@ -1,0 +1,2759 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM 붙여넣기 안내</title>
+<style>
+:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#2b2620;--sub:#6d655a;--line:#e3dccd;--accent:#8a3b12;--ok:#2f7a3b;--warn:#a86200;--code:#f1ece1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1a17;--card:#26231f;--ink:#efe9de;--sub:#b3a998;--line:#3a352e;--accent:#e08a5a;--ok:#7cc287;--warn:#e3a54a;--code:#302c26}}
+:root[data-theme="dark"]{--bg:#1c1a17;--card:#26231f;--ink:#efe9de;--sub:#b3a998;--line:#3a352e;--accent:#e08a5a;--ok:#7cc287;--warn:#e3a54a;--code:#302c26}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:36px 0 10px;padding-top:8px;border-top:2px solid var(--line)}
+.작게{font-size:13px;color:var(--sub)}
+.요약{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0}
+ol.단계{padding-left:0;list-style:none;counter-reset:s}
+ol.단계>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 52px;margin:10px 0;position:relative}
+ol.단계>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:14px}
+kbd{font:600 13px/1 Consolas,monospace;background:var(--code);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px}
+code{font:13px Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px;word-break:break-all}
+.클릭{font-weight:700;color:var(--accent)}
+.주의{color:var(--warn);font-weight:700}
+.파일{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.파일머리{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.번호{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-weight:700}
+.앱이름{font-size:18px}
+.종류{font-size:13px;color:var(--sub)}
+button.복사{font:700 16px inherit;font-family:inherit;padding:10px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;min-width:120px}
+button.복사.됨{background:var(--ok);border-color:var(--ok)}
+details{margin-top:8px} summary{cursor:pointer;color:var(--sub);font-size:14px}
+textarea{width:100%;height:220px;font:12px/1.4 Consolas,monospace;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main>
+<h1>CRM 붙여넣기 안내</h1>
+<p class="작게">2026-11-27 · 호갱약방 CRM(Apps Script)에 참셈 연결(진단 저장 · 셀프 문진 · 통신사 공개 정보)을 붙입니다. 코드를 몰라도 됩니다 — <b>파일마다 「전체 바꾸기」</b>만 합니다.</p>
+
+<div class="요약"><b>결론:</b> 파일 3개를 [복사] → Apps Script에서 <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>. 그다음 키 한 개 넣고 → 새 버전 배포 → 문진 주소·QR → 깃허브 비밀값 2개 → 첫 수집. 30분쯤 걸립니다.<br>
+<span class="주의">⚠ 11월 26일 이후 CRM 코드를 직접 고치신 적이 있으면 붙이지 말고 먼저 알려 주십시오</span> — 전체 바꾸기라서 고치신 부분이 사라집니다. (그래서 1단계에서 백업부터 합니다.)</div>
+
+<h2>1. 지금 파일 백업 (꼭 먼저)</h2>
+<ol class="단계">
+<li>구글 시트 <b>「호갱약방 CRM」</b>을 엽니다 → 위 메뉴 <span class="클릭">확장 프로그램</span> → <span class="클릭">Apps Script</span>. 새 탭에 코드 편집기가 열립니다.</li>
+<li>왼쪽 「파일」 목록에서 <span class="클릭">호갱약방_대장_캘린더.gs</span>를 누릅니다 → 가운데 코드 칸을 아무 데나 한 번 누릅니다 → <kbd>Ctrl</kbd>+<kbd>A</kbd> (전체 선택) → <kbd>Ctrl</kbd>+<kbd>C</kbd> (복사).</li>
+<li>윈도우 <span class="클릭">시작</span> → 「메모장」 입력 → 엽니다 → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd> → 바탕화면에 이름 <code>CRM백업_2026-11-27.txt</code>로 저장.</li>
+<li>왼쪽 목록에 <b>참셈문진</b>이나 <b>문진화면</b>이 이미 있으면 그것도 똑같이 메모장에 백업합니다 (없으면 넘어갑니다).</li>
+</ol>
+
+<h2>2. 파일 3개 바꾸기</h2>
+<ol class="단계">
+<li><b>① 호갱약방_대장_캘린더</b> — 아래 ① 카드의 <span class="클릭">📋 복사</span> → Apps Script 왼쪽 목록에서 <span class="클릭">호갱약방_대장_캘린더.gs</span> → 코드 칸 한 번 누르기 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>. 맨 아래로 내려 카드에 적힌 「맨 끝 줄」이 보이면 다 들어간 것입니다.</li>
+<li><b>② 참셈문진</b> — 목록에 없으면: 「파일」 글자 오른쪽 <span class="클릭">＋</span> → <span class="클릭">스크립트</span> → 이름 칸에 <code>참셈문진</code> (뒤의 .gs는 저절로 붙음) → 엔터. 있으면 그 파일을 누릅니다. → 아래 ② 카드 <span class="클릭">📋 복사</span> → 코드 칸 한 번 누르기 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+<li><b>③ 문진화면</b> — 목록에 없으면: <span class="클릭">＋</span> → <span class="클릭">HTML</span> → 이름 <code>문진화면</code> <span class="주의">(정확히 이 네 글자)</span> → 엔터. → ③ 카드 <span class="클릭">📋 복사</span> → 코드 칸 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+<li>저장할 때 빨간 오류 줄이 뜨면 거기서 멈추고 화면을 찍어 보내 주십시오. (백업이 있으니 메모장 내용을 다시 붙이면 원래대로 돌아갑니다.)</li>
+</ol>
+
+  <section class="파일" id="f-crm">
+    <div class="파일머리">
+      <div><span class="번호">1</span> <b class="앱이름">호갱약방_대장_캘린더</b> <span class="종류">스크립트 (.gs)</span>
+        <div class="작게">있는 파일 — 전체 바꾸기 · 985줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
+      <button class="복사" data-for="t-crm" type="button">📋 복사</button>
+    </div>
+    <details><summary>내용 보기 (고치지 마십시오)</summary>
+      <textarea id="t-crm" readonly spellcheck="false">// ── 참셈 연결 완성본 (2026-11-27) — 운영 v3.0 + 참셈 연결 8곳(진단 저장 · 셀프 문진 · 공개 정보). 이 파일 전체로 바꿉니다.
+//    만든 곳: 저장소 tools/build_crm_완성본.js (손으로 고치지 않음)
+/**
+ * 호갱약방 매장 CRM : 문진표 → 접수고객 → 고객대장 / 잠재고객 + 알림 캘린더 + 알림문자  (v3.0)
+ *
+ *  클로드가 가입안내서를 만들면 → 이 시트 「고객대장」에 한 줄 저장
+ *                               → 구글 캘린더 「호갱약방 알림」에 알림 날짜 등록 (보낼 문구 포함)
+ *                               → 안내서 PDF는 드라이브 「호갱약방_가입안내서/연도/월」 폴더에 보관
+ *
+ *                               → 「발송예약」 탭에 보낼 문자 예약 → 매일 10시 솔라피로 자동 발송
+ *
+ *  처음 한 번 : 시트 메뉴 「호갱약방 → 처음 설정」 → 권한 허용
+ *  자동 발송  : 스크립트 속성에 SOLAPI_KEY · SOLAPI_SECRET · FROM_NUMBER · OWNER_PHONE (광고는 OPTOUT_080 도)
+ *               → 「대표님 번호로 시험 문자」 → 「자동 발송 켜기」. 처음엔 테스트 모드(실제 발송 없음)
+ *               → 확인 후 「테스트 모드 끄기」
+ *  CRM (v3)   : 「접수·잠재고객 설정 (처음 한 번)」 → 문진표 새로 만들기 + 접수고객·잠재고객 탭 + 트리거
+ *               처방전·가입안내서 → 「접수고객」 (가입서 작성 줄은 맨 위 노란색)
+ *               처리 드롭다운 「개통완료」 → 실제 개통일로 알림 재계산 → 「고객대장」
+ *               처리 드롭다운 「가입취소」 · 밤 11시 상담만 받은 줄 → 「잠재고객」
+ *               잠재고객 : 혜택 안내 동의 Y → 1년 보관 + 다시 연락할 날 캘린더 / 아니면 30일 뒤 삭제
+ */
+
+const CFG = {
+  SHEET: '고객대장',
+  CAL_NAME: '호갱약방 알림',
+  FOLDER_NAME: '호갱약방_가입안내서',
+  EVENT_HOUR: 10,          // 캘린더 일정 시각 (오전 10시)
+  TZ: 'Asia/Seoul',
+  SEND_SHEET: '발송예약',
+  LOG_SHEET: '발송기록',
+  SEND_HOUR: 10,           // 매일 자동 발송 시각
+  QUIET_FROM: 21, QUIET_TO: 8,   // 이 시간대에는 어떤 문자도 보내지 않는다
+  MAX_PER_RUN: 50,
+  SOLAPI_URL: 'https://api.solapi.com/messages/v4/send-many/detail'
+};
+const SHEAD = ['예약ID', '발송일', '고객ID', '고객명', '연락처', '종류', '항목', '문구', '상태', '처리일시', '결과'];
+const S = {}; SHEAD.forEach((h, i) =&gt; S[h] = i + 1);
+const LHEAD = ['일시', '예약ID', '고객명', '연락처', '종류', '결과', '응답'];
+
+const HEAD = ['등록일시', '고객ID', '고객명', '연락처', '구분', '통신사', '개통유형', '기준일', '상품요약', '상담사',
+              '개인정보동의', '광고동의', '알림일정', '안내서 PDF', '파기예정', '메모', '일정ID',
+              '지원금', '지급예정일', '입금계좌', '지급완료'];
+// 입금계좌·지급완료는 직원이 시트에 직접 입력한다. 클로드 기록으로 덮어쓰지 않는다.
+const C = {}; HEAD.forEach((h, i) =&gt; C[h] = i + 1);
+
+// 접수고객 : 1행 안내 배너, 2행 제목, 3행부터 고객
+const JSHEET = '접수고객', J_TOP = 3;
+const JHEAD = ['접수일시', '접수ID', '고객명', '연락처', '구분', '통신사', '개통유형', '상품요약', '상담사', '상태', '처리',
+               '개통일', '대기', '처방전', '가입안내서', '개인정보동의', '혜택안내동의', '메모', '문진표', '지원금', '입금계좌',
+               '일정데이터', '확인서날짜'];
+const J = {}; JHEAD.forEach((h, i) =&gt; J[h] = i + 1);
+// 잠재고객
+const PSHEET = '잠재고객';
+const PHEAD = ['이동일', '접수ID', '고객명', '연락처', '구분', '통신사', '상품요약', '상담사', '상담일', '처방전',
+               '혜택안내동의', '다시 연락할 날', '보관기한', '메모', '문진표', '일정ID'];
+const P = {}; PHEAD.forEach((h, i) =&gt; P[h] = i + 1);
+
+/* ───────── 메뉴 · 설정 ───────── */
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('호갱약방')
+    .addItem('처음 설정', 'setup')
+    .addItem('연결 토큰 보기', 'showToken')
+    .addItem('연결 토큰 새로 발급 (직원 퇴사 시)', 'resetToken')
+    .addSeparator()
+    .addItem('발송 설정 확인', 'showStatus')
+    .addItem('대표님 번호로 시험 문자', 'sendTest')
+    .addItem('자동 발송 켜기 (매일 10시)', 'enableDaily')
+    .addItem('자동 발송 끄기', 'disableDaily')
+    .addItem('지금 발송 실행', 'runNow')
+    .addItem('테스트 모드 끄기 (실제 발송 시작)', 'testModeOff')
+    .addItem('테스트 모드 켜기', 'testModeOn')
+    .addSeparator()
+    .addItem('접수·잠재고객 설정 (처음 한 번)', 'setupCrm')
+    .addItem('문진표 링크 보기', 'showIntakeLinks')
+    .addItem('밤 정리 지금 실행', 'nightlyNow')
+    .addToUi();
+}
+
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const p = PropertiesService.getScriptProperties();
+  p.setProperty('SHEET_ID', ss.getId());
+  if (!p.getProperty('TOKEN')) p.setProperty('TOKEN', newToken_());
+
+  let sh = ss.getSheetByName(CFG.SHEET);
+  if (!sh) {
+    const first = ss.getSheets()[0];
+    if (first.getLastRow() === 0 &amp;&amp; first.getName() !== CFG.SHEET) { sh = first; sh.setName(CFG.SHEET); }
+    else sh = ss.insertSheet(CFG.SHEET, 0);
+  }
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD])
+    .setFontWeight('bold').setBackground('#2B2F36').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  sh.hideColumns(C['고객ID']); sh.hideColumns(C['일정ID']);
+  const rule = SpreadsheetApp.newDataValidation().requireValueInList(['확인필요', 'Y', 'N'], true).build();
+  sh.getRange(2, C['개인정보동의'], 2000, 2).setDataValidation(rule);
+  const payRule = SpreadsheetApp.newDataValidation().requireValueInList(['대기', '완료'], true).build();
+  sh.getRange(2, C['지급완료'], 2000, 1).setDataValidation(payRule);
+  sh.getRange(1, C['입금계좌'], 1, 1).setBackground('#8C2B22');
+  [[C['등록일시'], 130], [C['고객명'], 70], [C['연락처'], 115], [C['상품요약'], 260], [C['알림일정'], 260], [C['안내서 PDF'], 120], [C['메모'], 200], [C['지원금'], 170], [C['지급예정일'], 90], [C['입금계좌'], 190], [C['지급완료'], 70]]
+    .forEach(([c, w]) =&gt; sh.setColumnWidth(c, w));
+
+  sendSheet_(ss); logSheet_(ss);
+  cal_();
+  folder_();
+  SpreadsheetApp.getUi().alert('설정 완료',
+    '연결 토큰 : ' + p.getProperty('TOKEN') + '\n\n이 토큰과 웹앱 주소를 클로드에게 알려주세요.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+function showToken() {
+  SpreadsheetApp.getUi().alert('연결 토큰 : ' + (PropertiesService.getScriptProperties().getProperty('TOKEN') || '없음 — 처음 설정을 먼저 누르세요'));
+}
+function resetToken() {
+  const t = newToken_();
+  PropertiesService.getScriptProperties().setProperty('TOKEN', t);
+  SpreadsheetApp.getUi().alert('새 토큰 : ' + t + '\n\n클로드에게 새 토큰을 알려주세요. 예전 토큰은 더 이상 쓸 수 없습니다.');
+}
+
+/* ───────── 클로드 → 기록 ───────── */
+
+function doGet(e) {
+  if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.p === 'munjin') return munjinPage_();
+  return ContentService.createTextOutput('호갱약방 고객대장 연결 주소입니다.');
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const p = PropertiesService.getScriptProperties();
+    if (!body.token || body.token !== p.getProperty('TOKEN')) return json_({ ok: false, error: '토큰이 맞지 않습니다' });
+    if (body.action === 'intake') return json_({ ok: true, rows: intakeFind_(body.q || '') });
+    if (body.action === 'intake_links') return json_(Object.assign({ ok: true }, intakeLinks_()));
+    if (body.action === 'find') return json_({ ok: true, rows: crmFind_(body.q || '') });
+    if (body.action === 'munjin_list') return json_({ ok: true, rows: munjinList_() });
+    if (body.action === 'munjin_done') { lock.waitLock(20000); return json_(munjinDone_(body.receipt_id, body.munjin)); }
+    if (body.action === 'public_put') { lock.waitLock(20000); return json_(publicPut_(body.data)); }
+    if (body.action === 'public_get') return json_(publicGet_());
+    const cu = body.customer || {};
+    if (!cu.name || !cu.phone) return json_({ ok: false, error: '고객명·연락처가 필요합니다' });
+    const stage = body.stage || 'signup';          // quote(처방전) · signup(가입안내서) · active(바로 고객대장)
+    if (stage !== 'quote' &amp;&amp; !parseDate_(cu.base_date)) return json_({ ok: false, error: '개통(설치) 예정일 base_date 형식 오류 (YYYY-MM-DD)' });
+    lock.waitLock(20000);
+    if (stage === 'active') {
+      const base = parseDate_(cu.base_date);
+      const pdf = savePdf_(body.pdf, base, cu.name);
+      const iq = intakeFind_(fmtPhone_(cu.phone))[0];
+      return json_(registerCustomer_(cu, body.schedule || [], pdf.url, pdf.note, { consent: iq ? intakeConsent_(iq) : null }));
+    }
+    return json_(upsertJ_(cu, body.schedule || [], body.pdf, stage, body.recontact || '', body.diagnosis || null));
+  } catch (err) {
+    return json_({ ok: false, error: String(err &amp;&amp; err.message || err) });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+function savePdf_(pdf, d, name) {
+  if (!pdf || !pdf.base64) return { url: '', note: '' };
+  try {
+    const blob = Utilities.newBlob(Utilities.base64Decode(pdf.base64), 'application/pdf', pdf.name || (name + '_가입안내서.pdf'));
+    return { url: monthFolder_(d).createFile(blob).getUrl(), note: '' };
+  } catch (err) { return { url: '', note: 'PDF 저장 실패: ' + err.message }; }
+}
+
+// 고객대장에 등록 (개통완료 또는 stage=active). opt.consent = [개인정보, 광고] ('Y'/'N'/''), opt.acct = 입금계좌
+function registerCustomer_(cu, schedule, pdfUrl, pdfNote, opt) {
+  opt = opt || {};
+  const p = PropertiesService.getScriptProperties();
+  const base = parseDate_(cu.base_date);
+  const phone = fmtPhone_(cu.phone);
+  const kind = cu.kind || '무선';
+  const sh = SpreadsheetApp.openById(p.getProperty('SHEET_ID')).getSheetByName(CFG.SHEET);
+    // 같은 고객(연락처 + 기준일 + 구분)이면 그 줄을 고친다
+    const last = sh.getLastRow();
+    let row = 0;
+    if (last &gt;= 2) {
+      const v = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
+      for (let i = 0; i &lt; v.length; i++) {
+        if (fmtPhone_(v[i][C['연락처'] - 1]) === phone &amp;&amp; ymd_(v[i][C['기준일'] - 1]) === ymd_(base) &amp;&amp; v[i][C['구분'] - 1] === kind) { row = i + 2; break; }
+      }
+    }
+    const updated = row &gt; 0;
+    let cid = 'C' + Utilities.formatDate(new Date(), CFG.TZ, 'yyMMddHHmmss') + Utilities.getUuid().slice(0, 4);
+    let consent = ['확인필요', '확인필요'], oldPdf = '', keepAcct = '', keepPaid = '';
+    if (updated) {
+      const r = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
+      cid = r[C['고객ID'] - 1] || cid;
+      consent = [r[C['개인정보동의'] - 1] || '확인필요', r[C['광고동의'] - 1] || '확인필요'];
+      oldPdf = r[C['안내서 PDF'] - 1];
+      keepAcct = r[C['입금계좌'] - 1] || '';
+      keepPaid = r[C['지급완료'] - 1] || '';
+      deleteEvents_(String(r[C['일정ID'] - 1] || ''));
+    } else {
+      row = Math.max(last, 1) + 1;
+    }
+    if (opt.consent) {
+      if (consent[0] === '확인필요' &amp;&amp; opt.consent[0]) consent[0] = opt.consent[0];
+      if (consent[1] === '확인필요' &amp;&amp; opt.consent[1]) consent[1] = opt.consent[1];
+    }
+    if (!keepAcct &amp;&amp; opt.acct) keepAcct = opt.acct;
+
+    // 캘린더 등록
+    const cal = cal_();
+    const ids = [], lines = [];
+    const rowLink = 'https://docs.google.com/spreadsheets/d/' + p.getProperty('SHEET_ID') + '/edit#gid=' + sh.getSheetId() + '&amp;range=A' + row;
+    const payDate = parseDate_(cu.pay_date);
+    if (payDate &amp;&amp; cu.support) {
+      const ps = new Date(payDate.getFullYear(), payDate.getMonth(), payDate.getDate(), CFG.EVENT_HOUR, 0);
+      const pev = cal.createEvent('[지원금 입금] ' + cu.name + ' · ' + cu.support, ps, new Date(ps.getTime() + 20 * 60000), { description: [
+        '고객 : ' + cu.name + '  ' + phone,
+        '지원금 : ' + cu.support,
+        '',
+        '입금계좌는 고객대장 「입금계좌」 칸에 있습니다 (아래 링크 → 그 줄).',
+        '입금 후 「지급완료」를 「완료」로 바꾸고, 입금계좌 칸은 지워주세요.',
+        '',
+        '고객대장 바로가기 : ' + rowLink
+      ].join('\n') });
+      pev.removeAllReminders(); pev.addPopupReminder(0);
+      pev.setColor(CalendarApp.EventColor.YELLOW);
+      ids.push(pev.getId());
+      lines.push(Utilities.formatDate(ps, CFG.TZ, 'yy.M.d') + ' 지원금 입금');
+    }
+    (schedule || []).forEach(s =&gt; {
+      const d = parseDate_(s.date);
+      if (!d || !s.text) return;
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), CFG.EVENT_HOUR, 0);
+      const end = new Date(start.getTime() + 20 * 60000);
+      const ad = s.kind === '광고';
+      const title = (ad ? '[광고문자] ' : '[안내문자] ') + cu.name + ' · ' + (s.item || '알림');
+      const desc = [
+        '고객 : ' + cu.name + '  ' + phone,
+        '구분 : ' + kind + ' · ' + (cu.carrier || '') + ' · ' + (cu.type || ''),
+        (kind === '유선' ? '설치일 : ' : '개통일 : ') + ymd_(base),
+        '상담사 : ' + (cu.staff || ''),
+        '',
+        '── 보낼 문구 ──',
+        String(s.text).replace(/\{OPTOUT\}/g, '080-___-____'),
+        '',
+        ad ? '※ 광고 문자 : 확인서에 「광고 문자 수신 동의」가 체크된 고객만 보낼 수 있습니다. 맨 앞 (광고), 끝에 080 무료수신거부 번호 필수. 밤 9시~아침 8시 발송 금지.'
+           : '※ 안내 문자 : 확인서에 개인정보 동의가 있는 고객에게 보냅니다. 권유 문구를 덧붙이면 광고가 됩니다.',
+        '※ 자동 발송이 켜져 있으면 이 날 10시에 자동으로 나갑니다 (동의 Y 고객만 · 「발송예약」 탭에서 보류 가능).',
+        pdfUrl || oldPdf ? '\n안내서 PDF : ' + (pdfUrl || oldPdf) : '',
+        '고객대장 바로가기 : ' + rowLink
+      ].join('\n');
+      const ev = cal.createEvent(title, start, end, { description: desc });
+      ev.removeAllReminders(); ev.addPopupReminder(0);
+      if (ad) ev.setColor(CalendarApp.EventColor.RED);
+      ids.push(ev.getId());
+      lines.push(Utilities.formatDate(start, CFG.TZ, 'yy.M.d') + ' ' + (ad ? '광고' : '안내') + ' · ' + (s.item || ''));
+    });
+
+    // 발송예약 : 이 고객의 대기·보류 예약을 지우고 새로 넣는다 (완료·실패·테스트 기록은 남긴다)
+    const sq = sendSheet_(sh.getParent());
+    const sl = sq.getLastRow();
+    if (sl &gt;= 2) {
+      const sv = sq.getRange(2, 1, sl - 1, SHEAD.length).getValues();
+      for (let i = sv.length - 1; i &gt;= 0; i--) {
+        if (sv[i][S['고객ID'] - 1] === cid &amp;&amp; ['대기', '보류'].indexOf(sv[i][S['상태'] - 1]) &gt;= 0) sq.deleteRow(i + 2);
+      }
+    }
+    const newRows = [];
+    (schedule || []).forEach((s, k) =&gt; {
+      const d = parseDate_(s.date);
+      if (!d || !s.text) return;
+      newRows.push(['R' + Utilities.formatDate(new Date(), CFG.TZ, 'yyMMddHHmmss') + Utilities.getUuid().slice(0, 4) + k, ymd_(d), cid, cu.name, phone,
+                    s.kind === '광고' ? '광고' : '정보', s.item || '', String(s.text), '대기', '', '']);
+    });
+    if (newRows.length) {
+      const at = sq.getLastRow() + 1;
+      sq.getRange(at, 1, newRows.length, SHEAD.length).setNumberFormat('@').setValues(newRows);
+      sq.getRange(at, S['상태'], newRows.length, 1).setNumberFormat('General');
+    }
+
+    const purge = new Date(base.getFullYear() + 5, base.getMonth(), 1);
+    const rec = [];
+    rec[C['등록일시'] - 1] = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm');
+    rec[C['고객ID'] - 1] = cid;
+    rec[C['고객명'] - 1] = cu.name;
+    rec[C['연락처'] - 1] = phone;
+    rec[C['구분'] - 1] = kind;
+    rec[C['통신사'] - 1] = cu.carrier || '';
+    rec[C['개통유형'] - 1] = cu.type || '';
+    rec[C['기준일'] - 1] = ymd_(base);
+    rec[C['상품요약'] - 1] = cu.summary || '';
+    rec[C['상담사'] - 1] = cu.staff || '';
+    rec[C['개인정보동의'] - 1] = consent[0];
+    rec[C['광고동의'] - 1] = consent[1];
+    rec[C['알림일정'] - 1] = lines.join('\n');
+    rec[C['안내서 PDF'] - 1] = pdfUrl || oldPdf || pdfNote;
+    rec[C['파기예정'] - 1] = Utilities.formatDate(purge, CFG.TZ, 'yyyy-MM');
+    rec[C['메모'] - 1] = cu.memo || '';
+    rec[C['일정ID'] - 1] = ids.join(',');
+    rec[C['지원금'] - 1] = cu.support || '';
+    rec[C['지급예정일'] - 1] = payDate ? ymd_(payDate) : '';
+    rec[C['입금계좌'] - 1] = keepAcct;
+    rec[C['지급완료'] - 1] = keepPaid || (cu.support ? '대기' : '');
+    sh.getRange(row, 1, 1, HEAD.length).setNumberFormat('@').setValues([rec]);
+    sh.getRange(row, C['개인정보동의'], 1, 2).setNumberFormat('General');
+    sh.getRange(row, C['지급완료'], 1, 1).setNumberFormat('General');
+
+    return { ok: true, customer_id: cid, updated: updated, scheduled: ids.length, pdf: pdfUrl || pdfNote, consent: consent.join('/') };
+}
+
+/* ───────── 알림문자 자동 발송 ───────── */
+
+function dailyRun() { runSend_(false); }
+function runNow() {
+  const r = runSend_(true);
+  SpreadsheetApp.getUi().alert('발송 실행 결과', r, SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+function runSend_(manual) {
+  const p = PropertiesService.getScriptProperties();
+  const testMode = p.getProperty('TEST_MODE') !== 'N';
+  const hour = Number(Utilities.formatDate(new Date(), CFG.TZ, 'H'));
+  if (hour &gt;= CFG.QUIET_FROM || hour &lt; CFG.QUIET_TO) return '밤 9시~아침 8시에는 보내지 않습니다. 내일 다시 실행됩니다.';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = SpreadsheetApp.openById(p.getProperty('SHEET_ID'));
+    const cs = ss.getSheetByName(CFG.SHEET), sq = sendSheet_(ss), lg = logSheet_(ss);
+    const cust = {};
+    if (cs.getLastRow() &gt;= 2) cs.getRange(2, 1, cs.getLastRow() - 1, HEAD.length).getValues().forEach(r =&gt; {
+      cust[r[C['고객ID'] - 1]] = { privacy: String(r[C['개인정보동의'] - 1]).trim(), ad: String(r[C['광고동의'] - 1]).trim() };
+    });
+    const today = ymd_(new Date());
+    const hasKey = p.getProperty('SOLAPI_KEY') &amp;&amp; p.getProperty('SOLAPI_SECRET') &amp;&amp; p.getProperty('FROM_NUMBER');
+    const optout = p.getProperty('OPTOUT_080') || '';
+    const n = { sent: 0, test: 0, fail: 0, skip: 0, wait: 0 };
+    const last = sq.getLastRow();
+    if (last &lt; 2) return '보낼 문자가 없습니다.';
+    const v = sq.getRange(2, 1, last - 1, SHEAD.length).getValues();
+    for (let i = 0; i &lt; v.length; i++) {
+      const r = v[i];
+      if (r[S['상태'] - 1] !== '대기' || ymd_(r[S['발송일'] - 1]) &gt; today) continue;
+      if (n.sent + n.test + n.fail &gt;= CFG.MAX_PER_RUN) break;
+      const row = i + 2, c = cust[r[S['고객ID'] - 1]], ad = r[S['종류'] - 1] === '광고';
+      let text = String(r[S['문구'] - 1]);
+      const hold = note =&gt; { sq.getRange(row, S['결과']).setValue(note); n.wait++; };
+      const skip = note =&gt; { setSend_(sq, row, '제외', note); n.skip++; };
+      if (!c) { skip('고객대장에 없음'); continue; }
+      if (c.privacy === 'N') { skip('개인정보 미동의'); continue; }
+      if (c.privacy !== 'Y') { hold('동의 확인 전 — 시트에서 개인정보동의를 고르면 다음 날 나갑니다'); continue; }
+      if (ad) {
+        if (c.ad === 'N') { skip('광고 미동의'); continue; }
+        if (c.ad !== 'Y') { hold('광고동의 확인 전'); continue; }
+        if (!optout) { hold('080 수신거부 번호 설정 전 — 광고 문자 보류'); continue; }
+        if (text.indexOf('(광고)') !== 0 || text.indexOf('무료수신거부') &lt; 0) { hold('광고 문구 형식 오류 — (광고)·무료수신거부 확인'); continue; }
+      }
+      text = text.replace(/\{OPTOUT\}/g, optout);
+      if (testMode) {
+        setSend_(sq, row, '테스트', '테스트 모드 — 실제로 보내지 않음');
+        log_(lg, r, '테스트', '');
+        n.test++; continue;
+      }
+      if (!hasKey) { hold('솔라피 설정 전'); continue; }
+      const res = sendSms_(String(r[S['연락처'] - 1]), text, r[S['항목'] - 1]);
+      setSend_(sq, row, res.ok ? '완료' : '실패', res.msg);
+      log_(lg, r, res.ok ? '완료' : '실패', res.raw);
+      res.ok ? n.sent++ : n.fail++;
+    }
+    return (testMode ? '[테스트 모드] ' : '') + '발송 ' + n.sent + ' · 테스트 ' + n.test + ' · 실패 ' + n.fail + ' · 제외 ' + n.skip + ' · 보류 ' + n.wait;
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+function sendTest() {
+  const ui = SpreadsheetApp.getUi(), p = PropertiesService.getScriptProperties();
+  const to = p.getProperty('OWNER_PHONE');
+  if (!to) return ui.alert('스크립트 속성에 OWNER_PHONE(대표님 번호)을 먼저 넣어주세요.');
+  if (!(p.getProperty('SOLAPI_KEY') &amp;&amp; p.getProperty('SOLAPI_SECRET') &amp;&amp; p.getProperty('FROM_NUMBER'))) return ui.alert('스크립트 속성에 SOLAPI_KEY · SOLAPI_SECRET · FROM_NUMBER 를 먼저 넣어주세요.');
+  const res = sendSms_(to, '[호갱약방] 알림문자 연결 시험입니다. 이 문자가 오면 정상입니다.', '시험');
+  ui.alert(res.ok ? '시험 문자를 보냈습니다. 휴대폰을 확인해 주세요.' : '실패 : ' + res.msg);
+}
+
+function enableDaily() {
+  disableDaily_();
+  ScriptApp.newTrigger('dailyRun').timeBased().atHour(CFG.SEND_HOUR).everyDays(1).inTimezone(CFG.TZ).create();
+  const t = PropertiesService.getScriptProperties().getProperty('TEST_MODE') !== 'N';
+  SpreadsheetApp.getUi().alert('매일 ' + CFG.SEND_HOUR + '시 자동 발송을 켰습니다.' + (t ? '\n\n지금은 테스트 모드라 고객에게는 나가지 않고 「발송예약」 탭에 「테스트」로만 표시됩니다.' : ''));
+}
+function disableDaily() { disableDaily_(); SpreadsheetApp.getUi().alert('자동 발송을 껐습니다.'); }
+function disableDaily_() { ScriptApp.getProjectTriggers().forEach(t =&gt; { if (t.getHandlerFunction() === 'dailyRun') ScriptApp.deleteTrigger(t); }); }
+function testModeOff() {
+  const ui = SpreadsheetApp.getUi();
+  if (ui.alert('테스트 모드를 끄면 동의 Y 고객에게 실제로 문자가 나갑니다. 끌까요?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  PropertiesService.getScriptProperties().setProperty('TEST_MODE', 'N');
+  ui.alert('테스트 모드를 껐습니다. 다음 발송부터 실제로 나갑니다.');
+}
+function testModeOn() { PropertiesService.getScriptProperties().setProperty('TEST_MODE', 'Y'); SpreadsheetApp.getUi().alert('테스트 모드를 켰습니다.'); }
+
+function showStatus() {
+  const p = PropertiesService.getScriptProperties();
+  const ok = k =&gt; (p.getProperty(k) ? '✓' : '✗') + ' ' + k;
+  const on = ScriptApp.getProjectTriggers().some(t =&gt; t.getHandlerFunction() === 'dailyRun');
+  const sq = sendSheet_(SpreadsheetApp.getActiveSpreadsheet());
+  const wait = sq.getLastRow() &lt; 2 ? 0 : sq.getRange(2, S['상태'], sq.getLastRow() - 1, 1).getValues().filter(r =&gt; r[0] === '대기').length;
+  SpreadsheetApp.getUi().alert('발송 설정 확인', [
+    ok('SOLAPI_KEY'), ok('SOLAPI_SECRET'), ok('FROM_NUMBER'), ok('OWNER_PHONE'), ok('OPTOUT_080') + '  (광고 문자에만 필요)', '',
+    '자동 발송 : ' + (on ? '켜짐 (매일 ' + CFG.SEND_HOUR + '시)' : '꺼짐'),
+    '테스트 모드 : ' + (p.getProperty('TEST_MODE') !== 'N' ? '켜짐 (실제 발송 없음)' : '꺼짐 (실제 발송)'),
+    '대기 중인 문자 : ' + wait + '건'
+  ].join('\n'), SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+function sendSms_(to, text, subject) {
+  const p = PropertiesService.getScriptProperties();
+  const msg = { to: String(to).replace(/\D/g, ''), from: String(p.getProperty('FROM_NUMBER')).replace(/\D/g, ''), text: text };
+  if (bytes_(text) &gt; 90) { msg.type = 'LMS'; msg.subject = '[호갱약방] ' + (subject || '안내'); } else msg.type = 'SMS';
+  try {
+    const res = UrlFetchApp.fetch(CFG.SOLAPI_URL, {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: authHeader_(p.getProperty('SOLAPI_KEY'), p.getProperty('SOLAPI_SECRET')) },
+      payload: JSON.stringify({ messages: [msg] })
+    });
+    const code = res.getResponseCode(), raw = res.getContentText().slice(0, 500);
+    let ok = code &gt;= 200 &amp;&amp; code &lt; 300, why = 'HTTP ' + code;
+    try {
+      const j = JSON.parse(raw);
+      if (j.failedMessageList &amp;&amp; j.failedMessageList.length) { ok = false; why = j.failedMessageList[0].statusMessage || '발송 실패'; }
+      else if (j.errorMessage) { ok = false; why = j.errorMessage; }
+      else if (ok) why = '발송 접수';
+    } catch (x) {}
+    return { ok: ok, msg: why, raw: raw };
+  } catch (e) { return { ok: false, msg: String(e.message || e), raw: '' }; }
+}
+function authHeader_(key, secret) {
+  const date = new Date().toISOString();
+  const salt = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  const sig = Utilities.computeHmacSha256Signature(date + salt, secret)
+    .map(b =&gt; ('0' + (b &amp; 0xff).toString(16)).slice(-2)).join('');
+  return 'HMAC-SHA256 apiKey=' + key + ', date=' + date + ', salt=' + salt + ', signature=' + sig;
+}
+function bytes_(s) { let n = 0; for (const ch of String(s)) n += ch.charCodeAt(0) &gt; 127 ? 2 : 1; return n; }
+function setSend_(sq, row, status, note) {
+  sq.getRange(row, S['상태'], 1, 3).setValues([[status, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), note]]);
+}
+function log_(lg, r, result, raw) {
+  lg.appendRow([Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), r[S['예약ID'] - 1], r[S['고객명'] - 1], r[S['연락처'] - 1], r[S['종류'] - 1], result, raw]);
+}
+function sendSheet_(ss) {
+  let sh = ss.getSheetByName(CFG.SEND_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CFG.SEND_SHEET);
+    sh.getRange(1, 1, 1, SHEAD.length).setValues([SHEAD]).setFontWeight('bold').setBackground('#2B2F36').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.hideColumns(S['예약ID']); sh.hideColumns(S['고객ID']);
+    sh.getRange(2, S['상태'], 2000, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['대기', '보류', '완료', '실패', '제외', '테스트'], true).build());
+    [[S['발송일'], 90], [S['고객명'], 70], [S['연락처'], 115], [S['항목'], 140], [S['문구'], 420], [S['처리일시'], 120], [S['결과'], 260]].forEach(([c, w]) =&gt; sh.setColumnWidth(c, w));
+  }
+  return sh;
+}
+function logSheet_(ss) {
+  let sh = ss.getSheetByName(CFG.LOG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CFG.LOG_SHEET);
+    sh.getRange(1, 1, 1, LHEAD.length).setValues([LHEAD]).setFontWeight('bold').setBackground('#2B2F36').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/* ───────── 도우미 ───────── */
+
+function cal_() {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty('CAL_ID');
+  let cal = id ? CalendarApp.getCalendarById(id) : null;
+  if (!cal) {
+    cal = CalendarApp.getCalendarsByName(CFG.CAL_NAME)[0] || CalendarApp.createCalendar(CFG.CAL_NAME, { color: CalendarApp.Color.RED, timeZone: CFG.TZ });
+    p.setProperty('CAL_ID', cal.getId());
+  }
+  return cal;
+}
+function deleteEvents_(csv) {
+  if (!csv) return;
+  const cal = cal_();
+  csv.split(',').forEach(id =&gt; { try { const ev = cal.getEventById(id.trim()); if (ev) ev.deleteEvent(); } catch (e) {} });
+}
+function folder_() {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty('FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const it = DriveApp.getFoldersByName(CFG.FOLDER_NAME);
+  const f = it.hasNext() ? it.next() : DriveApp.createFolder(CFG.FOLDER_NAME);
+  p.setProperty('FOLDER_ID', f.getId());
+  return f;
+}
+function sub_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+function monthFolder_(d) { return sub_(sub_(folder_(), String(d.getFullYear())), (d.getMonth() + 1) + '월'); }
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function newToken_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 24); }
+function fmtPhone_(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  return String(v || '');
+}
+function parseDate_(v) {
+  if (v instanceof Date) return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+  const m = String(v || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function ymd_(v) {
+  const d = parseDate_(v);
+  return d ? Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd') : '';
+}
+
+
+/* ───────── 문진표 (구글폼) ───────── */
+
+const INTAKE = { SHEET: '문진표', KEEP_DAYS: 30 };
+
+function rebuildIntakeForm_(ss) {
+  const p = PropertiesService.getScriptProperties();
+  const fid = p.getProperty('FORM_ID');
+  let f;
+  if (fid) {
+    f = FormApp.openById(fid);
+    try { f.removeDestination(); } catch (e) {}
+    const old = intakeSheet_(ss);
+    if (old) ss.deleteSheet(old);
+    f.deleteAllResponses();
+    f.getItems().forEach(it =&gt; f.deleteItem(it));
+  } else {
+    f = FormApp.create('호갱약방 상담 문진표');
+  }
+  f.setTitle('호갱약방 상담 문진표')
+   .setDescription('기다리시는 동안 1분만 적어주세요. 모르시는 칸은 비워두셔도 괜찮습니다.\n주민번호·카드번호는 묻지 않습니다.')
+   .setConfirmationMessage('감사합니다. 곧 상담사가 불러드릴게요.')
+   .setShowLinkToRespondAgain(true)
+   .setAllowResponseEdits(false)
+   .setProgressBar(false);
+  try { f.setCollectEmail(false); } catch (x) {}
+
+  const phoneRule = FormApp.createTextValidation().setHelpText('010-1234-5678 처럼 적어주세요')
+    .requireTextMatchesPattern('^\\s*01[016789][- ]?\\d{3,4}[- ]?\\d{4}\\s*$').build();
+  const mc = (t, choices, help) =&gt; { const it = f.addMultipleChoiceItem().setTitle(t).setChoiceValues(choices); if (help) it.setHelpText(help); return it; };
+
+  f.addTextItem().setTitle('성함').setRequired(true);
+  f.addTextItem().setTitle('휴대폰 번호').setRequired(true).setValidation(phoneRule);
+  mc('지금 통신사', ['SKT', 'KT', 'LG U+', '알뜰폰', '모름']);
+  mc('한 달 휴대폰 요금', ['3만원 이하', '3~5만원', '5~7만원', '7~9만원', '9만원 이상', '모름'], '대략 내시는 금액이면 됩니다');
+  mc('데이터 사용', ['거의 안 써요 (와이파이 위주)', '보통이에요', '영상을 많이 봐요', '무제한이 필요해요', '잘 모르겠어요']);
+  mc('오늘 상담', ['휴대폰', '인터넷·TV', '둘 다']);
+  f.addSectionHeaderItem().setTitle('동의');
+  f.addCheckboxItem().setTitle('개인정보 동의').setRequired(true).setChoiceValues(['개인정보 수집·이용에 동의합니다 (필수)'])
+   .setHelpText('수집 항목 : 성함 · 휴대폰 번호 · 위에 적으신 이용 정보\n'
+              + '이용 목적 : 요금 상담 · 처방전 작성 · 가입 처리 · 지원금 지급 · 상품 변경 시점 안내 · 사후 관리\n'
+              + '보유 기간 : 가입하시면 5년 · 가입하지 않으시면 ' + INTAKE.KEEP_DAYS + '일 뒤 파기 (아래 혜택 안내에 동의하시면 1년)\n'
+              + '동의하지 않으실 수 있으며, 이 경우 상담 접수가 어렵습니다.');
+  mc('혜택 안내 동의', ['동의합니다', '동의하지 않습니다'],
+     '(선택) 상담 내용을 1년간 보관하고, 약정 만료 · 새 혜택 시기에 문자나 전화로 안내해 드립니다. 동의하지 않으셔도 상담·가입에는 지장이 없습니다.');
+
+  f.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  SpreadsheetApp.flush();
+  Utilities.sleep(2000);
+  const sh = ss.getSheets().filter(x =&gt; { try { return String(x.getFormUrl() || '').indexOf(f.getId()) &gt;= 0; } catch (e) { return false; } })[0];
+  if (sh) { sh.setName(INTAKE.SHEET); sh.setFrozenRows(1); p.setProperty('INTAKE_GID', String(sh.getSheetId())); }
+  let short = f.getPublishedUrl();
+  try { short = f.shortenFormUrl(short); } catch (e) {}
+  p.setProperty('FORM_ID', f.getId());
+  p.setProperty('FORM_SELF_URL', short);
+  p.setProperty('FORM_EDIT_URL', f.getEditUrl());
+  p.deleteProperty('FORM_STAFF_URL');
+  return short;
+}
+
+function intakeLinks_() {
+  const p = PropertiesService.getScriptProperties();
+  return { self: p.getProperty('FORM_SELF_URL') || '', edit: p.getProperty('FORM_EDIT_URL') || '' };
+}
+
+function showIntakeLinks() {
+  const l = intakeLinks_();
+  const msg = l.self ? '문진표 (고객 QR · 상담석 공용)\n' + l.self + '\n\n문항 고치기\n' + l.edit
+                     : '문진표가 아직 없습니다. 「접수·잠재고객 설정」을 먼저 실행해 주세요.';
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert('문진표 링크', msg, SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) {}
+}
+
+function intakeSheet_(ss) {
+  ss = ss || SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  const gid = PropertiesService.getScriptProperties().getProperty('INTAKE_GID');
+  return ss.getSheets().filter(x =&gt; String(x.getSheetId()) === gid)[0] || ss.getSheetByName(INTAKE.SHEET);
+}
+
+// 연락처(숫자 8자리 이상) 또는 이름으로 찾는다. 최신 응답부터 최대 5건.
+function intakeFind_(q) {
+  const sh = intakeSheet_();
+  if (!sh || sh.getLastRow() &lt; 2) return [];
+  const v = sh.getDataRange().getValues(), h = v[0].map(String);
+  const iName = h.indexOf('성함'), iPhone = h.indexOf('휴대폰 번호');
+  const digits = String(q).replace(/\D/g, ''), name = String(q).trim();
+  const out = [];
+  for (let i = v.length - 1; i &gt;= 1 &amp;&amp; out.length &lt; 5; i--) {
+    const r = v[i];
+    const hit = digits.length &gt;= 8 ? String(r[iPhone]).replace(/\D/g, '').slice(-8) === digits.slice(-8)
+                                   : name &amp;&amp; String(r[iName]).replace(/\s/g, '') === name.replace(/\s/g, '');
+    if (!hit) continue;
+    const o = {};
+    h.forEach((k, j) =&gt; { const x = r[j]; o[k] = x instanceof Date ? Utilities.formatDate(x, CFG.TZ, 'yyyy-MM-dd HH:mm') : x; });
+    out.push(o);
+  }
+  return out;
+}
+function intakeConsent_(o) {
+  const ad = String(o['혜택 안내 동의'] || o['광고 문자 동의'] || '');
+  return [String(o['개인정보 동의'] || '').indexOf('동의') &gt;= 0 ? 'Y' : '', ad ? (ad.indexOf('않') &gt;= 0 ? 'N' : 'Y') : ''];
+}
+function intakeSummary_(o) {
+  return [o['지금 통신사'], o['한 달 휴대폰 요금'], o['데이터 사용'], o['오늘 상담'] ? '상담 ' + o['오늘 상담'] : '']
+    .filter(x =&gt; x).join(' · ');
+}
+
+/* ───────── 접수고객 · 잠재고객 ───────── */
+
+function setupCrm() {
+  const p = PropertiesService.getScriptProperties();
+  const ss = SpreadsheetApp.openById(p.getProperty('SHEET_ID'));
+  jSheet_(ss); pSheet_(ss);
+  ScriptApp.getProjectTriggers().forEach(t =&gt; { if (['onEditCrm', 'nightly'].indexOf(t.getHandlerFunction()) &gt;= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('onEditCrm').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('nightly').timeBased().atHour(23).everyDays(1).inTimezone(CFG.TZ).create();
+  const link = rebuildIntakeForm_(ss);
+  refreshJ_(jSheet_(ss));
+  const msg = '설정 완료\n\n· 접수고객 · 잠재고객 탭\n· 처리 드롭다운(개통완료 · 가입취소) 자동 처리\n· 밤 11시 자동 정리\n· 새 문진표 : ' + link;
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
+}
+
+function jSheet_(ss) {
+  let sh = ss.getSheetByName(JSHEET);
+  if (sh) return sh;
+  sh = ss.insertSheet(JSHEET, 0);
+  sh.getRange(2, 1, 1, JHEAD.length).setValues([JHEAD]).setFontWeight('bold').setBackground('#2B2F36').setFontColor('#ffffff');
+  sh.getRange(1, 1).setFontWeight('bold').setFontColor('#8C2B22');
+  sh.setFrozenRows(2);
+  ['접수ID', '일정데이터', '확인서날짜'].forEach(h =&gt; sh.hideColumns(J[h]));
+  sh.getRange(2, J['처리']).setBackground('#8C2B22');
+  sh.getRange(2, J['입금계좌']).setBackground('#8C2B22');
+  [[J['접수일시'], 120], [J['고객명'], 70], [J['연락처'], 115], [J['상품요약'], 240], [J['상태'], 90], [J['처리'], 90], [J['개통일'], 90],
+   [J['대기'], 170], [J['처방전'], 90], [J['가입안내서'], 90], [J['메모'], 200], [J['문진표'], 230], [J['지원금'], 170], [J['입금계좌'], 180]]
+    .forEach(([c, w]) =&gt; sh.setColumnWidth(c, w));
+  return sh;
+}
+
+function pSheet_(ss) {
+  let sh = ss.getSheetByName(PSHEET);
+  if (sh) return sh;
+  sh = ss.insertSheet(PSHEET);
+  sh.getRange(1, 1, 1, PHEAD.length).setValues([PHEAD]).setFontWeight('bold').setBackground('#2B2F36').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  ['접수ID', '일정ID'].forEach(h =&gt; sh.hideColumns(P[h]));
+  [[P['고객명'], 70], [P['연락처'], 115], [P['상품요약'], 240], [P['처방전'], 90], [P['혜택안내동의'], 110], [P['다시 연락할 날'], 100], [P['메모'], 220], [P['문진표'], 230]]
+    .forEach(([c, w]) =&gt; sh.setColumnWidth(c, w));
+  return sh;
+}
+
+function findRow_(sh, top, width, pred) {
+  const last = sh.getLastRow();
+  if (last &lt; top) return 0;
+  const v = sh.getRange(top, 1, last - top + 1, width).getValues();
+  for (let i = 0; i &lt; v.length; i++) if (pred(v[i])) return top + i;
+  return 0;
+}
+function fmtDT_(d) { return Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd HH:mm'); }
+function today_() { const d = new Date(); return parseDate_(Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd')); }
+
+// 처방전(quote) · 가입안내서(signup) → 접수고객 한 줄 (연락처 + 구분이 같으면 그 줄을 고친다)
+function upsertJ_(cu, schedule, pdf, stage, recontact, diagnosis, munjin) {
+  const p = PropertiesService.getScriptProperties();
+  const ss = SpreadsheetApp.openById(p.getProperty('SHEET_ID'));
+  const sh = jSheet_(ss), ps = pSheet_(ss);
+  const phone = fmtPhone_(cu.phone), kind = cu.kind || '무선';
+  const now = new Date();
+  const saved = savePdf_(pdf, now, cu.name);
+
+  let row = findRow_(sh, J_TOP, JHEAD.length, r =&gt; fmtPhone_(r[J['연락처'] - 1]) === phone &amp;&amp; r[J['구분'] - 1] === kind);
+  let rec, back = '';
+  if (row) {
+    rec = sh.getRange(row, 1, 1, JHEAD.length).getValues()[0];
+  } else {
+    rec = JHEAD.map(() =&gt; '');
+    rec[J['접수일시'] - 1] = fmtDT_(now);
+    rec[J['접수ID'] - 1] = 'J' + Utilities.formatDate(now, CFG.TZ, 'yyMMddHHmmss') + Utilities.getUuid().slice(0, 4);
+    const prow = findRow_(ps, 2, PHEAD.length, r =&gt; fmtPhone_(r[P['연락처'] - 1]) === phone &amp;&amp; r[P['구분'] - 1] === kind);
+    if (prow) {   // 잠재고객이 다시 왔다
+      const pr = ps.getRange(prow, 1, 1, PHEAD.length).getValues()[0];
+      rec[J['메모'] - 1] = '[이전 상담 ' + ymd_(pr[P['상담일'] - 1]) + '] ' + String(pr[P['메모'] - 1] || '');
+      deleteEvents_(String(pr[P['일정ID'] - 1] || ''));
+      ps.deleteRow(prow);
+      back = '잠재고객에서 접수고객으로 되돌림';
+    }
+  }
+  const signup = stage === 'signup' || String(rec[J['상태'] - 1]).indexOf('가입서') === 0;
+  rec[J['고객명'] - 1] = cu.name;
+  rec[J['연락처'] - 1] = phone;
+  rec[J['구분'] - 1] = kind;
+  if (cu.carrier) rec[J['통신사'] - 1] = cu.carrier;
+  if (cu.type) rec[J['개통유형'] - 1] = cu.type;
+  if (cu.summary) rec[J['상품요약'] - 1] = cu.summary;
+  if (cu.staff) rec[J['상담사'] - 1] = cu.staff;
+  rec[J['상태'] - 1] = signup ? '가입서 작성' : (stage === 'intake' ? '접수' : '상담');
+  rec[J['처리'] - 1] = '';
+  if (saved.url || saved.note) rec[J[stage === 'signup' ? '가입안내서' : '처방전'] - 1] = saved.url || saved.note;
+  let data = {};
+  try { data = JSON.parse(rec[J['일정데이터'] - 1] || '{}'); } catch (e) {}
+  if (recontact) data.recontact = ymd_(recontact);
+  if (diagnosis) { data.chamsem = diagnosis; data.chamsem_at = fmtDT_(now); }
+  if (munjin) { data.munjin = munjin; data.munjin_at = fmtDT_(now); }
+  if (stage === 'signup') {
+    data.cu = cu; data.schedule = schedule;
+    rec[J['개통일'] - 1] = ymd_(cu.base_date);
+    rec[J['확인서날짜'] - 1] = ymd_(cu.base_date);
+    rec[J['지원금'] - 1] = cu.support || '';
+  }
+  rec[J['일정데이터'] - 1] = JSON.stringify(data);
+  const iq = intakeFind_(phone)[0];
+  if (iq) {
+    const c = intakeConsent_(iq);
+    if (c[0]) rec[J['개인정보동의'] - 1] = c[0];
+    if (c[1]) rec[J['혜택안내동의'] - 1] = c[1];
+    rec[J['문진표'] - 1] = intakeSummary_(iq);
+  }
+  if (!rec[J['개인정보동의'] - 1]) rec[J['개인정보동의'] - 1] = '확인필요';
+  if (!rec[J['혜택안내동의'] - 1]) rec[J['혜택안내동의'] - 1] = '확인필요';
+  if (munjin) {
+    rec[J['문진표'] - 1] = 문진_요약(munjin);
+    if (munjin.동의 &amp;&amp; munjin.동의.개인정보) rec[J['개인정보동의'] - 1] = 'Y';
+    if (munjin.동의 &amp;&amp; (munjin.동의.혜택 === true || munjin.동의.혜택 === false)) rec[J['혜택안내동의'] - 1] = munjin.동의.혜택 ? 'Y' : 'N';
+  }
+  if (cu.memo &amp;&amp; String(rec[J['메모'] - 1]).indexOf(cu.memo) &lt; 0) rec[J['메모'] - 1] = [rec[J['메모'] - 1], cu.memo].filter(x =&gt; x).join(' / ');
+
+  if (!row) row = Math.max(sh.getLastRow() + 1, J_TOP);
+  sh.getRange(row, 1, 1, JHEAD.length).setNumberFormat('@').setValues([rec]);
+  refreshJ_(sh);
+  return { ok: true, receipt_id: rec[J['접수ID'] - 1], status: rec[J['상태'] - 1], back: back,
+           consent: rec[J['개인정보동의'] - 1] + '/' + rec[J['혜택안내동의'] - 1], intake: !!iq, pdf: saved.url || saved.note };
+}
+
+// 정렬(가입서 작성 맨 위 → 최신순) · 대기일수 · 색 · 1행 안내
+function refreshJ_(sh) {
+  const last = sh.getLastRow();
+  const n = Math.max(last - J_TOP + 1, 0);
+  let v = n ? sh.getRange(J_TOP, 1, n, JHEAD.length).getValues().filter(r =&gt; r.some(x =&gt; x !== '')) : [];
+  const today = today_();
+  let nSign = 0, nQuote = 0;
+  v.forEach(r =&gt; {
+    const sign = String(r[J['상태'] - 1]).indexOf('가입서') === 0;
+    ['개통일', '확인서날짜'].forEach(h =&gt; { if (r[J[h] - 1] instanceof Date) r[J[h] - 1] = ymd_(r[J[h] - 1]); });
+    if (!sign) { nQuote++; r[J['대기'] - 1] = ''; return; }
+    nSign++;
+    const t = parseDate_(String(r[J['접수일시'] - 1]).slice(0, 10)) || today;
+    const days = Math.round((today - t) / 864e5);
+    const notes = [days + '일째'];
+    if (r[J['확인서날짜'] - 1] &amp;&amp; r[J['개통일'] - 1] &amp;&amp; ymd_(r[J['개통일'] - 1]) !== ymd_(r[J['확인서날짜'] - 1])) notes.push('확인서 날짜 다름 → 재발행');
+    if (days &gt; 3) notes.push('개통 확인');
+    r[J['대기'] - 1] = notes.join(' · ');
+  });
+  v.sort((a, b) =&gt; {
+    const sa = String(a[J['상태'] - 1]).indexOf('가입서') === 0 ? 0 : 1, sb = String(b[J['상태'] - 1]).indexOf('가입서') === 0 ? 0 : 1;
+    if (sa !== sb) return sa - sb;
+    return String(b[J['접수일시'] - 1]).localeCompare(String(a[J['접수일시'] - 1]));
+  });
+  if (n) sh.getRange(J_TOP, 1, n, JHEAD.length).clearContent().setBackground(null);
+  if (v.length) {
+    const rg = sh.getRange(J_TOP, 1, v.length, JHEAD.length);
+    rg.setNumberFormat('@').setValues(v);
+    rg.setBackgrounds(v.map(r =&gt; {
+      const sign = String(r[J['상태'] - 1]).indexOf('가입서') === 0;
+      const warn = String(r[J['대기'] - 1]).indexOf('·') &gt;= 0;
+      const c = !sign ? null : warn ? '#F6CFCB' : '#FFF2BF';
+      return JHEAD.map(() =&gt; c);
+    }));
+  }
+  const rule = SpreadsheetApp.newDataValidation().requireValueInList(['개통완료', '가입취소'], true).build();
+  sh.getRange(J_TOP, J['처리'], Math.max(v.length, 1) + 50, 1).setDataValidation(rule);
+  sh.getRange(1, 1).setValue('개통 대기 ' + nSign + '명  ·  오늘 상담 ' + nQuote + '명 (밤 11시 잠재고객으로)     |     개통되면 「처리」 → 개통완료  ·  안 하기로 하면 가입취소');
+}
+
+function onEditCrm(e) {
+  try {
+    const sh = e.range.getSheet();
+    if (sh.getName() !== JSHEET) return;
+    const row = e.range.getRow(), col = e.range.getColumn();
+    if (row &lt; J_TOP || e.range.getNumRows() &gt; 1 || e.range.getNumColumns() &gt; 1) return;
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      let msg = '';
+      if (col === J['처리']) {
+        const v = String(e.value || '');
+        if (v === '개통완료') msg = activate_(sh, row);
+        else if (v === '가입취소') msg = cancel_(sh, row);
+      } else if (col === J['개통일']) {
+        refreshJ_(sh);
+      }
+      if (msg) e.source.toast(msg, '호갱약방', 8);
+    } finally { lock.releaseLock(); }
+  } catch (err) {
+    try { e.source.toast('처리 실패 : ' + err.message, '호갱약방', 10); } catch (x) {}
+  }
+}
+
+// 개통완료 : 실제 개통일로 알림을 다시 계산해 고객대장에 등록하고 접수고객에서 뺀다
+function activate_(sh, row) {
+  const rec = sh.getRange(row, 1, 1, JHEAD.length).getValues()[0];
+  let data = {};
+  try { data = JSON.parse(rec[J['일정데이터'] - 1] || '{}'); } catch (e) {}
+  if (String(rec[J['상태'] - 1]).indexOf('가입서') !== 0 || !data.cu) {
+    sh.getRange(row, J['처리']).setValue('');
+    return rec[J['고객명'] - 1] + ' : 가입안내서가 아직 없습니다. 클로드에게 「가입」을 먼저 요청하세요.';
+  }
+  const base = parseDate_(rec[J['개통일'] - 1]) || today_();
+  const cu = Object.assign({}, data.cu, { base_date: ymd_(base) });
+  const schedule = (data.schedule || []).map(s =&gt; resolveSched_(s, base)).filter(x =&gt; x);
+  if (cu.pay_rule === 'next_month_end') cu.pay_date = ymd_(new Date(base.getFullYear(), base.getMonth() + 2, 0));
+  const yn = v =&gt; (v === 'Y' || v === 'N') ? v : '';
+  const res = registerCustomer_(cu, schedule, String(rec[J['가입안내서'] - 1] || ''), '',
+    { consent: [yn(rec[J['개인정보동의'] - 1]), yn(rec[J['혜택안내동의'] - 1])], acct: String(rec[J['입금계좌'] - 1] || '') });
+  if (!res.ok) throw new Error(res.error || '고객대장 등록 실패');
+  const diff = rec[J['확인서날짜'] - 1] &amp;&amp; ymd_(rec[J['확인서날짜'] - 1]) !== ymd_(base);
+  sh.deleteRow(row);
+  refreshJ_(sh);
+  return cu.name + ' 개통완료 → 고객대장 (개통일 ' + ymd_(base) + ' · 알림 ' + res.scheduled + '건)' + (diff ? '\n확인서 날짜(' + ymd_(rec[J['확인서날짜'] - 1]) + ')와 다릅니다 → 클로드에게 재발행 요청' : '');
+}
+
+// 일정 : add_months / add_days 가 있으면 개통일 기준으로 다시 계산. 문구의 {날짜} {연월} {만기연월} 을 채운다
+function resolveSched_(s, base) {
+  let d, end = null;
+  if (s.add_months != null || s.add_days != null) {
+    const m = Number(s.add_months || 0);
+    const lastDay = new Date(base.getFullYear(), base.getMonth() + m + 1, 0).getDate();
+    end = new Date(base.getFullYear(), base.getMonth() + m, Math.min(base.getDate(), lastDay));
+    d = new Date(end.getFullYear(), end.getMonth(), end.getDate() + Number(s.add_days || 0));
+  } else {
+    d = parseDate_(s.date);
+  }
+  if (!d || !s.text) return null;
+  const ym = x =&gt; x.getFullYear() + '.' + (x.getMonth() + 1);
+  const text = String(s.text).replace(/\{날짜\}/g, (d.getMonth() + 1) + '/' + d.getDate())
+    .replace(/\{연월\}/g, ym(d)).replace(/\{만기연월\}/g, ym(end || d));
+  return { date: ymd_(d), kind: s.kind, item: s.item, text: text };
+}
+
+function cancel_(sh, row) {
+  const rec = sh.getRange(row, 1, 1, JHEAD.length).getValues()[0];
+  toPotential_(sh.getParent(), rec, '가입취소');
+  sh.deleteRow(row);
+  refreshJ_(sh);
+  return rec[J['고객명'] - 1] + ' 가입취소 → 잠재고객 (입금계좌 삭제)';
+}
+
+// 잠재고객으로 옮긴다. 입금계좌는 옮기지 않는다.
+function toPotential_(ss, rec, why) {
+  const ps = pSheet_(ss);
+  const consult = parseDate_(String(rec[J['접수일시'] - 1]).slice(0, 10)) || today_();
+  const agree = rec[J['혜택안내동의'] - 1] === 'Y';
+  const keep = agree ? new Date(consult.getFullYear() + 1, consult.getMonth(), consult.getDate())
+                     : new Date(consult.getFullYear(), consult.getMonth(), consult.getDate() + INTAKE.KEEP_DAYS);
+  let data = {};
+  try { data = JSON.parse(rec[J['일정데이터'] - 1] || '{}'); } catch (e) {}
+  const out = PHEAD.map(() =&gt; '');
+  out[P['이동일'] - 1] = ymd_(today_());
+  out[P['접수ID'] - 1] = rec[J['접수ID'] - 1];
+  ['고객명', '연락처', '구분', '통신사', '상품요약', '상담사', '문진표'].forEach(h =&gt; out[P[h] - 1] = rec[J[h] - 1]);
+  out[P['상담일'] - 1] = ymd_(consult);
+  out[P['처방전'] - 1] = rec[J['처방전'] - 1] || rec[J['가입안내서'] - 1];
+  out[P['혜택안내동의'] - 1] = agree ? 'Y' : 'N (연락 불가)';
+  out[P['다시 연락할 날'] - 1] = agree ? (data.recontact || '') : '';
+  out[P['보관기한'] - 1] = ymd_(keep);
+  out[P['메모'] - 1] = [why ? '[' + why + ']' : '', rec[J['메모'] - 1]].filter(x =&gt; x).join(' ');
+  const at = Math.max(ps.getLastRow() + 1, 2);
+  ps.getRange(at, 1, 1, PHEAD.length).setNumberFormat('@').setValues([out]);
+}
+
+// 밤 11시 : 상담만 받은 줄 → 잠재고객 · 잠재고객 보관기한 · 다시 연락할 날 알림 · 문진표 정리
+function nightly() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+    const sh = jSheet_(ss), ps = pSheet_(ss);
+    const n = { moved: 0, purged: 0, events: 0 };
+    const last = sh.getLastRow();
+    if (last &gt;= J_TOP) {
+      const v = sh.getRange(J_TOP, 1, last - J_TOP + 1, JHEAD.length).getValues();
+      for (let i = v.length - 1; i &gt;= 0; i--) {
+        if (['상담', '접수'].indexOf(String(v[i][J['상태'] - 1])) &gt;= 0) { toPotential_(ss, v[i], ''); sh.deleteRow(J_TOP + i); n.moved++; }
+      }
+    }
+    refreshJ_(sh);
+
+    const today = today_(), cal = cal_();
+    const pl = ps.getLastRow();
+    if (pl &gt;= 2) {
+      const v = ps.getRange(2, 1, pl - 1, PHEAD.length).getValues();
+      for (let i = v.length - 1; i &gt;= 0; i--) {
+        const r = v[i], keep = parseDate_(r[P['보관기한'] - 1]);
+        if (keep &amp;&amp; keep &lt; today) { deleteEvents_(String(r[P['일정ID'] - 1] || '')); ps.deleteRow(i + 2); n.purged++; continue; }
+        const when = parseDate_(r[P['다시 연락할 날'] - 1]);
+        if (r[P['혜택안내동의'] - 1] === 'Y' &amp;&amp; when &amp;&amp; when &gt;= today &amp;&amp; !r[P['일정ID'] - 1]) {
+          const st = new Date(when.getFullYear(), when.getMonth(), when.getDate(), CFG.EVENT_HOUR, 0);
+          const ev = cal.createEvent('[잠재고객 연락] ' + r[P['고객명'] - 1] + ' · ' + r[P['구분'] - 1], st, new Date(st.getTime() + 20 * 60000), { description: [
+            '고객 : ' + r[P['고객명'] - 1] + '  ' + r[P['연락처'] - 1],
+            '상담일 : ' + ymd_(r[P['상담일'] - 1]) + ' · ' + (r[P['통신사'] - 1] || '') + ' · ' + (r[P['상품요약'] - 1] || ''),
+            '문진표 : ' + (r[P['문진표'] - 1] || ''),
+            '메모 : ' + (r[P['메모'] - 1] || ''),
+            '처방전 : ' + (r[P['처방전'] - 1] || ''),
+            '',
+            '※ 혜택 안내 동의 고객입니다. 문자로 보낼 때는 (광고) 표시와 무료수신거부 번호가 필요합니다.'
+          ].join('\n') });
+          ev.removeAllReminders(); ev.addPopupReminder(0);
+          ps.getRange(i + 2, P['일정ID']).setValue(ev.getId());
+          n.events++;
+        }
+      }
+    }
+    const q = purgeIntake_(ss);
+    return '잠재고객으로 ' + n.moved + '명 · 보관기한 지나 삭제 ' + n.purged + '명 · 연락 알림 ' + n.events + '건 · 문진표 정리 ' + q.rows + '건';
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+function nightlyNow() {
+  const r = nightly();
+  Logger.log(r);
+  try { SpreadsheetApp.getUi().alert('밤 정리', r, SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) {}
+}
+
+// 문진표 : 폼 보관본은 하루 지나면 지운다(시트에 사본이 있음). 시트는 30일 지난 응답 중
+//          접수고객 · 잠재고객 · 고객대장 어디에도 없는 사람만 지운다.
+function purgeIntake_(ss) {
+  const p = PropertiesService.getScriptProperties();
+  const n = { rows: 0, resp: 0 };
+  const fid = p.getProperty('FORM_ID');
+  if (!fid) return n;
+  const f = FormApp.openById(fid);
+  const day = new Date(Date.now() - 864e5);
+  f.getResponses().forEach(r =&gt; { if (r.getTimestamp() &lt; day) { f.deleteResponse(r.getId()); n.resp++; } });
+
+  const sh = intakeSheet_(ss);
+  if (!sh || sh.getLastRow() &lt; 2) return n;
+  const known = {};
+  const add = (s, top, col) =&gt; { if (s &amp;&amp; s.getLastRow() &gt;= top) s.getRange(top, col, s.getLastRow() - top + 1, 1).getValues().forEach(r =&gt; known[String(r[0]).replace(/\D/g, '').slice(-8)] = 1); };
+  add(ss.getSheetByName(CFG.SHEET), 2, C['연락처']);
+  add(ss.getSheetByName(JSHEET), J_TOP, J['연락처']);
+  add(ss.getSheetByName(PSHEET), 2, P['연락처']);
+  const cut = new Date(Date.now() - INTAKE.KEEP_DAYS * 864e5);
+  const v = sh.getDataRange().getValues(), iPhone = v[0].map(String).indexOf('휴대폰 번호');
+  for (let i = v.length - 1; i &gt;= 1; i--) {
+    const t = v[i][0];
+    if (!(t instanceof Date) || t &gt;= cut) continue;
+    if (known[String(v[i][iPhone]).replace(/\D/g, '').slice(-8)]) continue;
+    sh.deleteRow(i + 1); n.rows++;
+  }
+  return n;
+}
+
+// 클로드 조회용 : 접수고객 · 잠재고객에서 이름/번호로 찾는다 (입금계좌 · 내부 데이터 제외)
+function crmFind_(q) {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  const digits = String(q).replace(/\D/g, ''), name = String(q).replace(/\s/g, '');
+  const hit = (nm, ph) =&gt; digits.length &gt;= 8 ? String(ph).replace(/\D/g, '').slice(-8) === digits.slice(-8) : name &amp;&amp; String(nm).replace(/\s/g, '') === name;
+  const out = [];
+  [[jSheet_(ss), J_TOP, JHEAD, J, '접수고객'], [pSheet_(ss), 2, PHEAD, P, '잠재고객'], [ss.getSheetByName(CFG.SHEET), 2, HEAD, C, '고객대장']].forEach(([sh, top, H, M, tab]) =&gt; {
+    if (!sh || sh.getLastRow() &lt; top) return;
+    sh.getRange(top, 1, sh.getLastRow() - top + 1, H.length).getValues().forEach(r =&gt; {
+      if (!hit(r[M['고객명'] - 1], r[M['연락처'] - 1])) return;
+      const o = { 탭: tab };
+      H.forEach((h, j) =&gt; { if (['입금계좌', '일정데이터', '일정ID', '고객ID', '접수ID'].indexOf(h) &lt; 0) o[h] = r[j] instanceof Date ? ymd_(r[j]) : r[j]; });
+      out.push(o);
+    });
+  });
+  return out;
+}
+
+</textarea></details>
+  </section>
+
+  <section class="파일" id="f-munjin">
+    <div class="파일머리">
+      <div><span class="번호">2</span> <b class="앱이름">참셈문진</b> <span class="종류">스크립트 (.gs)</span>
+        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 931줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
+      <button class="복사" data-for="t-munjin" type="button">📋 복사</button>
+    </div>
+    <details><summary>내용 보기 (고치지 마십시오)</summary>
+      <textarea id="t-munjin" readonly spellcheck="false">/* 참셈문진.gs — 자동 생성 (tools/build_munjin.js). 고치지 말고 참셈 저장소의 부품을 고친 뒤 다시 만드십시오.
+   들어 있는 것: 단가표읽기.js(사진 읽기 공용) · 문진.js · 문진읽기.js · 참셈문진_서버.js(셀프 문진) · 참셈공개정보_서버.js(공개 정보 보관) */
+
+// ===== chamsem/단가표읽기.js =====
+/* ============================================================
+   단가표 사진 읽기 — AI(Claude)가 사진을 읽어 표 칸으로 바꿉니다 (2026-11-27)
+   ── 이 파일은 화면 코드가 없습니다. 브라우저(참셈 ⓪)와 node(tools/단가표읽기.js) 둘 다 씁니다.
+      나중에 「PC 카톡 자동조작」을 붙여도 이 파일의 함수를 그대로 부르면 됩니다:
+        틀 = 사진읽기_틀정보([LG표, KT표, SK표])         // 지금 쓰는 단가표들에서 구간·기종·채널 목록
+        본문 = 사진읽기_요청(틀, {b64, 종류:"image/jpeg"})
+        응답 = await 사진읽기_보내기(본문, {키, fetch})
+        풀린 = 사진읽기_풀기(응답)                       // {결과, 사용량, 비용}
+        적용 = 사진읽기_적용(초안, 풀린.결과, 지난표, {오늘})  // 초안 칸 채우기 + 헷갈리는 칸 표시
+   ── 원칙
+      · AI는 사진의 숫자를 「옮겨 적기」만 합니다. 못 읽은 칸은 null → 「확인 필요」. 추정 금지.
+      · 날짜가 오늘이 아니거나 통신사를 모르면 자동으로 채우지 않습니다 (사람이 고름).
+      · 저장은 여전히 사람: 원본 출처 + 「대조했습니다」 체크가 있어야 저장됩니다 (단가표넣기.js).
+   ============================================================ */
+
+const 사진읽기_설정 = {
+  주소: "https://api.anthropic.com/v1/messages",
+  모델: "claude-opus-5-5",          // 숫자를 정확히 옮겨야 하는 일이라 가장 정확한 기본 모델
+  노력: "high",
+  최대토큰: 32000,
+  // 비용 계산용 (2026-11 기준 Claude Opus 5.5: 입력 100만 토큰당 4달러 · 출력 20달러)
+  단가: {"claude-opus-5-5": {입력: 4, 출력: 20}, "claude-sonnet-5-5": {입력: 2, 출력: 10}, "claude-haiku-5-5": {입력: 0.1, 출력: 0.5}},
+  환율: 1450                         // 원/달러 — 가정값. 화면 설정에서 바꿀 수 있음
+};
+
+/* 지금 쓰는 단가표들에서 AI에게 알려 줄 「틀」을 뽑습니다 — 금액은 넣지 않습니다(이름·구간만) */
+function 사진읽기_틀정보(표들){
+  const 틀 = {};
+  (표들||[]).filter(Boolean).forEach(t=&gt;{
+    const v = t.값, c = v.carrier;
+    const 기종 = v.RB.유통망 ? Object.keys(v.RB.유통망)
+      : [...new Set(Object.values(v.RB).flatMap(방=&gt;Object.values(방||{}).flatMap(g=&gt;g?Object.keys(g):[])))];
+    틀[c] = {
+      구간: v.그룹.map(g=&gt;({코드:g.코드, 이름:g.이름, 군:g.군||null, 요금제:g.요금제||null, 하한:g.하한})),
+      열: v.열순서, 채널: Array.isArray(v.채널) ? v.채널 : null,
+      개통방식: v.RB.유통망 ? null : Object.keys(v.RB),
+      기종, 모델명: v.모델명 || null
+    };
+  });
+  return 틀;
+}
+
+const 사진읽기_숫자칸 = {anyOf:[{type:"number"},{type:"null"}]};
+const 사진읽기_표종류 = ["휴대폰 단가표","요약본","유선 정책","공시표","기타"];
+const 사진읽기_틀 = {
+  type:"object", additionalProperties:false,
+  required:["단가표인가","표종류","통신사","날짜","개통방식","단위","표제목","사진별","이통사지원금기준","행","못읽은것","메모"],
+  properties:{
+    단가표인가:{type:"boolean", description:"사진 중 휴대폰 판매점 단가표(리베이트표)가 한 장이라도 있으면 true"},
+    표종류:{type:"string", enum:사진읽기_표종류, description:"첫 사진(또는 한 장뿐인 사진)의 종류"},
+    사진별:{type:"array", description:"보낸 사진마다 한 줄 (사진 순서대로, 번호는 1부터)", items:{type:"object", additionalProperties:false,
+      required:["번호","표종류","통신사","날짜","개통방식","채널","표제목"],
+      properties:{
+        번호:{type:"integer"},
+        표종류:{type:"string", enum:사진읽기_표종류, description:"휴대폰 단가표 = 휴대폰 기종별·요금 구간별 리베이트 표 · 요약본 = 「요약합산본」처럼 액면·추가지원금·부가 정책을 더해 보여 주는 요약표 · 유선 정책 = 인터넷·TV(유선) 정책표 · 공시표 = 통신사 공통지원금(공시) 표 · 기타"},
+        통신사:{type:"string", enum:["SK","KT","LG","모름"]},
+        날짜:{type:"string", description:"이 사진에 적힌 적용 날짜 YYYY-MM-DD. 없으면 빈 문자열"},
+        개통방식:{type:"string", enum:["공통지원금","선택약정","구분없음","모름"]},
+        채널:{type:"string", description:"SK만: 이 사진의 채널 이름. 나머지는 빈 문자열"},
+        표제목:{type:"string"}
+      }}},
+    이통사지원금기준:{type:"object", additionalProperties:false, required:["글","월정액"],
+      description:"표에 「이통사지원금(공통지원금)」 칸이 있으면 그 칸이 어느 요금제 기준인지 (예: '115군 기준'). 칸이 없으면 글은 빈 문자열",
+      properties:{글:{type:"string"}, 월정액:{anyOf:[{type:"number"},{type:"null"}], description:"기준 요금제 월정액(원). 사진에 금액이 안 적혀 있으면 null"}}},
+    통신사:{type:"string", enum:["SK","KT","LG","모름"]},
+    날짜:{type:"string", description:"사진에 적힌 적용 날짜 YYYY-MM-DD. 안 적혀 있으면 빈 문자열"},
+    개통방식:{type:"string", enum:["공통지원금","선택약정","구분없음","모름"], description:"표가 공시(공통)지원금용인지 선택약정용인지. 둘 다 같은 표면 구분없음"},
+    단위:{type:"string", enum:["만원","원","모름"]},
+    표제목:{type:"string"},
+    행:{type:"array", items:{type:"object", additionalProperties:false, required:["사진번호","기종","사진글자","출고가","이통사지원금","칸"],
+      properties:{
+        사진번호:{type:"integer", description:"이 줄이 있는 사진 번호(사진별의 번호)"},
+        출고가:{anyOf:[{type:"number"},{type:"null"}], description:"이 줄의 출고가 칸(원). 없으면 null"},
+        이통사지원금:{type:"object", additionalProperties:false, required:["MNP","기변"], description:"이 줄의 「이통사지원금」(공통지원금) 칸 — 원 단위 그대로. 없으면 null",
+          properties:{MNP:{anyOf:[{type:"number"},{type:"null"}]}, 기변:{anyOf:[{type:"number"},{type:"null"}]}}},
+        기종:{type:"string", description:"아래 「기종 목록」의 이름 그대로. 목록에 없으면 빈 문자열"},
+        사진글자:{type:"string", description:"사진에 적힌 기종 글자 그대로"},
+        칸:{type:"array", items:{type:"object", additionalProperties:false, required:["구간","채널","신규","MNP","기변","흐림"],
+          properties:{
+            구간:{type:"string", description:"아래 「구간 코드」 중 하나"},
+            채널:{type:"string", description:"SK만: 채널 이름(예: SK-T2). 나머지는 빈 문자열"},
+            신규:사진읽기_숫자칸, MNP:사진읽기_숫자칸, 기변:사진읽기_숫자칸,
+            흐림:{type:"array", items:{type:"string", enum:["신규","MNP","기변"]}, description:"글자가 흐리거나 가려져 확신이 없는 칸"}
+          }}}
+      }}},
+    못읽은것:{type:"array", items:{type:"string"}, description:"읽지 못한 부분·이상한 점"},
+    메모:{type:"string"}
+  }
+};
+
+function 사진읽기_안내(틀){
+  const 줄 = [];
+  Object.entries(틀).forEach(([c, t])=&gt;{
+    줄.push(`■ ${c}`);
+    줄.push(`  구간 코드: ` + t.구간.map(g=&gt;`${g.코드}(${g.이름}${g.군?" · "+g.군.join("/"):""}${g.요금제?" · "+g.요금제.join("/"):""}${g.하한!=null?` · ${g.하한/10000}만원 이상`:""})`).join(" | "));
+    if(t.채널) 줄.push(`  채널: ${t.채널.join(", ")}`);
+    if(t.개통방식) 줄.push(`  개통방식별로 표가 따로 있음: ${t.개통방식.join(", ")}`);
+    줄.push(`  기종 목록: ${t.기종.join(" | ")}`);
+    if(t.모델명) 줄.push(`  모델명(사진에 모델명만 있을 때 참고): ` + Object.entries(t.모델명).map(([k,m])=&gt;`${k}=${m}`).join(", "));
+  });
+  return 줄.join("\n");
+}
+
+/* Messages API 요청 본문 — 사진 1장 또는 여러 장(같은 통신사 단가표가 여러 장이면 묶어서 한 번에) */
+function 사진읽기_요청(틀, 이미지, 옵션){
+  옵션 = 옵션 || {};
+  const 장수 = Array.isArray(이미지) ? 이미지.length : 1;
+  const 시스템 = [
+    "당신은 한국 휴대폰 판매점의 「단가표(리베이트표)」 사진을 표 데이터로 옮겨 적는 사람입니다.",
+    "규칙:",
+    "1. 사진에 적힌 숫자를 그대로 옮깁니다. 계산하거나 추정하지 않습니다. 단위를 바꾸지 않습니다.",
+    "2. 읽을 수 없거나 가려진 칸은 null로 두고, 흐리거나 확신이 없는 칸은 「흐림」에 넣습니다. 0으로 채우지 않습니다. 사진에 0이라고 적혀 있으면 0입니다.",
+    "3. 칸이 비어 있거나 '-'이면 null입니다.",
+    "4. 기종은 아래 「기종 목록」의 이름으로 맞춥니다. 확실히 같은 폰일 때만 맞추고(모델명 SM-…·용량으로 확인), 목록에 없으면 기종은 빈 문자열, 사진글자에 그대로 적습니다.",
+    "5. 구간(요금제 그룹)은 아래 「구간 코드」로 맞춥니다. 표 머리글의 그룹 이름·군·요금제·금액으로 판단합니다. 맞출 수 없으면 그 칸은 넣지 말고 못읽은것에 적습니다.",
+    "6. 유형은 010신규(신규) · 번호이동(MNP) · 기기변경(기변) 세 칸입니다. 그룹마다 머리글의 순서(보통 010 · MNP · 기변)를 사진에서 직접 확인하고 그 순서대로 옮깁니다.",
+    "7. 【열 맞추기 — 가장 중요】 표 왼쪽에는 그룹 칸이 아닌 열이 있습니다: 모델명·펫네임·출고가·「이통사지원금(MNP·기변)」·비고·재고 등.",
+    "   · 출고가와 이통사지원금은 원 단위의 큰 금액(예: 1,633,000 · 500,000)입니다. 이것은 그룹 칸(만원 단위 작은 숫자)에 넣지 말고, 그 줄의 「출고가」 「이통사지원금」에 원 단위 그대로 적습니다.",
+    "   · 첫 그룹(예: 115그룹)의 010 칸은 이통사지원금 열 바로 오른쪽부터입니다. 한 칸씩 밀려 읽지 않도록 머리글과 세로줄을 따라 칸마다 확인합니다.",
+    "   · 강조색(빨강·굵게)으로 칠해진 칸도 같은 그룹의 칸입니다. 색 때문에 건너뛰지 않습니다.",
+    "   · 한 줄에 칸이 모자라면(재고문의 등) 어느 칸이 비었는지 머리글 위치로 판단하고, 모르면 null.",
+    "8. 사진 종류를 사진별로 적습니다: 휴대폰 단가표 / 요약본(「요약합산본」 등 액면에 추가지원금·부가 정책을 더한 요약표 — 본 단가표가 아님) / 유선 정책(인터넷·TV·결합 같은 유선 상품 정책표 — 휴대폰 단가표가 아님) / 공시표 / 기타. 휴대폰 단가표가 아닌 사진의 내용은 행에 넣지 않습니다.",
+    "9. 날짜는 사진에 적힌 적용일(예: '11/27 13시 이후', '11월27일 이후')을 YYYY-MM-DD로. 연도가 없으면 " + (옵션.올해||"올해") + "년으로 봅니다.",
+    "10. 「이통사지원금」 칸이 어느 요금제 기준인지(예: '115군 기준') 이통사지원금기준에 적습니다. 월정액이 사진에 금액으로 안 적혀 있으면 null.",
+    장수&gt;1 ? `11. 사진이 ${장수}장입니다. 같은 매장이 같은 날 보낸 단가표 묶음입니다. 사진별 번호는 보낸 순서(1부터)이고, 각 행에 어느 사진의 줄인지 사진번호를 적습니다. 같은 기종·구간이 두 사진에 있으면 둘 다 적습니다(개통방식·채널이 다른 표일 수 있음).` : "11. 사진은 1장입니다. 사진번호는 1.",
+    "",
+    "지금 쓰는 표의 틀:",
+    사진읽기_안내(틀)
+  ].join("\n");
+  return 사진읽기_본문(시스템, 사진읽기_틀, 이미지, (장수&gt;1?`이 단가표 사진 ${장수}장을`:"이 단가표 사진을") + " 위 규칙대로 옮겨 적어 주십시오.",
+    Object.assign({최대토큰: 장수&gt;1 ? 64000 : 사진읽기_설정.최대토큰}, 옵션));
+}
+
+/* 사진(1장 또는 여러 장) + 안내 + JSON 틀 → Messages API 본문 (단가표·요금화면 공용) */
+function 사진읽기_본문(시스템, 스키마, 이미지, 글, 옵션){
+  옵션 = 옵션 || {};
+  const 장들 = Array.isArray(이미지) ? 이미지 : [이미지];
+  const 내용 = [];
+  장들.forEach((g, i)=&gt;{
+    if(장들.length&gt;1) 내용.push({type:"text", text:`사진 ${i+1}` + (g.파일이름 ? ` (파일 이름: ${g.파일이름})` : "")});
+    내용.push({type:"image", source:{type:"base64", media_type:g.종류 || "image/jpeg", data:g.b64}});
+  });
+  내용.push({type:"text", text: 글 + (장들.length===1 &amp;&amp; 장들[0].파일이름 ? ` (파일 이름: ${장들[0].파일이름})` : "")});
+  return {
+    model: 옵션.모델 || 사진읽기_설정.모델,
+    max_tokens: 옵션.최대토큰 || 사진읽기_설정.최대토큰,
+    output_config: {effort: 옵션.노력 || 사진읽기_설정.노력, format: {type:"json_schema", schema: 스키마}},
+    fallbacks: "default",
+    system: 시스템,
+    messages: [{role:"user", content:내용}]
+  };
+}
+
+/* AI 키 → 인증 머리 (시도 순서)
+   · 「sk-ant-api…」(Console API 키) → x-api-key 먼저
+   · 그 밖의 「sk-ant-…」(예: sk-ant-usr… 새 사용자 키 · sk-ant-oat… 토큰) → Authorization: Bearer 먼저
+   · 401(키 거절)이면 다음 방식으로 — 401은 돈이 들지 않습니다 */
+const 사진읽기_기본베타 = "server-side-fallback-2026-07-01";
+function 사진읽기_키모양(키){ return /^sk-ant-[\x21-\x7e]+$/.test(String(키||"")); }
+function 사진읽기_인증들(키){
+  if(!키) return [{방식:"없음", 머리:{}}];
+  const x = {방식:"x-api-key", 머리:{"x-api-key":키}};
+  const b = {방식:"Bearer", 머리:{"authorization":"Bearer " + 키}, 베타:"oauth-2025-04-20"};   // 사용자 토큰은 이 베타 값이 있어야 받음
+  const b2 = {방식:"Bearer(베타 없이)", 머리:{"authorization":"Bearer " + 키}};
+  return /^sk-ant-api/.test(키) ? [x, b2, b] : [b, b2, x];
+}
+
+/* 보내기 — fetch를 넘겨받습니다(브라우저·node 공용). 키는 부르는 쪽이 보관합니다.
+   옵션.인증방식 = "Bearer"|"x-api-key" 이면 그것만 씁니다. 성공한 방식은 응답의 __인증방식에 적어 둡니다 */
+async function 사진읽기_보내기(본문, 옵션){
+  const f = 옵션.fetch || (typeof fetch!=="undefined" ? fetch : null);
+  if(!f) throw new Error("fetch가 없습니다");
+  let 시도 = 사진읽기_인증들(옵션.키);
+  if(옵션.인증방식) 시도 = 시도.filter(a=&gt;a.방식===옵션.인증방식).concat(시도.filter(a=&gt;a.방식!==옵션.인증방식));
+  let 마지막 = null;
+  for(let i=0; i&lt;시도.length; i++){
+    const a = 시도[i];
+    const 머리 = Object.assign({"content-type":"application/json", "anthropic-version":"2026-10-21", "anthropic-beta":사진읽기_기본베타 + (a.베타 ? "," + a.베타 : "")}, a.머리);
+    if(옵션.브라우저) 머리["anthropic-dangerous-direct-browser-access"] = "true";
+    const r = await f(옵션.주소 || 사진읽기_설정.주소, {method:"POST", headers:머리, body:JSON.stringify(본문)});
+    const j = await r.json().catch(()=&gt;null);
+    if(r.ok){ if(j &amp;&amp; typeof j==="object") Object.defineProperty(j, "__인증방식", {value:a.방식, enumerable:false}); return j; }
+    const 말 = j &amp;&amp; j.error ? `${j.error.type}: ${j.error.message}` : `HTTP ${r.status}`;
+    마지막 = {상태:r.status, 말, 방식:a.방식};
+    if(r.status===401 &amp;&amp; i&lt;시도.length-1) continue;         // 키 거절 → 다른 인증 방식으로 한 번 더
+    break;
+  }
+  const {상태, 말} = 마지막;
+  const e = new Error(상태===401 ? `AI 키가 맞지 않습니다 (${시도.map(a=&gt;a.방식).join(" · ")} 모두 거절 — ${말}) — 키를 다시 복사해 넣거나 Console에서 새 키를 만드십시오`
+    : 상태===403 ? "이 키로는 쓸 수 없습니다 (" + 말 + ") — 키 권한·사용 한도를 Console에서 확인하십시오"
+    : 상태===429 ? "잠시 뒤 다시 — 요청이 많습니다 (" + 말 + ")" : "AI 읽기 실패: " + 말);
+  e.상태 = 상태; throw e;
+}
+
+/* 응답 풀기 — 결과 JSON · 사용 토큰 · 비용(달러·원) */
+function 사진읽기_풀기(응답, 옵션){
+  옵션 = 옵션 || {};
+  const 사용 = 응답.usage || {};
+  const 모델 = 응답.model || 사진읽기_설정.모델;
+  const 단 = 사진읽기_설정.단가[모델] || 사진읽기_설정.단가[사진읽기_설정.모델];
+  const 입력 = (사용.input_tokens||0) + (사용.cache_creation_input_tokens||0) + (사용.cache_read_input_tokens||0);
+  const 달러 = (입력*단.입력 + (사용.output_tokens||0)*단.출력) / 1e6;
+  const 비용 = {입력토큰:입력, 출력토큰:사용.output_tokens||0, 달러, 원:Math.round(달러*(옵션.환율||사진읽기_설정.환율)), 모델};
+  if(응답.stop_reason==="refusal") return {결과:null, 비용, 문제:"AI가 이 사진을 거절했습니다"};
+  if(응답.stop_reason==="max_tokens") return {결과:null, 비용, 문제:"표가 너무 커서 다 못 옮겼습니다 — 사진을 위아래로 나눠 다시 넣어 주십시오"};
+  const 글 = (응답.content||[]).filter(b=&gt;b.type==="text").map(b=&gt;b.text).join("");
+  let 결과 = null;
+  try{ 결과 = JSON.parse(글); }catch(e){ return {결과:null, 비용, 문제:"AI 답을 표로 못 바꿨습니다"}; }
+  return {결과, 비용, 문제:null};
+}
+
+/* 칸 읽기·쓰기 — 단가표넣기.js와 같은 경로 규칙이지만, 이 파일만 따로 써도 되도록 따로 둡니다 */
+function 사진읽기_칸읽기(표, 경로){ let o = 표.값.RB; for(const k of 경로){ if(o==null) return undefined; o = o[k]; } return o; }
+function 사진읽기_칸쓰기(표, 경로, 값){
+  let o = 표.값.RB;
+  for(let i=0;i&lt;경로.length-1;i++){ const k = 경로[i]; if(o[k]==null) o[k] = (i===경로.length-2) ? [null,null,null] : {}; o = o[k]; }
+  o[경로[경로.length-1]] = 값;
+}
+
+/* 읽은 결과를 초안에 채웁니다.
+   표시(칸 색): 흐림(AI가 확신 없음) · 큰변화(지난 표와 20만 원 이상 차이) · 이상(음수·150만 초과·0.5 단위 아님) · 새칸(지난 표에 없던 칸) · 새기종
+   반환: {채운, 건너뜀:[이유], 표시:{경로문자열:[표시…]}, 경고:[…], 막힘:이유|null} */
+function 사진읽기_적용(초안, 결과, 지난, 옵션){
+  옵션 = 옵션 || {};
+  const 경고 = [], 건너뜀 = [], 표시 = {};
+  if(결과 &amp;&amp; 결과.표종류 &amp;&amp; 결과.표종류!=="휴대폰 단가표") return {채운:0, 건너뜀, 표시, 경고, 막힘:`「${결과.표종류}」 사진입니다 — 휴대폰 단가표에 넣지 않습니다`};
+  if(!결과 || !결과.단가표인가) return {채운:0, 건너뜀, 표시, 경고, 막힘:"단가표 사진이 아닌 것 같습니다"};
+  const v = 초안.값;
+  if(결과.통신사!==v.carrier) return {채운:0, 건너뜀, 표시, 경고, 막힘:`사진은 ${결과.통신사} 표인데 지금 편집 중인 표는 ${v.carrier}입니다`};
+  if(!옵션.날짜무시){
+    if(!결과.날짜) return {채운:0, 건너뜀, 표시, 경고, 막힘:"사진에서 날짜를 못 찾았습니다 — 오늘 표가 맞는지 확인하고 「날짜 확인함」으로 채우십시오"};
+    if(결과.날짜!==옵션.오늘) return {채운:0, 건너뜀, 표시, 경고, 막힘:`사진 날짜 ${결과.날짜} — 오늘(${옵션.오늘}) 표가 아닙니다`};
+  }
+  const 유통망 = !!v.RB.유통망;
+  let 방식 = null;
+  if(!유통망){
+    방식 = ["공통지원금","선택약정"].includes(결과.개통방식) ? 결과.개통방식 : 옵션.기본방식;
+    if(!["공통지원금","선택약정"].includes(결과.개통방식)) 경고.push(`개통방식을 사진에서 못 정해 「${방식}」 표에 넣었습니다 — 확인하십시오`);
+    if(!v.RB[방식]) return {채운:0, 건너뜀, 표시, 경고, 막힘:`${방식} 표가 없습니다`};
+  }
+  let 곱 = 1;
+  if(결과.단위==="원") { 곱 = 1/10000; 경고.push("사진 단위가 「원」이라 만원으로 바꿔 넣었습니다"); }
+  const 구간들 = v.그룹.map(g=&gt;g.코드), 채널들 = Array.isArray(v.채널) ? v.채널 : [];
+  const 알기종 = new Set(유통망 ? Object.keys(v.RB.유통망) : Object.values(v.RB).flatMap(방=&gt;Object.values(방||{}).flatMap(g=&gt;g?Object.keys(g):[])));
+  let 채운 = 0;
+  const 읽은줄 = [];          // [기종, 채널] — AI가 읽은 줄. 이 줄에서 값이 안 나온 칸은 「못읽음」(확인 필요)으로 표시
+  (결과.행||[]).forEach(행=&gt;{
+    let 기종 = 행.기종;
+    if(!기종 || !알기종.has(기종)){
+      if(!옵션.새기종허용 || !행.사진글자){ 건너뜀.push(`표에 없는 기종: ${행.사진글자||행.기종||"?"}`); return; }
+      기종 = 행.사진글자.trim(); 경고.push(`새 기종 「${기종}」 줄을 만들었습니다 — 출고가·별칭이 없어 계산은 확인 필요로 멈춥니다`);
+    }
+    if(유통망) 읽은줄.push([기종, ""]);
+    else [...new Set((행.칸||[]).map(k=&gt;k.채널).filter(ch=&gt;채널들.includes(ch)))].forEach(ch=&gt;읽은줄.push([기종, ch]));
+    (행.칸||[]).forEach(칸=&gt;{
+      if(!구간들.includes(칸.구간)){ 건너뜀.push(`${기종}: 모르는 구간 「${칸.구간}」`); return; }
+      if(!유통망 &amp;&amp; !채널들.includes(칸.채널)){ 건너뜀.push(`${기종} ${칸.구간}: 모르는 채널 「${칸.채널}」`); return; }
+      ["신규","MNP","기변"].forEach((유,i)=&gt;{
+        let 값 = 칸[유];
+        if(값==null) return;                                   // 못 읽은 칸은 비워 둠 → 확인 필요
+        값 = Math.round(값*곱*100)/100;
+        const 경로 = 유통망 ? ["유통망",기종,칸.구간,i] : [방식,칸.구간,기종,칸.채널,i];
+        사진읽기_칸쓰기(초안, 경로, 값);
+        채운++;
+        const 지 = 지난 ? 사진읽기_칸읽기(지난, 경로) : undefined;
+        const 표 = [];
+        if((칸.흐림||[]).includes(유)) 표.push("흐림");
+        if(지==null) 표.push(알기종.has(기종) ? "새칸" : "새기종");
+        else if(Math.abs(값-지) &gt;= 20) 표.push("큰변화");
+        if(값&lt;0 || 값&gt;150 || Math.round(값*2)!==값*2) 표.push("이상");
+        if(표.length) 표시[JSON.stringify(경로)] = 표;
+      });
+    });
+  });
+  // 읽은 줄인데 값이 비어 있는 칸 → 「못읽음」. 지난 값은 칸 안에 넣지 않습니다(칸 밖 회색 글씨로만)
+  let 못읽음 = 0;
+  읽은줄.forEach(([기종, ch])=&gt;구간들.forEach(g=&gt;[0,1,2].forEach(i=&gt;{
+    const 경로 = 유통망 ? ["유통망",기종,g,i] : [방식,g,기종,ch,i];
+    if(사진읽기_칸읽기(초안, 경로)!=null) return;
+    const k = JSON.stringify(경로);
+    표시[k] = [...(표시[k]||[]), "못읽음"]; 못읽음++;
+  })));
+  if(못읽음) 경고.push(`사진에서 읽은 줄 가운데 값이 안 나온 칸 ${못읽음}개 — 「못 읽음」으로 표시했습니다 (확인 필요 · 지난 값으로 채우지 않음)`);
+  (결과.못읽은것||[]).forEach(x=&gt;경고.push("AI: " + x));
+  return {채운, 건너뜀, 표시, 경고, 막힘:null, 방식, 못읽음};
+}
+
+/* 카톡이 한 번에 보낸 사진 묶음: 「KakaoTalk_261127_134931_01·_11·_21」 → 「KakaoTalk_261127_134931」 (같은 시각 = 같은 묶음) */
+function 사진읽기_묶음키(이름){ const m = String(이름||"").match(/^(KakaoTalk_\d{6,8}_\d{6})/i); return m ? m[1] : null; }
+
+/* 여러 장을 묶어 읽은 결과 → 통신사·개통방식별 결과로 나누기
+   돌려줌: {표들:[{통신사, 개통방식, 사진번호들, 결과}], 따로:[{번호, 표종류, 통신사, 날짜, 표제목}]}
+   · 휴대폰 단가표가 아닌 사진(유선 정책·공시표·기타)은 「따로」 — 휴대폰 단가표에 넣지 않습니다 */
+function 사진읽기_나누기(결과){
+  const 표들 = [], 따로 = [];
+  if(!결과) return {표들, 따로};
+  const 사진별 = (결과.사진별 &amp;&amp; 결과.사진별.length) ? 결과.사진별
+    : [{번호:1, 표종류:결과.표종류 || (결과.단가표인가 ? "휴대폰 단가표" : "기타"), 통신사:결과.통신사, 날짜:결과.날짜, 개통방식:결과.개통방식, 채널:"", 표제목:결과.표제목}];
+  const 묶 = {};
+  사진별.forEach(z=&gt;{
+    if(z.표종류!=="휴대폰 단가표"){ 따로.push({번호:z.번호, 표종류:z.표종류, 통신사:z.통신사, 날짜:z.날짜, 표제목:z.표제목}); return; }
+    const k = z.통신사 + "|" + z.개통방식;
+    (묶[k] = 묶[k] || {통신사:z.통신사, 개통방식:z.개통방식, 날짜들:new Set(), 사진번호들:[], 표제목:z.표제목}).사진번호들.push(z.번호);
+    if(z.날짜) 묶[k].날짜들.add(z.날짜);
+  });
+  const 하나뿐 = 사진별.length===1;
+  Object.values(묶).forEach(m=&gt;{
+    const 행 = (결과.행||[]).filter(r=&gt;하나뿐 || m.사진번호들.includes(r.사진번호==null ? 1 : r.사진번호));
+    const 날짜들 = [...m.날짜들];
+    표들.push({통신사:m.통신사, 개통방식:m.개통방식, 사진번호들:m.사진번호들, 결과:Object.assign({}, 결과, {
+      단가표인가:true, 표종류:"휴대폰 단가표", 통신사:m.통신사, 개통방식:m.개통방식, 표제목:m.표제목 || 결과.표제목,
+      날짜: 날짜들.length===1 ? 날짜들[0] : 날짜들.length ? "" : 결과.날짜,          // 사진끼리 날짜가 다르면 비움 → 사람이 확인
+      행})});
+    if(날짜들.length&gt;1) 표들[표들.length-1].날짜다름 = 날짜들;
+  });
+  return {표들, 따로};
+}
+
+/* 단가표 사진의 「이통사지원금」(공통지원금) 칸 → 공개 정보 값 (팩트체크 둘째 출처 「카톡 단가표」)
+   · 그 칸의 기준 요금제(예: 115군 기준)가 들어가는 공개 구간에 붙입니다. 기준 월정액을 모르면 「모름」 → 넣지 않음
+   · 기종은 공통 이름으로 (공통기종 함수를 넘겨받음). 사진 글자 그대로 옮긴 원 단위 숫자만 씁니다. */
+function 사진읽기_지원금값(결과, 공개준비, 옵션){
+  옵션 = 옵션 || {};
+  const 값 = [], 못 = [];
+  if(!결과 || 결과.표종류==="유선 정책") return {값, 못};
+  const c = 결과.통신사; if(!["SK","KT","LG"].includes(c)) return {값, 못};
+  const 기준 = 결과.이통사지원금기준 || {};
+  let 월 = 기준.월정액;
+  // 「115군 기준」 → 115,000원 (군 숫자 = 요금제 월정액 천 원 단위 · 글자를 그대로 옮기기만)
+  if(월==null){ const m = String(기준.글||"").match(/(\d{2,3})\s*군/); if(m) 월 = +m[1]*1000; }
+  const 공통 = 옵션.공통기종 || ((통, m)=&gt;m);
+  const 칸들 = 공개준비 &amp;&amp; 공개준비.칸 ? Object.values(공개준비.칸) : [];
+  const 출처 = "카톡 단가표", url = "사진: " + (옵션.파일이름||""), 시각 = 옵션.시각 || null;
+  (결과.행||[]).forEach(r=&gt;{
+    const 지 = r.이통사지원금 || {};
+    if(지.MNP==null &amp;&amp; 지.기변==null) return;
+    if(!r.기종){ 못.push(`${r.사진글자}: 기종을 못 맞춤`); return; }
+    const 기종 = 공통(c, r.기종);
+    if(월==null){ 못.push(`${c} ${기종}: 이통사지원금 기준 요금제를 모름 (${기준.글||"기준 글 없음"})`); return; }
+    const 구간들 = [...new Set(칸들.filter(k=&gt;k.종류==="공통지원금" &amp;&amp; k.통신사===c &amp;&amp; k.기종===기종).map(k=&gt;k.구간))]
+      .map(g=&gt;({g, 윗:공개_구간윗선_(g)})).filter(x=&gt;x.윗!=null).sort((a,b)=&gt;a.윗-b.윗);
+    const 구 = (구간들.find(x=&gt;월&lt;=x.윗) || {}).g;
+    if(!구){ 못.push(`${c} ${기종}: 공개 정보에 맞는 요금 구간이 없음`); return; }
+    [["기변","기변"],["MNP","번이"]].forEach(([k, 유])=&gt;{
+      if(지[k]==null) return;
+      값.push({종류:"공통지원금", 통신사:c, 기종, 구간:구, 유형:유, 요금제:{이름:기준.글||"", 월}, 값:Math.round(지[k]), 출처, url, 시각, 사진글자:r.사진글자});
+    });
+  });
+  // 같은 기종·구간·유형 값이 사진에서 둘 이상 나왔는데 서로 다르면(여러 장 묶음 등) 어느 쪽이 맞는지 모름 → 둘 다 빼고 알림
+  const 묶 = {};
+  값.forEach(v=&gt;{ const k = [v.기종, v.구간, v.유형].join("|"); (묶[k] = 묶[k] || []).push(v); });
+  const 남 = [];
+  Object.values(묶).forEach(줄=&gt;{
+    if(new Set(줄.map(v=&gt;v.값)).size &gt; 1){ 못.push(`${c} ${줄[0].기종} ${줄[0].유형}: 사진에서 값이 서로 다름 (${줄.map(v=&gt;v.사진글자+" "+v.값.toLocaleString("ko-KR")).join(" / ")}) — 대조에 안 씀`); return; }
+    남.push(줄[0]);
+  });
+  남.forEach(v=&gt;delete v.사진글자);
+  return {값:남, 못};
+}
+function 공개_구간윗선_(구간){ const m = String(구간||"").match(/([\d.]+)\s*만원/); return m ? Math.round(parseFloat(m[1])*10000) : null; }
+
+/* 한 번에: 사진 1장 → 결과·비용 */
+async function 사진읽기(이미지, 틀, 옵션){
+  const 본문 = 사진읽기_요청(틀, 이미지, 옵션);
+  const 응답 = await 사진읽기_보내기(본문, 옵션);
+  return 사진읽기_풀기(응답, 옵션);
+}
+
+if(typeof module!=="undefined" &amp;&amp; module.exports)
+  module.exports = {사진읽기_설정, 사진읽기_틀정보, 사진읽기_요청, 사진읽기_본문, 사진읽기_키모양, 사진읽기_인증들, 사진읽기_보내기, 사진읽기_풀기, 사진읽기_적용, 사진읽기_나누기, 사진읽기_지원금값, 사진읽기_묶음키, 사진읽기};
+
+// ===== chamsem/문진.js =====
+/* ============================================================
+   셀프 문진 — 핵심 부품 (화면 코드 없음)
+   손님 폰 화면(문진.html) · CRM 서버(참셈문진.gs) · 상담사 화면(문진불러오기.js)이 같이 씁니다.
+
+   ★ 문진 사전(문진_사전)이 정본입니다. 질문 화면 · 정확도 게이지 · 사진 채우기 대상 · 상담사 문진 탭의 칸 연결 ·
+     꼭 채울 칸 · CRM 「문진표」 열이 전부 사전에서 만들어집니다. 질문을 바꾸려면 사전만 고치고 판(번호)을 올립니다.
+   답 하나의 모양: {값, 상태:"답"|"모름", 출처:"손님"|"사진"}
+     · 답이 없으면 그 키가 아예 없습니다 = 「빈칸」. 「모름」과 구분해서 저장합니다.
+     · 주민번호·카드·계좌·신분증은 묻지도, 받지도, 저장하지도 않습니다.
+   정확도: 채운 칸의 가중치 합(0~100). 결정론 — AI가 만들지 않습니다.
+   ============================================================ */
+
+const 문진_통신사 = [{값:"SK", 말:"SK텔레콤"}, {값:"KT", 말:"KT"}, {값:"LG", 말:"LG U+"}, {값:"알뜰", 말:"알뜰폰"}];
+const 문진_결합 = {
+  SK:[{값:"SK_요즘가족", 말:"요즘가족 결합 (가족·인터넷)"}],
+  KT:[{값:"KT_총액결합", 말:"총액결합 (인터넷과 묶음)"}, {값:"KT_프리미엄가족결합", 말:"프리미엄 가족결합"}],
+  LG:[{값:"LG_투게더", 말:"U+투게더 결합"}, {값:"LG_참쉬운", 말:"참쉬운 가족결합"}],
+  알뜰:[]
+};
+// 데이터 사용량 — 손님은 대략만 고릅니다. 값은 「이 정도 이상 쓴다」는 기준 GB (상담사가 확인)
+const 문진_데이터 = [
+  {값:3, 말:"거의 안 써요", 설명:"와이파이 위주 · 3GB 안쪽"},
+  {값:10, 말:"보통이에요", 설명:"출퇴근 때 영상 조금 · 10GB 안쪽"},
+  {값:30, 말:"많이 써요", 설명:"밖에서 영상 자주 · 30GB 안쪽"},
+  {값:100, 말:"아주 많이 써요", 설명:"무제한이 필요해요"}
+];
+const 문진_폰상태 = [
+  {값:"A-", 말:"기스 거의 없음"}, {값:"B+", 말:"작은 기스·찍힘 2~3개"}, {값:"B", 말:"그 이하 · 잘 작동"}, {값:"액파", 말:"화면 깨짐"}
+];
+
+
+/* ── 문진 사전 (판 2 · 2026-11-27) ──
+   이름: 고유 이름(답 키). 「사람.{i}.」로 시작하면 가족 한 명마다 하나씩 생깁니다.
+   문구·설명: 손님에게 보이는 말 · 답형식: 화면 종류 · 참셈칸: 상담사 문진 탭의 칸(id 또는 data-m) — 첫 칸이 색 표시 칸
+   필수: 진단 전에 꼭 채울 칸 · 가중치: 정확도 몫(가족 칸은 「사람몫」 50점을 가족 수로 나눈 뒤 비율)
+   사진: 요금화면 사진으로 채울 수 있음 · 모름: 「모름」 버튼 · 질문: false면 화면에 안 나오는 칸(사진에서만 채움)
+   짧게: CRM 열·상담사 화면에 쓰는 짧은 이름 */
+const 문진_사전 = {
+  판: 2,
+  사람몫: 50,
+  항목: [
+    {이름:"이름", 짧게:"성함", 문구:"성함이 어떻게 되세요?", 설명:"상담사가 불러 드릴 때 씁니다", 답형식:"글", 참셈칸:["고객명"], 필수:true, 가중치:0, 사진:false, 모름:false},
+    {이름:"연락처", 짧게:"연락처", 문구:"휴대폰 번호를 알려 주세요", 설명:"상담 결과를 이 번호로 알려 드려요", 답형식:"전화", 참셈칸:["고객연락처"], 필수:true, 가중치:0, 사진:false, 모름:false},
+    {이름:"통신사", 짧게:"통신사", 문구:"지금 어느 통신사 쓰세요?", 답형식:"고르기", 선택지:"통신사", 참셈칸:["carrier"], 필수:true, 가중치:10, 사진:true, 모름:true},
+    {이름:"사진", 짧게:"사진", 문구:"사진 한 장이면 대부분 채워져요", 설명:"통신사 앱의 요금 화면이나 고지서를 캡처해서 올려 주세요", 답형식:"사진", 참셈칸:[], 필수:false, 가중치:0, 사진:false, 모름:false},
+    {이름:"인원", 짧게:"인원", 문구:"휴대폰을 몇 명이 같이 쓰세요?", 설명:"가족끼리 묶어서 내는 휴대폰 수", 답형식:"고르기", 선택지:"인원", 참셈칸:["people"], 필수:false, 가중치:10, 사진:true, 모름:true},
+    {이름:"사람.{i}.요금제", 짧게:"요금제", 문구:"요금제가 뭐예요?", 설명:"이름을 고르거나, 한 달 요금(할인 전)을 적어 주세요", 답형식:"요금제", 참셈칸:["사람.{i}.요금제정가"], 필수:true, 가중치:{사람몫:.40}, 사진:true, 모름:true},
+    {이름:"사람.{i}.데이터", 짧게:"데이터", 문구:"데이터는 얼마나 쓰세요?", 답형식:"고르기", 선택지:"데이터", 참셈칸:["사람.{i}.월데이터GB"], 필수:false, 가중치:{사람몫:.25}, 사진:true, 모름:true},
+    {이름:"사람.{i}.선약", 짧게:"선약", 문구:"「선택약정 25% 할인」 받고 계세요?", 설명:"요금에서 매달 25%를 빼 주는 약정이에요", 답형식:"고르기", 선택지:"예아니오", 참셈칸:["사람.{i}.선약"], 필수:true, 가중치:{사람몫:.20}, 사진:true, 모름:true},
+    {이름:"사람.{i}.할부", 짧게:"할부", 문구:"폰 할부금이 남았나요?", 설명:"폰 값을 나눠서 내고 계신지", 답형식:"할부", 참셈칸:["사람.{i}.월할부금","사람.{i}.할부잔액"], 필수:true, 가중치:{사람몫:.15}, 사진:true, 모름:true},
+    {이름:"사람.{i}.약정", 짧게:"약정 남은 기간", 문구:"", 답형식:"약정", 질문:false, 참셈칸:["사람.{i}.선약경과월"], 필수:false, 가중치:0, 사진:true, 모름:false},
+    {이름:"결합", 짧게:"결합", 문구:"가족이나 인터넷과 묶어서 할인 받으세요?", 답형식:"결합", 선택지:"결합", 참셈칸:["bundle"], 필수:true, 가중치:10, 사진:true, 모름:true},
+    {이름:"인터넷", 짧게:"인터넷", 문구:"집 인터넷 쓰세요?", 설명:"한 달 요금을 아시면 적어 주세요", 답형식:"인터넷", 참셈칸:["netOn","netFee"], 필수:true, 가중치:8, 사진:true, 모름:true},
+    {이름:"희망폰", 짧게:"바꿀 폰", 문구:"폰도 바꾸고 싶으세요?", 답형식:"희망폰", 참셈칸:["want"], 필수:false, 가중치:7, 사진:false, 모름:true},
+    {이름:"지금폰", 짧게:"지금 폰", 문구:"지금 쓰는 폰은 뭐예요?", 설명:"바꾸실 때 참고 금액을 알려 드려요", 답형식:"지금폰", 참셈칸:["사람.0.지금폰","사람.0.폰상태"], 필수:false, 가중치:5, 사진:false, 모름:true},
+    {이름:"확인", 짧게:"확인", 문구:"다 됐어요!", 답형식:"확인", 참셈칸:[], 필수:false, 가중치:0, 사진:false, 모름:false}
+  ],
+  // 일부러 묻지 않는 상담사 칸 — 이유와 함께 적어 둡니다 (양방향 검사가 이 목록도 봅니다)
+  상담사만: [
+    {칸:"사람.{i&gt;0}.지금폰", 이유:"중고 참고 금액은 본인 폰만 셉니다 (엔진이 첫 사람 폰만 씀) — 가족 폰은 상담사가 필요할 때만"},
+    {칸:"사람.{i&gt;0}.폰상태", 이유:"위와 같음"}
+  ]
+};
+// 상담사만 칸을 실제 칸 이름으로 (가족 1~5)
+function 문진_상담사만칸(){
+  const out = [];
+  (문진_사전.상담사만||[]).forEach(x=&gt;{ for(let i=1;i&lt;6;i++) out.push(x.칸.replace("{i&gt;0}", i)); });
+  return out;
+}
+// 이 판에서 읽을 수 있는 문진 판 — 예전 판도 계속 읽힙니다 (v1 → 키가 같아 그대로 올림)
+const 문진_판 = "참셈 문진 v" + 문진_사전.판;
+const 문진_읽는판 = ["참셈 문진 v1", "참셈 문진 v2"];
+const 문진_선택지 = {
+  통신사: 문진_통신사,
+  인원: [1,2,3,4,5,6].map(x=&gt;({값:x, 말:x===1?"저 혼자":`${x}명`})),
+  데이터: 문진_데이터,
+  예아니오: [{값:true, 말:"네, 받아요"}, {값:false, 말:"아니요"}],
+  결합: null   // 통신사마다 다름 → 문진_결합
+};
+
+/* 새 문진 · 예전 판 올리기 */
+function 문진_새로(세션){
+  return {판:문진_판, 세션:세션||null, 시작:null, 동의:{개인정보:false, 혜택:null, 시각:null}, 답:{}, 사진:[], 다름:[]};
+}
+function 문진_올리기(문){
+  if(!문 || !문진_읽는판.includes(문.판)) return null;
+  const 새 = JSON.parse(JSON.stringify(문));
+  // v1 → v2: 답 키·모양이 같습니다. 판만 올리고 예전 판을 적어 둡니다.
+  if(새.판!==문진_판){ 새.원래판 = 새.판; 새.판 = 문진_판; }
+  새.사진 = 새.사진 || []; 새.다름 = 새.다름 || [];
+  return 새;
+}
+function 문진_인원(문){ const a = 문.답["인원"]; return a &amp;&amp; a.상태==="답" ? Math.max(1, Math.min(6, +a.값||1)) : 1; }
+function 문진_사람이름(i){ return i===0 ? "본인" : `가족 ${i+1}`; }
+
+/* 사전을 가족 수만큼 펼칩니다: 「사람.{i}.」 항목 → 사람마다 하나 */
+function 문진_펼친사전(문){
+  const n = 문 ? 문진_인원(문) : 1, 사람몫 = 문진_사전.사람몫 / n, out = [];
+  const 바꿈 = (x, i) =&gt; typeof x==="string" ? x.replace("{i}", i) : x;
+  // 이어진 「사람.{i}.」 항목 묶음은 사람 한 명씩 차례로 (본인 요금제·데이터·선약·할부 → 가족 2 …)
+  const 항목 = 문진_사전.항목;
+  for(let k=0;k&lt;항목.length;){
+    const h = 항목[k];
+    if(!h.이름.includes("{i}")){ out.push({...h, 무게: typeof h.가중치==="number" ? h.가중치 : 0}); k++; continue; }
+    let 끝 = k; while(끝&lt;항목.length &amp;&amp; 항목[끝].이름.includes("{i}")) 끝++;
+    for(let i=0;i&lt;n;i++) 항목.slice(k, 끝).forEach(x=&gt;out.push({...x, 이름:바꿈(x.이름, i), 참셈칸:x.참셈칸.map(c=&gt;바꿈(c, i)), 사람:i,
+      무게: x.가중치 &amp;&amp; x.가중치.사람몫 ? 사람몫*x.가중치.사람몫 : 0}));
+    k = 끝;
+  }
+  // 「사람.0.」 고정 참셈칸(지금폰)은 그대로
+  return out;
+}
+function 문진_사전항목(문, 이름){ return 문진_펼친사전(문).find(h=&gt;h.이름===이름) || null; }
+
+/* ── 화면 순서 — 사전 순서 그대로, 한 화면에 질문 하나 ── */
+function 문진_질문목록(문){
+  const n = 문진_인원(문), 사 = (문.답["통신사"]||{}).값;
+  return 문진_펼친사전(문).filter(h=&gt;h.질문!==false).map(h=&gt;{
+    const 누 = (h.사람!=null &amp;&amp; n&gt;1) ? `${문진_사람이름(h.사람)} — ` : "";
+    const 선택지 = h.선택지==="결합" ? (문진_결합[사]||[]) : h.선택지 ? 문진_선택지[h.선택지] : undefined;
+    return {키:h.이름, 종류:h.답형식, 제목:누 + h.문구, 설명:h.설명, 선택지, 모름:h.모름, 필수:h.필수, 사람:h.사람, 통신사:h.답형식==="요금제" ? 사 : undefined};
+  });
+}
+
+/* ── 정확도 — 사전의 가중치 (합 100) ── */
+function 문진_무게(문){ const 무 = {}; 문진_펼친사전(문).forEach(h=&gt;{ if(h.무게) 무[h.이름] = h.무게; }); return 무; }
+// 칸 하나가 얼마나 채워졌나 (0~1) — 「모름」은 0, 「있음」인데 금액 모름은 반
+function 문진_채움(문, 키){
+  const a = 문.답[키];
+  if(!a || a.상태!=="답") return 0;
+  const v = a.값;
+  if(/\.요금제$/.test(키)) return v &amp;&amp; (v.정가!=null) ? 1 : (v &amp;&amp; v.이름 ? .5 : 0);
+  if(/\.할부$/.test(키) || 키==="인터넷") return !v ? 0 : !v.있음 ? 1 : (v.월!=null ? 1 : .5);
+  if(키==="결합") return !v ? 0 : !v.있음 ? 1 : (v.이름 ? 1 : .5);
+  if(키==="희망폰") return !v ? 0 : !v.바꿈 ? 1 : (v.기종 ? 1 : .5);
+  if(키==="지금폰") return !v ? 0 : (v.기종 ? (v.상태 ? 1 : .7) : .3);
+  return 1;
+}
+function 문진_사진칸(문, 키){ const h = 문진_사전항목(문, 키); return !!(h &amp;&amp; h.사진); }
+function 문진_정확도(문){
+  let 채 = 0, 사진더 = 0;
+  문진_펼친사전(문).forEach(h=&gt;{
+    if(!h.무게) return;
+    const f = 문진_채움(문, h.이름);
+    채 += h.무게*f;
+    if(h.사진) 사진더 += h.무게*(1-f);
+  });
+  return {정확도:Math.round(채), 사진으로최대:Math.round(사진더)};
+}
+
+/* ── 답 넣기 ── */
+function 문진_답(문, 키, 값, 출처){ 문.답[키] = {값, 상태:"답", 출처:출처||"손님"}; }
+function 문진_모름(문, 키){ 문.답[키] = {값:null, 상태:"모름", 출처:"손님"}; }
+function 문진_지우기(문, 키){ delete 문.답[키]; }
+
+/* ── 제출 전 검사·다듬기 (서버도 같은 함수로 거릅니다) ── */
+function 문진_검사(문){
+  const 문제 = [];
+  if(!문 || !문진_읽는판.includes(문.판)) return {된다:false, 문제:["문진 형식이 아닙니다"]};
+  if(!문.동의 || 문.동의.개인정보!==true) 문제.push("개인정보 수집·이용 동의가 필요합니다");
+  const 이 = (문.답["이름"]||{}).값, 번 = (문.답["연락처"]||{}).값;
+  if(!이 || !String(이).trim()) 문제.push("성함을 적어 주세요");
+  if(!번 || !/^01[016789]-?\d{3,4}-?\d{4}$/.test(String(번).replace(/\s/g,""))) 문제.push("휴대폰 번호를 010-1234-5678 처럼 적어 주세요");
+  return {된다:문제.length===0, 문제};
+}
+// 사전에 있는 이름·모양만 남깁니다 (서버에서 손님이 보낸 것을 그대로 믿지 않음). 예전 판은 올려서 다듬습니다.
+const 문진_다듬는법 = {
+  글: (v, 도) =&gt; 도.글(v, 20), 전화: (v, 도) =&gt; 도.글(v, 20),
+  고르기: (v, 도, h) =&gt; h.선택지==="통신사" ? (["SK","KT","LG","알뜰"].includes(v) ? v : null)
+                    : h.선택지==="인원" ? Math.max(1, Math.min(6, 도.수(v)||1))
+                    : h.선택지==="예아니오" ? (v===true ? true : v===false ? false : null) : 도.수(v),
+  요금제: (v, 도) =&gt; v ? {이름:도.글(v.이름, 60), 정가:도.수(v.정가)} : null,
+  할부: (v, 도) =&gt; v ? {있음:!!v.있음, 월: v.있음 ? 도.수(v.월) : null, 잔액: v.있음 ? 도.수(v.잔액) : null, 남은개월: v.있음 ? 도.수(v.남은개월) : null} : null,
+  약정: (v, 도) =&gt; v ? {약정개월:도.수(v.약정개월), 남은개월:도.수(v.남은개월)} : null,
+  결합: v =&gt; v ? {있음:!!v.있음, 이름: v.있음 &amp;&amp; v.이름 &amp;&amp; /^(SK|KT|LG)_[가-힣]+$/.test(v.이름) ? v.이름 : null} : null,
+  인터넷: (v, 도) =&gt; v ? {있음:!!v.있음, 월: v.있음 ? 도.수(v.월) : null} : null,
+  희망폰: (v, 도) =&gt; v ? {바꿈:!!v.바꿈, 기종: v.바꿈 ? 도.글(v.기종, 40) : null} : null,
+  지금폰: (v, 도) =&gt; v ? {기종:도.글(v.기종, 40), 상태: ["A-","B+","B","액파"].includes(v.상태) ? v.상태 : null} : null
+};
+function 문진_다듬기(원){
+  const 도 = {글:(x, n) =&gt; x==null ? null : String(x).replace(/[&lt;&gt;]/g,"").slice(0, n||60),
+             수:x =&gt; (x===null || x==="" || x===undefined || !isFinite(+x)) ? null : Math.round(+x)};
+  const 문 = 문진_올리기(원) || {판:문진_판, 답:{}, 동의:{}};
+  const 새 = 문진_새로(도.글(문.세션, 40));
+  if(문.원래판) 새.원래판 = 도.글(문.원래판, 20);
+  새.시작 = 도.글(문.시작, 30);
+  새.동의 = {개인정보:문.동의 &amp;&amp; 문.동의.개인정보===true, 혜택: 문.동의 &amp;&amp; 문.동의.혜택===true ? true : 문.동의 &amp;&amp; 문.동의.혜택===false ? false : null, 시각:도.글(문.동의 &amp;&amp; 문.동의.시각, 30)};
+  // 가족 6명까지 펼친 사전으로 이름을 확인합니다
+  const 사전 = 문진_펼친사전({답:{인원:{값:6, 상태:"답"}}});
+  Object.entries(문.답||{}).forEach(([k,a])=&gt;{
+    const h = 사전.find(x=&gt;x.이름===k);
+    if(!h || ["사진","확인"].includes(h.답형식)) return;
+    if(!a || !["답","모름"].includes(a.상태)) return;
+    const 출처 = a.출처==="사진" ? "사진" : "손님";
+    if(a.상태==="모름"){ if(h.모름) 새.답[k] = {값:null, 상태:"모름", 출처}; return; }
+    const 값 = (문진_다듬는법[h.답형식] || (()=&gt;null))(a.값, 도, h);
+    if(값===null || 값===undefined) return;
+    새.답[k] = {값, 상태:"답", 출처};
+  });
+  새.사진 = (문.사진||[]).slice(0, 10).map(p=&gt;({시각:도.글(p.시각,30), 채운:(p.채운||[]).slice(0,40).map(x=&gt;도.글(x,30)), 문제:도.글(p.문제,80)}));
+  새.다름 = (문.다름||[]).slice(0, 40).map(d=&gt;({키:도.글(d.키,30), 손님:도.글(JSON.stringify(d.손님),120), 사진:도.글(JSON.stringify(d.사진),120)}));
+  return 새;
+}
+
+/* ── CRM 열 — 사전 항목마다 한 칸 (짧은 이름 → 답 글) ── */
+function 문진_보이기(h, a){
+  if(!a) return "빈칸";
+  if(a.상태==="모름") return "모름";
+  const v = a.값, 원 = n =&gt; n==null ? "" : Number(n).toLocaleString("ko-KR")+"원";
+  const 사진 = a.출처==="사진" ? " (사진)" : "";
+  let 글;
+  if(h.답형식==="고르기"){ const 목 = 문진_선택지[h.선택지]||[]; const c = 목.find(x=&gt;JSON.stringify(x.값)===JSON.stringify(v)); 글 = c ? c.말 : String(v); }
+  else if(h.답형식==="요금제") 글 = [v.이름, v.정가!=null ? 원(v.정가) : ""].filter(Boolean).join(" ");
+  else if(h.답형식==="할부") 글 = !v.있음 ? "없음" : "남음" + (v.월!=null ? ` 월 ${원(v.월)}` : "");
+  else if(h.답형식==="약정") 글 = v.남은개월!=null ? `${v.남은개월}개월 남음` : "";
+  else if(h.답형식==="결합") 글 = !v.있음 ? "없음" : (v.이름 || "있음(이름 모름)");
+  else if(h.답형식==="인터넷") 글 = !v.있음 ? "없음" : "있음" + (v.월!=null ? ` ${원(v.월)}` : "");
+  else if(h.답형식==="희망폰") 글 = !v.바꿈 ? "안 바꿈" : (v.기종 || "바꾸고 싶음");
+  else if(h.답형식==="지금폰") 글 = [v.기종, v.상태].filter(Boolean).join(" ");
+  else 글 = String(v);
+  return 글 + 사진;
+}
+function 문진_열(문){
+  return 문진_펼친사전(문).filter(h=&gt;!["사진","확인"].includes(h.답형식)).map(h=&gt;({
+    이름:h.이름, 열:(h.사람!=null ? 문진_사람이름(h.사람)+" " : "") + h.짧게, 값:문진_보이기(h, 문.답[h.이름])}));
+}
+/* ── 한 줄 요약 (CRM 「문진표」 칸) — 사전 열에서 만듭니다 ── */
+function 문진_요약(문){
+  const 열 = 문진_열(문).filter(x=&gt;!["이름","연락처"].includes(x.이름));
+  const 모름 = 열.filter(x=&gt;x.값==="모름").length, 빈 = 열.filter(x=&gt;x.값==="빈칸").length;
+  return [`셀프 문진(판 ${문진_사전.판}) · 정확도 ${문진_정확도(문).정확도}%`,
+    ...열.filter(x=&gt;x.값!=="빈칸" &amp;&amp; x.값!=="모름").map(x=&gt;`${x.열} ${x.값}`),
+    (문.사진||[]).length ? `사진 ${(문.사진||[]).length}장` : "", 모름 ? `모름 ${모름}칸` : "", 빈 ? `빈칸 ${빈}칸` : ""].filter(Boolean).join(" · ");
+}
+
+/* ── 상담사 화면용: 문진 → 참셈 입력 ──
+   어느 화면 칸에 색을 칠할지 · 꼭 채울 칸은 사전(참셈칸 · 필수)에서 옵니다.
+   모르는 값은 null로 둡니다 (0이나 기본값으로 채우지 않음). 표시 = 화면 칸 → "모름"|"빈칸"|"사진"|"다름" */
+function 문진을입력으로(원){
+  const 문 = 문진_올리기(원) || 원;
+  const 표시 = {}, 필수 = [];
+  const a = k =&gt; 문.답[k];
+  const 값 = k =&gt; a(k) &amp;&amp; a(k).상태==="답" ? a(k).값 : undefined;
+  문진_펼친사전(문).forEach(h=&gt;{
+    if(!h.참셈칸.length || h.참셈칸[0]==="people") return;
+    const 칸 = h.참셈칸[0], x = a(h.이름);
+    if(h.필수 &amp;&amp; !["고객명","고객연락처"].includes(칸)) 필수.push(칸);
+    if(h.질문===false &amp;&amp; !x) return;                 // 사진에서만 채우는 칸은 비어도 표시 안 함
+    if(!x) 표시[칸] = "빈칸";
+    else if(x.상태==="모름") 표시[칸] = "모름";
+    else if(x.출처==="사진") 표시[칸] = "사진";
+    if((문.다름||[]).some(d=&gt;d.키===h.이름)) 표시[칸] = "다름";
+  });
+  if(!값("이름")) delete 표시["고객명"]; else delete 표시["고객명"];
+  delete 표시["고객연락처"];
+  const 가구 = {
+    고객명: 값("이름") || "", 고객연락처: 값("연락처") || "",
+    carrier: 값("통신사") || "",
+    bundle: (()=&gt;{ const b = 값("결합"); return b===undefined ? "?" : !b.있음 ? "" : (b.이름 || "?"); })(),
+    netOn: (()=&gt;{ const v = 값("인터넷"); return v===undefined ? "?" : v.있음 ? "1" : "0"; })(),
+    netFee: (()=&gt;{ const v = 값("인터넷"); return v &amp;&amp; v.있음 &amp;&amp; v.월!=null ? String(v.월) : ""; })(),
+    want: (()=&gt;{ const v = 값("희망폰"); return v &amp;&amp; v.바꿈 &amp;&amp; v.기종 ? v.기종 : ""; })()
+  };
+  if(값("인터넷") &amp;&amp; 값("인터넷").있음 &amp;&amp; 값("인터넷").월==null) 표시.netFee = "모름";
+  if(값("결합") &amp;&amp; 값("결합").있음 &amp;&amp; !값("결합").이름) 표시.bundle = "모름";
+  const 사람 = [];
+  for(let i=0;i&lt;문진_인원(문);i++){
+    const 요 = 값(`사람.${i}.요금제`), 데 = 값(`사람.${i}.데이터`), 선 = 값(`사람.${i}.선약`), 할 = 값(`사람.${i}.할부`), 약 = 값(`사람.${i}.약정`);
+    const 폰 = i===0 ? 값("지금폰") : undefined;
+    사람.push({이름:문진_사람이름(i), 요금제정가: 요 &amp;&amp; 요.정가!=null ? 요.정가 : null, 요금제이름: 요 &amp;&amp; 요.이름 || "", 나이:null,
+      선약: 선===undefined ? null : 선,
+      월할부금: 할===undefined ? null : !할.있음 ? 0 : (할.월!=null ? 할.월 : null),
+      할부잔액: 할===undefined ? null : !할.있음 ? 0 : (할.잔액!=null ? 할.잔액 : null),
+      선약경과월: 약 &amp;&amp; 약.약정개월!=null &amp;&amp; 약.남은개월!=null ? Math.max(0, 약.약정개월 - 약.남은개월) : "",
+      약정개월: 약 &amp;&amp; 약.약정개월 ? 약.약정개월 : 24,
+      공시지원금:"", 지원금사용일수:"", 약정시작:"", 유예:"모름", 유예금액:"", 유예기존약정시작:"",
+      월데이터GB: 데===undefined ? "" : 데,
+      지금폰: 폰 &amp;&amp; 폰.기종 || "", 폰상태: 폰 &amp;&amp; 폰.상태 || "", 폰판매:"", 기기망:""});
+    if(요 &amp;&amp; 요.정가==null) 표시[`사람.${i}.요금제정가`] = "모름";
+    if(할 &amp;&amp; 할.있음 &amp;&amp; 할.월==null) 표시[`사람.${i}.월할부금`] = "모름";
+    if(할 &amp;&amp; 할.있음 &amp;&amp; 할.잔액==null) 표시[`사람.${i}.할부잔액`] = "모름";
+  }
+  return {가구, 사람, 표시, 필수};
+}
+
+/* ── 상담사 화면 칸 이름 (사전의 짧은 이름) ── */
+function 문진_칸이름(칸){
+  for(const h of 문진_펼친사전({답:{인원:{값:6, 상태:"답"}}})){
+    const i = h.참셈칸.indexOf(칸);
+    if(i&gt;=0) return (h.사람!=null ? 문진_사람이름(h.사람)+" " : "") + h.짧게 + (i&gt;0 ? " (" + 칸.replace(/^사람\.\d+\./,"") + ")" : "");
+  }
+  return 칸;
+}
+
+/* ── 사진(요금화면·고지서)에서 읽은 것을 문진에 채우기 ──
+   빈칸·모름 칸만 채웁니다. 손님이 이미 답한 칸이 사진과 다르면 바꾸지 않고 「다름」에 적어 상담사가 봅니다.
+   요금제 이름은 요금표(공개 정가)에서 같은 이름을 찾아 정가를 씁니다. 못 찾으면 사진의 월정액. */
+function 문진_요금제찾기(목록, 통신사, 이름){
+  if(!이름 || !목록 || !목록[통신사]) return null;
+  const 깎 = s =&gt; String(s).replace(/[\s()\[\]·\-_]/g,"").toLowerCase();
+  const 찾 = 목록[통신사].find(p=&gt;깎(p.이름)===깎(이름));
+  return 찾 || null;
+}
+function 문진_사진적용(문, 읽, 요금제목록){
+  const 채운 = [], 다름 = [];
+  if(!읽 || !읽.요금화면인가) return {채운, 다름, 막힘:"통신사 요금 화면이나 고지서가 아닌 것 같아요"};
+  const 넣 = (키, 값) =&gt; {
+    const 있 = 문.답[키];
+    if(!있 || 있.상태==="모름"){ 문.답[키] = {값, 상태:"답", 출처:"사진"}; 채운.push(키); return; }
+    if(JSON.stringify(있.값)!==JSON.stringify(값) &amp;&amp; 있.출처!=="사진"){ 다름.push({키, 손님:있.값, 사진:값}); }
+    else if(있.출처==="사진"){ 문.답[키] = {값, 상태:"답", 출처:"사진"}; }
+  };
+  const 사 = ["SK","KT","LG","알뜰"].includes(읽.통신사) ? 읽.통신사 : null;
+  if(사) 넣("통신사", 사);
+  const 사통 = 사 || (문.답["통신사"]||{}).값;
+  const 회선 = (읽.회선||[]).slice(0, 6);
+  if(회선.length &gt; 1 &amp;&amp; !문.답["인원"]) 넣("인원", 회선.length);
+  회선.forEach((l, i)=&gt;{
+    if(l.요금제이름 || l.월정액!=null){
+      const 찾 = 문진_요금제찾기(요금제목록, 사통, l.요금제이름);
+      넣(`사람.${i}.요금제`, {이름: 찾 ? 찾.이름 : (l.요금제이름||null), 정가: 찾 ? 찾.정가 : (l.월정액!=null ? Math.round(l.월정액) : null)});
+    }
+    if(l.선택약정==="있음") 넣(`사람.${i}.선약`, true); else if(l.선택약정==="없음") 넣(`사람.${i}.선약`, false);
+    if(l.할부==="없음") 넣(`사람.${i}.할부`, {있음:false, 월:null, 잔액:null, 남은개월:null});
+    else if(l.할부==="있음") 넣(`사람.${i}.할부`, {있음:true, 월:l.월할부금!=null?Math.round(l.월할부금):null, 잔액:l.할부잔액!=null?Math.round(l.할부잔액):null, 남은개월:l.할부남은개월!=null?Math.round(l.할부남은개월):null});
+    if(l.약정개월!=null &amp;&amp; l.약정남은개월!=null) 넣(`사람.${i}.약정`, {약정개월:Math.round(l.약정개월), 남은개월:Math.round(l.약정남은개월)});
+    if(l.데이터사용GB!=null){
+      // 사진은 「그달 쓴 양」 — 고르기 칸(3·10·30·100) 중 그 양 이상인 첫 칸으로 (상담사가 확인)
+      const 칸 = 문진_데이터.find(d=&gt;d.값&gt;=l.데이터사용GB) || 문진_데이터[문진_데이터.length-1];
+      넣(`사람.${i}.데이터`, 칸.값);
+    }
+  });
+  if(읽.결합==="없음") 넣("결합", {있음:false, 이름:null});
+  else if(읽.결합이름 &amp;&amp; 사통 &amp;&amp; (문진_결합[사통]||[]).some(b=&gt;b.값===읽.결합이름)) 넣("결합", {있음:true, 이름:읽.결합이름});
+  else if(읽.결합==="있음") 넣("결합", {있음:true, 이름:null});
+  if(읽.인터넷==="있음") 넣("인터넷", {있음:true, 월:읽.인터넷월요금!=null?Math.round(읽.인터넷월요금):null});
+  문.다름 = [...(문.다름||[]).filter(d=&gt;!다름.some(x=&gt;x.키===d.키)), ...다름];
+  return {채운, 다름, 막힘:null};
+}
+
+if(typeof module!=="undefined" &amp;&amp; module.exports)
+  module.exports = {문진_판, 문진_사전, 문진_읽는판, 문진_선택지, 문진_통신사, 문진_결합, 문진_데이터, 문진_폰상태, 문진_새로, 문진_올리기, 문진_인원, 문진_사람이름,
+    문진_펼친사전, 문진_상담사만칸, 문진_사전항목, 문진_질문목록, 문진_무게, 문진_채움, 문진_사진칸, 문진_정확도, 문진_답, 문진_모름, 문진_지우기, 문진_검사, 문진_다듬기,
+    문진_보이기, 문진_열, 문진_요약, 문진을입력으로, 문진_칸이름, 문진_요금제찾기, 문진_사진적용};
+
+// ===== chamsem/문진읽기.js =====
+/* ============================================================
+   셀프 문진 「사진으로 한 번에」 — 통신사 앱 요금 화면 · 고지서 캡처를 AI가 읽는 틀 (2026-11-27)
+   단가표 사진 읽기 부품(단가표읽기.js)의 사진읽기_본문 · 사진읽기_풀기를 그대로 씁니다.
+   · 읽는 것: 통신사 · 회선별 요금제 이름·월정액 · 선택약정 · 약정 남은 개월 · 할부 잔액·월 할부금 · 데이터 사용량 · 결합 · 인터넷
+   · 읽지 않는 것: 주민번호 · 카드·계좌번호 · 주소 · 생년월일 · 전화번호 전체 — 틀(JSON)에 칸이 아예 없습니다.
+   · 손님 폰에는 키가 없습니다. CRM(Apps Script) 서버가 이 틀로 AI를 부르고, 손님 폰에는 결과만 돌려줍니다.
+   ============================================================ */
+const 문진읽기_숫자 = {anyOf:[{type:"number"},{type:"null"}]};
+const 문진읽기_틀 = {
+  type:"object", additionalProperties:false,
+  required:["요금화면인가","통신사","회선","결합","결합이름","인터넷","인터넷월요금","못읽은것"],
+  properties:{
+    요금화면인가:{type:"boolean", description:"휴대폰 통신사 앱의 요금·가입정보 화면이나 요금 고지서면 true"},
+    통신사:{type:"string", enum:["SK","KT","LG","알뜰","모름"]},
+    회선:{type:"array", description:"휴대폰 회선마다 하나 (사진에 보이는 순서대로)", items:{type:"object", additionalProperties:false,
+      required:["요금제이름","월정액","선택약정","약정개월","약정남은개월","할부","월할부금","할부잔액","할부남은개월","데이터사용GB"],
+      properties:{
+        요금제이름:{type:"string", description:"요금제 이름 그대로. 안 보이면 빈 문자열"},
+        월정액:{...문진읽기_숫자, description:"요금제 기본료(할인 전 정가), 원"},
+        선택약정:{type:"string", enum:["있음","없음","모름"], description:"선택약정(요금할인 25%) 할인 줄이 보이면 있음"},
+        약정개월:{...문진읽기_숫자, description:"약정 기간(12·24 등). 안 보이면 null"},
+        약정남은개월:{...문진읽기_숫자, description:"약정이 끝날 때까지 남은 개월. 화면에 적힌 것만"},
+        할부:{type:"string", enum:["있음","없음","모름"]},
+        월할부금:{...문진읽기_숫자, description:"이번 달 단말기 할부금(원)"},
+        할부잔액:{...문진읽기_숫자, description:"남은 할부 원금(원)"},
+        할부남은개월:문진읽기_숫자,
+        데이터사용GB:{...문진읽기_숫자, description:"이번 달(또는 지난달) 쓴 데이터 GB. MB면 GB로 바꾸지 말고 null"}
+      }}},
+    결합:{type:"string", enum:["있음","없음","모름"]},
+    결합이름:{type:"string", description:"결합 할인 이름을 다음 중 하나로: SK_요즘가족, KT_총액결합, KT_프리미엄가족결합, LG_투게더, LG_참쉬운. 다른 결합이거나 모르면 빈 문자열"},
+    인터넷:{type:"string", enum:["있음","없음","모름"], description:"같은 고지서에 집 인터넷 요금이 있으면 있음"},
+    인터넷월요금:문진읽기_숫자,
+    못읽은것:{type:"array", items:{type:"string"}}
+  }
+};
+const 문진읽기_안내 = [
+  "당신은 휴대폰 매장의 상담 접수를 돕습니다. 손님이 올린 통신사 앱 요금 화면이나 요금 고지서 사진에서, 정해진 칸만 옮겨 적습니다.",
+  "규칙:",
+  "1. 화면에 적힌 글자·숫자를 그대로 옮깁니다. 계산하거나 추정하지 않습니다. 안 보이면 null 또는 「모름」입니다. 0으로 채우지 않습니다.",
+  "2. 주민번호·생년월일·주소·카드번호·계좌번호·전화번호는 어디에도 적지 않습니다 (칸도 없습니다).",
+  "3. 금액은 원 단위 숫자로 (쉼표 없이). '월정액'은 할인 전 요금제 기본료입니다.",
+  "4. 회선이 여러 개 보이면 보이는 순서대로 모두 적습니다.",
+  "5. 요금 화면이나 고지서가 아니면 요금화면인가=false, 회선은 빈 배열."
+].join("\n");
+
+function 문진읽기_요청(이미지, 옵션){
+  const 본문 = typeof 사진읽기_본문!=="undefined" ? 사진읽기_본문 : require("./단가표읽기.js").사진읽기_본문;   // 브라우저·Apps Script는 같은 전역, node는 require
+  return 본문(문진읽기_안내, 문진읽기_틀, 이미지, "이 사진에서 정해진 칸을 옮겨 적어 주십시오.", Object.assign({노력:"medium", 최대토큰:16000}, 옵션||{}));
+}
+
+if(typeof module!=="undefined" &amp;&amp; module.exports) module.exports = {문진읽기_틀, 문진읽기_안내, 문진읽기_요청};
+
+// ===== crm/참셈문진_서버.js =====
+/* ───────── 셀프 문진 서버 (호갱약방 CRM에 붙는 부분 · 2026-11-27) ─────────
+   · 손님 폰 화면은 이 웹앱 주소 + ?p=munjin 으로 엽니다 (doGet 패치).
+   · 사진 읽기는 여기(서버)에서 AI를 부릅니다. 키는 스크립트 속성 ANTHROPIC_API_KEY — 손님 폰에는 키가 없습니다.
+     키 모양: 「sk-ant-」로 시작하면 됨 (sk-ant-api… · sk-ant-usr…). 보내는 방식(Bearer / x-api-key)은 자동으로 맞춥니다.
+     사진은 저장하지 않습니다. 읽은 칸(요금제·약정·할부 등)만 손님 화면으로 돌려줍니다.
+   · 남용 막기: 손님 한 명(세션) 사진 3장 · 하루 전체 80장까지.
+   · 제출하면 「접수고객」에 상태 「접수」로 한 줄 (upsertJ_ 패치). 상담사 화면이 munjin_list로 불러가고 munjin_done으로 「상담」이 됩니다.
+   이 파일은 tools/build_munjin.js가 문진 부품들과 합쳐 crm/참셈문진.gs로 만듭니다. 참셈문진.gs를 Apps Script에 새 파일로 붙여넣습니다. */
+const MUNJIN = { PHOTO_MAX: 3, DAY_MAX: 80, PAGE: '문진화면', LOG_SHEET: '문진사진기록' };
+
+function munjinPage_() {
+  return HtmlService.createHtmlOutputFromFile(MUNJIN.PAGE)
+    .setTitle('호갱약방 셀프 문진')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1');
+}
+
+// 손님 폰 → 사진 한 장 읽기. 돌려주는 것: {결과} 또는 {문제}. 비용은 손님에게 안 보내고 「문진사진기록」 탭에만 적습니다.
+function munjinPhoto(session, b64, mediaType, consent) {
+  if (consent !== true) return { 문제: '개인정보 동의가 필요합니다' };
+  if (!/^m[a-z0-9]{6,30}$/.test(String(session || ''))) return { 문제: '화면을 새로 고침 해 주세요' };
+  if (typeof b64 !== 'string' || b64.length &gt; 6000000) return { 문제: '사진이 너무 큽니다' };
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('ANTHROPIC_API_KEY');
+  if (!key) return { 문제: '매장에서 사진 읽기를 아직 켜지 않았어요 — 질문에 답해 주세요' };
+  const cache = CacheService.getScriptCache(), ck = 'munjin_' + session, n = Number(cache.get(ck) || 0);
+  if (n &gt;= MUNJIN.PHOTO_MAX) return { 문제: '사진은 ' + MUNJIN.PHOTO_MAX + '장까지예요' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const dk = 'MUNJIN_AI_' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyyMMdd'), day = Number(props.getProperty(dk) || 0);
+    if (day &gt;= MUNJIN.DAY_MAX) return { 문제: '오늘은 사진 읽기를 더 못 해요 — 상담사에게 화면을 보여 주세요' };
+    props.setProperty(dk, String(day + 1));
+  } finally { lock.releaseLock(); }
+  cache.put(ck, String(n + 1), 21600);
+  const body = 문진읽기_요청({ b64: b64, 종류: /^image\/(jpeg|png|webp)$/.test(String(mediaType)) ? mediaType : 'image/jpeg' });
+  // 인증: 「sk-ant-usr…」 같은 사용자 키는 Authorization: Bearer, 「sk-ant-api…」는 x-api-key — 401이면 다음 방식 (사진읽기_인증들)
+  //       된 방식은 스크립트 속성 ANTHROPIC_AUTH_MODE에 기억해 다음부터 먼저 씁니다
+  const 기억 = props.getProperty('ANTHROPIC_AUTH_MODE');
+  let 시도 = 사진읽기_인증들(key);
+  if (기억) 시도 = 시도.filter(a =&gt; a.방식 === 기억).concat(시도.filter(a =&gt; a.방식 !== 기억));
+  let res = null, code = 0, j = null;
+  for (let i = 0; i &lt; 시도.length; i++) {
+    const a = 시도[i];
+    const headers = Object.assign({ 'anthropic-version': '2026-10-21', 'anthropic-beta': 사진읽기_기본베타 + (a.베타 ? ',' + a.베타 : '') }, a.머리);
+    try {
+      res = UrlFetchApp.fetch(사진읽기_설정.주소, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: headers, payload: JSON.stringify(body) });
+    } catch (e) { return { 문제: '사진 읽기 서버에 닿지 못했어요' }; }
+    code = res.getResponseCode(); j = null;
+    try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    if (code === 200) { if (기억 !== a.방식) props.setProperty('ANTHROPIC_AUTH_MODE', a.방식); break; }
+    if (code !== 401) break;
+  }
+  if (code === 401) munjinCostLog_(session, { 모델: '', 원: 0, 달러: 0, 입력토큰: 0, 출력토큰: 0 }, 'AI 키 거절 (Bearer·x-api-key 모두) — 스크립트 속성 ANTHROPIC_API_KEY 확인');
+  if (code === 401) return { 문제: '매장 사진 읽기 설정에 문제가 있어요 — 질문에 답해 주세요 (상담사에게 알려 주세요)' };
+  if (code !== 200 || !j) return { 문제: code === 429 ? '잠시 뒤 다시 해 주세요' : '사진을 읽지 못했어요 (' + code + ')' };
+  const 풀 = 사진읽기_풀기(j);
+  munjinCostLog_(session, 풀.비용, 풀.문제);
+  if (풀.문제) return { 문제: 풀.문제 };
+  return { 결과: 풀.결과 };
+}
+
+function munjinCostLog_(session, c, 문제) {
+  try {
+    const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+    let sh = ss.getSheetByName(MUNJIN.LOG_SHEET);
+    if (!sh) { sh = ss.insertSheet(MUNJIN.LOG_SHEET); sh.appendRow(['일시', '세션', '모델', '입력토큰', '출력토큰', '달러', '원(환율 가정)', '문제']); }
+    sh.appendRow([fmtDT_(new Date()), session, c.모델, c.입력토큰, c.출력토큰, Math.round(c.달러 * 10000) / 10000, c.원, 문제 || '']);
+  } catch (e) {}
+}
+
+// 손님 폰 → 제출. 서버에서 다시 다듬고 검사합니다 (손님이 보낸 것을 그대로 믿지 않음).
+function munjinSubmit(m) {
+  const 문 = 문진_다듬기(m || {});
+  const 검 = 문진_검사(문);
+  if (!검.된다) return { ok: false, error: 검.문제.join(' / ') };
+  const 사 = (문.답['통신사'] || {}).값;
+  const cu = { name: 문.답['이름'].값, phone: 문.답['연락처'].값, kind: '무선',
+               carrier: { SK: 'SKT', KT: 'KT', LG: 'LG U+', 알뜰: '알뜰' }[사] || '', type: '', summary: '', staff: '', memo: '' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const r = upsertJ_(cu, [], null, 'intake', '', null, 문);
+    return { ok: !!r.ok, receipt_id: r.receipt_id };
+  } finally { try { lock.releaseLock(); } catch (x) {} }
+}
+
+// 상담사 화면 → 대기 손님 (상태 「접수」 + 셀프 문진이 있는 줄) · 제출 순서대로 = 대기 순번
+function munjinList_() {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  const sh = jSheet_(ss), last = sh.getLastRow(), out = [];
+  if (last &lt; J_TOP) return out;
+  sh.getRange(J_TOP, 1, last - J_TOP + 1, JHEAD.length).getValues().forEach(r =&gt; {
+    if (String(r[J['상태'] - 1]) !== '접수') return;
+    let data = {};
+    try { data = JSON.parse(r[J['일정데이터'] - 1] || '{}'); } catch (e) {}
+    if (!data.munjin) return;
+    out.push({ receipt_id: r[J['접수ID'] - 1], 접수일시: String(r[J['접수일시'] - 1]), 고객명: r[J['고객명'] - 1], 연락처: r[J['연락처'] - 1],
+               정확도: 문진_정확도(data.munjin).정확도, munjin: data.munjin });
+  });
+  out.sort((a, b) =&gt; a.접수일시.localeCompare(b.접수일시));
+  out.forEach((r, i) =&gt; r.순번 = i + 1);
+  return out;
+}
+
+// 상담사 화면 → 문진 확정: 상담사가 같이 채운 문진으로 바꾸고 상태 「상담」
+function munjinDone_(id, m) {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  const sh = jSheet_(ss);
+  const row = findRow_(sh, J_TOP, JHEAD.length, r =&gt; String(r[J['접수ID'] - 1]) === String(id));
+  if (!row) return { ok: false, error: '접수 줄을 찾지 못했습니다 (' + id + ')' };
+  const rec = sh.getRange(row, 1, 1, JHEAD.length).getValues()[0];
+  let data = {};
+  try { data = JSON.parse(rec[J['일정데이터'] - 1] || '{}'); } catch (e) {}
+  if (m) {
+    const 문 = 문진_다듬기(m);
+    if (문.동의.개인정보) { data.munjin = 문; rec[J['문진표'] - 1] = 문진_요약(문) + ' · 상담사 확정'; }
+  }
+  data.munjin_confirmed = fmtDT_(new Date());
+  if (String(rec[J['상태'] - 1]) === '접수') rec[J['상태'] - 1] = '상담';
+  rec[J['일정데이터'] - 1] = JSON.stringify(data);
+  sh.getRange(row, 1, 1, JHEAD.length).setNumberFormat('@').setValues([rec]);
+  refreshJ_(sh);
+  return { ok: true, status: rec[J['상태'] - 1] };
+}
+
+// 편집기에서 한 번 실행 → 손님용 문진 주소 (이 주소로 QR을 만듭니다)
+function showMunjinLink() {
+  const url = ScriptApp.getService().getUrl() + '?p=munjin';
+  Logger.log(url);
+  try { SpreadsheetApp.getUi().alert('셀프 문진 주소', url + '\n\n크롬에서 이 주소를 열고 주소창 오른쪽 「공유 → QR 코드」로 QR을 만드세요.', SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) {}
+  return url;
+}
+
+// ===== crm/참셈공개정보_서버.js =====
+/* ───────── 통신사 공개 정보 보관 (2026-11-27) ─────────
+   · 깃허브 액션(매일 아침 수집) → doPost public_put → 드라이브 「호갱약방_가입안내서」 폴더의 참셈_공개정보.json 하나에 덮어씀
+   · 매장 참셈 화면 → doPost public_get → 그 파일을 그대로 받아 감 (팩트체크·기한 판정은 화면의 chamsem/공개정보.js가)
+   · 둘 다 연결 토큰이 있어야 합니다. 마진·RB는 없습니다 (공개 페이지 값만). */
+const PUBLIC_FILE = '참셈_공개정보.json';
+
+function publicPut_(data) {
+  if (!data || !data.수집시각 || !Array.isArray(data.값)) return { ok: false, error: '공개 정보 형식이 아닙니다' };
+  const text = JSON.stringify(data);
+  if (text.length &gt; 20000000) return { ok: false, error: '너무 큽니다' };
+  const folder = folder_();
+  const it = folder.getFilesByName(PUBLIC_FILE);
+  if (it.hasNext()) it.next().setContent(text);
+  else folder.createFile(PUBLIC_FILE, text, 'application/json');
+  return { ok: true, 수집시각: data.수집시각, 값: data.값.length };
+}
+
+function publicGet_() {
+  const it = folder_().getFilesByName(PUBLIC_FILE);
+  if (!it.hasNext()) return { ok: true, data: null };
+  return { ok: true, data: JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) };
+}
+</textarea></details>
+  </section>
+
+  <section class="파일" id="f-page">
+    <div class="파일머리">
+      <div><span class="번호">3</span> <b class="앱이름">문진화면</b> <span class="종류">HTML</span>
+        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 689줄 · 붙여넣은 뒤 맨 끝 줄이 <code>&lt;/html&gt;</code> 이면 다 들어간 것</div></div>
+      <button class="복사" data-for="t-page" type="button">📋 복사</button>
+    </div>
+    <details><summary>내용 보기 (고치지 마십시오)</summary>
+      <textarea id="t-page" readonly spellcheck="false">&lt;!-- 자동 생성 (tools/build_munjin.js) — 고치지 말고 chamsem/문진.html을 고친 뒤 다시 만드십시오 --&gt;
+&lt;!doctype html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"&gt;
+&lt;title&gt;호갱약방 셀프 문진&lt;/title&gt;
+&lt;!--
+  손님 폰에서 여는 셀프 문진 (2026-11-27 3단계 1번)
+  · 매장에서는 CRM(Apps Script)이 이 화면을 내보냅니다 — tools/build_munjin.js가 이 파일에 문진목록·문진.js를 넣어 crm/문진화면.html을 만듭니다.
+  · 이 파일을 그냥 열면 「미리보기」(저장 안 됨). 검사는 window.문진서버를 끼워서 돌립니다.
+  · AI 키는 여기 없습니다. 사진은 서버로 보내고, 서버가 읽은 결과만 받습니다. 사진은 저장하지 않습니다.
+--&gt;
+&lt;style&gt;
+:root{ --seal:#8C2B22; --seal2:#b8574b; --ink:#1d1f23; --dim:#6f6a66; --line:#e6e0db; --bg:#faf7f3; --card:#fff; --good:#0b7a4b; --chip:#f2ece6; --warn:#a15c00; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.5;min-height:100vh}
+.머리{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.머리 .줄{display:flex;align-items:center;gap:8px}
+.머리 .상호{font-weight:800;color:var(--seal);font-size:15px}
+.머리 .단계{margin-left:auto;font-size:13px;color:var(--dim)}
+.게이지{margin-top:8px;display:flex;align-items:center;gap:8px}
+.게이지 .틀{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.게이지 .값{height:100%;width:0;background:linear-gradient(90deg,var(--seal),#d38a55);transition:width .6s ease}
+.게이지 b{font-size:15px;min-width:92px;text-align:right}
+.칩{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;background:#fff3e6;color:#8a4b00;border:1px solid #f1d4b4;border-radius:99px;padding:3px 10px;cursor:pointer}
+main{padding:20px 16px 120px;max-width:520px;margin:0 auto}
+h1{font-size:23px;line-height:1.35;margin:4px 0 6px;letter-spacing:-.5px}
+.설명{color:var(--dim);font-size:15px;margin:0 0 18px}
+.고르기{display:grid;gap:10px}
+.고르기 button,.큰버튼{width:100%;text-align:left;font:inherit;font-size:17px;padding:15px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.고르기 button small{display:block;color:var(--dim);font-size:13px}
+.고르기 button.고름{border-color:var(--seal);background:#fbf1ef;font-weight:700}
+input[type=text],input[type=tel],input[type=number],input[type=search]{width:100%;font:inherit;font-size:19px;padding:14px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--seal)}
+label.작{display:block;font-size:14px;color:var(--dim);margin:14px 0 6px}
+.아래{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(250,247,243,0),var(--bg) 30%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.아래 .안{max-width:520px;margin:0 auto;display:flex;gap:8px}
+.아래 button{font:inherit;font-size:17px;border-radius:14px;padding:15px 12px;border:0;cursor:pointer}
+.다음{flex:1;background:var(--seal);color:#fff;font-weight:700}
+.다음:disabled{background:#d9c9c5}
+.모름{background:var(--chip);color:var(--ink);min-width:88px}
+.이전{background:transparent;color:var(--dim);min-width:56px}
+.사진판{border:2px dashed #e0c9c3;border-radius:16px;padding:18px;text-align:center;background:#fff}
+.사진판 .큰{font-size:44px}
+.읽는중{position:fixed;inset:0;background:rgba(29,31,35,.72);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;text-align:center;padding:24px}
+.읽는중.보임{display:flex}
+.돌기{width:46px;height:46px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:돌 .9s linear infinite;margin-bottom:14px}
+@keyframes 돌{to{transform:rotate(360deg)}}
+.알림{background:#eef8f2;border:1px solid #bfe3cd;color:#0b5a37;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 14px}
+.알림.노랑{background:#fff6e6;border-color:#f1d4b4;color:#7a4500}
+.사진표{font-size:12px;color:var(--good);font-weight:700;margin-left:4px}
+.목록{display:grid;gap:6px;margin-top:8px;max-height:46vh;overflow:auto}
+.목록 button{font:inherit;font-size:16px;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.목록 button small{color:var(--dim);font-size:13px;margin-left:6px}
+.요약{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.요약 div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f1ece7;font-size:15px}
+.요약 div:last-child{border-bottom:0}
+.요약 span:last-child{text-align:right;font-weight:600}
+.요약 .모{color:var(--warn)} .요약 .빈{color:#b7aea8;font-weight:400}
+.동의글{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:#3d3a37;line-height:1.6}
+.체크{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:16px}
+.체크 input{width:24px;height:24px;margin-top:1px;accent-color:var(--seal)}
+.오류{color:#b4342b;font-size:15px;margin:10px 0 0}
+.완료{text-align:center;padding-top:40px}
+.완료 .큰{font-size:64px}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="머리" id="머리" style="display:none"&gt;
+  &lt;div class="줄"&gt;&lt;span class="상호"&gt;호갱약방&lt;/span&gt;&lt;span&gt;셀프 문진&lt;/span&gt;&lt;span class="단계" id="단계"&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class="게이지"&gt;&lt;div class="틀"&gt;&lt;div class="값" id="게이지값"&gt;&lt;/div&gt;&lt;/div&gt;&lt;b id="게이지글"&gt;정확도 0%&lt;/b&gt;&lt;/div&gt;
+  &lt;span class="칩" id="사진칩" onclick="사진고르기()"&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;main id="화면"&gt;&lt;/main&gt;
+&lt;div class="아래" id="아래"&gt;&lt;div class="안"&gt;
+  &lt;button class="이전" id="이전" onclick="뒤로()"&gt;이전&lt;/button&gt;
+  &lt;button class="모름" id="모름" onclick="몰라요()"&gt;모름&lt;/button&gt;
+  &lt;button class="다음" id="다음" onclick="앞으로()"&gt;다음&lt;/button&gt;
+&lt;/div&gt;&lt;/div&gt;
+&lt;div class="읽는중" id="읽는중"&gt;&lt;div class="돌기"&gt;&lt;/div&gt;&lt;b style="font-size:19px"&gt;사진을 읽고 있어요&lt;/b&gt;&lt;div style="opacity:.8;margin-top:6px"&gt;30초쯤 걸려요 · 사진은 저장하지 않아요&lt;/div&gt;&lt;/div&gt;
+&lt;input type="file" id="사진파일" accept="image/*" style="display:none"&gt;
+
+&lt;script&gt;
+"use strict";
+/* 셀프 문진 목록 — tools/build_munjin.js가 만듭니다. 요금제 정가는 공개 요금표(data/carriers.json). 도매 단가(RB)는 넣지 않습니다. */
+var 문진목록 = {"요금제":{"SK":[{"이름":"베스트 Max","정가":129000},{"이름":"베스트 Pro","정가":119000},{"이름":"베스트 109","정가":109000},{"이름":"베스트 99","정가":99000},{"이름":"베스트 89","정가":89000},{"이름":"라이트 79","정가":79000},{"이름":"라이트 69","정가":69000},{"이름":"라이트 59 75GB업","정가":68000},{"이름":"라이트 59 50GB업","정가":66000},{"이름":"라이트 59 30GB업","정가":64000},{"이름":"라이트 59 13GB업","정가":62000},{"이름":"라이트 59","정가":59000},{"이름":"라이트 55","정가":55000},{"이름":"라이트 49","정가":49000},{"이름":"라이트 45","정가":45000},{"이름":"라이트 39","정가":39000},{"이름":"베스트 Max (청년)","정가":129000},{"이름":"베스트 Pro (청년)","정가":119000},{"이름":"베스트 109 (청년)","정가":109000},{"이름":"베스트 99 (청년)","정가":99000},{"이름":"베스트 89 (청년)","정가":89000},{"이름":"라이트 79 (청년)","정가":79000},{"이름":"라이트 69 (청년)","정가":69000},{"이름":"라이트 59 75GB업 (청년)","정가":68000},{"이름":"라이트 59 50GB업 (청년)","정가":66000},{"이름":"라이트 59 30GB업 (청년)","정가":64000},{"이름":"라이트 59 13GB업 (청년)","정가":62000},{"이름":"라이트 59 (청년)","정가":59000},{"이름":"라이트 55 (청년)","정가":55000},{"이름":"라이트 49 (청년)","정가":49000},{"이름":"라이트 45 (청년)","정가":45000},{"이름":"라이트 39 (청년)","정가":39000},{"이름":"베스트 Max (청소년)","정가":129000},{"이름":"베스트 Pro (청소년)","정가":119000},{"이름":"베스트 109 (청소년)","정가":109000},{"이름":"베스트 99 (청소년)","정가":99000},{"이름":"베스트 89 (청소년)","정가":89000},{"이름":"라이트 79 (청소년)","정가":79000},{"이름":"라이트 69 (청소년)","정가":69000},{"이름":"라이트 59 75GB업 (청소년)","정가":68000},{"이름":"라이트 59 50GB업 (청소년)","정가":66000},{"이름":"라이트 59 30GB업 (청소년)","정가":64000},{"이름":"라이트 59 13GB업 (청소년)","정가":62000},{"이름":"라이트 59 (청소년)","정가":59000},{"이름":"라이트 55 (청소년)","정가":55000},{"이름":"라이트 49 (청소년)","정가":49000},{"이름":"라이트 45 (청소년)","정가":45000},{"이름":"라이트 39 (청소년)","정가":39000},{"이름":"라이트 45 (시니어)","정가":45000},{"이름":"라이트 39 (시니어)","정가":39000},{"이름":"ZEM플랜 퍼펙트","정가":36000},{"이름":"ZEM플랜 베스트","정가":26000},{"이름":"ZEM플랜 스마트","정가":19800},{"이름":"T플랜 세이브","정가":33000},{"이름":"T플랜 세이브 (청년)","정가":33000},{"이름":"T플랜 세이브 (청소년)","정가":33000},{"이름":"T플랜 시니어 (시니어)","정가":33000}],"KT":[{"이름":"초이스 더블","정가":120000},{"이름":"초이스130","정가":130000},{"이름":"초이스110","정가":110000},{"이름":"초이스90","정가":90000},{"이름":"베이직100","정가":100000},{"이름":"베이직80","정가":80000},{"이름":"베이직110GB","정가":69000},{"이름":"베이직90GB","정가":67000},{"이름":"베이직70GB","정가":65000},{"이름":"베이직50GB","정가":63000},{"이름":"베이직30GB","정가":61000},{"이름":"베이직21GB","정가":58000},{"이름":"베이직14GB","정가":55000},{"이름":"베이직10GB","정가":50000},{"이름":"베이직7GB","정가":45000},{"이름":"베이직4GB","정가":37000},{"이름":"베이직1.4GB","정가":33000},{"이름":"초이스 더블 (Y덤)","정가":120000},{"이름":"초이스130 (Y덤)","정가":130000},{"이름":"초이스110 (Y덤)","정가":110000},{"이름":"초이스90 (Y덤)","정가":90000},{"이름":"베이직100 (Y덤)","정가":100000},{"이름":"베이직80 (Y덤)","정가":80000},{"이름":"베이직110GB (Y덤)","정가":69000},{"이름":"베이직90GB (Y덤)","정가":67000},{"이름":"베이직70GB (Y덤)","정가":65000},{"이름":"베이직50GB (Y덤)","정가":63000},{"이름":"베이직30GB (Y덤)","정가":61000},{"이름":"베이직21GB (Y덤)","정가":58000},{"이름":"베이직14GB (Y덤)","정가":55000},{"이름":"베이직10GB (Y덤)","정가":50000},{"이름":"베이직7GB (Y덤)","정가":45000},{"이름":"베이직4GB (Y덤)","정가":37000},{"이름":"베이직1.4GB (Y덤)","정가":33000},{"이름":"베이직600MB","정가":28900},{"이름":"음성18.7","정가":18700},{"이름":"음성12.1","정가":12100},{"이름":"키즈38","정가":38000},{"이름":"키즈28","정가":28000},{"이름":"키즈24","정가":24000},{"이름":"키즈20","정가":20000},{"이름":"키즈13","정가":13000},{"이름":"초이스130 (스쿨덤)","정가":130000},{"이름":"초이스110 (스쿨덤)","정가":110000},{"이름":"초이스90 (스쿨덤)","정가":90000},{"이름":"베이직100 (스쿨덤)","정가":100000},{"이름":"베이직80 (스쿨덤)","정가":80000},{"이름":"베이직110GB (스쿨덤)","정가":69000},{"이름":"베이직90GB (스쿨덤)","정가":67000},{"이름":"베이직70GB (스쿨덤)","정가":65000},{"이름":"베이직50GB (스쿨덤)","정가":63000},{"이름":"베이직30GB (스쿨덤)","정가":61000},{"이름":"베이직21GB (스쿨덤)","정가":58000},{"이름":"베이직14GB (스쿨덤)","정가":55000},{"이름":"베이직10GB (스쿨덤)","정가":50000},{"이름":"베이직7GB (스쿨덤)","정가":45000},{"이름":"베이직4GB (스쿨덤)","정가":37000},{"이름":"베이직1.4GB (스쿨덤)","정가":33000},{"이름":"베이직600MB (스쿨덤)","정가":28900},{"이름":"음성18.7 (스쿨덤)","정가":18700},{"이름":"초이스 더블 (65+덤)","정가":120000},{"이름":"초이스130 (65+덤)","정가":130000},{"이름":"초이스110 (65+덤)","정가":110000},{"이름":"초이스90 (65+덤)","정가":90000},{"이름":"베이직100 (65+덤)","정가":100000},{"이름":"베이직80 (65+덤)","정가":80000},{"이름":"베이직110GB (65+덤)","정가":69000},{"이름":"베이직90GB (65+덤)","정가":67000},{"이름":"베이직70GB (65+덤)","정가":65000},{"이름":"베이직50GB (65+덤)","정가":63000},{"이름":"베이직30GB (65+덤)","정가":61000},{"이름":"베이직21GB (65+덤)","정가":58000},{"이름":"베이직14GB (65+덤)","정가":55000},{"이름":"베이직10GB (65+덤)","정가":50000},{"이름":"베이직7GB (65+덤)","정가":45000},{"이름":"베이직4GB (65+덤)","정가":37000},{"이름":"베이직1.4GB (65+덤)","정가":33000},{"이름":"베이직600MB (65+덤)","정가":28900},{"이름":"음성18.7 (65+덤)","정가":18700},{"이름":"초이스 더블 (75+덤)","정가":120000},{"이름":"초이스130 (75+덤)","정가":130000},{"이름":"초이스110 (75+덤)","정가":110000},{"이름":"초이스90 (75+덤)","정가":90000},{"이름":"베이직100 (75+덤)","정가":100000},{"이름":"베이직80 (75+덤)","정가":80000},{"이름":"베이직110GB (75+덤)","정가":69000},{"이름":"베이직90GB (75+덤)","정가":67000},{"이름":"베이직70GB (75+덤)","정가":65000},{"이름":"베이직50GB (75+덤)","정가":63000},{"이름":"베이직30GB (75+덤)","정가":61000},{"이름":"베이직21GB (75+덤)","정가":58000},{"이름":"베이직14GB (75+덤)","정가":55000},{"이름":"베이직10GB (75+덤)","정가":50000},{"이름":"베이직7GB (75+덤)","정가":45000},{"이름":"베이직4GB (75+덤)","정가":37000},{"이름":"베이직1.4GB (75+덤)","정가":33000},{"이름":"베이직600MB (75+덤)","정가":28900},{"이름":"음성18.7 (75+덤)","정가":18700},{"이름":"데이터 On 프리미엄","정가":89000},{"이름":"데이터 On 비디오 플러스","정가":69000},{"이름":"LTE 베이직","정가":33000},{"이름":"Y 데이터 On 프리미엄","정가":89000},{"이름":"Y 데이터 On 비디오 플러스","정가":69000},{"이름":"Y 베이직","정가":33000},{"이름":"Y 군인 77 PLUS","정가":77000},{"이름":"Y 군인 55 PLUS","정가":55000},{"이름":"Y 군인 55 PLUS (미디어팩)","정가":55000},{"이름":"Y 군인 33","정가":33000},{"이름":"Y틴 On","정가":33000},{"이름":"Y틴 27","정가":27390},{"이름":"Y틴 20","정가":20900},{"이름":"Y 주니어 ON","정가":24000},{"이름":"Y 주니어 19.8","정가":19800},{"이름":"LTE 키즈 알 115","정가":12650},{"이름":"시니어 베이직","정가":33000}],"LG":[{"이름":"플러스플랜130","정가":130000},{"이름":"플러스플랜115","정가":115000},{"이름":"플러스플랜105","정가":105000},{"이름":"플러스플랜95","정가":95000},{"이름":"데이터플랜MAX","정가":85000},{"이름":"데이터플랜150GB","정가":75000},{"이름":"데이터플랜125GB","정가":70000},{"이름":"데이터플랜95GB","정가":68000},{"이름":"데이터플랜80GB","정가":66000},{"이름":"데이터플랜50GB","정가":63000},{"이름":"데이터플랜31GB","정가":61000},{"이름":"데이터플랜24GB","정가":59000},{"이름":"데이터플랜14GB","정가":55000},{"이름":"데이터플랜9GB","정가":47000},{"이름":"데이터플랜5GB","정가":37000},{"이름":"데이터플랜1.5GB","정가":33000},{"이름":"데이터플랜750MB","정가":29000},{"이름":"데이터플랜300MB","정가":28000},{"이름":"데이터플랜9GB (시니어+3GB)","정가":47000},{"이름":"데이터플랜5GB (시니어+3GB)","정가":37000},{"이름":"데이터플랜1.5GB (시니어+1GB)","정가":33000},{"이름":"데이터플랜750MB (시니어+0.5GB)","정가":29000},{"이름":"데이터플랜300MB (시니어+0.7GB)","정가":28000},{"이름":"데이터플랜150GB (유쓰)","정가":75000},{"이름":"데이터플랜125GB (유쓰)","정가":70000},{"이름":"데이터플랜95GB (유쓰)","정가":68000},{"이름":"데이터플랜80GB (유쓰)","정가":66000},{"이름":"데이터플랜50GB (유쓰)","정가":63000},{"이름":"데이터플랜31GB (유쓰)","정가":61000},{"이름":"데이터플랜24GB (유쓰)","정가":59000},{"이름":"데이터플랜14GB (유쓰)","정가":55000},{"이름":"데이터플랜9GB (유쓰)","정가":47000},{"이름":"데이터플랜5GB (유쓰)","정가":37000},{"이름":"데이터플랜1.5GB (유쓰)","정가":33000},{"이름":"데이터플랜MAX (청소년)","정가":85000},{"이름":"데이터플랜150GB (키즈/청소년)","정가":75000},{"이름":"데이터플랜125GB (키즈/청소년)","정가":70000},{"이름":"데이터플랜95GB (키즈/청소년)","정가":68000},{"이름":"데이터플랜80GB (키즈/청소년)","정가":66000},{"이름":"데이터플랜50GB (키즈/청소년)","정가":63000},{"이름":"데이터플랜31GB (키즈/청소년)","정가":61000},{"이름":"데이터플랜24GB (키즈/청소년)","정가":59000},{"이름":"데이터플랜14GB (키즈/청소년)","정가":55000},{"이름":"데이터플랜9GB (청소년+2GB)","정가":47000},{"이름":"데이터플랜5GB (청소년+2GB)","정가":37000},{"이름":"데이터플랜1.5GB (청소년+1GB)","정가":33000},{"이름":"데이터플랜750MB (청소년+0.5GB)","정가":29000},{"이름":"데이터플랜300MB (청소년+0.7GB)","정가":28000},{"이름":"데이터플랜9GB (키즈+1GB)","정가":47000},{"이름":"데이터플랜5GB (키즈+1GB)","정가":37000},{"이름":"데이터플랜1.5GB (키즈+3.5GB)","정가":33000},{"이름":"데이터플랜750MB (키즈+2.5GB)","정가":29000},{"이름":"데이터플랜300MB (키즈+0.7GB)","정가":28000},{"이름":"데이터플랜150GB (복지)","정가":75000},{"이름":"데이터플랜125GB (복지)","정가":70000},{"이름":"데이터플랜95GB (복지)","정가":68000},{"이름":"데이터플랜80GB (복지)","정가":66000},{"이름":"데이터플랜50GB (복지)","정가":63000},{"이름":"데이터플랜31GB (복지)","정가":61000},{"이름":"데이터플랜24GB (복지)","정가":59000},{"이름":"데이터플랜14GB (복지)","정가":55000},{"이름":"데이터플랜9GB (복지)","정가":47000},{"이름":"데이터플랜5GB (복지)","정가":37000},{"이름":"데이터플랜1.5GB (복지)","정가":33000},{"이름":"데이터플랜750MB (복지)","정가":29000},{"이름":"데이터플랜300MB (복지)","정가":28000},{"이름":"LTE 표준","정가":11900},{"이름":"LTE 현역병사 데이터 33","정가":33000},{"이름":"LTE 키즈 22","정가":22000},{"이름":"LTE 시니어 16.5","정가":16500}]},"기종":["갤럭시 S26","갤럭시 S26+","갤럭시 S26 울트라","갤럭시 Z 플립8","갤럭시 Z 플립8 (512GB)","갤럭시 Z 폴드8","갤럭시 Z 폴드8 (512GB)","갤럭시 Z 폴드8 울트라","갤럭시 Z 폴드8 울트라 (512GB)","아이폰 18 PRO (256G)","아이폰 18 PRO (512G)","아이폰 18 PRO MAX (256G)","아이폰 18 PRO MAX (512G)","갤럭시 와이드 8","갤럭시 와이드 9","갤럭시 퀀텀7","갤럭시 퀀텀6","갤럭시 A17","갤럭시 A18","스타일폴더2","ZEM폰 포켓몬에디션3","아이폰 AIR (256G)","갤럭시 S26 FE","아이폰 듀오 (256GB)","아이폰 17 (256G) NEW","아이폰 17 PRO (256G)","아이폰 17 PRO MAX (256G)","갤럭시 점프5","갤럭시 A37 5G","폼폼푸린 키즈폰","갤럭시 Z 폴드8 (1TB)","갤럭시 Z 폴드8 울트라 (1TB)","갤럭시 S25","갤럭시 S25 엣지 (256G)","갤럭시 버디5","아이폰 17E (256G)","아이폰 16 (256G)","아이폰 16E (256G)","무너 키즈폰","U+키즈폰 무너2"],"중고":["IP 17 PRO MAX 1T","IP 17 PRO MAX 512G","IP 17 PRO MAX 256G","IP 17 PRO 1T","IP 17 PRO 512G","IP 17 PRO 256G","IP 17 AIR 1T","IP 17 AIR 512G","IP 17 AIR 256G","IP 17 512G","IP 17 256G","IP 16 PRO MAX 1T","IP 16 PRO MAX 512G","IP 16 PRO MAX 256G","IP 16 PRO 512G","IP 16 PRO 256G","IP 16 PRO 128G","IP 16 + 512G","IP 16 + 256G","IP 16 + 128G","IP 16 512G","IP 16 256G","IP 16 128G","IP 16E 512G","IP 16E 256G","IP 16E 128G","IP 15 PRO MAX 1T","IP 15 PRO MAX 512G","IP 15 PRO MAX 256G","IP 15 PRO 512G","IP 15 PRO 256G","IP 15 PRO 128G","IP 15 + 512G","IP 15 + 256G","IP 15 + 128G","IP 15 512G","IP 15 256G","IP 15 128G","IP 14 PRO MAX 512G","IP 14 PRO MAX 256G","IP 14 PRO MAX 128G","IP 14 PRO 512G","IP 14 PRO 256G","IP 14 PRO 128G","IP 14 + 512G","IP 14 + 256G","IP 14 + 128G","IP 14 512G","IP 14 256G","IP 14 128G","IP 13 PRO MAX 512G","IP 13 PRO MAX 256G","IP 13 PRO MAX 128G","IP 13 PRO 512G","IP 13 PRO 256G","IP 13 PRO 128G","IP 13 512G","IP 13 256G","IP 13 128G","IP 13 MINI 512G","IP 13 MINI 256G","IP 13 MINI 128G","IP 12 PRO MAX 512G","IP 12 PRO MAX 256G","IP 12 PRO MAX 128G","IP 12 PRO 512G","IP 12 PRO 256G","IP 12 PRO 128G","IP 12 256G","IP 12 128G","IP 12 64G","IP 12 MINI 256G","IP 12 MINI 128G","IP 12 MINI 64G","IP 11 PRO MAX 512G","IP 11 PRO MAX 256G","IP 11 PRO MAX 64G","IP 11 PRO 512G","IP 11 PRO 256G","IP 11 PRO 64G","IP 11 256G","IP 11 128G","IP 11 64G","갤럭시 S26 울트라","갤럭시 S26+","갤럭시 S26","갤럭시 S25 울트라","갤럭시 S25 엣지","갤럭시 S25+","갤럭시 S25","갤럭시 S25 FE","갤럭시 S24 울트라","갤럭시 S24+","갤럭시 S24","갤럭시 S24 FE","갤럭시 S23 울트라","갤럭시 S23+","갤럭시 S23","갤럭시 S23 FE","갤럭시 S22 울트라","갤럭시 S22+","갤럭시 S22","갤럭시 S21 울트라","갤럭시 S21+","갤럭시 S21","갤럭시 S20 울트라","갤럭시 S20+","갤럭시 S20","갤럭시 S20FE","갤럭시 노트20 울트라","갤럭시 노트20","갤럭시 노트10+","갤럭시 노트10","갤럭시 폴드7","갤럭시 폴드6","갤럭시 폴드5","갤럭시 폴드4","갤럭시 제트플립7","갤럭시 제트플립6","갤럭시 제트플립5","갤럭시 제트플립4"]};
+
+&lt;/script&gt;
+&lt;script&gt;
+"use strict";
+/* ============================================================
+   셀프 문진 — 핵심 부품 (화면 코드 없음)
+   손님 폰 화면(문진.html) · CRM 서버(참셈문진.gs) · 상담사 화면(문진불러오기.js)이 같이 씁니다.
+
+   ★ 문진 사전(문진_사전)이 정본입니다. 질문 화면 · 정확도 게이지 · 사진 채우기 대상 · 상담사 문진 탭의 칸 연결 ·
+     꼭 채울 칸 · CRM 「문진표」 열이 전부 사전에서 만들어집니다. 질문을 바꾸려면 사전만 고치고 판(번호)을 올립니다.
+   답 하나의 모양: {값, 상태:"답"|"모름", 출처:"손님"|"사진"}
+     · 답이 없으면 그 키가 아예 없습니다 = 「빈칸」. 「모름」과 구분해서 저장합니다.
+     · 주민번호·카드·계좌·신분증은 묻지도, 받지도, 저장하지도 않습니다.
+   정확도: 채운 칸의 가중치 합(0~100). 결정론 — AI가 만들지 않습니다.
+   ============================================================ */
+
+const 문진_통신사 = [{값:"SK", 말:"SK텔레콤"}, {값:"KT", 말:"KT"}, {값:"LG", 말:"LG U+"}, {값:"알뜰", 말:"알뜰폰"}];
+const 문진_결합 = {
+  SK:[{값:"SK_요즘가족", 말:"요즘가족 결합 (가족·인터넷)"}],
+  KT:[{값:"KT_총액결합", 말:"총액결합 (인터넷과 묶음)"}, {값:"KT_프리미엄가족결합", 말:"프리미엄 가족결합"}],
+  LG:[{값:"LG_투게더", 말:"U+투게더 결합"}, {값:"LG_참쉬운", 말:"참쉬운 가족결합"}],
+  알뜰:[]
+};
+// 데이터 사용량 — 손님은 대략만 고릅니다. 값은 「이 정도 이상 쓴다」는 기준 GB (상담사가 확인)
+const 문진_데이터 = [
+  {값:3, 말:"거의 안 써요", 설명:"와이파이 위주 · 3GB 안쪽"},
+  {값:10, 말:"보통이에요", 설명:"출퇴근 때 영상 조금 · 10GB 안쪽"},
+  {값:30, 말:"많이 써요", 설명:"밖에서 영상 자주 · 30GB 안쪽"},
+  {값:100, 말:"아주 많이 써요", 설명:"무제한이 필요해요"}
+];
+const 문진_폰상태 = [
+  {값:"A-", 말:"기스 거의 없음"}, {값:"B+", 말:"작은 기스·찍힘 2~3개"}, {값:"B", 말:"그 이하 · 잘 작동"}, {값:"액파", 말:"화면 깨짐"}
+];
+
+
+/* ── 문진 사전 (판 2 · 2026-11-27) ──
+   이름: 고유 이름(답 키). 「사람.{i}.」로 시작하면 가족 한 명마다 하나씩 생깁니다.
+   문구·설명: 손님에게 보이는 말 · 답형식: 화면 종류 · 참셈칸: 상담사 문진 탭의 칸(id 또는 data-m) — 첫 칸이 색 표시 칸
+   필수: 진단 전에 꼭 채울 칸 · 가중치: 정확도 몫(가족 칸은 「사람몫」 50점을 가족 수로 나눈 뒤 비율)
+   사진: 요금화면 사진으로 채울 수 있음 · 모름: 「모름」 버튼 · 질문: false면 화면에 안 나오는 칸(사진에서만 채움)
+   짧게: CRM 열·상담사 화면에 쓰는 짧은 이름 */
+const 문진_사전 = {
+  판: 2,
+  사람몫: 50,
+  항목: [
+    {이름:"이름", 짧게:"성함", 문구:"성함이 어떻게 되세요?", 설명:"상담사가 불러 드릴 때 씁니다", 답형식:"글", 참셈칸:["고객명"], 필수:true, 가중치:0, 사진:false, 모름:false},
+    {이름:"연락처", 짧게:"연락처", 문구:"휴대폰 번호를 알려 주세요", 설명:"상담 결과를 이 번호로 알려 드려요", 답형식:"전화", 참셈칸:["고객연락처"], 필수:true, 가중치:0, 사진:false, 모름:false},
+    {이름:"통신사", 짧게:"통신사", 문구:"지금 어느 통신사 쓰세요?", 답형식:"고르기", 선택지:"통신사", 참셈칸:["carrier"], 필수:true, 가중치:10, 사진:true, 모름:true},
+    {이름:"사진", 짧게:"사진", 문구:"사진 한 장이면 대부분 채워져요", 설명:"통신사 앱의 요금 화면이나 고지서를 캡처해서 올려 주세요", 답형식:"사진", 참셈칸:[], 필수:false, 가중치:0, 사진:false, 모름:false},
+    {이름:"인원", 짧게:"인원", 문구:"휴대폰을 몇 명이 같이 쓰세요?", 설명:"가족끼리 묶어서 내는 휴대폰 수", 답형식:"고르기", 선택지:"인원", 참셈칸:["people"], 필수:false, 가중치:10, 사진:true, 모름:true},
+    {이름:"사람.{i}.요금제", 짧게:"요금제", 문구:"요금제가 뭐예요?", 설명:"이름을 고르거나, 한 달 요금(할인 전)을 적어 주세요", 답형식:"요금제", 참셈칸:["사람.{i}.요금제정가"], 필수:true, 가중치:{사람몫:.40}, 사진:true, 모름:true},
+    {이름:"사람.{i}.데이터", 짧게:"데이터", 문구:"데이터는 얼마나 쓰세요?", 답형식:"고르기", 선택지:"데이터", 참셈칸:["사람.{i}.월데이터GB"], 필수:false, 가중치:{사람몫:.25}, 사진:true, 모름:true},
+    {이름:"사람.{i}.선약", 짧게:"선약", 문구:"「선택약정 25% 할인」 받고 계세요?", 설명:"요금에서 매달 25%를 빼 주는 약정이에요", 답형식:"고르기", 선택지:"예아니오", 참셈칸:["사람.{i}.선약"], 필수:true, 가중치:{사람몫:.20}, 사진:true, 모름:true},
+    {이름:"사람.{i}.할부", 짧게:"할부", 문구:"폰 할부금이 남았나요?", 설명:"폰 값을 나눠서 내고 계신지", 답형식:"할부", 참셈칸:["사람.{i}.월할부금","사람.{i}.할부잔액"], 필수:true, 가중치:{사람몫:.15}, 사진:true, 모름:true},
+    {이름:"사람.{i}.약정", 짧게:"약정 남은 기간", 문구:"", 답형식:"약정", 질문:false, 참셈칸:["사람.{i}.선약경과월"], 필수:false, 가중치:0, 사진:true, 모름:false},
+    {이름:"결합", 짧게:"결합", 문구:"가족이나 인터넷과 묶어서 할인 받으세요?", 답형식:"결합", 선택지:"결합", 참셈칸:["bundle"], 필수:true, 가중치:10, 사진:true, 모름:true},
+    {이름:"인터넷", 짧게:"인터넷", 문구:"집 인터넷 쓰세요?", 설명:"한 달 요금을 아시면 적어 주세요", 답형식:"인터넷", 참셈칸:["netOn","netFee"], 필수:true, 가중치:8, 사진:true, 모름:true},
+    {이름:"희망폰", 짧게:"바꿀 폰", 문구:"폰도 바꾸고 싶으세요?", 답형식:"희망폰", 참셈칸:["want"], 필수:false, 가중치:7, 사진:false, 모름:true},
+    {이름:"지금폰", 짧게:"지금 폰", 문구:"지금 쓰는 폰은 뭐예요?", 설명:"바꾸실 때 참고 금액을 알려 드려요", 답형식:"지금폰", 참셈칸:["사람.0.지금폰","사람.0.폰상태"], 필수:false, 가중치:5, 사진:false, 모름:true},
+    {이름:"확인", 짧게:"확인", 문구:"다 됐어요!", 답형식:"확인", 참셈칸:[], 필수:false, 가중치:0, 사진:false, 모름:false}
+  ],
+  // 일부러 묻지 않는 상담사 칸 — 이유와 함께 적어 둡니다 (양방향 검사가 이 목록도 봅니다)
+  상담사만: [
+    {칸:"사람.{i&gt;0}.지금폰", 이유:"중고 참고 금액은 본인 폰만 셉니다 (엔진이 첫 사람 폰만 씀) — 가족 폰은 상담사가 필요할 때만"},
+    {칸:"사람.{i&gt;0}.폰상태", 이유:"위와 같음"}
+  ]
+};
+// 상담사만 칸을 실제 칸 이름으로 (가족 1~5)
+function 문진_상담사만칸(){
+  const out = [];
+  (문진_사전.상담사만||[]).forEach(x=&gt;{ for(let i=1;i&lt;6;i++) out.push(x.칸.replace("{i&gt;0}", i)); });
+  return out;
+}
+// 이 판에서 읽을 수 있는 문진 판 — 예전 판도 계속 읽힙니다 (v1 → 키가 같아 그대로 올림)
+const 문진_판 = "참셈 문진 v" + 문진_사전.판;
+const 문진_읽는판 = ["참셈 문진 v1", "참셈 문진 v2"];
+const 문진_선택지 = {
+  통신사: 문진_통신사,
+  인원: [1,2,3,4,5,6].map(x=&gt;({값:x, 말:x===1?"저 혼자":`${x}명`})),
+  데이터: 문진_데이터,
+  예아니오: [{값:true, 말:"네, 받아요"}, {값:false, 말:"아니요"}],
+  결합: null   // 통신사마다 다름 → 문진_결합
+};
+
+/* 새 문진 · 예전 판 올리기 */
+function 문진_새로(세션){
+  return {판:문진_판, 세션:세션||null, 시작:null, 동의:{개인정보:false, 혜택:null, 시각:null}, 답:{}, 사진:[], 다름:[]};
+}
+function 문진_올리기(문){
+  if(!문 || !문진_읽는판.includes(문.판)) return null;
+  const 새 = JSON.parse(JSON.stringify(문));
+  // v1 → v2: 답 키·모양이 같습니다. 판만 올리고 예전 판을 적어 둡니다.
+  if(새.판!==문진_판){ 새.원래판 = 새.판; 새.판 = 문진_판; }
+  새.사진 = 새.사진 || []; 새.다름 = 새.다름 || [];
+  return 새;
+}
+function 문진_인원(문){ const a = 문.답["인원"]; return a &amp;&amp; a.상태==="답" ? Math.max(1, Math.min(6, +a.값||1)) : 1; }
+function 문진_사람이름(i){ return i===0 ? "본인" : `가족 ${i+1}`; }
+
+/* 사전을 가족 수만큼 펼칩니다: 「사람.{i}.」 항목 → 사람마다 하나 */
+function 문진_펼친사전(문){
+  const n = 문 ? 문진_인원(문) : 1, 사람몫 = 문진_사전.사람몫 / n, out = [];
+  const 바꿈 = (x, i) =&gt; typeof x==="string" ? x.replace("{i}", i) : x;
+  // 이어진 「사람.{i}.」 항목 묶음은 사람 한 명씩 차례로 (본인 요금제·데이터·선약·할부 → 가족 2 …)
+  const 항목 = 문진_사전.항목;
+  for(let k=0;k&lt;항목.length;){
+    const h = 항목[k];
+    if(!h.이름.includes("{i}")){ out.push({...h, 무게: typeof h.가중치==="number" ? h.가중치 : 0}); k++; continue; }
+    let 끝 = k; while(끝&lt;항목.length &amp;&amp; 항목[끝].이름.includes("{i}")) 끝++;
+    for(let i=0;i&lt;n;i++) 항목.slice(k, 끝).forEach(x=&gt;out.push({...x, 이름:바꿈(x.이름, i), 참셈칸:x.참셈칸.map(c=&gt;바꿈(c, i)), 사람:i,
+      무게: x.가중치 &amp;&amp; x.가중치.사람몫 ? 사람몫*x.가중치.사람몫 : 0}));
+    k = 끝;
+  }
+  // 「사람.0.」 고정 참셈칸(지금폰)은 그대로
+  return out;
+}
+function 문진_사전항목(문, 이름){ return 문진_펼친사전(문).find(h=&gt;h.이름===이름) || null; }
+
+/* ── 화면 순서 — 사전 순서 그대로, 한 화면에 질문 하나 ── */
+function 문진_질문목록(문){
+  const n = 문진_인원(문), 사 = (문.답["통신사"]||{}).값;
+  return 문진_펼친사전(문).filter(h=&gt;h.질문!==false).map(h=&gt;{
+    const 누 = (h.사람!=null &amp;&amp; n&gt;1) ? `${문진_사람이름(h.사람)} — ` : "";
+    const 선택지 = h.선택지==="결합" ? (문진_결합[사]||[]) : h.선택지 ? 문진_선택지[h.선택지] : undefined;
+    return {키:h.이름, 종류:h.답형식, 제목:누 + h.문구, 설명:h.설명, 선택지, 모름:h.모름, 필수:h.필수, 사람:h.사람, 통신사:h.답형식==="요금제" ? 사 : undefined};
+  });
+}
+
+/* ── 정확도 — 사전의 가중치 (합 100) ── */
+function 문진_무게(문){ const 무 = {}; 문진_펼친사전(문).forEach(h=&gt;{ if(h.무게) 무[h.이름] = h.무게; }); return 무; }
+// 칸 하나가 얼마나 채워졌나 (0~1) — 「모름」은 0, 「있음」인데 금액 모름은 반
+function 문진_채움(문, 키){
+  const a = 문.답[키];
+  if(!a || a.상태!=="답") return 0;
+  const v = a.값;
+  if(/\.요금제$/.test(키)) return v &amp;&amp; (v.정가!=null) ? 1 : (v &amp;&amp; v.이름 ? .5 : 0);
+  if(/\.할부$/.test(키) || 키==="인터넷") return !v ? 0 : !v.있음 ? 1 : (v.월!=null ? 1 : .5);
+  if(키==="결합") return !v ? 0 : !v.있음 ? 1 : (v.이름 ? 1 : .5);
+  if(키==="희망폰") return !v ? 0 : !v.바꿈 ? 1 : (v.기종 ? 1 : .5);
+  if(키==="지금폰") return !v ? 0 : (v.기종 ? (v.상태 ? 1 : .7) : .3);
+  return 1;
+}
+function 문진_사진칸(문, 키){ const h = 문진_사전항목(문, 키); return !!(h &amp;&amp; h.사진); }
+function 문진_정확도(문){
+  let 채 = 0, 사진더 = 0;
+  문진_펼친사전(문).forEach(h=&gt;{
+    if(!h.무게) return;
+    const f = 문진_채움(문, h.이름);
+    채 += h.무게*f;
+    if(h.사진) 사진더 += h.무게*(1-f);
+  });
+  return {정확도:Math.round(채), 사진으로최대:Math.round(사진더)};
+}
+
+/* ── 답 넣기 ── */
+function 문진_답(문, 키, 값, 출처){ 문.답[키] = {값, 상태:"답", 출처:출처||"손님"}; }
+function 문진_모름(문, 키){ 문.답[키] = {값:null, 상태:"모름", 출처:"손님"}; }
+function 문진_지우기(문, 키){ delete 문.답[키]; }
+
+/* ── 제출 전 검사·다듬기 (서버도 같은 함수로 거릅니다) ── */
+function 문진_검사(문){
+  const 문제 = [];
+  if(!문 || !문진_읽는판.includes(문.판)) return {된다:false, 문제:["문진 형식이 아닙니다"]};
+  if(!문.동의 || 문.동의.개인정보!==true) 문제.push("개인정보 수집·이용 동의가 필요합니다");
+  const 이 = (문.답["이름"]||{}).값, 번 = (문.답["연락처"]||{}).값;
+  if(!이 || !String(이).trim()) 문제.push("성함을 적어 주세요");
+  if(!번 || !/^01[016789]-?\d{3,4}-?\d{4}$/.test(String(번).replace(/\s/g,""))) 문제.push("휴대폰 번호를 010-1234-5678 처럼 적어 주세요");
+  return {된다:문제.length===0, 문제};
+}
+// 사전에 있는 이름·모양만 남깁니다 (서버에서 손님이 보낸 것을 그대로 믿지 않음). 예전 판은 올려서 다듬습니다.
+const 문진_다듬는법 = {
+  글: (v, 도) =&gt; 도.글(v, 20), 전화: (v, 도) =&gt; 도.글(v, 20),
+  고르기: (v, 도, h) =&gt; h.선택지==="통신사" ? (["SK","KT","LG","알뜰"].includes(v) ? v : null)
+                    : h.선택지==="인원" ? Math.max(1, Math.min(6, 도.수(v)||1))
+                    : h.선택지==="예아니오" ? (v===true ? true : v===false ? false : null) : 도.수(v),
+  요금제: (v, 도) =&gt; v ? {이름:도.글(v.이름, 60), 정가:도.수(v.정가)} : null,
+  할부: (v, 도) =&gt; v ? {있음:!!v.있음, 월: v.있음 ? 도.수(v.월) : null, 잔액: v.있음 ? 도.수(v.잔액) : null, 남은개월: v.있음 ? 도.수(v.남은개월) : null} : null,
+  약정: (v, 도) =&gt; v ? {약정개월:도.수(v.약정개월), 남은개월:도.수(v.남은개월)} : null,
+  결합: v =&gt; v ? {있음:!!v.있음, 이름: v.있음 &amp;&amp; v.이름 &amp;&amp; /^(SK|KT|LG)_[가-힣]+$/.test(v.이름) ? v.이름 : null} : null,
+  인터넷: (v, 도) =&gt; v ? {있음:!!v.있음, 월: v.있음 ? 도.수(v.월) : null} : null,
+  희망폰: (v, 도) =&gt; v ? {바꿈:!!v.바꿈, 기종: v.바꿈 ? 도.글(v.기종, 40) : null} : null,
+  지금폰: (v, 도) =&gt; v ? {기종:도.글(v.기종, 40), 상태: ["A-","B+","B","액파"].includes(v.상태) ? v.상태 : null} : null
+};
+function 문진_다듬기(원){
+  const 도 = {글:(x, n) =&gt; x==null ? null : String(x).replace(/[&lt;&gt;]/g,"").slice(0, n||60),
+             수:x =&gt; (x===null || x==="" || x===undefined || !isFinite(+x)) ? null : Math.round(+x)};
+  const 문 = 문진_올리기(원) || {판:문진_판, 답:{}, 동의:{}};
+  const 새 = 문진_새로(도.글(문.세션, 40));
+  if(문.원래판) 새.원래판 = 도.글(문.원래판, 20);
+  새.시작 = 도.글(문.시작, 30);
+  새.동의 = {개인정보:문.동의 &amp;&amp; 문.동의.개인정보===true, 혜택: 문.동의 &amp;&amp; 문.동의.혜택===true ? true : 문.동의 &amp;&amp; 문.동의.혜택===false ? false : null, 시각:도.글(문.동의 &amp;&amp; 문.동의.시각, 30)};
+  // 가족 6명까지 펼친 사전으로 이름을 확인합니다
+  const 사전 = 문진_펼친사전({답:{인원:{값:6, 상태:"답"}}});
+  Object.entries(문.답||{}).forEach(([k,a])=&gt;{
+    const h = 사전.find(x=&gt;x.이름===k);
+    if(!h || ["사진","확인"].includes(h.답형식)) return;
+    if(!a || !["답","모름"].includes(a.상태)) return;
+    const 출처 = a.출처==="사진" ? "사진" : "손님";
+    if(a.상태==="모름"){ if(h.모름) 새.답[k] = {값:null, 상태:"모름", 출처}; return; }
+    const 값 = (문진_다듬는법[h.답형식] || (()=&gt;null))(a.값, 도, h);
+    if(값===null || 값===undefined) return;
+    새.답[k] = {값, 상태:"답", 출처};
+  });
+  새.사진 = (문.사진||[]).slice(0, 10).map(p=&gt;({시각:도.글(p.시각,30), 채운:(p.채운||[]).slice(0,40).map(x=&gt;도.글(x,30)), 문제:도.글(p.문제,80)}));
+  새.다름 = (문.다름||[]).slice(0, 40).map(d=&gt;({키:도.글(d.키,30), 손님:도.글(JSON.stringify(d.손님),120), 사진:도.글(JSON.stringify(d.사진),120)}));
+  return 새;
+}
+
+/* ── CRM 열 — 사전 항목마다 한 칸 (짧은 이름 → 답 글) ── */
+function 문진_보이기(h, a){
+  if(!a) return "빈칸";
+  if(a.상태==="모름") return "모름";
+  const v = a.값, 원 = n =&gt; n==null ? "" : Number(n).toLocaleString("ko-KR")+"원";
+  const 사진 = a.출처==="사진" ? " (사진)" : "";
+  let 글;
+  if(h.답형식==="고르기"){ const 목 = 문진_선택지[h.선택지]||[]; const c = 목.find(x=&gt;JSON.stringify(x.값)===JSON.stringify(v)); 글 = c ? c.말 : String(v); }
+  else if(h.답형식==="요금제") 글 = [v.이름, v.정가!=null ? 원(v.정가) : ""].filter(Boolean).join(" ");
+  else if(h.답형식==="할부") 글 = !v.있음 ? "없음" : "남음" + (v.월!=null ? ` 월 ${원(v.월)}` : "");
+  else if(h.답형식==="약정") 글 = v.남은개월!=null ? `${v.남은개월}개월 남음` : "";
+  else if(h.답형식==="결합") 글 = !v.있음 ? "없음" : (v.이름 || "있음(이름 모름)");
+  else if(h.답형식==="인터넷") 글 = !v.있음 ? "없음" : "있음" + (v.월!=null ? ` ${원(v.월)}` : "");
+  else if(h.답형식==="희망폰") 글 = !v.바꿈 ? "안 바꿈" : (v.기종 || "바꾸고 싶음");
+  else if(h.답형식==="지금폰") 글 = [v.기종, v.상태].filter(Boolean).join(" ");
+  else 글 = String(v);
+  return 글 + 사진;
+}
+function 문진_열(문){
+  return 문진_펼친사전(문).filter(h=&gt;!["사진","확인"].includes(h.답형식)).map(h=&gt;({
+    이름:h.이름, 열:(h.사람!=null ? 문진_사람이름(h.사람)+" " : "") + h.짧게, 값:문진_보이기(h, 문.답[h.이름])}));
+}
+/* ── 한 줄 요약 (CRM 「문진표」 칸) — 사전 열에서 만듭니다 ── */
+function 문진_요약(문){
+  const 열 = 문진_열(문).filter(x=&gt;!["이름","연락처"].includes(x.이름));
+  const 모름 = 열.filter(x=&gt;x.값==="모름").length, 빈 = 열.filter(x=&gt;x.값==="빈칸").length;
+  return [`셀프 문진(판 ${문진_사전.판}) · 정확도 ${문진_정확도(문).정확도}%`,
+    ...열.filter(x=&gt;x.값!=="빈칸" &amp;&amp; x.값!=="모름").map(x=&gt;`${x.열} ${x.값}`),
+    (문.사진||[]).length ? `사진 ${(문.사진||[]).length}장` : "", 모름 ? `모름 ${모름}칸` : "", 빈 ? `빈칸 ${빈}칸` : ""].filter(Boolean).join(" · ");
+}
+
+/* ── 상담사 화면용: 문진 → 참셈 입력 ──
+   어느 화면 칸에 색을 칠할지 · 꼭 채울 칸은 사전(참셈칸 · 필수)에서 옵니다.
+   모르는 값은 null로 둡니다 (0이나 기본값으로 채우지 않음). 표시 = 화면 칸 → "모름"|"빈칸"|"사진"|"다름" */
+function 문진을입력으로(원){
+  const 문 = 문진_올리기(원) || 원;
+  const 표시 = {}, 필수 = [];
+  const a = k =&gt; 문.답[k];
+  const 값 = k =&gt; a(k) &amp;&amp; a(k).상태==="답" ? a(k).값 : undefined;
+  문진_펼친사전(문).forEach(h=&gt;{
+    if(!h.참셈칸.length || h.참셈칸[0]==="people") return;
+    const 칸 = h.참셈칸[0], x = a(h.이름);
+    if(h.필수 &amp;&amp; !["고객명","고객연락처"].includes(칸)) 필수.push(칸);
+    if(h.질문===false &amp;&amp; !x) return;                 // 사진에서만 채우는 칸은 비어도 표시 안 함
+    if(!x) 표시[칸] = "빈칸";
+    else if(x.상태==="모름") 표시[칸] = "모름";
+    else if(x.출처==="사진") 표시[칸] = "사진";
+    if((문.다름||[]).some(d=&gt;d.키===h.이름)) 표시[칸] = "다름";
+  });
+  if(!값("이름")) delete 표시["고객명"]; else delete 표시["고객명"];
+  delete 표시["고객연락처"];
+  const 가구 = {
+    고객명: 값("이름") || "", 고객연락처: 값("연락처") || "",
+    carrier: 값("통신사") || "",
+    bundle: (()=&gt;{ const b = 값("결합"); return b===undefined ? "?" : !b.있음 ? "" : (b.이름 || "?"); })(),
+    netOn: (()=&gt;{ const v = 값("인터넷"); return v===undefined ? "?" : v.있음 ? "1" : "0"; })(),
+    netFee: (()=&gt;{ const v = 값("인터넷"); return v &amp;&amp; v.있음 &amp;&amp; v.월!=null ? String(v.월) : ""; })(),
+    want: (()=&gt;{ const v = 값("희망폰"); return v &amp;&amp; v.바꿈 &amp;&amp; v.기종 ? v.기종 : ""; })()
+  };
+  if(값("인터넷") &amp;&amp; 값("인터넷").있음 &amp;&amp; 값("인터넷").월==null) 표시.netFee = "모름";
+  if(값("결합") &amp;&amp; 값("결합").있음 &amp;&amp; !값("결합").이름) 표시.bundle = "모름";
+  const 사람 = [];
+  for(let i=0;i&lt;문진_인원(문);i++){
+    const 요 = 값(`사람.${i}.요금제`), 데 = 값(`사람.${i}.데이터`), 선 = 값(`사람.${i}.선약`), 할 = 값(`사람.${i}.할부`), 약 = 값(`사람.${i}.약정`);
+    const 폰 = i===0 ? 값("지금폰") : undefined;
+    사람.push({이름:문진_사람이름(i), 요금제정가: 요 &amp;&amp; 요.정가!=null ? 요.정가 : null, 요금제이름: 요 &amp;&amp; 요.이름 || "", 나이:null,
+      선약: 선===undefined ? null : 선,
+      월할부금: 할===undefined ? null : !할.있음 ? 0 : (할.월!=null ? 할.월 : null),
+      할부잔액: 할===undefined ? null : !할.있음 ? 0 : (할.잔액!=null ? 할.잔액 : null),
+      선약경과월: 약 &amp;&amp; 약.약정개월!=null &amp;&amp; 약.남은개월!=null ? Math.max(0, 약.약정개월 - 약.남은개월) : "",
+      약정개월: 약 &amp;&amp; 약.약정개월 ? 약.약정개월 : 24,
+      공시지원금:"", 지원금사용일수:"", 약정시작:"", 유예:"모름", 유예금액:"", 유예기존약정시작:"",
+      월데이터GB: 데===undefined ? "" : 데,
+      지금폰: 폰 &amp;&amp; 폰.기종 || "", 폰상태: 폰 &amp;&amp; 폰.상태 || "", 폰판매:"", 기기망:""});
+    if(요 &amp;&amp; 요.정가==null) 표시[`사람.${i}.요금제정가`] = "모름";
+    if(할 &amp;&amp; 할.있음 &amp;&amp; 할.월==null) 표시[`사람.${i}.월할부금`] = "모름";
+    if(할 &amp;&amp; 할.있음 &amp;&amp; 할.잔액==null) 표시[`사람.${i}.할부잔액`] = "모름";
+  }
+  return {가구, 사람, 표시, 필수};
+}
+
+/* ── 상담사 화면 칸 이름 (사전의 짧은 이름) ── */
+function 문진_칸이름(칸){
+  for(const h of 문진_펼친사전({답:{인원:{값:6, 상태:"답"}}})){
+    const i = h.참셈칸.indexOf(칸);
+    if(i&gt;=0) return (h.사람!=null ? 문진_사람이름(h.사람)+" " : "") + h.짧게 + (i&gt;0 ? " (" + 칸.replace(/^사람\.\d+\./,"") + ")" : "");
+  }
+  return 칸;
+}
+
+/* ── 사진(요금화면·고지서)에서 읽은 것을 문진에 채우기 ──
+   빈칸·모름 칸만 채웁니다. 손님이 이미 답한 칸이 사진과 다르면 바꾸지 않고 「다름」에 적어 상담사가 봅니다.
+   요금제 이름은 요금표(공개 정가)에서 같은 이름을 찾아 정가를 씁니다. 못 찾으면 사진의 월정액. */
+function 문진_요금제찾기(목록, 통신사, 이름){
+  if(!이름 || !목록 || !목록[통신사]) return null;
+  const 깎 = s =&gt; String(s).replace(/[\s()\[\]·\-_]/g,"").toLowerCase();
+  const 찾 = 목록[통신사].find(p=&gt;깎(p.이름)===깎(이름));
+  return 찾 || null;
+}
+function 문진_사진적용(문, 읽, 요금제목록){
+  const 채운 = [], 다름 = [];
+  if(!읽 || !읽.요금화면인가) return {채운, 다름, 막힘:"통신사 요금 화면이나 고지서가 아닌 것 같아요"};
+  const 넣 = (키, 값) =&gt; {
+    const 있 = 문.답[키];
+    if(!있 || 있.상태==="모름"){ 문.답[키] = {값, 상태:"답", 출처:"사진"}; 채운.push(키); return; }
+    if(JSON.stringify(있.값)!==JSON.stringify(값) &amp;&amp; 있.출처!=="사진"){ 다름.push({키, 손님:있.값, 사진:값}); }
+    else if(있.출처==="사진"){ 문.답[키] = {값, 상태:"답", 출처:"사진"}; }
+  };
+  const 사 = ["SK","KT","LG","알뜰"].includes(읽.통신사) ? 읽.통신사 : null;
+  if(사) 넣("통신사", 사);
+  const 사통 = 사 || (문.답["통신사"]||{}).값;
+  const 회선 = (읽.회선||[]).slice(0, 6);
+  if(회선.length &gt; 1 &amp;&amp; !문.답["인원"]) 넣("인원", 회선.length);
+  회선.forEach((l, i)=&gt;{
+    if(l.요금제이름 || l.월정액!=null){
+      const 찾 = 문진_요금제찾기(요금제목록, 사통, l.요금제이름);
+      넣(`사람.${i}.요금제`, {이름: 찾 ? 찾.이름 : (l.요금제이름||null), 정가: 찾 ? 찾.정가 : (l.월정액!=null ? Math.round(l.월정액) : null)});
+    }
+    if(l.선택약정==="있음") 넣(`사람.${i}.선약`, true); else if(l.선택약정==="없음") 넣(`사람.${i}.선약`, false);
+    if(l.할부==="없음") 넣(`사람.${i}.할부`, {있음:false, 월:null, 잔액:null, 남은개월:null});
+    else if(l.할부==="있음") 넣(`사람.${i}.할부`, {있음:true, 월:l.월할부금!=null?Math.round(l.월할부금):null, 잔액:l.할부잔액!=null?Math.round(l.할부잔액):null, 남은개월:l.할부남은개월!=null?Math.round(l.할부남은개월):null});
+    if(l.약정개월!=null &amp;&amp; l.약정남은개월!=null) 넣(`사람.${i}.약정`, {약정개월:Math.round(l.약정개월), 남은개월:Math.round(l.약정남은개월)});
+    if(l.데이터사용GB!=null){
+      // 사진은 「그달 쓴 양」 — 고르기 칸(3·10·30·100) 중 그 양 이상인 첫 칸으로 (상담사가 확인)
+      const 칸 = 문진_데이터.find(d=&gt;d.값&gt;=l.데이터사용GB) || 문진_데이터[문진_데이터.length-1];
+      넣(`사람.${i}.데이터`, 칸.값);
+    }
+  });
+  if(읽.결합==="없음") 넣("결합", {있음:false, 이름:null});
+  else if(읽.결합이름 &amp;&amp; 사통 &amp;&amp; (문진_결합[사통]||[]).some(b=&gt;b.값===읽.결합이름)) 넣("결합", {있음:true, 이름:읽.결합이름});
+  else if(읽.결합==="있음") 넣("결합", {있음:true, 이름:null});
+  if(읽.인터넷==="있음") 넣("인터넷", {있음:true, 월:읽.인터넷월요금!=null?Math.round(읽.인터넷월요금):null});
+  문.다름 = [...(문.다름||[]).filter(d=&gt;!다름.some(x=&gt;x.키===d.키)), ...다름];
+  return {채운, 다름, 막힘:null};
+}
+
+if(typeof module!=="undefined" &amp;&amp; module.exports)
+  module.exports = {문진_판, 문진_사전, 문진_읽는판, 문진_선택지, 문진_통신사, 문진_결합, 문진_데이터, 문진_폰상태, 문진_새로, 문진_올리기, 문진_인원, 문진_사람이름,
+    문진_펼친사전, 문진_상담사만칸, 문진_사전항목, 문진_질문목록, 문진_무게, 문진_채움, 문진_사진칸, 문진_정확도, 문진_답, 문진_모름, 문진_지우기, 문진_검사, 문진_다듬기,
+    문진_보이기, 문진_열, 문진_요약, 문진을입력으로, 문진_칸이름, 문진_요금제찾기, 문진_사진적용};
+
+&lt;/script&gt;
+&lt;script&gt;
+"use strict";
+/* ── 서버 잇기: 검사용(window.문진서버) → Apps Script(google.script.run) → 없으면 미리보기 ── */
+const 서버 = window.문진서버 || ((window.google &amp;&amp; google.script &amp;&amp; google.script.run) ? {
+  사진: (세션, b64, 종류, 동의) =&gt; new Promise((ok, no)=&gt;google.script.run.withSuccessHandler(ok).withFailureHandler(no).munjinPhoto(세션, b64, 종류, 동의)),
+  제출: (문) =&gt; new Promise((ok, no)=&gt;google.script.run.withSuccessHandler(ok).withFailureHandler(no).munjinSubmit(문))
+} : null);
+const 초안키 = "호갱약방_문진_초안";
+const 사진최대 = 3;
+const $ = id =&gt; document.getElementById(id);
+const 이스 = t =&gt; String(t==null?"":t).replace(/&amp;/g,"&amp;amp;").replace(/&lt;/g,"&amp;lt;").replace(/"/g,"&amp;quot;");
+const 원 = n =&gt; n==null ? "" : Math.round(n).toLocaleString("ko-KR") + "원";
+
+let 문, 순번 = -1, 임시 = {};   // 순번 -1 = 동의 화면
+function 새세션(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function 저장(){ try{ localStorage.setItem(초안키, JSON.stringify({문, 순번})); }catch(e){} }
+function 불러오기(){
+  try{ const s = JSON.parse(localStorage.getItem(초안키)||"null"); if(s &amp;&amp; s.문 &amp;&amp; 문진_읽는판.includes(s.문.판) &amp;&amp; Date.now()-(+new Date(s.문.시작||0)) &lt; 6*3600e3){ 문 = 문진_올리기(s.문); 순번 = s.순번; return; } }catch(e){}
+  문 = 문진_새로(새세션()); 문.시작 = new Date().toISOString(); 순번 = -1;
+}
+
+function 질문들(){ return 문진_질문목록(문); }
+function 게이지(){
+  const g = 문진_정확도(문);
+  $("게이지값").style.width = g.정확도 + "%";
+  $("게이지글").textContent = `정확도 ${g.정확도}%`;
+  const 남 = 사진최대 - (문.사진||[]).length;
+  $("사진칩").style.display = (서버 &amp;&amp; 남&gt;0 &amp;&amp; g.사진으로최대&gt;0 &amp;&amp; 순번&gt;=0) ? "" : "none";
+  $("사진칩").textContent = `📷 사진 올리면 최대 +${g.사진으로최대}%`;
+}
+
+/* ── 화면 그리기 ── */
+function 그리기(){
+  const qs = 질문들();
+  if(순번 &gt;= qs.length) 순번 = qs.length - 1;
+  $("머리").style.display = 순번&gt;=0 ? "" : "none";
+  if(순번 &lt; 0) return 동의화면();
+  const q = qs[순번];
+  $("단계").textContent = `${순번+1} / ${qs.length}`;
+  const a = 문.답[q.키];
+  임시 = a &amp;&amp; a.상태==="답" ? JSON.parse(JSON.stringify(a.값)) : null;
+  let h = "";
+  if(a &amp;&amp; a.출처==="사진") h += `&lt;div class="알림"&gt;📷 사진에서 읽었어요. 맞으면 「다음」, 다르면 고쳐 주세요.&lt;/div&gt;`;
+  if((문.다름||[]).some(d=&gt;d.키===q.키)) h += `&lt;div class="알림 노랑"&gt;사진과 적으신 답이 달라요. 상담사가 같이 확인해 드릴게요.&lt;/div&gt;`;
+  h += `&lt;h1&gt;${이스(q.제목)}&lt;/h1&gt;${q.설명?`&lt;p class="설명"&gt;${이스(q.설명)}&lt;/p&gt;`:""}`;
+  h += (입력틀[q.종류]||(()=&gt;""))(q);
+  $("화면").innerHTML = h;
+  $("모름").style.display = q.모름 ? "" : "none";
+  $("이전").style.visibility = "visible";
+  $("다음").textContent = q.종류==="확인" ? "제출하기" : q.종류==="사진" ? "사진 없이 계속" : "다음";
+  다음켜기(q);
+  게이지(); 저장();
+  const 첫 = $("화면").querySelector("input[type=text],input[type=tel]"); if(첫 &amp;&amp; !("ontouchstart" in window)) 첫.focus();
+}
+function 다음켜기(q){
+  q = q || 질문들()[순번];
+  let 된다 = true;
+  if(q.종류==="글") 된다 = !!(임시 &amp;&amp; String(임시).trim());
+  if(q.종류==="전화") 된다 = /^01[016789]-?\d{3,4}-?\d{4}$/.test(String(임시||"").replace(/\s/g,""));
+  $("다음").disabled = !된다;
+}
+
+const 입력틀 = {
+  글: q =&gt; `&lt;input type="text" id="입력" value="${이스(임시||"")}" maxlength="20" autocomplete="name" oninput="임시=this.value;다음켜기()"&gt;`,
+  전화: q =&gt; `&lt;input type="tel" id="입력" value="${이스(임시||"")}" inputmode="numeric" placeholder="010-1234-5678" autocomplete="tel" oninput="this.value=전화모양(this.value);임시=this.value;다음켜기()"&gt;`,
+  고르기: q =&gt; `&lt;div class="고르기"&gt;${q.선택지.map((c,i)=&gt;`&lt;button class="${JSON.stringify(임시)===JSON.stringify(c.값)?"고름":""}" onclick="고르고(${i})"&gt;${이스(c.말)}${c.설명?`&lt;small&gt;${이스(c.설명)}&lt;/small&gt;`:""}&lt;/button&gt;`).join("")}&lt;/div&gt;`,
+  사진: q =&gt; {
+    const 남 = 사진최대 - (문.사진||[]).length, g = 문진_정확도(문);
+    return 서버 ? `&lt;div class="사진판"&gt;&lt;div class="큰"&gt;📷&lt;/div&gt;
+        &lt;div style="margin:6px 0 12px"&gt;올리면 정확도가 &lt;b&gt;최대 +${g.사진으로최대}%&lt;/b&gt; 올라가요&lt;/div&gt;
+        &lt;button class="큰버튼" style="text-align:center;background:var(--seal);color:#fff;border:0;font-weight:700" onclick="사진고르기()" ${남&gt;0?"":"disabled"}&gt;사진 올리기 ${남&lt;사진최대?`(${남}장 더)`:""}&lt;/button&gt;
+        &lt;p class="설명" style="margin:12px 0 0;font-size:13px"&gt;통신사 앱 → 요금·가입정보 화면 캡처, 또는 종이 고지서 사진&lt;br&gt;주민번호 같은 건 가려도 괜찮아요 · 사진은 저장하지 않고 읽기만 해요&lt;/p&gt;&lt;/div&gt;`
+      : `&lt;div class="알림 노랑"&gt;미리보기에서는 사진 읽기를 쓸 수 없어요.&lt;/div&gt;`;
+  },
+  요금제: q =&gt; {
+    const 목록 = (문진목록.요금제[q.통신사]||[]);
+    const 지금 = 임시 || {};
+    return (목록.length ? `&lt;input type="search" id="찾기" placeholder="요금제 이름으로 찾기" oninput="요금제찾기(${q.사람})"&gt;
+      &lt;div class="목록" id="찾은것"&gt;&lt;/div&gt;` : "") +
+      `&lt;label class="작"&gt;${목록.length?"또는 ":""}한 달 요금 (할인 전 정가)&lt;/label&gt;
+      &lt;input type="number" id="정가" inputmode="numeric" placeholder="예: 69000" value="${지금.정가!=null&amp;&amp;!지금.이름?지금.정가:""}" oninput="임시={이름:null,정가:this.value===''?null:+this.value};$('고른요금제').textContent=''"&gt;
+      &lt;p class="설명" id="고른요금제" style="margin-top:10px;color:var(--seal);font-weight:700"&gt;${지금.이름?`고름: ${이스(지금.이름)} · ${원(지금.정가)}`:""}&lt;/p&gt;`;
+  },
+  할부: q =&gt; {
+    const v = 임시;
+    return `&lt;div class="고르기"&gt;
+      &lt;button class="${v&amp;&amp;!v.있음?"고름":""}" onclick="임시={있음:false};앞으로()"&gt;없어요 (다 냈거나 일시불)&lt;/button&gt;
+      &lt;button class="${v&amp;&amp;v.있음?"고름":""}" onclick="임시={있음:true,월:null,잔액:null};그리기할부()"&gt;남았어요&lt;/button&gt;&lt;/div&gt;
+      &lt;div id="할부칸" style="${v&amp;&amp;v.있음?"":"display:none"}"&gt;
+        &lt;label class="작"&gt;한 달 할부금 (아시면)&lt;/label&gt;&lt;input type="number" inputmode="numeric" placeholder="예: 41500" value="${v&amp;&amp;v.월!=null?v.월:""}" oninput="임시.월=this.value===''?null:+this.value"&gt;
+        &lt;label class="작"&gt;남은 할부 금액 (아시면)&lt;/label&gt;&lt;input type="number" inputmode="numeric" placeholder="예: 400000" value="${v&amp;&amp;v.잔액!=null?v.잔액:""}" oninput="임시.잔액=this.value===''?null:+this.value"&gt;
+      &lt;/div&gt;`;
+  },
+  결합: q =&gt; {
+    const v = 임시, 선 = q.선택지;
+    return `&lt;div class="고르기"&gt;
+      ${선.map((c,i)=&gt;`&lt;button class="${v&amp;&amp;v.있음&amp;&amp;v.이름===c.값?"고름":""}" onclick="임시={있음:true,이름:'${c.값}'};앞으로()"&gt;${이스(c.말)}&lt;/button&gt;`).join("")}
+      &lt;button class="${v&amp;&amp;v.있음&amp;&amp;!v.이름?"고름":""}" onclick="임시={있음:true,이름:null};앞으로()"&gt;묶었는데 이름은 몰라요&lt;/button&gt;
+      &lt;button class="${v&amp;&amp;!v.있음?"고름":""}" onclick="임시={있음:false,이름:null};앞으로()"&gt;안 묶었어요&lt;/button&gt;&lt;/div&gt;`;
+  },
+  인터넷: q =&gt; {
+    const v = 임시;
+    return `&lt;div class="고르기"&gt;
+      &lt;button class="${v&amp;&amp;!v.있음?"고름":""}" onclick="임시={있음:false,월:null};앞으로()"&gt;안 써요&lt;/button&gt;
+      &lt;button class="${v&amp;&amp;v.있음?"고름":""}" onclick="임시={있음:true,월:null};$('인터넷칸').style.display='';그리기고름(this)"&gt;써요&lt;/button&gt;&lt;/div&gt;
+      &lt;div id="인터넷칸" style="${v&amp;&amp;v.있음?"":"display:none"}"&gt;&lt;label class="작"&gt;한 달 인터넷 요금 (아시면)&lt;/label&gt;
+      &lt;input type="number" inputmode="numeric" placeholder="예: 33000" value="${v&amp;&amp;v.월!=null?v.월:""}" oninput="임시.월=this.value===''?null:+this.value"&gt;&lt;/div&gt;`;
+  },
+  희망폰: q =&gt; {
+    const v = 임시;
+    return `&lt;div class="고르기"&gt;
+      &lt;button class="${v&amp;&amp;!v.바꿈?"고름":""}" onclick="임시={바꿈:false,기종:null};앞으로()"&gt;안 바꿔도 돼요&lt;/button&gt;
+      &lt;button class="${v&amp;&amp;v.바꿈?"고름":""}" onclick="임시={바꿈:true,기종:(임시&amp;&amp;임시.기종)||null};$('희망칸').style.display='';그리기고름(this)"&gt;바꾸고 싶어요&lt;/button&gt;&lt;/div&gt;
+      &lt;div id="희망칸" style="${v&amp;&amp;v.바꿈?"":"display:none"}"&gt;&lt;label class="작"&gt;어떤 폰이요? (아직이면 비워 두세요)&lt;/label&gt;
+      &lt;input type="search" id="찾기" placeholder="예: 갤럭시 S26, 아이폰 17" oninput="기종찾기('희망')"&gt;
+      &lt;div class="목록" id="찾은것"&gt;&lt;/div&gt;&lt;p class="설명" id="고른기종" style="margin-top:10px;color:var(--seal);font-weight:700"&gt;${v&amp;&amp;v.기종?`고름: ${이스(v.기종)}`:""}&lt;/p&gt;&lt;/div&gt;`;
+  },
+  지금폰: q =&gt; {
+    const v = 임시 || {};
+    return `&lt;input type="search" id="찾기" placeholder="예: IP 15 PRO, 갤럭시 S24" oninput="기종찾기('지금')"&gt;
+      &lt;div class="목록" id="찾은것"&gt;&lt;/div&gt;&lt;p class="설명" id="고른기종" style="margin-top:10px;color:var(--seal);font-weight:700"&gt;${v.기종?`고름: ${이스(v.기종)}`:""}&lt;/p&gt;
+      &lt;label class="작"&gt;폰 상태&lt;/label&gt;&lt;div class="고르기"&gt;${문진_폰상태.map(c=&gt;`&lt;button class="${v.상태===c.값?"고름":""}" onclick="임시=Object.assign({기종:null},임시||{},{상태:'${c.값}'});그리기고름(this)"&gt;${이스(c.말)}&lt;/button&gt;`).join("")}&lt;/div&gt;`;
+  },
+  확인: q =&gt; {
+    const g = 문진_정확도(문), qs = 질문들();
+    const 줄 = qs.filter(x=&gt;!["사진","확인"].includes(x.종류)).map(x=&gt;{
+      const a = 문.답[x.키], i = qs.indexOf(x);
+      const 값 = !a ? `&lt;span class="빈"&gt;빈칸&lt;/span&gt;` : a.상태==="모름" ? `&lt;span class="모"&gt;모름&lt;/span&gt;` : 이스(보이기(x, a.값)) + (a.출처==="사진"?`&lt;span class="사진표"&gt;📷&lt;/span&gt;`:"");
+      return `&lt;div onclick="순번=${i};그리기()" style="cursor:pointer"&gt;&lt;span&gt;${이스(x.제목.replace(/\?$/,""))}&lt;/span&gt;&lt;span&gt;${값}&lt;/span&gt;&lt;/div&gt;`;
+    }).join("");
+    return `&lt;p class="설명"&gt;지금 정확도 &lt;b style="color:var(--seal)"&gt;${g.정확도}%&lt;/b&gt;. 빈칸·모름은 상담사와 같이 채우면 돼요. 줄을 누르면 고칠 수 있어요.&lt;/p&gt;
+      &lt;div class="요약"&gt;${줄}&lt;/div&gt;&lt;div class="오류" id="오류"&gt;&lt;/div&gt;`;
+  }
+};
+function 보이기(q, v){
+  if(v==null) return "";
+  if(q.종류==="고르기"){ const c = q.선택지.find(x=&gt;JSON.stringify(x.값)===JSON.stringify(v)); return c ? c.말 : String(v); }
+  if(q.종류==="요금제") return (v.이름||"") + (v.정가!=null ? ` ${원(v.정가)}` : "");
+  if(q.종류==="할부") return !v.있음 ? "없음" : "남음" + (v.월!=null?` · 월 ${원(v.월)}`:"");
+  if(q.종류==="결합") return !v.있음 ? "안 묶음" : ((문진_결합[(문.답["통신사"]||{}).값]||[]).find(b=&gt;b.값===v.이름)||{}).말 || "묶음 (이름 모름)";
+  if(q.종류==="인터넷") return !v.있음 ? "안 씀" : "씀" + (v.월!=null?` · ${원(v.월)}`:"");
+  if(q.종류==="희망폰") return !v.바꿈 ? "안 바꿈" : (v.기종 || "바꾸고 싶음");
+  if(q.종류==="지금폰") return [v.기종, (문진_폰상태.find(x=&gt;x.값===v.상태)||{}).말].filter(Boolean).join(" · ");
+  return String(v);
+}
+function 그리기고름(b){ b.parentElement.querySelectorAll("button").forEach(x=&gt;x.classList.remove("고름")); b.classList.add("고름"); }
+function 그리기할부(){ $("할부칸").style.display=""; document.querySelectorAll(".고르기 button").forEach((x,i)=&gt;x.classList.toggle("고름", i===1)); }
+function 전화모양(s){ const d = s.replace(/\D/g,"").slice(0,11); return d.length&lt;4 ? d : d.length&lt;8 ? d.slice(0,3)+"-"+d.slice(3) : d.slice(0,3)+"-"+d.slice(3,d.length-4)+"-"+d.slice(-4); }
+function 고르고(i){ const q = 질문들()[순번]; 임시 = q.선택지[i].값; 그리기고름(document.querySelectorAll(".고르기 button")[i]); setTimeout(앞으로, 180); }
+function 요금제찾기(사람){
+  const q = 질문들()[순번], t = $("찾기").value.replace(/\s/g,"").toLowerCase();
+  const 목록 = (문진목록.요금제[q.통신사]||[]).filter(p=&gt;!t || p.이름.replace(/\s/g,"").toLowerCase().includes(t)).slice(0, 12);
+  $("찾은것").innerHTML = 목록.map((p,i)=&gt;`&lt;button onclick='임시=${JSON.stringify({이름:p.이름,정가:p.정가})};$("고른요금제").textContent="고름: "+${JSON.stringify(p.이름)}+" · "+${JSON.stringify(원(p.정가))};$("정가").value=""'&gt;${이스(p.이름)}&lt;small&gt;${원(p.정가)}&lt;/small&gt;&lt;/button&gt;`).join("");
+}
+function 기종찾기(무엇){
+  const t = $("찾기").value.replace(/\s/g,"").toLowerCase();
+  const 목록 = (무엇==="희망" ? 문진목록.기종 : 문진목록.중고).filter(n=&gt;!t || n.replace(/\s/g,"").toLowerCase().includes(t)).slice(0, 12);
+  $("찾은것").innerHTML = 목록.map(n=&gt;`&lt;button onclick='임시=Object.assign({},임시||{},${무엇==="희망"?"{바꿈:true}":"{}"},{기종:${JSON.stringify(n)}});$("고른기종").textContent="고름: "+${JSON.stringify(n)}'&gt;${이스(n)}&lt;/button&gt;`).join("");
+}
+
+/* ── 앞으로·뒤로·모름 ── */
+function 앞으로(){
+  const qs = 질문들(), q = qs[순번];
+  if(q.종류==="확인") return 제출();
+  if(q.종류!=="사진"){
+    const 비었 = 임시==null || 임시==="" || (q.종류==="요금제" &amp;&amp; 임시.정가==null &amp;&amp; !임시.이름) || (q.종류==="지금폰" &amp;&amp; !임시.기종 &amp;&amp; !임시.상태);
+    if(비었) 문진_지우기(문, q.키);                 // 안 고르고 넘어가면 「빈칸」 (모름과 다름)
+    else if(!(문.답[q.키] &amp;&amp; 문.답[q.키].상태==="답" &amp;&amp; JSON.stringify(문.답[q.키].값)===JSON.stringify(임시)))
+      문진_답(문, q.키, q.종류==="글" ? String(임시).trim() : 임시, "손님");   // 바꿨으면 출처는 손님
+  }
+  순번++; 그리기(); window.scrollTo(0,0);
+}
+function 뒤로(){ 순번 = Math.max(-1, 순번-1); 그리기(); }
+function 몰라요(){ const q = 질문들()[순번]; 문진_모름(문, q.키); 순번++; 그리기(); window.scrollTo(0,0); }
+
+/* ── 첫 화면: 개인정보 수집·이용 동의 (CRM 문진표와 같은 문구) ── */
+function 동의화면(){
+  $("화면").innerHTML = `&lt;div style="text-align:center;margin:10px 0 18px"&gt;&lt;div style="font-size:15px;color:var(--seal);font-weight:800;letter-spacing:2px"&gt;호갱약방&lt;/div&gt;
+    &lt;h1 style="margin-top:6px"&gt;기다리시는 동안&lt;br&gt;1분 문진을 해 주세요&lt;/h1&gt;&lt;p class="설명"&gt;한 화면에 질문 하나 · 모르면 「모름」을 누르시면 돼요&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="동의글"&gt;&lt;b&gt;개인정보 수집·이용 동의 (필수)&lt;/b&gt;&lt;br&gt;
+      · 수집 항목 : 성함 · 휴대폰 번호 · 이 문진에 적으신 통신 이용 정보 (요금제 · 할인 · 약정 · 할부 · 사용량)&lt;br&gt;
+      · 사진을 올리시면 : 사진은 저장하지 않고, 위 항목만 읽어서 적습니다&lt;br&gt;
+      · 이용 목적 : 요금 상담 · 처방전 작성 · 가입 처리 · 지원금 지급 · 상품 변경 시점 안내 · 사후 관리&lt;br&gt;
+      · 보유 기간 : 가입하시면 5년 · 가입하지 않으시면 30일 뒤 파기 (아래 혜택 안내에 동의하시면 1년)&lt;br&gt;
+      · 주민번호·카드번호·계좌번호는 묻지 않습니다&lt;br&gt;
+      · 동의하지 않으실 수 있으며, 이 경우 셀프 문진 대신 상담사에게 말씀해 주세요.&lt;/div&gt;
+    &lt;label class="체크"&gt;&lt;input type="checkbox" id="동의1" ${문.동의.개인정보?"checked":""} onchange="동의바꿈()"&gt; &lt;span&gt;&lt;b&gt;개인정보 수집·이용에 동의합니다 (필수)&lt;/b&gt;&lt;/span&gt;&lt;/label&gt;
+    &lt;label class="체크"&gt;&lt;input type="checkbox" id="동의2" ${문.동의.혜택?"checked":""} onchange="동의바꿈()"&gt; &lt;span&gt;(선택) 혜택 안내 동의 — 상담 내용을 1년 보관하고, 약정 만료·새 혜택 시기에 문자나 전화로 알려 드려요&lt;/span&gt;&lt;/label&gt;
+    ${서버?"":`&lt;div class="알림 노랑" style="margin-top:14px"&gt;미리보기 화면입니다 — 제출해도 저장되지 않습니다.&lt;/div&gt;`}`;
+  $("모름").style.display = "none"; $("이전").style.visibility = "hidden";
+  $("다음").textContent = "시작하기"; $("다음").disabled = !문.동의.개인정보;
+}
+function 동의바꿈(){
+  문.동의.개인정보 = $("동의1").checked; 문.동의.혜택 = $("동의2").checked;
+  문.동의.시각 = new Date().toISOString(); $("다음").disabled = !문.동의.개인정보; 저장();
+}
+const 처음앞으로 = 앞으로;
+앞으로 = function(){ if(순번 &lt; 0){ if(!문.동의.개인정보) return; 순번 = 0; 그리기(); return; } 처음앞으로(); };
+
+/* ── 사진으로 한 번에 ── */
+function 사진고르기(){ if(!서버 || (문.사진||[]).length&gt;=사진최대) return; $("사진파일").click(); }
+$("사진파일").addEventListener("change", async e=&gt;{
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  const 전 = 문진_정확도(문).정확도;
+  $("읽는중").classList.add("보임");
+  try{
+    const 그림 = await createImageBitmap(f);
+    const 비 = Math.min(1, 1600/Math.max(그림.width, 그림.height));
+    const c = document.createElement("canvas"); c.width = Math.round(그림.width*비); c.height = Math.round(그림.height*비);
+    c.getContext("2d").drawImage(그림, 0, 0, c.width, c.height);
+    const b64 = c.toDataURL("image/jpeg", 0.85).split(",")[1];
+    const r = await 서버.사진(문.세션, b64, "image/jpeg", 문.동의.개인정보===true);
+    if(!r || r.문제){ 사진알림(`사진을 읽지 못했어요 — ${r &amp;&amp; r.문제 || "잠시 뒤 다시 해 주세요"}`, true); 문.사진.push({시각:new Date().toISOString(), 채운:[], 문제:(r&amp;&amp;r.문제)||"오류"}); }
+    else {
+      const 적 = 문진_사진적용(문, r.결과, 문진목록.요금제);
+      문.사진.push({시각:new Date().toISOString(), 채운:적.채운, 문제:적.막힘});
+      const 후 = 문진_정확도(문).정확도;
+      if(적.막힘) 사진알림(적.막힘, true);
+      else 사진알림(`📷 ${적.채운.length}칸을 채웠어요! 정확도 ${전}% → &lt;b&gt;${후}%&lt;/b&gt;${적.다름.length?` · 적으신 답과 다른 칸 ${적.다름.length}개는 상담사가 확인해요`:""}`);
+    }
+  }catch(x){ 사진알림("사진을 읽지 못했어요 — " + (x &amp;&amp; x.message || "다시 해 주세요"), true); }
+  $("읽는중").classList.remove("보임"); 저장();
+});
+function 사진알림(글, 노랑){
+  const q = 질문들()[순번];
+  if(q &amp;&amp; q.종류==="사진" &amp;&amp; !노랑){ 순번++; }
+  그리기();
+  $("화면").insertAdjacentHTML("afterbegin", `&lt;div class="알림${노랑?" 노랑":""}" id="사진결과"&gt;${글}&lt;/div&gt;`);
+}
+
+/* ── 제출 ── */
+async function 제출(){
+  const 검 = 문진_검사(문);
+  if(!검.된다){ $("오류").innerHTML = 검.문제.map(이스).join("&lt;br&gt;"); return; }
+  if(!서버){ $("오류").textContent = "미리보기라 저장되지 않습니다."; return; }
+  $("다음").disabled = true; $("다음").textContent = "보내는 중…";
+  try{
+    const r = await 서버.제출(문);
+    if(!r || !r.ok) throw new Error(r &amp;&amp; r.error || "저장 실패");
+    try{ localStorage.removeItem(초안키); }catch(e){}
+    $("머리").style.display = "none"; $("아래").style.display = "none";
+    $("화면").innerHTML = `&lt;div class="완료"&gt;&lt;div class="큰"&gt;🌿&lt;/div&gt;&lt;h1&gt;접수됐어요&lt;/h1&gt;
+      &lt;p class="설명"&gt;${이스((문.답["이름"]||{}).값||"")} 고객님, 상담사가 곧 불러 드릴게요.&lt;br&gt;정확도 ${문진_정확도(문).정확도}% — 남은 칸은 상담하면서 같이 채워요.&lt;/p&gt;&lt;/div&gt;`;
+    window.__제출됨 = r;
+  }catch(x){ $("다음").disabled = false; $("다음").textContent = "제출하기"; $("오류").textContent = "보내지 못했어요 — " + x.message + " (다시 눌러 주세요)"; }
+}
+
+불러오기(); 그리기();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></details>
+  </section>
+
+<h2>3. 스크립트 속성 (키 넣기)</h2>
+<ol class="단계">
+<li>Apps Script 왼쪽 맨 아래 <span class="클릭">⚙ 프로젝트 설정</span> → 화면 맨 아래 <b>스크립트 속성</b> → <span class="클릭">스크립트 속성 추가</span>.</li>
+<li>속성: <code>ANTHROPIC_API_KEY</code> · 값: AI 키 (매장 참셈 「보스 보기」에 넣은 것과 같은 <code>sk-ant-…</code> 키. <code>sk-ant-usr…</code> 새 키도 됩니다) → <span class="클릭">스크립트 속성 저장</span>. 손님 폰 사진 읽기에 씁니다 (없으면 사진만 꺼지고 문진은 됩니다).</li>
+<li>같은 목록에 <code>TOKEN</code>이 이미 있으면 그대로 둡니다 (연결 토큰). <b>없으면</b> 구글 시트로 돌아가 메뉴 <span class="클릭">호갱약방 → 처음 설정</span>을 한 번 누릅니다.</li>
+<li>키 만료일이 있는 키라면, 만료 전에 여기 값도 새 키로 바꿔야 합니다 (참셈 「보스 보기」는 만료 7일 전부터 알려 드립니다).</li>
+</ol>
+
+<h2>4. 새 버전 배포 (주소는 그대로)</h2>
+<ol class="단계">
+<li>Apps Script 오른쪽 위 파란 <span class="클릭">배포</span> → <span class="클릭">배포 관리</span>.</li>
+<li>지금 쓰는 웹 앱 줄의 <span class="클릭">✏ 연필(수정)</span> → 「버전」 상자 → <span class="클릭">새 버전</span> → <span class="클릭">배포</span>.</li>
+<li>나오는 <b>웹 앱 URL</b> 옆 <span class="클릭">복사</span> → 메모장에 붙여 둡니다. (<code>https://script.google.com/macros/s/…/exec</code> — 5단계와 6단계의 <b>CRM_URL</b>)</li>
+</ol>
+
+<h2>5. 셀프 문진 주소 · QR 만들기</h2>
+<ol class="단계">
+<li>Apps Script 위쪽 가운데 함수 상자(▷ 실행 옆)를 눌러 <span class="클릭">showMunjinLink</span>를 고릅니다 → <span class="클릭">▷ 실행</span>.</li>
+<li>처음이면 「권한 검토」 창 → 보스 계정 선택 → <span class="클릭">고급</span> → <span class="클릭">(안전하지 않음) 이동</span> → <span class="클릭">허용</span>. (보스가 만든 스크립트라 괜찮습니다.)</li>
+<li>구글 시트 화면에 <b>셀프 문진 주소</b> 창이 뜹니다 (안 보이면 Apps Script 아래 「실행 로그」에 주소가 있습니다). 주소를 복사합니다.</li>
+<li>크롬 새 탭 주소창에 붙여넣고 엔터 → 문진 첫 화면(동의)이 나오면 성공. → 크롬 오른쪽 위 <span class="클릭">⋮</span> → <span class="클릭">전송, 저장, 공유</span> → <span class="클릭">QR 코드 만들기</span> → <span class="클릭">다운로드</span> → 인쇄해서 대기석에 둡니다.</li>
+<li>직원 폰으로 QR을 찍어 한 번 끝까지 제출 → 시트 「접수고객」에 상태 <b>접수</b> 줄이 생기면 됩니다.</li>
+</ol>
+
+<h2>6. 깃허브 비밀값 2개 (매일 공개 정보 수집용)</h2>
+<ol class="단계">
+<li>크롬에서 <code>https://github.com/akdakddl1000-dev/hogaeng</code> → 위 메뉴 <span class="클릭">⚙ Settings</span>.</li>
+<li>왼쪽 <span class="클릭">Secrets and variables</span> → <span class="클릭">Actions</span> → 초록 <span class="클릭">New repository secret</span>.</li>
+<li>Name: <code>CRM_URL</code> · Secret: 4단계에서 복사한 웹 앱 URL → <span class="클릭">Add secret</span>.</li>
+<li>다시 <span class="클릭">New repository secret</span> → Name: <code>CRM_TOKEN</code> · Secret: 구글 시트 메뉴 <span class="클릭">호갱약방 → 연결 토큰 보기</span>에 나오는 값 → <span class="클릭">Add secret</span>.</li>
+<li>(선택) 한 번 더 → Name: <code>ANTHROPIC_API_KEY</code> · Secret: AI 키 → 단가표 사진 정답지 대조(8단계)에 씁니다.</li>
+</ol>
+
+<h2>7. 첫 수집 돌리기</h2>
+<ol class="단계">
+<li>저장소 위 메뉴 <span class="클릭">▶ Actions</span> → 왼쪽 <span class="클릭">공개 정보 수집 (매일)</span> → 오른쪽 <span class="클릭">Run workflow</span> → 초록 <span class="클릭">Run workflow</span>.</li>
+<li>10~20분 뒤 새로 고침 → 줄 앞이 <b>초록 체크 ✔</b>면 성공. 빨간 ✘면 그 줄을 눌러 화면을 찍어 보내 주십시오 (스마트초이스가 막히면 우회하지 않고 멈춥니다).</li>
+<li>매장 참셈 화면 → 「보스 보기」 → <span class="클릭">공개 정보 새로 받기 (CRM)</span> → 「수집 ○월 ○일」이 오늘이면 끝. 다음부터는 매일 아침 06:37에 저절로 돕니다.</li>
+</ol>
+
+<h2>8. (선택) 단가표 사진 정답지 대조</h2>
+<ol class="단계">
+<li>저장소에서 <code>tests/정답지_단가표/2026-11-27/사진</code> 폴더로 들어가 → <span class="클릭">Add file</span> → <span class="클릭">Upload files</span> → 오늘 카톡 사진 12장을 끌어다 놓기 (파일 이름 그대로) → 초록 <span class="클릭">Commit changes</span>.</li>
+<li><span class="클릭">▶ Actions</span> → <span class="클릭">단가표 사진 정답지 대조</span> → <span class="클릭">Run workflow</span> → <span class="클릭">Run workflow</span>. 끝나면 그 줄을 눌러 <b>Summary</b>에 칸별 일치율 표가 나옵니다 (한 번에 약 5천 원 · 예상).</li>
+</ol>
+
+<h2>막히면</h2>
+<table>
+<tr><th>보이는 것</th><th>할 것</th></tr>
+<tr><td>저장할 때 빨간 오류 줄</td><td>백업(메모장) 내용을 다시 Ctrl+A → Ctrl+V → Ctrl+S 하면 원래대로. 화면을 찍어 보내 주십시오.</td></tr>
+<tr><td>문진 주소가 「문진화면 파일이 없습니다」 같은 말</td><td>③ HTML 파일 이름이 정확히 <code>문진화면</code>인지 확인 → 4단계 새 버전 배포를 다시.</td></tr>
+<tr><td>손님 폰 사진 읽기가 「설정에 문제」</td><td>3단계 ANTHROPIC_API_KEY 값을 다시 복사해 넣기 (앞뒤 빈칸 없이).</td></tr>
+<tr><td>참셈 「CRM 저장」이 「토큰이 맞지 않습니다」</td><td>시트 메뉴 「호갱약방 → 연결 토큰 보기」 값을 참셈이 물을 때 다시 넣기.</td></tr>
+</table>
+<p class="작게">이 페이지는 저장소의 <code>tools/build_crm_완성본.js</code>가 만듭니다. 위 파일 내용에는 키·토큰이 들어 있지 않습니다 (키는 스크립트 속성에만).</p>
+</main>
+<script>
+document.querySelectorAll('button.복사').forEach(function(b){
+  b.addEventListener('click', async function(){
+    var t = document.getElementById(b.dataset.for), 글 = t.value, 됨 = false;
+    try{ await navigator.clipboard.writeText(글); 됨 = true; }catch(e){}
+    if(!됨){ try{ t.closest('details').open = true; t.focus(); t.select(); 됨 = document.execCommand('copy'); }catch(e){} }
+    b.textContent = 됨 ? '✔ 복사됨' : '✘ 복사 안 됨 — 「내용 보기」에서 Ctrl+A, Ctrl+C';
+    b.classList.toggle('됨', 됨);
+    setTimeout(function(){ b.textContent = '📋 복사'; b.classList.remove('됨'); }, 4000);
+  });
+});
+</script>
+</body></html>

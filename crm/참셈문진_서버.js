@@ -1,6 +1,7 @@
 /* ───────── 셀프 문진 서버 (호갱약방 CRM에 붙는 부분 · 2026-11-27) ─────────
    · 손님 폰 화면은 이 웹앱 주소 + ?p=munjin 으로 엽니다 (doGet 패치).
    · 사진 읽기는 여기(서버)에서 AI를 부릅니다. 키는 스크립트 속성 ANTHROPIC_API_KEY — 손님 폰에는 키가 없습니다.
+     키 모양: 「sk-ant-」로 시작하면 됨 (sk-ant-api… · sk-ant-usr…). 보내는 방식(Bearer / x-api-key)은 자동으로 맞춥니다.
      사진은 저장하지 않습니다. 읽은 칸(요금제·약정·할부 등)만 손님 화면으로 돌려줍니다.
    · 남용 막기: 손님 한 명(세션) 사진 3장 · 하루 전체 80장까지.
    · 제출하면 「접수고객」에 상태 「접수」로 한 줄 (upsertJ_ 패치). 상담사 화면이 munjin_list로 불러가고 munjin_done으로 「상담」이 됩니다.
@@ -32,17 +33,25 @@ function munjinPhoto(session, b64, mediaType, consent) {
   } finally { lock.releaseLock(); }
   cache.put(ck, String(n + 1), 21600);
   const body = 문진읽기_요청({ b64: b64, 종류: /^image\/(jpeg|png|webp)$/.test(String(mediaType)) ? mediaType : 'image/jpeg' });
-  let res;
-  try {
-    res = UrlFetchApp.fetch(사진읽기_설정.주소, {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
-      payload: JSON.stringify(body)
-    });
-  } catch (e) { return { 문제: '사진 읽기 서버에 닿지 못했어요' }; }
-  const code = res.getResponseCode();
-  let j = null;
-  try { j = JSON.parse(res.getContentText()); } catch (e) {}
+  // 인증: 「sk-ant-usr…」 같은 사용자 키는 Authorization: Bearer, 「sk-ant-api…」는 x-api-key — 401이면 다음 방식 (사진읽기_인증들)
+  //       된 방식은 스크립트 속성 ANTHROPIC_AUTH_MODE에 기억해 다음부터 먼저 씁니다
+  const 기억 = props.getProperty('ANTHROPIC_AUTH_MODE');
+  let 시도 = 사진읽기_인증들(key);
+  if (기억) 시도 = 시도.filter(a => a.방식 === 기억).concat(시도.filter(a => a.방식 !== 기억));
+  let res = null, code = 0, j = null;
+  for (let i = 0; i < 시도.length; i++) {
+    const a = 시도[i];
+    const headers = Object.assign({ 'anthropic-version': '2026-10-21', 'anthropic-beta': 사진읽기_기본베타 + (a.베타 ? ',' + a.베타 : '') }, a.머리);
+    try {
+      res = UrlFetchApp.fetch(사진읽기_설정.주소, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: headers, payload: JSON.stringify(body) });
+    } catch (e) { return { 문제: '사진 읽기 서버에 닿지 못했어요' }; }
+    code = res.getResponseCode(); j = null;
+    try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    if (code === 200) { if (기억 !== a.방식) props.setProperty('ANTHROPIC_AUTH_MODE', a.방식); break; }
+    if (code !== 401) break;
+  }
+  if (code === 401) munjinCostLog_(session, { 모델: '', 원: 0, 달러: 0, 입력토큰: 0, 출력토큰: 0 }, 'AI 키 거절 (Bearer·x-api-key 모두) — 스크립트 속성 ANTHROPIC_API_KEY 확인');
+  if (code === 401) return { 문제: '매장 사진 읽기 설정에 문제가 있어요 — 질문에 답해 주세요 (상담사에게 알려 주세요)' };
   if (code !== 200 || !j) return { 문제: code === 429 ? '잠시 뒤 다시 해 주세요' : '사진을 읽지 못했어요 (' + code + ')' };
   const 풀 = 사진읽기_풀기(j);
   munjinCostLog_(session, 풀.비용, 풀.문제);
