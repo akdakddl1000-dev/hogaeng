@@ -20,13 +20,21 @@ for k, arr in car["plans"].items():
                  "gb": p.get("gb") or 0, "u": bool(p.get("unlimited")), "s": p.get("sel25") or 0} for p in arr]
 PLANS = {"p": plans, "floor": car["policy"]["floor"], "src": car.get("_meta", {}).get("updated") or ""}
 
+W = json.loads((ROOT / "chamsem" / "창고" / "값" / "유선손님요금_레인보우_2026-08.json").read_text(encoding="utf-8"))
+WIRED = {"src": W.get("출처", ""), "date": W.get("취득일", "")}
+for c, v in W["값"].items():
+    WIRED[c] = {"tv": {k: x.get("인터넷결합") for k, x in v.get("TV", {}).items() if isinstance(x, dict)},
+                "settop": {k: x for k, x in v.get("셋톱", {}).items() if isinstance(x, (int, float))},
+                "net": {k: (x.get("TV결합") or x.get("결합"), x.get("단독")) for k, x in v.get("인터넷", {}).items() if isinstance(x, dict)}}
+PLANS["wired"] = WIRED
+
 A = "/* ================= 상담 ================= */"
 B = "/* ================= 가족 ================= */"
 i, j = v2.index(A), v2.index(B)
 out = v2[:i] + scene + v2[j:]
 
 data_js = ("var PLANS=" + json.dumps(PLANS, ensure_ascii=False, separators=(",", ":")) + ";\n"
-           "(function(){var h='';['sk','kt','lg'].forEach(function(k){h+='<datalist id=\"pl-'+k+'\">'+PLANS.p[k].map(function(x){return '<option value=\"'+(x.n+' · '+x.g).replace(/\"/g,'&quot;')+'\">'+x.f.toLocaleString('ko-KR')+'원 · '+x.d+'</option>'}).join('')+'</datalist>'});document.body.insertAdjacentHTML('beforeend',h)})();\n")
+           "(function(){var h='';['sk','kt','lg'].forEach(function(k){h+='<datalist id=\"pl-'+k+'\">'+PLANS.p[k].map(function(x){return '<option value=\"'+(x.n+' · '+x.g).replace(/\"/g,'&quot;')+'\">'+x.f.toLocaleString('ko-KR')+'원 · '+x.d+'</option>'}).join('')+'</datalist>'});['SK','KT','LG'].forEach(function(k){var W=PLANS.wired[k];h+='<datalist id=\"tv-'+k+'\">'+Object.keys(W.tv).map(function(n){return '<option value=\"'+n+'\">인터넷 결합 월 '+(W.tv[n]||0).toLocaleString('ko-KR')+'원</option>'}).join('')+'</datalist><datalist id=\"st-'+k+'\">'+Object.keys(W.settop).map(function(n){return '<option value=\"'+n+'\">월 '+W.settop[n].toLocaleString('ko-KR')+'원</option>'}).join('')+'</datalist>'});document.body.insertAdjacentHTML('beforeend',h)})();\n")
 key = "var S={dirty:false};"
 assert key in out
 out = out.replace(key, data_js + key, 1)

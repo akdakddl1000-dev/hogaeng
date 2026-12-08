@@ -12,7 +12,7 @@ phonePlan:['새 폰으로 바꿀래요','지금 폰 그대로 쓸래요','아직
 months:['24개월','36개월','한 번에','상관없어요'],insure:['폰 보험 들 생각 있음','안 들어요'],cond:['깨끗함','보통','파손·고장'],
 type:['번호이동','기기변경','신규','유심 단독'],toCarrier:['SKT','KT','LG U+','알뜰폰'],
 netHave:['집에 있음','놓을 생각 있음','가족 집에 있음','없음'],
-netCarrier:['SKB','KT','LG U+','케이블·기타'],speed:['100M','500M','1G','모름'],netOwner:['본인 명의','가족 명의','모름'],
+netCarrier:['SKB','KT','LG U+','케이블·기타'],speed:['100M','200M','500M','1G','2.5G 이상','모름'],tvCount:['TV 없음','1대','2대','3대 이상'],netOwner:['본인 명의','가족 명의','모름'],
 netExtra:['집전화','공유기 따로','홈CCTV·IoT'],netQuit:['최근 1년 안에 해지한 적 있음','없음'],
 netUse:['식구가 많이 씀','게임','재택·화상회의','TV 많이 봄','와이파이만 조금'],move:['이사 계획 없음','1년 안에 이사','모름'],
 when:['오늘 꼭 (쓰던 폰 고장 등)','이번 달 안에','기다려도 돼요'],
@@ -51,6 +51,15 @@ function sugg(p){
   if(cur&&c.f>=cur.f)return '지금 요금제가 이 사용량에 맞는 가장 싼 쪽입니다.';
   return '한 달 '+u+'GB면 「'+c.n+'」('+c.g+', 월 '+won(c.f)+', '+c.d+')로도 충분합니다'+(cur?' — 지금보다 월 '+won(cur.f-c.f)+' 적음':'')+'. (참고 · 정확한 건 참셈 진단)';
 }
+/* 유선: 표 기준 요금 (레인보우 유선 손님 요금표 · 할인·결합 전 정가, TV 1대 기준) — 참고 */
+function wkey(c){return c==='SKB'?'SK':c==='KT'?'KT':c==='LG U+'?'LG':''}
+function speedKey(v){return {'100M':'100','200M':'200','500M':'500','1G':'1000','2.5G 이상':'2500'}[v]||''}
+function wiredRef(){var wk=wkey(C.netCarrier);if(!wk)return '';var W=PLANS.wired[wk],tv=C.tvCount&&C.tvCount!=='TV 없음',L=[],sum=0,ok=true;
+  var n=W.net[speedKey(C.speed)];if(n){var v=tv?n[0]:n[1];L.push('인터넷 '+C.speed+' '+won(v));sum+=v}else ok=false;
+  if(tv){var t=W.tv[String(C.tvGrade||'').trim()];if(t){L.push('TV '+C.tvGrade+' '+won(t));sum+=t}else ok=false;
+    var st=W.settop[String(C.settop||'').trim()];if(st){L.push('셋톱 '+C.settop+' '+won(st));sum+=st}else ok=false}
+  if(!L.length)return '';
+  return '표 기준 정가: '+L.join(' + ')+(ok?' = 월 '+won(sum):' (고르지 않은 칸이 있어 합계는 안 냄)')+(C.tvCount==='2대'||C.tvCount==='3대 이상'?' · 2대째부터 요금은 따로':'')+' — 실제 청구액과 다르면 결합·약정 할인 때문입니다.'}
 function floorLine(p){var k=ckey(p.carrier);if(!k)return '';var f=PLANS.floor[{sk:'SKT',kt:'KT',lg:'LG'}[k]];return '지원금 받고 개통하면 6개월 뒤 내릴 수 있는 하한: 5G '+won(f['5G'])+' · LTE '+won(f.LTE)}
 
 /* ---------- 새 상담 ---------- */
@@ -126,11 +135,18 @@ phone:function(){
    (pl?'<div class="g" style="margin-top:10px">'+ch('cond','지금 폰 상태 ('+esc(p0.device||'대표 손님 폰')+') — 중고 참고값',1)+'</div>':'');
 },
 net:function(){
-  var h=C.netHave||'',have=h==='집에 있음'||h==='가족 집에 있음',fam=(S.fam&&S.fam.family)||{};
+  var h=C.netHave||'',have=h==='집에 있음'||h==='가족 집에 있음',fam=(S.fam&&S.fam.family)||{},wk=wkey(C.netCarrier),tv=C.tvCount&&C.tvCount!=='TV 없음';
   var area='<div class="f"><span class="l">사는 곳 (동까지만)</span><input id="famArea" value="'+esc(fam.area||'')+'"></div>';
+  var tvBox=tv?(wk?'<div class="f"><span class="l">TV 상품 (이름 일부를 쳐서 고르세요)</span><input data-k="tvGrade" list="tv-'+wk+'" value="'+esc(C.tvGrade)+'" placeholder="'+esc(Object.keys(PLANS.wired[wk].tv).slice(0,3).join(' / '))+'"></div>'+
+      '<div class="f"><span class="l">셋톱박스 (TV 1대째)</span><input data-k="settop" list="st-'+wk+'" value="'+esc(C.settop)+'" placeholder="'+esc(Object.keys(PLANS.wired[wk].settop).slice(0,3).join(' / '))+'"></div>'
+     :inp('tvGrade','TV 상품 이름 (화면 그대로)')+inp('settop','셋톱박스 (화면 그대로)')):'';
   return say('"집에 인터넷이나 TV 쓰고 계세요?" — 휴대폰만 보러 오신 손님에게도 꼭 묻습니다.')+'<div class="g">'+ch('netHave','집 인터넷',1)+'</div>'+
-   (have?'<div class="g" style="margin-top:10px">'+ch('netCarrier','어느 통신사',1)+ch('speed','속도')+inp('tv','TV · 셋톱 (등급·대수)','TV 2대 · 기본형')+inp('netBill','인터넷+TV 월 요금 (원)')+inp('netEnd','약정 끝나는 때','2027-03 / 모름')+inp('netGift','가입할 때 받은 사은품','현금 30만 등')+ch('netOwner','인터넷 명의')+ch('netExtra','같이 쓰는 것 (여러 개)',1)+ch('netUse','어떻게 쓰나요 (여러 개) — 속도 고르는 기준',1)+ch('move','이사 계획')+area+'</div>':'')+
-   (h==='놓을 생각 있음'?'<div class="g" style="margin-top:10px">'+ch('netUse','어떻게 쓸 건가요 (여러 개)',1)+ch('netQuit','최근 인터넷 해지',1)+area+inp('installDay','희망 설치일','','date')+'</div>':'')+
+   (have?'<div class="g" style="margin-top:10px">'+ch('netCarrier','어느 통신사',1)+ch('speed','인터넷 속도',1)+ch('tvCount','TV 대수',1)+tvBox+
+     '<p class="hint w" id="wiredRef">'+esc(wiredRef())+'</p>'+
+     inp('netBill','실제 한 달 청구액 (인터넷+TV, 할인 후 · 원)')+inp('netEnd','약정 끝나는 때','2027-03 / 모름')+inp('netGift','가입할 때 받은 사은품','현금 30만 / 모름')+
+     ch('netOwner','인터넷 명의',1)+ch('netExtra','같이 쓰는 것 (여러 개)',1)+ch('netUse','어떻게 쓰나요 (여러 개) — 속도 고르는 기준',1)+ch('move','이사 계획',1)+area+'</div>'+
+     (C.tv&&!C.tvCount?note('예전에 적은 TV: '+esc(C.tv)):''):'')+
+   (h==='놓을 생각 있음'?'<div class="g" style="margin-top:10px">'+ch('tvCount','TV도 놓을 건가요',1)+ch('netUse','어떻게 쓸 건가요 (여러 개)',1)+ch('netQuit','최근 인터넷 해지',1)+area+inp('installDay','희망 설치일','','date')+'</div>':'')+
    (h==='가족 집에 있음'?note('가족 집 인터넷도 휴대폰 결합에 쓸 수 있습니다. 명의를 꼭 확인하세요.'):'');
 },
 need:function(){
@@ -195,6 +211,7 @@ function renderConsult(){
     if(t.dataset.pk){readP();var i2=+t.dataset.pi;if(t.dataset.pk==='mvno'){P[i2].carrier='알뜰폰'+(t.value.trim()?' · '+t.value.trim():'')}
       if(t.dataset.pk==='plan'){var x=findPlan(P[i2]);var inf=$('[data-info="'+i2+'"]');if(inf)inf.textContent=planInfo(P[i2]);if(x&&!digits(P[i2].bill)){P[i2].bill=String(x.f);var bi=$('[data-pi="'+i2+'"][data-pk="bill"]');if(bi)bi.value=P[i2].bill}}
       if(t.dataset.pk==='use'){var sg=$('[data-sugg="'+i2+'"]');if(sg)sg.textContent=sugg(P[i2])}}
+    if(/^(tvGrade|settop)$/.test(t.dataset.k||'')){var wr=$('#wiredRef');if(wr)wr.textContent=wiredRef()}
     if(t.id==='famArea'||t.id==='famTitle'){S.fam.family=S.fam.family||{};S.fam.family[t.id==='famArea'?'area':'title']=t.value}touch()};
   cf.addEventListener('focusout',function(e){var t=e.target;if(t.dataset.pk==='phone'){var f=fmtPhone(t.value);if(f!==t.value){t.value=f;readP();touch()}
     if(!S.fam.fid&&t.dataset.pi==='0'&&digits(f).length>=10)call('findByPhone',f).then(function(x){if(x){toast('이 번호는 「'+x.title+'」 가족에 있습니다. 그 가족으로 바꿉니다');call('getFamily',x.fid).then(function(fam){var keep=clone(C);S.fam=fam;var m=fam.members.filter(function(mm){return digits(mm.phone)===digits(f)})[0];if(m){var cur=P[0];P[0]=clone(m);Object.keys(cur).forEach(function(k){if(cur[k]&&!P[0][k])P[0][k]=cur[k]})}C=keep;renderConsult()})}})}});
@@ -234,7 +251,7 @@ function msg(){
     add('나이대',p.age);add('명의',p.owner);add('통신사',p.carrier);add('요금제',p.plan+(x?' (정가 '+won(x.f)+' · '+x.d+')':''));add('월 청구',won(p.bill));add('평균 사용',p.use?digits(p.use)+'GB':'');
     add('약정',p.contract);add('약정·할부 끝',p.end);add('남은 할부',p.left);add('오늘 해지하면 내는 돈',wonOr(p.fee));add('결합',p.combo);add('복지할인',p.welfare);add('기종',p.device);if(i)add('이번에 같이',p.moveP)});
   if(tp!=='인터넷·TV'){L.push('','[원하는 것]');add('폰 계획',s.phonePlan);add('개통유형',s.type==='유심 단독'?'무선 · 유심단독':s.type);add('기종',s.want);add('통신사',s.toCarrier);add('새 폰값',s.months);add('폰 보험',s.insure);add('지금 폰 상태',s.cond)}
-  if(s.netHave||tp==='인터넷·TV'||tp==='둘 다'){L.push('','[인터넷·TV]');add('집 인터넷',s.netHave);add('지금 통신사',s.netCarrier);add('속도',s.speed);add('TV',s.tv);add('월 요금',wonOr(s.netBill));add('약정 만료',s.netEnd);add('받은 사은품',s.netGift);add('명의',s.netOwner);add('같이 쓰는 것',(s.netExtra||[]).join(', '));add('최근 해지',s.netQuit);add('쓰는 방식',(s.netUse||[]).join(', '));add('이사',s.move);add('지역',fam.area);add('희망 설치일',s.installDay)}
+  if(s.netHave||tp==='인터넷·TV'||tp==='둘 다'){L.push('','[인터넷·TV]');add('집 인터넷',s.netHave);add('지금 통신사',s.netCarrier);add('속도',s.speed);add('TV',s.tvCount?[s.tvCount,s.tvGrade,s.settop?'셋톱 '+s.settop:''].filter(Boolean).join(' · '):s.tv);add('월 요금',wonOr(s.netBill));add('약정 만료',s.netEnd);add('받은 사은품',s.netGift);add('명의',s.netOwner);add('같이 쓰는 것',(s.netExtra||[]).join(', '));add('최근 해지',s.netQuit);add('쓰는 방식',(s.netUse||[]).join(', '));add('이사',s.move);add('지역',fam.area);add('희망 설치일',s.installDay)}
   L.push('','[손님 사정]');add('언제',s.when);add('구독',(s.otts||[]).join(', '));add('사정',(s.need||[]).join(', '));add('멤버십',s.memberUse);add('제휴카드',s.card);
   L.push('','[진행]');add('단계',s.stage);if(signup){add('지원 방식',s.support);add('개통 예정일',s.openDay);add('매장 조건',s.gift);add('현금선입금',s.prepay)}
   if(tp!=='인터넷·TV'&&signup)add('6개월 유지 프로그램',s.six?'가입 확인':'확인 안 됨');
@@ -253,7 +270,7 @@ function saveC(){
   var go=function(){
     P.forEach(function(p){p.phone=fmtPhone(p.phone)});C.name=p0.name;C.phone=p0.phone;C.ver='진맥 v1';if(C.staff)ls('hg-staff',C.staff);
     btn.disabled=true;var fam=S.fam.family||{};
-    call('saveConsult',{cid:S.cid,fid:S.fam.fid,data:C,people:P,family:{title:fam.title,area:fam.area,net:[C.netCarrier,C.speed,C.tv].filter(Boolean).join(' · ')}}).then(function(r){
+    call('saveConsult',{cid:S.cid,fid:S.fam.fid,data:C,people:P,family:{title:fam.title,area:fam.area,net:[C.netCarrier,C.speed,C.tvCount==='TV 없음'?'':C.tvCount,C.tvGrade].filter(Boolean).join(' · ')}}).then(function(r){
       S.dirty=false;ls('hg-draft',null);toast('저장했습니다');var sc=S.sc;
       call('getFamily',r.fid).then(function(fam){S.fam=fam;var c=fam.consults.filter(function(x){return x.cid===r.cid})[0];openConsultData(r.cid,c?c.data:C,c&&c.data.people||P);S.sc=sc;renderConsult()});
     }).catch(function(){btn.disabled=false});
