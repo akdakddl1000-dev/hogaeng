@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Gothic+A1:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--paper:#fff;--ink:#1b1d22;--mut:#686b73;--line:#dedad2;--red:#c8372d;--redbg:#fbeceb;--chip:#f5f3ee;--warnbg:#fff6df;--warn:#8a5a00;--ok:#1f6f43}
+@media(prefers-color-scheme:dark){:root{--bg:#141518;--paper:#1d1f24;--ink:#eceae4;--mut:#9a9ca3;--line:#33363d;--red:#ff6b5e;--redbg:#3a1f1d;--chip:#26282e;--warnbg:#3a2f17;--warn:#f5c26b;--ok:#6fd39a}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:16px max(16px,3vw) 110px}
+h1{font:800 clamp(24px,4vw,32px)/1.1 "Gothic A1",sans-serif;margin:0}
+h2{font:800 19px/1.2 "Gothic A1",sans-serif;margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btn{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:500;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.txt{border:0;background:none;color:var(--red);padding:0 6px}
+.btn:disabled{opacity:.5}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px clamp(14px,3vw,22px);margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}
+.f{display:flex;flex-direction:column;gap:4px}
+.w{grid-column:1/-1}
+.l{font-size:13px;font-weight:500;color:var(--mut)}
+input,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+.cs{display:flex;flex-wrap:wrap;gap:6px}
+.c{font:inherit;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:15px;cursor:pointer}
+.c[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line);padding:10px 2px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}
+.list li:first-child{border-top:0}
+.list li:hover{background:var(--chip)}
+.mut,small{color:var(--mut);font-size:14px}
+.late{color:var(--red);font-weight:700}
+.badge{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;border:1px solid var(--line);color:var(--mut);margin-right:4px;white-space:nowrap}
+.badge.red{border-color:var(--red);color:var(--red)}
+.badge.ok{border-color:var(--ok);color:var(--ok)}
+.person{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--chip)}
+.person input{background:var(--paper)}
+.sec{border-top:1px dashed var(--line);padding-top:16px;margin-top:16px}
+.sec:first-child{border-top:0;margin-top:0;padding-top:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 "IBM Plex Sans KR",sans-serif;background:var(--chip);border-radius:10px;padding:12px;margin:0;max-height:55vh;overflow:auto}
+.warn{font-size:14px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:6px 0 0}
+.warn:empty{display:none}
+.miss{list-style:none;margin:8px 0 0;padding:0;color:var(--red);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.stick{position:sticky;top:12px}
+.rec{font-size:14px;border-top:1px solid var(--line);padding:8px 0}
+.rec:first-child{border-top:0}
+.msum{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.msum:first-child{border-top:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;z-index:5}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:24px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+.empty{color:var(--mut);font-size:14px;margin:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="mut">불러오는 중…</p></div>
+<div class="bar hidden" id="bar"></div>
+<div class="toast" id="toast" role="status"></div>
+<datalist id="rels"><option>본인<option>배우자<option>아들<option>딸<option>아버지<option>어머니<option>형제자매<option>기타</datalist>
+<datalist id="carriers"><option>SKT<option>KT<option>LG U+<option>알뜰폰 SKT망<option>알뜰폰 KT망<option>알뜰폰 LG망</datalist>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var digits=function(v){return String(v||'').replace(/\D/g,'')};
+var fmtPhone=function(v){var d=digits(v);if(d.length===11)return d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');if(d.length===10)return d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3');return v||''};
+var won=function(v){var d=digits(v);return d?Number(d).toLocaleString('ko-KR')+'원':''};
+var clone=function(o){return JSON.parse(JSON.stringify(o||{}))};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+if(typeof google==='undefined'||!google.script){$('#app').innerHTML='<div class="card"><h2>이 파일은 직접 열어서 쓰는 파일이 아닙니다</h2><p>구글 앱스 스크립트에 붙여넣고 배포한 뒤 나오는 <b>웹 앱 주소</b>로 열어야 고객대장 시트와 연결됩니다.</p></div>';return}
+function call(fn){var args=[].slice.call(arguments,1);return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){toast((e&&e.message)||String(e));no(e)});r[fn].apply(r,args)})}
+var tt;function toast(t,ms){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('on')},ms||2600)}
+function bar(html){var b=$('#bar');b.innerHTML=html||'';b.classList.toggle('hidden',!html)}
+function chips(k,opts,val,multi){return '<div class="cs" data-k="'+k+'"'+(multi?' data-multi="1"':'')+'>'+opts.map(function(o){var on=multi?(val||[]).indexOf(o)>=0:val===o;return '<button type="button" class="c" aria-pressed="'+on+'" data-v="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div>'}
+function armed(btn,label,go){if(btn.dataset.armed){go();return}var old=btn.textContent;btn.dataset.armed=1;btn.textContent=label;setTimeout(function(){btn.textContent=old;delete btn.dataset.armed},3000)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function plusDays(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
+
+var S={dirty:false};
+function leave(go){if(!S.dirty){go();return}if(S.leaveOk){S.leaveOk=0;S.dirty=false;go();return}S.leaveOk=1;toast('저장 안 한 내용이 있습니다. 한 번 더 누르면 나갑니다');setTimeout(function(){S.leaveOk=0},3000)}
+
+/* ================= 홈 ================= */
+function home(){
+  S.dirty=false;bar('');
+  var draft=ls('hg-draft');
+  $('#app').innerHTML='<div class="top"><h1>호갱약방 상담차트</h1><button class="btn pri" id="bNew">+ 새 상담</button></div>'+
+  (draft?'<div class="card row sp"><span>작성하다 만 상담이 있습니다 <b>'+esc(draft.data.name||'이름 없음')+'</b> <small>'+esc(draft.at||'')+'</small></span><span class="row"><button class="btn sm" id="bDraft">이어서 쓰기</button><button class="btn txt sm" id="bDraftX">버리기</button></span></div>':'')+
+  '<div class="card"><input id="q" placeholder="이름 또는 번호(뒷자리 4개도 됨)로 찾기" autocomplete="off"><ul class="list" id="res"></ul></div>'+
+  '<div class="cols"><div class="card"><h2>오늘 문진표</h2><ul class="list" id="intake"><li class="empty">불러오는 중…</li></ul></div>'+
+  '<div class="card"><h2>연락할 고객 <small>(7일 안)</small></h2><ul class="list" id="follow"><li class="empty">불러오는 중…</li></ul></div></div>'+
+  '<div class="card"><h2>최근 상담</h2><ul class="list" id="recent"><li class="empty">불러오는 중…</li></ul></div>';
+  $('#bNew').onclick=function(){newConsult({})};
+  if(draft){$('#bDraft').onclick=function(){S.fam=draft.fam;openConsultData(draft.cid,draft.data,draft.people)};$('#bDraftX').onclick=function(){armed(this,'정말 버리기',function(){ls('hg-draft',null);home()})}}
+  var timer;$('#q').oninput=function(){clearTimeout(timer);var v=this.value.trim();if(v.length<2){$('#res').innerHTML='';return}timer=setTimeout(function(){call('search',v).then(showRes)},300)};
+  call('homeData').then(function(h){
+    S.home=h;
+    $('#intake').innerHTML=h.intake.length?h.intake.map(function(r,i){return '<li data-i="'+i+'"><span><b>'+esc(r.name)+'</b> <small>'+esc(r.phone)+'</small><br><small>'+esc([r.topic,r.carrier,r.fee,r.data].filter(Boolean).join(' · '))+'</small></span><small>'+esc(String(r.at).slice(11,16))+' 상담 시작</small></li>'}).join(''):'<li class="empty">최근 3일 문진표 중 아직 상담 안 한 손님이 없습니다.</li>';
+    $('#follow').innerHTML=h.follow.length?h.follow.map(function(c){return '<li data-fid="'+esc(c.fid)+'" data-cid="'+esc(c.cid)+'"><span><b>'+esc(c.name)+'</b> <small>'+esc(c.phone)+'</small><br><small>'+esc([c.result||c.stage,c.want].filter(Boolean).join(' · '))+'</small></span><small class="'+(c.late?'late':'')+'">'+(c.late?'지남 ':c.due?'오늘 ':'')+esc(c.next.slice(5).replace('-','/'))+'</small></li>'}).join(''):'<li class="empty">연락할 고객이 없습니다.</li>';
+    $('#recent').innerHTML=h.recent.length?h.recent.map(function(c){return '<li data-fid="'+esc(c.fid)+'" data-cid="'+esc(c.cid)+'"><span><b>'+esc(c.name||'이름 없음')+'</b> <small>'+esc(c.phone)+'</small><br><small>'+(c.result?'<span class="badge '+(c.result==='가입함'?'ok':'')+'">'+esc(c.result)+'</span>':'')+esc([c.topic,c.want].filter(Boolean).join(' · '))+'</small></span><small>'+esc(c.at.slice(5))+'</small></li>'}).join(''):'<li class="empty">아직 상담 기록이 없습니다. 「+ 새 상담」으로 시작하세요.</li>';
+  });
+  $('#intake').onclick=function(e){var li=e.target.closest('li[data-i]');if(!li)return;var r=S.home.intake[+li.dataset.i];
+    var seed={name:r.name,phone:r.phone,carrier:r.carrier,intake:'QR로 작성함',consent:r.consent,ad:r.ad,topic:r.topic==='둘 다'?'둘 다':/인터넷|TV/.test(r.topic||'')?'인터넷·TV':r.topic?'휴대폰':'',memoIntake:[r.fee?'월 요금 '+r.fee:'',r.data?'데이터 '+r.data:''].filter(Boolean).join(' · ')};
+    newConsult(seed)};
+  var openRow=function(e){var li=e.target.closest('li[data-cid]');if(li)openFamily(li.dataset.fid,li.dataset.cid)};
+  $('#follow').onclick=openRow;$('#recent').onclick=openRow;
+  $('#q').focus();
+}
+function showRes(a){
+  $('#res').innerHTML=a.length?a.map(function(r,i){return '<li data-i="'+i+'"><span><b>'+esc(r.title)+'</b> <small>'+esc(r.sub)+'</small>'+(r.type==='person'?'<br><small>'+r.tabs.map(function(t){return '<span class="badge">'+esc(t)+'</span>'}).join('')+'가족 미등록</small>':'')+'</span><small>'+(r.type==='family'?'열기':'상담 시작')+'</small></li>'}).join(''):'<li class="empty">찾는 고객이 없습니다. 「+ 새 상담」으로 시작하세요.</li>';
+  $('#res').onclick=function(e){var li=e.target.closest('li[data-i]');if(!li)return;var r=a[+li.dataset.i];if(r.type==='family')openFamily(r.fid);else call('personSeed',r.phone).then(function(s){newConsult(s)})};
+}
+
+/* ================= 상담 ================= */
+var O={intake:['QR로 작성함','같이 작성함','안 씀'],topic:['휴대폰','인터넷·TV','둘 다'],via:['지나가다','지인 소개','검색·블로그','당근·SNS','재방문'],
+contract:['선택약정','공시지원금','무약정','모름'],type:['번호이동','기기변경','신규','유심 단독'],toCarrier:['SKT','KT','LG U+','상관없음'],
+data:['거의 안 써요','보통','영상 많이','무제한 필요'],prio:['기기값 싸게','월 요금 낮게','현금 사은품','빠른 개통','가족 다 같이','요금제 나중에 내리기'],
+netCarrier:['SKB','KT','LG U+','케이블·기타','없음'],speed:['100M','500M','1G','모름'],stage:['상담만 (처방전)','가입 (가입안내서)'],
+support:['공통지원금','선택약정 25%','아직 미정'],prepay:['없음','고객이 냄','매장이 냄 (매장지원)'],result:['진행 중','가입함','보류 (다시 연락)','안 함']};
+var PF=[['name','이름'],['rel','관계'],['phone','연락처'],['carrier','통신사'],['plan','요금제 이름'],['bill','한 달 청구액 (원)'],['use','평균 데이터 사용 (GB)'],['device','기종 · 용량'],['end','약정·할부 끝 (대략)'],['combo','결합 (화면 그대로)'],['welfare','복지할인']];
+var C={},P=[];
+
+/* 새 상담 : 가족이 없으면 빈 가족으로 시작, 번호가 등록돼 있으면 그 가족으로 */
+function newConsult(seed){
+  var start=function(fam){
+    S.fam=fam;var p0={name:seed.name||'',phone:seed.phone||'',carrier:seed.carrier||'',rel:'본인'};
+    var people=[p0];
+    if(fam.fid){var m=fam.members.filter(function(x){return digits(x.phone)&&digits(x.phone)===digits(seed.phone)})[0];people=[m?clone(m):p0];if(m&&seed.carrier&&!m.carrier)people[0].carrier=seed.carrier}
+    var d={name:people[0].name,phone:people[0].phone,intake:seed.intake||'',topic:seed.topic||'',consent:!!seed.consent,ad:!!seed.ad,memo:seed.memoIntake||'',staff:ls('hg-staff')||'',result:'진행 중'};
+    openConsultData(null,d,people);
+  };
+  if(seed.phone&&digits(seed.phone).length>=10){call('findByPhone',seed.phone).then(function(f){if(f){toast('이미 등록된 「'+f.title+'」 가족으로 엽니다');call('getFamily',f.fid).then(start)}else start({members:[],family:{},consults:[],records:[]})})}
+  else start({members:[],family:{},consults:[],records:[]});
+}
+function openConsultData(cid,data,people){S.cid=cid||null;C=clone(data);P=clone(people&&people.length?people:[{rel:'본인',name:C.name,phone:C.phone}]);S.dirty=false;renderConsult()}
+function personHtml(p,i){
+  var isNew=!S.fam.fid;
+  return '<div class="person" data-p="'+i+'"><div class="row sp" style="margin-bottom:8px"><b>'+esc(p.name||(i?'같이 상담할 가족':'대표 고객'))+(p.rel?' · '+esc(p.rel):'')+(i===0?' <span class="badge red">대표</span>':'')+'</b>'+(i>0||(!isNew&&P.length>1)?'<button type="button" class="btn txt sm" data-rm="'+i+'">빼기</button>':'')+'</div><div class="g">'+
+  PF.map(function(f){return '<div class="f"><span class="l">'+f[1]+(i===0&&(f[0]==='name'||f[0]==='phone')?' *':'')+'</span><input data-pk="'+f[0]+'" value="'+esc(p[f[0]])+'"'+(f[0]==='phone'||f[0]==='bill'||f[0]==='use'?' inputmode="numeric"':'')+(f[0]==='rel'?' list="rels"':'')+(f[0]==='carrier'?' list="carriers"':'')+'></div>'}).join('')+
+  '</div>'+(f_dup(p)?'<p class="warn">'+esc(f_dup(p))+'</p>':'')+'</div>';
+}
+function f_dup(p){var d=digits(p.phone);return d&&d.length!==11?'번호가 '+d.length+'자리입니다. 한 번 더 확인해 주세요.':''}
+function inp(k,label,ph,type,full){return '<div class="f'+(full?' w':'')+'"><span class="l">'+label+'</span><input data-k="'+k+'" type="'+(type||'text')+'" value="'+esc(C[k])+'" placeholder="'+esc(ph||'')+'"'+(k==='budget'||k==='netBill'?' inputmode="numeric"':'')+'></div>'}
+function ch(k,label,w){return '<div class="f'+(w?' w':'')+'"><span class="l">'+label+'</span>'+chips(k,O[k],C[k],k==='prio')+'</div>'}
+function renderConsult(){
+  var F=S.fam,fam=F.family||{},isNew=!F.fid;
+  var others=(F.members||[]).filter(function(m){return !P.some(function(p){return (p.mid&&p.mid===m.mid)||(digits(p.phone)&&digits(p.phone)===digits(m.phone))})});
+  bar('<button class="btn" id="bCopy2">메시지 복사</button><button class="btn pri" id="bSave">상담 저장</button>');
+  $('#app').innerHTML='<div class="top"><div class="row"><button class="btn sm" id="bBack">← 홈</button>'+(isNew?'':'<button class="btn sm" id="bFam">'+esc(fam.title||'가족')+' 보기</button>')+'<h1>'+(S.cid?'상담 고치기':'새 상담')+'</h1></div>'+(S.cid?'<button class="btn txt sm" id="bDel">이 상담 삭제</button>':'')+'</div>'+
+  '<div class="two"><div class="card" id="cf">'+
+   '<div class="sec"><h2>누구 상담인가요</h2>'+(isNew?'<p class="mut" style="margin:0 0 10px">처음 오신 손님입니다. 저장하면 가족이 자동으로 만들어집니다.</p>':'')+
+    '<div id="people">'+P.map(personHtml).join('')+'</div>'+
+    '<div class="row">'+(others.length?'<span class="l">가족 같이 상담:</span>'+others.map(function(m){return '<button type="button" class="c" data-add="'+esc(m.mid)+'">+ '+esc(m.name)+(m.rel?' ('+esc(m.rel)+')':'')+'</button>'}).join(''):'')+'<button type="button" class="btn sm" id="bAddP">+ 다른 가족 추가</button></div>'+
+    '<div class="g" style="margin-top:12px">'+(isNew?'<div class="f"><span class="l">가족 이름 (비우면 「이름+네」)</span><input id="famTitle" value="'+esc(fam.title||'')+'"></div>':'')+ch('topic','오늘 상담')+ch('intake','문진표')+ch('via','방문 계기')+inp('ref','소개해 준 분 / 메모')+'</div></div>'+
+   '<div class="sec" data-show="phone"><h2>원하는 것 (휴대폰)</h2><div class="g">'+ch('type','개통 유형',1)+inp('want','원하는 기종 · 용량 · 색상','아이폰 18 Pro 512GB 실버')+ch('toCarrier','옮길 통신사')+inp('budget','희망 월 요금 (원)')+ch('data','데이터')+ch('contract','지금 약정')+inp('left','남은 할부금 · 위약금','예: 할부 21만 · 위약금 4만')+inp('gb','지금 데이터 제공량','무제한 / 110GB+5Mbps')+ch('prio','중요한 것 (여러 개)',1)+'</div></div>'+
+   '<div class="sec" data-show="net"><h2>인터넷 · TV</h2><div class="g">'+ch('netCarrier','지금 통신사',1)+ch('speed','지금 속도')+inp('tv','TV (셋톱 대수)','TV 2대')+inp('netBill','인터넷+TV 월 요금 (원)')+inp('netEnd','약정 만료 (대략)')+'<div class="f"><span class="l">사는 곳 (동까지만)</span><input id="famArea" value="'+esc(fam.area||'')+'"></div>'+inp('installDay','희망 설치일','','date')+'</div></div>'+
+   '<div class="sec"><h2>진행 · 매장 조건</h2><div class="g">'+ch('stage','단계',1)+ch('support','지원 방식')+inp('openDay','개통(설치) 예정일','','date')+inp('gift','매장 지원 · 사은품 조건','현금 20만 · 12/31 입금')+ch('prepay','견적서 현금선입금')+
+    '<div class="f w"><label class="chk"><input type="checkbox" data-k="six"'+(C.six?' checked':'')+'> 6개월 유지 프로그램 가입 확인 (프리미엄패스·심플코스·식스플랜)</label><label class="chk"><input type="checkbox" data-k="consent"'+(C.consent?' checked':'')+'> 개인정보 동의 (고객이 문진표에서 직접)</label><label class="chk"><input type="checkbox" data-k="ad"'+(C.ad?' checked':'')+'> 혜택 안내(광고) 동의 (고객이 직접)</label></div></div></div>'+
+   '<div class="sec"><h2>결과 · 다음 연락</h2><div class="g">'+ch('result','결과',1)+'<div class="f"><span class="l">다시 연락할 날</span><input data-k="next" type="date" value="'+esc(C.next)+'"><div class="cs"><button type="button" class="c" data-next="1">내일</button><button type="button" class="c" data-next="3">3일 뒤</button><button type="button" class="c" data-next="7">1주 뒤</button><button type="button" class="c" data-next="30">한 달 뒤</button></div></div>'+inp('staff','상담사')+
+    '<div class="f w"><span class="l">상담 메모</span><textarea data-k="memo" placeholder="고객이 한 말, 걱정하는 점">'+esc(C.memo)+'</textarea></div><p class="mut w" style="margin:0">주민등록번호 · 카드번호 · 계좌번호는 적지 않습니다.</p></div></div>'+
+  '</div><div class="stick"><div class="card"><h2>클로드에게 보낼 메시지</h2><pre id="out"></pre><ul class="miss" id="miss"></ul><button class="btn pri" id="bCopy" style="width:100%;margin-top:10px">메시지 복사</button><p class="mut" style="margin:8px 0 0">접수화면 캡처와 함께 보내 주세요.</p></div></div></div>';
+  $('#bBack').onclick=function(){leave(home)};
+  if($('#bFam'))$('#bFam').onclick=function(){leave(function(){openFamily(F.fid)})};
+  if($('#bDel'))$('#bDel').onclick=function(){var b=this;armed(b,'정말 삭제',function(){call('deleteConsult',S.cid).then(function(){toast('삭제했습니다');S.dirty=false;openFamily(F.fid)})})};
+  var cf=$('#cf');
+  cf.onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.rm!==undefined){readP();P.splice(+b.dataset.rm,1);touch(true);return}
+    if(b.dataset.add){readP();var m=F.members.filter(function(x){return x.mid===b.dataset.add})[0];if(m)P.push(clone(m));touch(true);return}
+    if(b.id==='bAddP'){readP();P.push({});touch(true);return}
+    if(b.dataset.next){C.next=plusDays(+b.dataset.next);$('[data-k=next]').value=C.next;if(!C.result||C.result==='진행 중')C.result='보류 (다시 연락)';touch(true);return}
+    if(!b.classList.contains('c'))return;
+    var g=b.parentElement,k=g.dataset.k;if(!k)return;
+    if(g.dataset.multi){var a=C[k]||[];var j=a.indexOf(b.dataset.v);if(j>=0)a.splice(j,1);else a.push(b.dataset.v);C[k]=a}else C[k]=C[k]===b.dataset.v?'':b.dataset.v;
+    $$('[data-k="'+k+'"] .c').forEach(function(x){x.setAttribute('aria-pressed',String(g.dataset.multi?(C[k]||[]).indexOf(x.dataset.v)>=0:C[k]===x.dataset.v))});touch()};
+  cf.oninput=function(e){var t=e.target;if(t.dataset.k){C[t.dataset.k]=t.type==='checkbox'?t.checked:t.value}if(t.dataset.pk)readP();if(t.id==='famArea'||t.id==='famTitle'){S.fam.family=S.fam.family||{};S.fam.family[t.id==='famArea'?'area':'title']=t.value}touch()};
+  cf.addEventListener('focusout',function(e){var t=e.target;if(t.dataset.pk==='phone'){var f=fmtPhone(t.value);if(f!==t.value){t.value=f;readP();touch()}
+    if(!S.fam.fid&&t.closest('[data-p="0"]')&&digits(f).length>=10)call('findByPhone',f).then(function(x){if(x){toast('이 번호는 「'+x.title+'」 가족에 있습니다. 그 가족으로 바꿉니다');call('getFamily',x.fid).then(function(fam){var keep=clone(C);S.fam=fam;var m=fam.members.filter(function(mm){return digits(mm.phone)===digits(f)})[0];if(m){var cur=P[0];P[0]=clone(m);PF.forEach(function(pf){if(cur[pf[0]]&&!P[0][pf[0]])P[0][pf[0]]=cur[pf[0]]})}C=keep;renderConsult()})}})}});
+  $('#bCopy').onclick=copy;$('#bCopy2').onclick=copy;$('#bSave').onclick=saveC;
+  update();
+}
+function readP(){$$('#people .person').forEach(function(el){var p=P[+el.dataset.p];if(!p)return;$$('#people [data-p="'+el.dataset.p+'"] [data-pk]').forEach(function(i){p[i.dataset.pk]=i.value.trim()})});if(P[0]){C.name=P[0].name;C.phone=P[0].phone}}
+function touch(rerender){S.dirty=true;ls('hg-draft',{at:new Date().toLocaleString('ko-KR'),cid:S.cid,data:C,people:P,fam:S.fam});if(rerender)renderConsult();else update()}
+function update(){
+  var tp=C.topic||'';
+  $$('[data-show]').forEach(function(s){var w=s.dataset.show;s.classList.toggle('hidden',!(!tp||tp==='둘 다'||(w==='phone'&&tp==='휴대폰')||(w==='net'&&tp==='인터넷·TV')))});
+  $('#out').textContent=msg();
+  var signup=(C.stage||'').indexOf('가입')===0,miss=[],p0=P[0]||{};
+  if(!p0.name)miss.push('대표 고객 이름');if(!digits(p0.phone))miss.push('대표 고객 번호');
+  if(tp!=='인터넷·TV'){P.forEach(function(p){if(p.name&&!p.carrier)miss.push(p.name+' 지금 통신사')});if(tp&&!C.type)miss.push('개통 유형')}
+  if(signup){if(!C.support||C.support==='아직 미정')miss.push('지원 방식');if(!C.openDay)miss.push('개통 예정일');if(tp!=='인터넷·TV'&&!C.six)miss.push('6개월 유지 프로그램 가입 확인');if(!C.prepay)miss.push('현금선입금 누가 냈는지');if(!C.consent)miss.push('개인정보 동의')}
+  if(C.result==='보류 (다시 연락)'&&!C.next)miss.push('다시 연락할 날');
+  $('#miss').innerHTML=miss.map(function(m){return '<li>· '+esc(m)+' 확인 필요</li>'}).join('');
+}
+function msg(){
+  var s=C,tp=s.topic||'',signup=(s.stage||'').indexOf('가입')===0,L=[],fam=(S.fam&&S.fam.family)||{};
+  function add(k,v){if(v&&String(v).trim())L.push(k+': '+v)}
+  var p0=P[0]||{},nm=p0.name||'(이름)';
+  if(signup){var h=[nm+' 가입'];if(s.gift)h.push(s.gift);if(s.openDay)h.push(s.openDay.slice(5).replace('-','/')+' 개통');L.push(h.join(' · '))}else L.push(nm+' 처방전');
+  add('연락처',fmtPhone(p0.phone));add('상담',tp);add('문진표',s.intake);
+  if(tp!=='인터넷·TV'){
+    P.forEach(function(p,i){if(!p.name&&!p.phone)return;L.push('','[지금 휴대폰 · '+(p.name||'')+(p.rel?' ('+p.rel+')':'')+']');if(i)add('연락처',fmtPhone(p.phone));add('통신사',p.carrier);add('요금제',p.plan);add('월 청구',won(p.bill));add('평균 사용',p.use?digits(p.use)+'GB':'');add('기종',p.device);add('약정·할부 끝',p.end);add('결합',p.combo);add('복지할인',p.welfare)});
+    add('데이터 제공량',s.gb);add('지금 약정',s.contract);add('남은 할부·위약금',s.left);
+    L.push('','[원하는 것]');add('개통유형',s.type==='유심 단독'?'무선 · 유심단독':s.type);add('기종',s.want);add('통신사',s.toCarrier);add('희망 월 요금',won(s.budget));add('데이터',s.data);add('중요',(s.prio||[]).join(', '))}
+  if(tp==='인터넷·TV'||tp==='둘 다'){L.push('','[인터넷·TV]');add('지금 통신사',s.netCarrier);add('속도',s.speed);add('TV',s.tv);add('월 요금',won(s.netBill));add('약정 만료',s.netEnd);add('지역',fam.area);add('희망 설치일',s.installDay)}
+  L.push('','[진행]');add('단계',s.stage);add('지원 방식',s.support);add('개통 예정일',s.openDay);add('매장 조건',s.gift);add('현금선입금',s.prepay);
+  if(tp!=='인터넷·TV'&&signup)add('6개월 유지 프로그램',s.six?'가입 확인':'확인 안 됨');
+  add('동의',[s.consent?'개인정보 Y':'',s.ad?'광고 Y':''].filter(Boolean).join(' · ')||(signup?'확인 필요':''));
+  add('방문 계기',[s.via,s.ref].filter(Boolean).join(' · '));add('상담사',s.staff);add('메모',s.memo);
+  return L.filter(function(l,i,a){return !(/^\[/.test(l)&&(a[i+1]===undefined||a[i+1]===''))}).join('\n').replace(/\n{3,}/g,'\n\n').replace(/\n+$/,'');
+}
+function copy(){readP();var t=msg();
+  function sel(){var r=document.createRange();r.selectNodeContents($('#out'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');toast('복사했습니다')}catch(e){toast('선택했습니다. 길게 눌러 복사하세요')}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('복사했습니다. 클로드 대화에 붙여넣으세요')},sel);else sel()}
+function saveC(){
+  readP();var p0=P[0]||{};
+  if(!p0.name||!digits(p0.phone)){toast('대표 고객 이름과 번호를 적어 주세요');return}
+  var bad=P.filter(function(p){var d=digits(p.phone);return d&&d.length!==11})[0];
+  var btn=$('#bSave');
+  var go=function(){
+    P.forEach(function(p){p.phone=fmtPhone(p.phone)});C.name=p0.name;C.phone=p0.phone;if(C.staff)ls('hg-staff',C.staff);
+    btn.disabled=true;var fam=S.fam.family||{};
+    call('saveConsult',{cid:S.cid,fid:S.fam.fid,data:C,people:P,family:{title:fam.title,area:fam.area,net:[C.netCarrier,C.speed,C.tv].filter(Boolean).join(' · ')}}).then(function(r){
+      S.dirty=false;ls('hg-draft',null);toast('저장했습니다');
+      call('getFamily',r.fid).then(function(fam){S.fam=fam;var c=fam.consults.filter(function(x){return x.cid===r.cid})[0];openConsultData(r.cid,c?c.data:C,c&&c.data.people||P)});
+    }).catch(function(){btn.disabled=false});
+  };
+  if(bad)armed(btn,(bad.name||'')+' 번호 '+digits(bad.phone).length+'자리 · 그래도 저장',go);else go();
+}
+
+/* ================= 가족 ================= */
+function openFamily(fid,cid){
+  $('#app').innerHTML='<p class="mut">불러오는 중…</p>';bar('');
+  call('getFamily',fid).then(function(d){
+    S.fam=d;
+    if(cid){var c=d.consults.filter(function(x){return x.cid===cid})[0];if(c){openConsultData(c.cid,c.data,c.data.people&&c.data.people.length?c.data.people:null);return}}
+    renderFamily();
+  });
+}
+var MF=PF.concat([['memo','메모']]);
+function renderFamily(){
+  var F=S.fam,f=F.family;S.dirty=false;S.editM={};S.removed=[];
+  $('#app').innerHTML='<div class="top"><div class="row"><button class="btn sm" id="bHome">← 홈</button><h1>'+esc(f.title||'가족')+'</h1></div><button class="btn pri" id="bNewC">+ 이 가족 새 상담</button></div>'+
+  '<div class="two"><div>'+
+   '<div class="card"><h2>가족 구성원 <small>'+F.members.length+'명</small></h2><div id="mlist"></div><button class="btn sm" id="bAddM" style="margin-top:8px">+ 가족 추가</button></div>'+
+   '<div class="card"><h2>가족 정보</h2><div class="g">'+
+    '<div class="f"><span class="l">가족 이름</span><input id="fTitle" value="'+esc(f.title)+'"></div>'+
+    '<div class="f"><span class="l">대표 연락처</span><input id="fPhone" inputmode="numeric" value="'+esc(f.phone)+'"></div>'+
+    '<div class="f"><span class="l">사는 곳 (동까지만)</span><input id="fArea" value="'+esc(f.area)+'"></div>'+
+    '<div class="f"><span class="l">집 인터넷·TV</span><input id="fNet" value="'+esc(f.net)+'"></div>'+
+    '<div class="f w"><span class="l">가족 메모</span><textarea id="fMemo">'+esc(f.memo)+'</textarea></div></div></div>'+
+  '</div><div class="stick">'+
+   '<div class="card"><h2>상담 기록</h2>'+(F.consults.length?'<ul class="list" id="cl">'+F.consults.map(function(c,i){return '<li data-i="'+i+'"><span><b>'+esc(c.name)+'</b> <small>'+esc(c.at)+'</small><br><small>'+(c.result?'<span class="badge '+(c.result==='가입함'?'ok':'')+'">'+esc(c.result)+'</span>':'')+esc([c.topic,c.want].filter(Boolean).join(' · '))+(c.next?' · 연락 '+esc(c.next.slice(5)):'')+'</small></span><small>열기</small></li>'}).join('')+'</ul>':'<p class="empty">아직 없습니다.</p>')+'</div>'+
+   '<div class="card"><h2>고객대장 · 접수 · 문진표</h2>'+(F.records.length?F.records.map(function(r){return '<div class="rec"><span class="badge">'+esc(r.tab)+'</span><b>'+esc(r.name)+'</b> <small>'+esc(r.phone)+'</small><br>'+r.fields.map(function(x){return '<small>'+esc(x[0])+'</small> '+esc(x[1])}).join(' · ')+'</div>'}).join(''):'<p class="empty">구성원 번호와 같은 기록이 없습니다.</p>')+'<p class="mut" style="margin:8px 0 0">보기만 됩니다. 고치려면 시트에서 고쳐 주세요.</p></div>'+
+  '</div></div>';
+  drawMembers();
+  $('#bHome').onclick=function(){leave(home)};
+  $('#bNewC').onclick=function(){leave(function(){var m=F.members[0]||{};openConsultData(null,{name:m.name,phone:m.phone,staff:ls('hg-staff')||'',result:'진행 중'},[clone(m)])})};
+  $('#bAddM').onclick=function(){readM();F.members.push({});S.editM[F.members.length-1]=1;S.dirty=true;drawMembers()};
+  $('#app').oninput=function(e){S.dirty=true;if(e.target.dataset.m)readM();bar('<button class="btn pri" id="bSaveF">가족 저장</button>');$('#bSaveF').onclick=saveFam};
+  if($('#cl'))$('#cl').onclick=function(e){var li=e.target.closest('li[data-i]');if(!li)return;var c=F.consults[+li.dataset.i];leave(function(){openConsultData(c.cid,c.data,c.data.people&&c.data.people.length?c.data.people:null)})};
+}
+function drawMembers(){
+  var F=S.fam;
+  $('#mlist').innerHTML=F.members.length?F.members.map(function(m,i){
+    if(S.editM[i])return '<div class="person" data-mi="'+i+'"><div class="row sp" style="margin-bottom:8px"><b>'+esc(m.name||'새 가족')+'</b><button type="button" class="btn txt sm" data-del="'+i+'">빼기</button></div><div class="g">'+MF.map(function(f){return '<div class="f'+(f[0]==='memo'?' w':'')+'"><span class="l">'+f[1]+'</span><input data-m="'+f[0]+'" value="'+esc(m[f[0]])+'"'+(f[0]==='rel'?' list="rels"':'')+(f[0]==='carrier'?' list="carriers"':'')+'></div>'}).join('')+'</div></div>';
+    return '<div class="msum"><span><b>'+esc(m.name||'이름 없음')+'</b> <small>'+esc(m.rel)+' · '+esc(m.phone)+'</small><br><small>'+esc([m.carrier,m.plan,m.bill?won(m.bill):'',m.use?digits(m.use)+'GB':'',m.device,m.end?'약정 '+m.end:'',m.combo].filter(Boolean).join(' · ')||'정보 없음')+'</small></span><button type="button" class="btn sm" data-edit="'+i+'">고치기</button></div>'}).join(''):'<p class="empty">구성원이 없습니다.</p>';
+  $('#mlist').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.edit!==undefined){readM();S.editM[+b.dataset.edit]=1;drawMembers()}
+    if(b.dataset.del!==undefined){var i=+b.dataset.del;armed(b,'정말 빼기',function(){readM();var m=F.members.splice(i,1)[0];if(m&&m.mid)S.removed.push(m.mid);var ne={};Object.keys(S.editM).forEach(function(k){k=+k;if(k<i)ne[k]=1;else if(k>i)ne[k-1]=1});S.editM=ne;S.dirty=true;drawMembers();bar('<button class="btn pri" id="bSaveF">가족 저장</button>');$('#bSaveF').onclick=saveFam})}};
+}
+function readM(){$$('#mlist .person').forEach(function(el){var m=S.fam.members[+el.dataset.mi];$$('#mlist [data-mi="'+el.dataset.mi+'"] [data-m]').forEach(function(i){m[i.dataset.m]=i.value.trim()})})}
+function saveFam(){
+  readM();var F=S.fam;
+  var p={fid:F.fid,title:$('#fTitle').value.trim(),phone:$('#fPhone').value,area:$('#fArea').value.trim(),net:$('#fNet').value.trim(),memo:$('#fMemo').value.trim(),members:F.members.map(function(m){m.phone=fmtPhone(m.phone);return m}),removed:S.removed};
+  var btn=$('#bSaveF');btn.disabled=true;
+  call('saveFamily',p).then(function(fid){S.dirty=false;toast('저장했습니다');openFamily(fid)}).catch(function(){btn.disabled=false});
+}
+
+home();
+})();
+</script>
+</body>
+</html>
+
