@@ -25,6 +25,7 @@ async def main():
         await pg.click('button.c[data-v="앱 요금 화면 보여 줌"]')
         await pg.click('button[data-pc="carrier"][data-pi="1"][data-v="LG U+"]')
         await pg.fill('[data-pi="0"][data-pk="plan"]','베이직110GB · 성인')
+        await pg.click('[data-k="contract"] button[data-v="선택약정"]'); await pg.wait_for_timeout(200)
         await pg.fill('[data-pi="1"][data-pk="plan"]','5G 프리미어 에센셜 · 5G 성인')
         await pg.click('button.c[data-v="모름"][aria-pressed]') if False else None
         await pg.screenshot(path=str(T/'2_now.png'),full_page=True)
@@ -61,6 +62,11 @@ async def main():
         d=json.loads(sh); print('FAM',d['f']); print('MEM',d['m']); print('CON',d['c'])
         print('REOPEN SAME',reopened==msg); print('ERRS',errs)
         assert reopened==msg and len(d['m'])==3 and '무선 · 유심단독' in msg and bill0=='69000' and not [e for e in errs if 'ERR_FAILED' not in e]
+        # 대표 연락처로 가족 찾기 · 제목 줄 무시
+        r=await pg.evaluate('''(()=>{var c=__SH["상담기록"];c.d.splice(1,0,c.d[0].slice());var f=__SH["가족"].d[1];f[2]="010-5555-6666";
+          return JSON.stringify({by:findByPhone("010-5555-6666"),n:rows_("consult").length})})()''')
+        r=json.loads(r); print('FAMPHONE',r); assert r['by'] and r['by']['fid']==d['f'][1][0] and r['n']==1
+        assert msg.index('지금 약정: 선택약정')<msg.index('[지금 휴대폰 · 시험배우자')
         print('✔ 상담차트 시험 통과')
         await b.close()
 asyncio.run(main())

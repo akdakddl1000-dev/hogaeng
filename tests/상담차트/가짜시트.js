@@ -13,7 +13,7 @@ var SH={'문진표':new Sheet('문진표',[['타임스탬프','성함','휴대�
 window.__SH=SH;
 var ss={getSheetByName:function(n){return SH[n]||null},insertSheet:function(n){return SH[n]=new Sheet(n,[])}};
 window.SpreadsheetApp={openById:function(){return ss}};
-window.HtmlService={};
+window.HtmlService={};var PR={};window.PropertiesService={getScriptProperties:function(){return{getProperty:function(k){return PR[k]||null},setProperty:function(k,v){PR[k]=v}}}};
 window.__boot=function(code){(0,eval)(code);
  window.google={script:{run:(function mk(ok,no){var o={withSuccessHandler:function(f){return mk(f,no)},withFailureHandler:function(f){return mk(ok,f)}};
   ['homeData','search','findByPhone','getFamily','personSeed','saveFamily','saveConsult','deleteConsult'].forEach(function(fn){o[fn]=function(){var a=JSON.parse(JSON.stringify([].slice.call(arguments)));setTimeout(function(){try{var r=window[fn].apply(null,a);ok&&ok(JSON.parse(JSON.stringify(r===undefined?null:r)))}catch(e){console.error(e);no&&no(e)}},10)}});return o})()}};

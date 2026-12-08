@@ -197,8 +197,7 @@ function msg(){
   if(signup){var h=[nm+' 가입'];if(s.gift)h.push(s.gift);if(s.openDay)h.push(s.openDay.slice(5).replace('-','/')+' 개통');L.push(h.join(' · '))}else L.push(nm+' 처방전');
   add('연락처',fmtPhone(p0.phone));add('상담',tp);add('누구',s.house);add('문진표',s.intake);add('자료',s.proof);
   if(tp!=='인터넷·TV'){
-    P.forEach(function(p,i){if(!p.name&&!p.phone)return;var x=findPlan(p);L.push('','[지금 휴대폰 · '+(p.name||'')+(p.rel?' ('+p.rel+')':'')+']');if(i)add('연락처',fmtPhone(p.phone));add('나이대',p.age);add('통신사',p.carrier);add('요금제',p.plan+(x?' (정가 '+won(x.f)+' · '+x.d+')':''));add('월 청구',won(p.bill));add('평균 사용',p.use?digits(p.use)+'GB':'');add('기종',p.device);add('약정·할부 끝',p.end);add('결합',p.combo);add('복지할인',p.welfare)});
-    add('지금 약정',s.contract);add('남은 할부·위약금',s.left);
+    P.forEach(function(p,i){if(!p.name&&!p.phone)return;var x=findPlan(p);L.push('','[지금 휴대폰 · '+(p.name||'')+(p.rel?' ('+p.rel+')':'')+']');if(i)add('연락처',fmtPhone(p.phone));add('나이대',p.age);add('통신사',p.carrier);add('요금제',p.plan+(x?' (정가 '+won(x.f)+' · '+x.d+')':''));add('월 청구',won(p.bill));add('평균 사용',p.use?digits(p.use)+'GB':'');add('기종',p.device);add('약정·할부 끝',p.end);add('결합',p.combo);add('복지할인',p.welfare);if(i===0){add('지금 약정',s.contract);add('남은 할부·위약금',s.left)}});
     L.push('','[원하는 것]');add('폰 계획',s.phonePlan);add('개통유형',s.type==='유심 단독'?'무선 · 유심단독':s.type);add('기종',s.want);add('통신사',s.toCarrier);add('희망 월 요금',won(s.budget));add('기기값',s.pay);add('중요',(s.prio||[]).join(', '))}
   if(s.netHave||tp==='인터넷·TV'||tp==='둘 다'){L.push('','[인터넷·TV]');add('집 인터넷',s.netHave);add('지금 통신사',s.netCarrier);add('속도',s.speed);add('TV',s.tv);add('월 요금',won(s.netBill));add('약정 만료',s.netEnd);add('받은 사은품',s.netGift);add('쓰는 방식',(s.netUse||[]).join(', '));add('이사',s.move);add('지역',fam.area);add('희망 설치일',s.installDay)}
   L.push('','[손님 사정]');add('사정',(s.need||[]).join(', '));add('OTT·멤버십',s.ott);add('제휴카드',s.card);

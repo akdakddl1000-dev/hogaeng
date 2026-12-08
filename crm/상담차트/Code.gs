@@ -1,5 +1,5 @@
 /**
- * 호갱약방 상담차트 v2 (2026-12-08)
+ * 호갱약방 상담차트 v3 = 새 판 (2026-12-08) — v2 + 대표 연락처로도 가족 찾기 · 제목 줄 중복 무시 · 글자 서식
  * - 「호갱약방 고객대장」 시트에 가족 · 가족구성원 · 상담기록 탭을 쓰고 읽습니다.
  * - 기존 「호갱약방 CRM」 스크립트와 따로 돌아갑니다. 기존 탭(고객대장·접수고객·잠재고객·문진표)은 읽기만 합니다.
  * - 주민번호 · 카드번호 · 계좌번호는 받지 않습니다.
@@ -69,6 +69,8 @@ function tab_(key) {
       sh.getRange(1, 1, sh.getMaxRows(), t.head.length).setNumberFormat('@');
     }
   }
+  const P = PropertiesService.getScriptProperties(), fk = 'fmt3_' + key;
+  if (!P.getProperty(fk)) { sh.getRange(1, 1, sh.getMaxRows(), t.head.length).setNumberFormat('@'); P.setProperty(fk, '1'); }
   return sh;
 }
 function rows_(key) {
@@ -79,7 +81,7 @@ function rows_(key) {
     const o = { _row: i + 2 };
     t.head.forEach((h, j) => o[h] = cell_(r[j]));
     return o;
-  }).filter(o => o[t.head[0]]);
+  }).filter(o => o[t.head[0]] && o[t.head[0]] !== t.head[0]); // 제목 줄이 한 번 더 들어간 줄은 건너뜀
 }
 function write_(key, obj, idField) {
   const sh = tab_(key), t = TABS[key];
@@ -168,7 +170,11 @@ function search(q) {
 function findByPhone(phone) {
   const d = digits_(phone); if (d.length < 10) return null;
   const m = rows_('member').find(x => digits_(x['연락처']) === d);
-  if (!m) return null;
+  if (!m) {
+    // 구성원 번호가 바뀌었어도 가족의 대표 연락처가 같으면 그 가족 (12-08 새 판: 같은 사람이 가족 두 개로 갈라지던 문제)
+    const f = rows_('family').find(x => digits_(x['대표 연락처']) === d);
+    return f ? { fid: f['가족ID'], title: f['가족 이름'], name: '' } : null;
+  }
   const f = rows_('family').find(x => x['가족ID'] === m['가족ID']) || {};
   return { fid: m['가족ID'], title: f['가족 이름'] || m['이름'], name: m['이름'] };
 }
