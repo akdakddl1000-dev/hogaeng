@@ -17,15 +17,18 @@ async def main():
         # 오늘 문진표 손님으로 시작
         await pg.click('#intake li[data-i="0"]'); await pg.wait_for_timeout(400)
         await pg.click('button.c[data-v="가족이 같이 왔어요"]'); await pg.wait_for_timeout(200)
-        await pg.click('button[data-pc="age"][data-pi="0"][data-v="30~50대"]')
+        await pg.click('button[data-pc="age"][data-pi="0"][data-v="35~64세"]'); await pg.click('[data-k="topic"] button[data-v="둘 다"]')
         await pg.click('#bAddP'); await pg.wait_for_timeout(200)
         await pg.fill('[data-pi="1"][data-pk="name"]','시험배우자'); await pg.fill('[data-pi="1"][data-pk="rel"]','배우자'); await pg.fill('[data-pi="1"][data-pk="phone"]','010-9876')
         await pg.screenshot(path=str(T/'1_who.png'),full_page=True)
         await pg.click('button[data-go="1"]'); await pg.wait_for_timeout(200)
-        await pg.click('button.c[data-v="앱 요금 화면 보여 줌"]')
+        await pg.click('[data-k="caps"] button[data-v="요금제·청구 화면"]')
         await pg.click('button[data-pc="carrier"][data-pi="1"][data-v="LG U+"]')
         await pg.fill('[data-pi="0"][data-pk="plan"]','베이직110GB · 성인')
-        await pg.click('[data-k="contract"] button[data-v="선택약정"]'); await pg.wait_for_timeout(200)
+        await pg.click('button[data-pc="contract"][data-pi="0"][data-v="선택약정"]'); await pg.wait_for_timeout(200)
+        await pg.fill('[data-pi="0"][data-pk="fee"]','91520')
+        await pg.click('button[data-pc="age"]') if False else None
+        await pg.click('button[data-pc="contract"][data-pi="1"][data-v="모름"]'); await pg.wait_for_timeout(200)
         await pg.fill('[data-pi="1"][data-pk="plan"]','5G 프리미어 에센셜 · 5G 성인')
         await pg.click('button.c[data-v="모름"][aria-pressed]') if False else None
         await pg.screenshot(path=str(T/'2_now.png'),full_page=True)
@@ -36,7 +39,7 @@ async def main():
         await pg.screenshot(path=str(T/'3_use.png'),full_page=True)
         await pg.click('button[data-go="3"]'); await pg.wait_for_timeout(200)
         await pg.click('button.c[data-v="지금 폰 그대로 쓸래요"]'); await pg.wait_for_timeout(200)
-        await pg.click('[data-k="toCarrier"] button[data-v="SKT"]')
+        await pg.click('[data-k="cond"] button[data-v="보통"]')
         await pg.screenshot(path=str(T/'4_phone.png'),full_page=True)
         await pg.click('button[data-go="4"]'); await pg.wait_for_timeout(200)
         await pg.click('button.c[data-v="집에 있음"]'); await pg.wait_for_timeout(200)
@@ -44,7 +47,7 @@ async def main():
         await pg.fill('[data-k="netBill"]','38500'); await pg.click('[data-k="netUse"] button[data-v="재택·화상회의"]')
         await pg.screenshot(path=str(T/'5_net.png'),full_page=True)
         await pg.click('button[data-go="5"]'); await pg.wait_for_timeout(200)
-        await pg.click('[data-k="need"] button[data-v="번호 꼭 유지"]'); await pg.click('[data-k="card"] button[data-v="카드 실적 없음·모름"]')
+        await pg.click('[data-k="when"] button[data-v="이번 달 안에"]'); await pg.click('[data-k="otts"] button[data-v="넷플릭스"]'); await pg.click('[data-k="need"] button[data-v="매장·대리점 도움 필요"]'); await pg.click('[data-k="card"] button[data-v="카드 실적 없음·모름"]')
         await pg.click('button[data-go="6"]'); await pg.wait_for_timeout(200)
         await pg.click('[data-k="stage"] button[data-v="상담만 (처방전)"]'); await pg.click('button[data-next="3"]'); await pg.wait_for_timeout(200)
         await pg.fill('[data-k="staff"]','보스')
@@ -61,12 +64,12 @@ async def main():
         print('INFO0',info0,'| BILL0',bill0); print('SUGG0',sg0); print('MSG\n'+msg); print('MISS',miss)
         d=json.loads(sh); print('FAM',d['f']); print('MEM',d['m']); print('CON',d['c'])
         print('REOPEN SAME',reopened==msg); print('ERRS',errs)
-        assert reopened==msg and len(d['m'])==3 and '무선 · 유심단독' in msg and bill0=='69000' and not [e for e in errs if 'ERR_FAILED' not in e]
+        assert reopened==msg and len(d['m'])==3 and '폰 계획: 지금 폰 그대로 쓸래요' in msg and bill0=='69000' and not [e for e in errs if 'ERR_FAILED' not in e]
         # 대표 연락처로 가족 찾기 · 제목 줄 무시
         r=await pg.evaluate('''(()=>{var c=__SH["상담기록"];c.d.splice(1,0,c.d[0].slice());var f=__SH["가족"].d[1];f[2]="010-5555-6666";
           return JSON.stringify({by:findByPhone("010-5555-6666"),n:rows_("consult").length})})()''')
         r=json.loads(r); print('FAMPHONE',r); assert r['by'] and r['by']['fid']==d['f'][1][0] and r['n']==1
-        assert msg.index('지금 약정: 선택약정')<msg.index('[지금 휴대폰 · 시험배우자')
+        assert msg.index('약정: 선택약정')<msg.index('[지금 휴대폰 · 시험배우자') and '오늘 해지하면 내는 돈: 91,520원' in msg and '시험배우자 약정 방식 (고객센터 앱·114)' in miss and '구독: 넷플릭스' in msg
         print('✔ 상담차트 시험 통과')
         await b.close()
 asyncio.run(main())
