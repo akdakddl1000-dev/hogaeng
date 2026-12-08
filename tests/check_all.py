@@ -1231,7 +1231,12 @@ try:
           addPerson({이름:'손님',요금제정가:115000,나이:30,선약:false,월할부금:0,할부잔액:0,선약경과월:'',약정개월:24,공시지원금:'',지원금사용일수:'',약정시작:'',유예:'없음',유예금액:'',유예기존약정시작:'',월데이터GB:10});
           $('want').value='갤럭시 S26'; 폼다시그리기(true); $('subsidy').value='600000'; $('mnp_SK').value='600000'; $('mnp_LG').value='600000'; $('고객명').value='홍길동'; run();""")
         with cx.expect_page() as 새창: pg.evaluate('브리핑열기()')
-        w = 새창.value; w.on('pageerror', lambda e: 오류.append(str(e))); w.wait_for_timeout(4500)
+        w = 새창.value; w.on('pageerror', lambda e: 오류.append(str(e)))
+        # 4.5초 고정 대기는 기계가 느릴 때 아슬아슬해 붙었다 떨어졌다 했습니다(12-06·08) — 다 읽을 때까지 최대 12초 기다립니다 (기준은 그대로: 전 장면을 읽어야 통과)
+        for _ in range(40):
+            w.wait_for_timeout(300)
+            if w.evaluate("!!(window.브리핑목소리 && window.대본 && 대본.장면 && window.브리핑목소리.말한것.length >= 대본.장면.length)"): break
+        w.wait_for_timeout(300)
         말한것 = w.evaluate("window.브리핑목소리.말한것"); 장면수 = w.evaluate("대본.장면.length")
         스크립트 = w.eval_on_selector_all('script[src]', "ss=>ss.map(s=>s.getAttribute('src'))")
         w.evaluate("멈춤(); 보이기(대본.장면.findIndex(s=>s.그래픽.종류==='약장'))"); w.wait_for_timeout(300)
@@ -1251,7 +1256,11 @@ try:
         with cx.expect_page() as 손창: pg.evaluate('손님화면열기()')
         sw = 손창.value; sw.wait_for_timeout(1500)
         with cx.expect_page() as 브창: sw.click('#브리핑단추')
-        bw = 브창.value; bw.wait_for_timeout(4500)
+        bw = 브창.value
+        for _ in range(40):
+            bw.wait_for_timeout(300)
+            if bw.evaluate("!!(window.브리핑목소리 && window.대본 && 대본.장면 && window.브리핑목소리.말한것.length >= 대본.장면.length)"): break
+        bw.wait_for_timeout(300)
         손님브리핑 = [bw.evaluate("window.브리핑목소리.말한것.length"), bw.evaluate("대본.장면.length")]
         b.close()
     줄 = [
