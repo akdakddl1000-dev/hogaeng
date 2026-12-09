@@ -12,7 +12,7 @@ phonePlan:['새 폰으로 바꿀래요','지금 폰 그대로 쓸래요','아직
 months:['24개월','36개월','한 번에','상관없어요'],insure:['폰 보험 들 생각 있음','안 들어요'],cond:['깨끗함','보통','파손·고장'],
 type:['번호이동','기기변경','신규','유심 단독'],toCarrier:['SKT','KT','LG U+','알뜰폰'],
 netHave:['집에 있음','놓을 생각 있음','가족 집에 있음','없음'],
-netCarrier:['SKB','KT','LG U+','케이블·기타'],speed:['100M','200M','500M','1G','2.5G 이상','모름'],tvCount:['TV 없음','1대','2대','3대 이상'],netOwner:['본인 명의','가족 명의','모름'],
+netCarrier:['SKB','KT','LG U+','케이블·기타'],speed:['100M','200M','500M','1G','2.5G 이상','모름'],tvCount:['TV 없음','1대','2대','3대 이상'],netAge:['가입한 지 1년 안 됨','1년 넘음','모름'],netOwner:['본인 명의','가족 명의','모름'],
 netExtra:['집전화','공유기 따로','홈CCTV·IoT'],netQuit:['최근 1년 안에 해지한 적 있음','없음'],
 netUse:['식구가 많이 씀','게임','재택·화상회의','TV 많이 봄','와이파이만 조금'],move:['이사 계획 없음','1년 안에 이사','모름'],
 when:['오늘 꼭 (쓰던 폰 고장 등)','이번 달 안에','기다려도 돼요'],
@@ -143,8 +143,8 @@ net:function(){
   return say('"집에 인터넷이나 TV 쓰고 계세요?" — 휴대폰만 보러 오신 손님에게도 꼭 묻습니다.')+'<div class="g">'+ch('netHave','집 인터넷',1)+'</div>'+
    (have?'<div class="g" style="margin-top:10px">'+ch('netCarrier','어느 통신사',1)+ch('speed','인터넷 속도',1)+ch('tvCount','TV 대수',1)+tvBox+
      '<p class="hint w" id="wiredRef">'+esc(wiredRef())+'</p>'+
-     inp('netBill','실제 한 달 청구액 (인터넷+TV, 할인 후 · 원)')+inp('netEnd','약정 끝나는 때','2027-03 / 모름')+inp('netGift','가입할 때 받은 사은품','현금 30만 / 모름')+
-     ch('netOwner','인터넷 명의',1)+ch('netExtra','같이 쓰는 것 (여러 개)',1)+ch('netUse','어떻게 쓰나요 (여러 개) — 속도 고르는 기준',1)+ch('move','이사 계획',1)+area+'</div>'+
+     inp('netBill','실제 한 달 청구액 (인터넷+TV, 할인 후 · 원)')+inp('netEnd','약정 끝나는 때','2027-03 / 모름')+ch('netAge','인터넷 가입한 지',1)+(C.netAge==='가입한 지 1년 안 됨'?inp('netStart','가입일','','date')+inp('netGift','가입할 때 받은 사은품 (금액)','현금 30만 / 상품권 10만'):'')+
+     ch('netOwner','인터넷 명의',1)+ch('netExtra','같이 쓰는 것 (여러 개)',1)+ch('netUse','어떻게 쓰나요 (여러 개) — 속도 고르는 기준',1)+ch('move','이사 계획',1)+area+'</div>'+(C.netAge==='가입한 지 1년 안 됨'?note('1년 안에 옮기면 받은 사은품을 쓴 날수만큼 빼고 돌려줘야 합니다 (사은품 × (365 − 쓴 날수) ÷ 365). 1년이 넘었으면 0원이라 묻지 않습니다.'):'')+
      (C.tv&&!C.tvCount?note('예전에 적은 TV: '+esc(C.tv)):''):'')+
    (h==='놓을 생각 있음'?'<div class="g" style="margin-top:10px">'+ch('tvCount','TV도 놓을 건가요',1)+ch('netUse','어떻게 쓸 건가요 (여러 개)',1)+ch('netQuit','최근 인터넷 해지',1)+area+inp('installDay','희망 설치일','','date')+'</div>':'')+
    (h==='가족 집에 있음'?note('가족 집 인터넷도 휴대폰 결합에 쓸 수 있습니다. 명의를 꼭 확인하세요.'):'');
@@ -251,7 +251,7 @@ function msg(){
     add('나이대',p.age);add('명의',p.owner);add('통신사',p.carrier);add('요금제',p.plan+(x?' (정가 '+won(x.f)+' · '+x.d+')':''));add('월 청구',won(p.bill));add('평균 사용',p.use?digits(p.use)+'GB':'');
     add('약정',p.contract);add('약정·할부 끝',p.end);add('남은 할부',p.left);add('오늘 해지하면 내는 돈',wonOr(p.fee));add('결합',p.combo);add('복지할인',p.welfare);add('기종',p.device);if(i)add('이번에 같이',p.moveP)});
   if(tp!=='인터넷·TV'){L.push('','[원하는 것]');add('폰 계획',s.phonePlan);add('개통유형',s.type==='유심 단독'?'무선 · 유심단독':s.type);add('기종',s.want);add('통신사',s.toCarrier);add('새 폰값',s.months);add('폰 보험',s.insure);add('지금 폰 상태',s.cond)}
-  if(s.netHave||tp==='인터넷·TV'||tp==='둘 다'){L.push('','[인터넷·TV]');add('집 인터넷',s.netHave);add('지금 통신사',s.netCarrier);add('속도',s.speed);add('TV',s.tvCount?[s.tvCount,s.tvGrade,s.settop?'셋톱 '+s.settop:''].filter(Boolean).join(' · '):s.tv);add('월 요금',wonOr(s.netBill));add('약정 만료',s.netEnd);add('받은 사은품',s.netGift);add('명의',s.netOwner);add('같이 쓰는 것',(s.netExtra||[]).join(', '));add('최근 해지',s.netQuit);add('쓰는 방식',(s.netUse||[]).join(', '));add('이사',s.move);add('지역',fam.area);add('희망 설치일',s.installDay)}
+  if(s.netHave||tp==='인터넷·TV'||tp==='둘 다'){L.push('','[인터넷·TV]');add('집 인터넷',s.netHave);add('지금 통신사',s.netCarrier);add('속도',s.speed);add('TV',s.tvCount?[s.tvCount,s.tvGrade,s.settop?'셋톱 '+s.settop:''].filter(Boolean).join(' · '):s.tv);add('월 요금',wonOr(s.netBill));add('약정 만료',s.netEnd);add('가입한 지',s.netAge);add('가입일',s.netStart);add('받은 사은품',s.netGift);add('명의',s.netOwner);add('같이 쓰는 것',(s.netExtra||[]).join(', '));add('최근 해지',s.netQuit);add('쓰는 방식',(s.netUse||[]).join(', '));add('이사',s.move);add('지역',fam.area);add('희망 설치일',s.installDay)}
   L.push('','[손님 사정]');add('언제',s.when);add('구독',(s.otts||[]).join(', '));add('사정',(s.need||[]).join(', '));add('멤버십',s.memberUse);add('제휴카드',s.card);
   L.push('','[진행]');add('단계',s.stage);if(signup){add('지원 방식',s.support);add('개통 예정일',s.openDay);add('매장 조건',s.gift);add('현금선입금',s.prepay)}
   if(tp!=='인터넷·TV'&&signup)add('6개월 유지 프로그램',s.six?'가입 확인':'확인 안 됨');

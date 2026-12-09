@@ -48,6 +48,9 @@ async def main():
         await pg.fill('[data-k="tvGrade"]','베이직'); await pg.fill('[data-k="settop"]','기가지니4')
         wref=await pg.text_content('#wiredRef'); print('WIRED',wref)
         assert '월 46,200원' in wref, wref
+        assert await pg.locator('[data-k="netGift"]').count()==0
+        await pg.click('[data-k="netAge"] button[data-v="가입한 지 1년 안 됨"]'); await pg.wait_for_timeout(200)
+        await pg.fill('[data-k="netGift"]','30만'); assert await pg.locator('[data-k="netStart"]').count()==1
         await pg.fill('[data-k="netBill"]','38500'); await pg.click('[data-k="netUse"] button[data-v="재택·화상회의"]')
         await pg.screenshot(path=str(T/'5_net.png'),full_page=True)
         await pg.click('button[data-go="5"]'); await pg.wait_for_timeout(200)
@@ -73,7 +76,7 @@ async def main():
         r=await pg.evaluate('''(()=>{var c=__SH["상담기록"];c.d.splice(1,0,c.d[0].slice());var f=__SH["가족"].d[1];f[2]="010-5555-6666";
           return JSON.stringify({by:findByPhone("010-5555-6666"),n:rows_("consult").length})})()''')
         r=json.loads(r); print('FAMPHONE',r); assert r['by'] and r['by']['fid']==d['f'][1][0] and r['n']==1
-        assert msg.index('약정: 선택약정')<msg.index('[지금 휴대폰 · 시험배우자') and '오늘 해지하면 내는 돈: 91,520원' in msg and '시험배우자 약정 방식 (고객센터 앱·114)' in miss and '구독: 넷플릭스' in msg and 'TV: 1대 · 베이직 · 셋톱 기가지니4' in msg
+        assert msg.index('약정: 선택약정')<msg.index('[지금 휴대폰 · 시험배우자') and '오늘 해지하면 내는 돈: 91,520원' in msg and '시험배우자 약정 방식 (고객센터 앱·114)' in miss and '구독: 넷플릭스' in msg and 'TV: 1대 · 베이직 · 셋톱 기가지니4' in msg and '받은 사은품: 30만' in msg
         print('✔ 상담차트 시험 통과')
         await b.close()
 asyncio.run(main())
