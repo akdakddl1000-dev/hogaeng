@@ -98,13 +98,12 @@ who:function(){
   var others=(F.members||[]).filter(function(m){return !P.some(function(p){return (p.mid&&p.mid===m.mid)||(digits(p.phone)&&digits(p.phone)===digits(m.phone))})});
   var fam3=C.house&&C.house!=='혼자 볼게요';
   return say('"오늘은 손님 것만 볼까요, 가족 것까지 같이 볼까요?"')+'<div class="g">'+ch('house','누구 것을 보나요',1)+ch('topic','오늘 오신 일',1)+'</div>'+
-   (isNew?'<p class="mut" style="margin:10px 0">처음 오신 손님입니다. 저장하면 가족이 자동으로 만들어집니다.</p>':'')+
+   (isNew?'<p class="mut" style="margin:10px 0">처음 오신 손님입니다. 저장하면 「대표 이름+네」 가족이 자동으로 만들어집니다 (이름은 가족 화면에서 바꿀 수 있음).</p>':'')+
    '<div id="people">'+P.map(function(p,i){return '<div class="person"><div class="row sp" style="margin-bottom:8px"><b>'+who(p,i)+(i===0?' <span class="badge red">대표</span>':'')+'</b>'+(i>0?'<button type="button" class="btn txt sm" data-rm="'+i+'">빼기</button>':'')+'</div><div class="g">'+
      pin(i,'name','이름'+(i?'':' *'))+pin(i,'rel','관계','',' list="rels"')+pin(i,'phone','연락처'+(i?' (앞자리만 적어도 됨)':' *'),'010-',' inputmode="numeric"')+pch(i,'age','나이대 — 청소년·청년·시니어 요금제와 결합 조건')+
      (i?pch(i,'moveP','이번에 같이 바꿀 수 있나요'):'')+'</div>'+(f_dup(p,i)?note(esc(f_dup(p,i))):'')+'</div>'}).join('')+'</div>'+
    (fam3||others.length?'<div class="row">'+(others.length?'<span class="l">등록된 가족:</span>'+others.map(function(m){return '<button type="button" class="c" data-add="'+esc(m.mid)+'">+ '+esc(m.name)+(m.rel?' ('+esc(m.rel)+')':'')+'</button>'}).join(''):'')+'<button type="button" class="btn sm" id="bAddP">+ 가족 한 명 더</button></div>':'')+
-   (fam3&&P.length<2?note('가족 이름과 번호 앞자리만 적어 두셔도 됩니다. 내용이 부족하면 있는 만큼으로 처방하고, 더 주시면 가족분들까지 처방해 드린다고 안내하세요.'):'')+
-   (isNew?'<div class="g" style="margin-top:12px"><div class="f"><span class="l">가족 이름 (비우면 「이름+네」)</span><input id="famTitle" value="'+esc(fam.title||'')+'"></div></div>':'');
+   (fam3&&P.length<2?note('가족 이름과 번호 앞자리만 적어 두셔도 됩니다. 내용이 부족하면 있는 만큼으로 처방하고, 더 주시면 가족분들까지 처방해 드린다고 안내하세요.'):'');
 },
 now:function(){
   return say('"통신사 앱에서 이 세 화면만 보여 주세요. 묻는 것보다 정확해요."')+'<div class="g">'+ch('caps','받은 화면 (사람마다 같은 세 화면)',1)+'</div>'+
