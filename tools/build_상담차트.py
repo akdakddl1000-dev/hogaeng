@@ -44,7 +44,7 @@ css = (".steps{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bott
        ".st span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--chip);font-size:12px;font-weight:700}"
        ".st.ok span{background:var(--ok);color:#fff}.st.on{border-color:var(--ink);color:var(--ink);font-weight:700}.st.on span{background:var(--ink);color:var(--paper)}"
        ".say{font-size:17px;margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--red);background:var(--chip);border-radius:0 10px 10px 0}"
-       ".hint{font-size:14px;color:var(--ok);margin:8px 0 2px}.hint:empty{display:none}.pinfo{color:var(--ok);font-size:13px}.person .warn{margin-top:8px}\n")
+       ".hint{font-size:14px;color:var(--ok);margin:8px 0 2px}.hint:empty{display:none}.pinfo{color:var(--ok);font-size:13px}.person .warn{margin-top:8px}.qk{margin-top:4px}.c.sm{min-height:30px;padding:0 10px;font-size:13px}\n")
 out = out.replace("</style>", css + "</style>", 1)
 out = out.replace("<title>", "<title>", 1)
 (D / "Index.html").write_text(out, encoding="utf-8")

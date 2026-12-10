@@ -27,6 +27,7 @@ async def main():
         await pg.fill('[data-pi="0"][data-pk="plan"]','베이직110GB · 성인')
         await pg.click('button[data-pc="contract"][data-pi="0"][data-v="선택약정"]'); await pg.wait_for_timeout(200)
         await pg.fill('[data-pi="0"][data-pk="fee"]','91520')
+        await pg.click('button[data-qk="combo"][data-pi="0"][data-fill="없음"]'); await pg.wait_for_timeout(150)
         await pg.click('button[data-pc="age"]') if False else None
         await pg.click('button[data-pc="contract"][data-pi="1"][data-v="모름"]'); await pg.wait_for_timeout(200)
         await pg.fill('[data-pi="1"][data-pk="plan"]','5G 프리미어 에센셜 · 5G 성인')
@@ -38,8 +39,10 @@ async def main():
         sg0=await pg.text_content('[data-sugg="0"]')
         await pg.screenshot(path=str(T/'3_use.png'),full_page=True)
         await pg.click('button[data-go="3"]'); await pg.wait_for_timeout(200)
-        await pg.click('button.c[data-v="지금 폰 그대로 쓸래요"]'); await pg.wait_for_timeout(200)
-        await pg.click('[data-k="cond"] button[data-v="보통"]')
+        await pg.click('button[data-pc="phonePlan"][data-pi="0"][data-v="지금 폰 그대로 쓸래요"]'); await pg.wait_for_timeout(200)
+        await pg.click('button[data-pc="phonePlan"][data-pi="1"][data-v="새 폰으로 바꿀래요"]'); await pg.wait_for_timeout(200)
+        await pg.fill('[data-pi="1"][data-pk="want"]','갤럭시 S26')
+        await pg.click('button[data-pc="cond"][data-pi="0"][data-v="보통"]')
         await pg.screenshot(path=str(T/'4_phone.png'),full_page=True)
         await pg.click('button[data-go="4"]'); await pg.wait_for_timeout(200)
         await pg.click('button.c[data-v="집에 있음"]'); await pg.wait_for_timeout(200)
@@ -56,7 +59,7 @@ async def main():
         await pg.click('button[data-go="5"]'); await pg.wait_for_timeout(200)
         await pg.click('[data-k="when"] button[data-v="이번 달 안에"]'); await pg.click('[data-k="otts"] button[data-v="넷플릭스"]'); await pg.click('[data-k="need"] button[data-v="매장·대리점 도움 필요"]'); await pg.click('[data-k="card"] button[data-v="카드 실적 없음·모름"]')
         await pg.click('button[data-go="6"]'); await pg.wait_for_timeout(200)
-        await pg.click('[data-k="stage"] button[data-v="상담만 (처방전)"]'); await pg.click('button[data-next="3"]'); await pg.wait_for_timeout(200)
+        await pg.click('[data-k="stage"] button[data-v="상담만 (처방전)"]'); await pg.click('[data-k="result"] button[data-v="보류 (다시 연락)"]'); await pg.wait_for_timeout(150); await pg.click('button[data-next="3"]'); await pg.wait_for_timeout(200)
         await pg.fill('[data-k="staff"]','보스')
         await pg.screenshot(path=str(T/'6_go.png'),full_page=True)
         msg=await pg.text_content('#out'); miss=await pg.text_content('#miss')
@@ -71,7 +74,7 @@ async def main():
         print('INFO0',info0,'| BILL0',bill0); print('SUGG0',sg0); print('MSG\n'+msg); print('MISS',miss)
         d=json.loads(sh); print('FAM',d['f']); print('MEM',d['m']); print('CON',d['c'])
         print('REOPEN SAME',reopened==msg); print('ERRS',errs)
-        assert reopened==msg and len(d['m'])==3 and '폰 계획: 지금 폰 그대로 쓸래요' in msg and bill0=='69000' and not [e for e in errs if 'ERR_FAILED' not in e]
+        assert reopened==msg and len(d['m'])==3 and '폰 계획: 지금 폰 그대로 쓸래요' in msg and '원하는 기종: 갤럭시 S26' in msg and '결합: 없음' in msg and bill0=='69000' and not [e for e in errs if 'ERR_FAILED' not in e]
         # 대표 연락처로 가족 찾기 · 제목 줄 무시
         r=await pg.evaluate('''(()=>{var c=__SH["상담기록"];c.d.splice(1,0,c.d[0].slice());var f=__SH["가족"].d[1];f[2]="010-5555-6666";
           return JSON.stringify({by:findByPhone("010-5555-6666"),n:rows_("consult").length})})()''')
