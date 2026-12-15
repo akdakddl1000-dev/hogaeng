@@ -1,0 +1,7 @@
+{"ver":"진맥 v1","house":"가족이 같이 왔어요","topic":"둘 다","caps":["요금제·청구 화면","약정·할인 정보 화면"],"consent":true,"ad":false,"staff":"김민우","result":"진행 중",
+ "people":[
+  {"name":"가상엄마","rel":"본인","phone":"010-0000-1001","age":"35~64세","owner":"본인 명의","carrier":"KT","plan":"베이직110GB · 성인","bill":"69000","use":"40","contract":"선택약정","end":"2027-03","left":"없음","fee":"38000","combo":"KT 총액결합","welfare":"안 받음","device":"갤럭시 S23 256GB","phonePlan":"새 폰으로 바꿀래요","want":"s26 울트라","months":"24개월","insure":"안 들어요","cond":"보통"},
+  {"name":"가상아빠","rel":"배우자","phone":"010-0000-1002","age":"35~64세","owner":"본인 명의","carrier":"KT","plan":"초이스90 · 성인","bill":"90000","use":"100","contract":"공시지원금","end":"끝남","left":"없음","fee":"없음","combo":"KT 총액결합","welfare":"안 받음","device":"아이폰 15 Pro","moveP":"이번에 같이 바꿀 수 있음","phonePlan":"지금 폰 그대로 쓸래요","cond":"깨끗함"},
+  {"name":"가상딸","rel":"딸","phone":"010-0000-1003","age":"20~34세","owner":"본인 명의","carrier":"LG U+","plan":"데이터플랜24GB · 5G 성인","bill":"59000","use":"15","contract":"선택약정","end":"2027-08","left":"월 3만 · 잔액 45만","combo":"없음","welfare":"안 받음","device":"갤럭시 A35","moveP":"이번에 같이 바꿀 수 있음","phonePlan":"아직 모르겠어요"}],
+ "netHave":"집에 있음","netCarrier":"KT","speed":"500M","tvCount":"1대","tvGrade":"베이직","settop":"기가지니4","netBill":"38500","netEnd":"2027-01","netAge":"1년 넘음","netOwner":"본인 명의","netUse":["재택·화상회의"],"move":"이사 계획 없음",
+ "when":"이번 달 안에","otts":["넷플릭스"],"need":["매장·대리점 도움 필요"],"card":"카드 실적 없음·모름"}
