@@ -1531,6 +1531,17 @@ for 이름, ok in 줄:
     print(f"   {'✔' if ok else '✘'} {이름}")
     if not ok: 실패.append('베타 ' + 이름)
 
+# 28. 상담차트 (앱스 스크립트 웹앱, 12-08~) — 7장면 저장·다시 열기 · 상담차트 → CRM 대기 손님 → 참셈 진단 (12-15)
+제목('28. 상담차트 — 장면 저장 · 참셈 문진으로 바꾸기 · CRM 대기 손님 · 참셈 화면에서 진단까지')
+for 이름, 명령 in [('상담차트 7장면 저장·다시 열기 (가짜 시트)', [sys.executable, 'tests/상담차트/시험.py']),
+                  ('상담차트 → 참셈 문진 바꾸기 (통신사별 묶음 · 요금제 정가 · 할부·약정 글 읽기 · 기종 맞추기)', ['node', 'tests/상담차트/참셈연결.js']),
+                  ('CRM 대기 손님에 상담차트 묶음 · 확정하면 빠짐 (CRM 완성본 + 참셈문진.gs 실제로 돌림)', ['node', 'tests/상담차트/CRM연결.js']),
+                  ('참셈 화면: 대기 손님 → 불러오기 → 문진 확정 → 진단 (브라우저)', [sys.executable, 'tests/상담차트/참셈연결_브라우저.py'])]:
+    rr = subprocess.run(명령, cwd=ROOT, capture_output=True, text=True, timeout=600)
+    ok = rr.returncode == 0
+    print(f"   {'✔' if ok else '✘'} {이름}")
+    if not ok: print(rr.stdout[-600:], rr.stderr[-600:]); 실패.append('상담차트 ' + 이름)
+
 제목('결과')
 if 실패:
     print('✘ 실패: ' + ', '.join(실패)); sys.exit(1)

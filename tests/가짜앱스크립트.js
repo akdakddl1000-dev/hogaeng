@@ -20,6 +20,7 @@ class 시트 {
   쓰기(r, c, x) { while (this.행.length < r) this.행.push([]); this.행[r - 1][c - 1] = x; }
   getLastRow() { for (let i = this.행.length; i > 0; i--) if ((this.행[i - 1] || []).some(x => x !== '' && x != null)) return i; return 0; }
   getRange(r, c, nr, nc) { return new 범위(this, r, c, nr || 1, nc || 1); }
+  getLastColumn() { return Math.max(0, ...this.행.map(r => { let n = r.length; while (n > 0 && (r[n - 1] === '' || r[n - 1] == null)) n--; return n; })); }
   deleteRow(r) { this.행.splice(r - 1, 1); }
   appendRow(v) { const r = this.getLastRow() + 1; v.forEach((x, j) => this.쓰기(r, j + 1, x)); }
   getName() { return this.name; } setName(n) { this.name = n; } getSheetId() { return this.id; } getParent() { return this.ss; }

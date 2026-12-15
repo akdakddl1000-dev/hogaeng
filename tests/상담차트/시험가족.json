@@ -1,0 +1,81 @@
+{
+ "ver": "진맥 v1",
+ "house": "가족이 같이 왔어요",
+ "topic": "둘 다",
+ "consent": true,
+ "people": [
+  {
+   "name": "시험엄마",
+   "rel": "본인",
+   "phone": "010-0000-1111",
+   "age": "35~64세",
+   "owner": "본인 명의",
+   "carrier": "LG U+",
+   "plan": "데이터플랜24GB · 5G 성인",
+   "bill": "59000",
+   "use": "30",
+   "contract": "선택약정",
+   "end": "끝남",
+   "left": "없음",
+   "fee": "없음",
+   "combo": "참쉬운가족결합",
+   "welfare": "안 받음",
+   "device": "폴드5 256",
+   "phonePlan": "새 폰으로 바꿀래요",
+   "want": "s26",
+   "months": "24개월",
+   "insure": "폰 보험 들 생각 있음",
+   "cond": "파손·고장"
+  },
+  {
+   "name": "큰아들",
+   "rel": "아들",
+   "phone": "010-0000-2222",
+   "age": "20~34세",
+   "carrier": "LG U+",
+   "plan": "플러스플랜105 · 5G 성인",
+   "bill": "105000",
+   "use": "100",
+   "contract": "선택약정",
+   "end": "2027-05",
+   "left": "월 4만 · 잔액 60만",
+   "moveP": "이번에 같이 바꿀 수 있음",
+   "phonePlan": "새 폰으로 바꿀래요",
+   "want": "폴드8울트라512"
+  },
+  {
+   "name": "막내아들",
+   "rel": "아들",
+   "phone": "010-0000-3333",
+   "age": "20~34세",
+   "owner": "본인 명의",
+   "carrier": "SKT",
+   "plan": "라이트 59 · 5GX 성인",
+   "bill": "59000",
+   "use": "70",
+   "contract": "선택약정",
+   "end": "끝남",
+   "left": "없음",
+   "fee": "없음",
+   "combo": "없음",
+   "welfare": "안 받음",
+   "moveP": "이번에 같이 바꿀 수 있음"
+  }
+ ],
+ "netHave": "집에 있음",
+ "netCarrier": "LG U+",
+ "speed": "500M",
+ "tvCount": "1대",
+ "tvGrade": "프리미엄",
+ "settop": "4K UHD3",
+ "netBill": "50000",
+ "netEnd": "끝남",
+ "netAge": "1년 넘음",
+ "otts": [
+  "넷플릭스"
+ ],
+ "need": [
+  "매장·대리점 도움 필요"
+ ],
+ "card": "매달 카드 쓰는 금액 있음"
+}

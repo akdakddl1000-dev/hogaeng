@@ -5,6 +5,8 @@
      빨강 = 빈칸(손님이 안 적음) · 노랑 = 모름 · 보라 = 사진과 손님 답이 다름 · 파란 테 = 사진에서 읽음
    칸을 고치면 색이 사라집니다. 꼭 채울 칸(통신사·결합·인터넷·사람별 요금제·선약·할부)이 남으면 「문진 확정」이 안 됩니다.
    확정하면 CRM(munjin_done)이 「상담」으로 바꾸고, 바로 진단합니다.
+   12-15: 상담차트(앱스 스크립트) 손님도 같은 목록에 「상담차트」 표시로 뜹니다 (통신사별 묶음 · CRM이 chamsem/상담차트읽기.js로 바꿔 보냄).
+          엔진이 아직 못 쓰는 칸은 「못 쓰는 칸 N개」로 펼쳐 볼 수 있습니다.
    ============================================================ */
 var 대기 = {목록:[], 상태:"", 고른:null};
 const 문색말 = {빈칸:"빈칸", 모름:"모름", 사진:"사진에서 읽음", 다름:"사진과 답이 다름"};
@@ -49,15 +51,16 @@ function 대기손님그리기(){
     <button class="sm" onclick="대기손님새로고침()">대기 손님 새로 고침</button>
     <span class="note">${esc(대기.상태)}</span></div>`;
   if(대기.목록.length) h += `<table style="margin-top:8px"><tr><th style="text-align:left">손님</th><th>접수</th><th>정확도</th><th></th></tr>` +
-    대기.목록.map((r,i)=>`<tr${m && m.접수ID===r.receipt_id?' style="background:var(--chip)"':""}><td style="text-align:left"><b class="대기순번">${i+1}번</b> <b>${esc(r.고객명)}</b> <span class="note">${esc(String(r.연락처).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/, "$1-****-$3"))}</span></td>
+    대기.목록.map((r,i)=>`<tr${m && m.접수ID===r.receipt_id?' style="background:var(--chip)"':""}><td style="text-align:left"><b class="대기순번">${i+1}번</b> ${r.종류==="상담차트"?`<span class="note" style="border:1px solid var(--line);border-radius:6px;padding:0 5px">상담차트</span> <b>${esc(r.묶음||r.고객명)}</b>`:`<b>${esc(r.고객명)}</b>`} <span class="note">${esc(String(r.연락처).replace(/(\d{3})-?(\d{3,4})-?(\d{4})/, "$1-****-$3"))}</span></td>
       <td class="note">${esc(String(r.접수일시).slice(11,16))}</td><td class="mono">${r.정확도}%</td>
       <td><button class="sm" onclick="문진불러오기(${i})">불러오기</button></td></tr>`).join("") + `</table>`;
   if(m){
     h += `<div class="${남.필수.length?"warn-box":"ok-box"}" style="margin-top:10px">
-      <b>${esc(m.고객명)}</b> 문진을 불러왔습니다 · 정확도 ${m.정확도}% ${m.사진?`· 사진 ${m.사진}장`:""}<br>
+      <b>${esc(m.묶음||m.고객명)}</b> ${m.종류==="상담차트"?"상담차트를":"문진을"} 불러왔습니다 · 정확도 ${m.정확도}% ${m.사진?`· 사진 ${m.사진}장`:""}<br>
       <span class="문범례"><span class="문-빈칸">빈칸</span><span class="문-모름">모름</span><span class="문-다름">사진과 다름</span><span class="문-사진" style="border-color:#3b6fd8">사진에서 읽음</span></span><br>` +
       (남.필수.length ? `<b>꼭 같이 채울 칸 ${남.필수.length}개:</b> ${남.필수.map(문_칸이름).map(esc).join(" · ")}<br>` : `꼭 채울 칸은 다 찼습니다.<br>`) +
       (남.나머지.length ? `<span class="note">더 채우면 좋은 칸 ${남.나머지.length}개: ${남.나머지.map(문_칸이름).map(esc).join(" · ")}</span><br>` : "") +
+      ((m.못쓰는칸||[]).length ? `<details style="margin-top:6px"><summary><b>상담차트에서 받았지만 참셈이 아직 계산에 못 쓰는 칸 ${m.못쓰는칸.length}개</b> — 처방 때 상담사가 말로 챙김</summary><ul style="margin:4px 0 0;padding-left:18px">${m.못쓰는칸.map(x=>`<li class="note">${esc(x)}</li>`).join("")}</ul></details>` : "") +
       `<button class="act" style="margin-top:8px" onclick="문진확정()" ${남.필수.length?"disabled":""}>문진 확정 → 진단</button>
       <button class="sm" onclick="상태.문진=null;drawPeople();문진표시칠하기()">불러오기 취소</button></div>`;
   }
@@ -96,7 +99,7 @@ function 문진불러오기(i){
   if(g.want){ $("want").value = g.want; 폼다시그리기(true); } else { $("want").value = ""; }
   ["SK","KT","LG"].forEach(x=>$("mnp_"+x).value=""); $("subsidy").value = "";
   상태 = {사람: 입.사람, 추가: []};
-  상태.문진 = {접수ID:r.receipt_id, 고객명:r.고객명, 표시:입.표시, 필수:입.필수, 원본:문, 정확도:문진_정확도(문).정확도, 사진:(문.사진||[]).length};
+  상태.문진 = {접수ID:r.receipt_id, 고객명:r.고객명, 종류:r.종류||"셀프 문진", 묶음:r.묶음||"", 못쓰는칸:r.못쓰는칸||[], 표시:입.표시, 필수:입.필수, 원본:문, 정확도:문진_정확도(문).정확도, 사진:(문.사진||[]).length};
   drawPeople(); drawExtras(); 문진표시칠하기();
   탭열기("in"); window.scrollTo(0,0);
 }
@@ -126,7 +129,7 @@ async function 문진확정(){
   try{
     await CRM부르기({action:"munjin_done", receipt_id:m.접수ID, munjin:문진되돌려적기(m.원본)});
     대기.목록 = 대기.목록.filter(r=>r.receipt_id!==m.접수ID);
-    대기.상태 = `${m.고객명} 문진 확정 → CRM 「상담」`;
+    대기.상태 = m.종류==="상담차트" ? `${m.묶음||m.고객명} 상담차트 확정 → 대기 손님에서 뺌` : `${m.고객명} 문진 확정 → CRM 「상담」`;
     상태.문진 = null; drawPeople(); 문진표시칠하기();
     run();
   }catch(e){ alert("문진 확정을 CRM에 저장하지 못했습니다: " + e.message + "\n(진단은 그대로 할 수 있습니다 — 「진단하기」)"); }

@@ -5,6 +5,7 @@
      사진은 저장하지 않습니다. 읽은 칸(요금제·약정·할부 등)만 손님 화면으로 돌려줍니다.
    · 남용 막기: 손님 한 명(세션) 사진 3장 · 하루 전체 80장까지.
    · 제출하면 「접수고객」에 상태 「접수」로 한 줄 (upsertJ_ 패치). 상담사 화면이 munjin_list로 불러가고 munjin_done으로 「상담」이 됩니다.
+   · 12-15: munjin_list에 상담차트(「상담기록」 탭) 손님도 통신사별 묶음으로 같이 올림 — chamsem/상담차트읽기.js
    이 파일은 tools/build_munjin.js가 문진 부품들과 합쳐 crm/참셈문진.gs로 만듭니다. 참셈문진.gs를 Apps Script에 새 파일로 붙여넣습니다. */
 const MUNJIN = { PHOTO_MAX: 3, DAY_MAX: 80, PAGE: '문진화면', LOG_SHEET: '문진사진기록' };
 
@@ -88,8 +89,7 @@ function munjinSubmit(m) {
 function munjinList_() {
   const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
   const sh = jSheet_(ss), last = sh.getLastRow(), out = [];
-  if (last < J_TOP) return out;
-  sh.getRange(J_TOP, 1, last - J_TOP + 1, JHEAD.length).getValues().forEach(r => {
+  if (last >= J_TOP) sh.getRange(J_TOP, 1, last - J_TOP + 1, JHEAD.length).getValues().forEach(r => {
     if (String(r[J['상태'] - 1]) !== '접수') return;
     let data = {};
     try { data = JSON.parse(r[J['일정데이터'] - 1] || '{}'); } catch (e) {}
@@ -98,13 +98,61 @@ function munjinList_() {
                정확도: 문진_정확도(data.munjin).정확도, munjin: data.munjin });
   });
   out.sort((a, b) => a.접수일시.localeCompare(b.접수일시));
+  // 상담차트 손님은 셀프 문진 손님 뒤에 (12-15) — 상담기록 탭에 문제가 있어도 셀프 문진 목록은 그대로 나감
+  try { chartRows_(ss).forEach(r => out.push(r)); } catch (e) { out.push({ receipt_id: 'S오류', 종류: '상담차트', 접수일시: '', 고객명: '상담차트 읽기 실패', 연락처: '', 묶음: '상담차트를 읽지 못했습니다: ' + e.message, 정확도: 0, munjin: null, 못쓰는칸: [] }); }
   out.forEach((r, i) => r.순번 = i + 1);
   return out;
+}
+
+/* ---------- 상담차트 → 참셈 (2026-12-15) ----------
+   「상담기록」 탭(상담차트 웹앱이 씀)에서 최근 3일 · 진맥 v1 · 결과가 가입함/안 함이 아닌 상담을 통신사별 묶음으로 바꿔 대기 손님에 올립니다.
+   이 파일은 「상담기록」 탭을 읽고, 참셈에서 문진 확정한 묶음 표시(상담 내용 JSON의 참셈확정)만 씁니다. 칸 구조는 바꾸지 않습니다. */
+const CHART = { SHEET: '상담기록', DAYS: 3 };
+function chartSheet_(ss) {
+  const sh = ss.getSheetByName(CHART.SHEET);
+  if (!sh || sh.getLastRow() < 2) return null;
+  const v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+  const h = v[0].map(String), at = k => h.indexOf(k);
+  const I = { id: at('상담ID'), when: at('상담일시'), data: at('상담 내용(전체)'), result: at('결과') };
+  if (I.id < 0 || I.data < 0) return null;
+  return { sh, v, I };
+}
+function chartWhen_(x) {
+  return Object.prototype.toString.call(x) === '[object Date]' ? Utilities.formatDate(x, CFG.TZ, 'yyyy-MM-dd HH:mm') : String(x || '');
+}
+function chartRows_(ss) {
+  const t = chartSheet_(ss); if (!t) return [];
+  const from = Utilities.formatDate(new Date(Date.now() - (CHART.DAYS - 1) * 864e5), CFG.TZ, 'yyyy-MM-dd'), out = [];
+  t.v.slice(1).forEach(r => {
+    const id = String(r[t.I.id] || ''); if (!/^S\d/.test(id)) return;
+    const when = chartWhen_(r[t.I.when]); if (when.slice(0, 10) < from) return;
+    if (t.I.result >= 0 && ['가입함', '안 함'].indexOf(String(r[t.I.result])) >= 0) return;
+    let d = {}; try { d = JSON.parse(r[t.I.data] || '{}'); } catch (e) { return; }
+    const 한 = d.참셈확정 || {};
+    상담차트_묶음(d, when.slice(0, 10), 문진목록).forEach(g => {
+      if (한[g.키]) return;
+      out.push({ receipt_id: id + '#' + g.키, 종류: '상담차트', 접수일시: when, 고객명: g.고객명, 연락처: g.연락처, 묶음: g.제목,
+                 정확도: 문진_정확도(g.문진).정확도, munjin: g.문진, 못쓰는칸: g.못쓰는칸 });
+    });
+  });
+  return out;
+}
+// 참셈에서 「문진 확정」 → 그 묶음에 확정 시각만 적음 (대기 손님에서 빠짐)
+function chartDone_(ss, rid) {
+  const k = String(rid).split('#'), t = chartSheet_(ss);
+  if (!t) return { ok: false, error: '상담기록 탭이 없습니다' };
+  const i = t.v.findIndex((r, j) => j > 0 && String(r[t.I.id]) === k[0]);
+  if (i < 0) return { ok: false, error: '상담을 찾지 못했습니다 (' + k[0] + ')' };
+  let d = {}; try { d = JSON.parse(t.v[i][t.I.data] || '{}'); } catch (e) {}
+  d.참셈확정 = d.참셈확정 || {}; d.참셈확정[k[1] || '?'] = fmtDT_(new Date());
+  t.sh.getRange(i + 1, t.I.data + 1).setNumberFormat('@').setValue(JSON.stringify(d));
+  return { ok: true, status: '상담차트 확정' };
 }
 
 // 상담사 화면 → 문진 확정: 상담사가 같이 채운 문진으로 바꾸고 상태 「상담」
 function munjinDone_(id, m) {
   const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  if (/^S\d.*#/.test(String(id))) return chartDone_(ss, id);   // 상담차트 손님 (12-15)
   const sh = jSheet_(ss);
   const row = findRow_(sh, J_TOP, JHEAD.length, r => String(r[J['접수ID'] - 1]) === String(id));
   if (!row) return { ok: false, error: '접수 줄을 찾지 못했습니다 (' + id + ')' };
