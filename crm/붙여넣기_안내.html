@@ -40,14 +40,14 @@ table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid
 <h2>1. 지금 파일 백업 (꼭 먼저)</h2>
 <ol class="단계">
 <li>구글 시트 <b>「호갱약방 CRM」</b>을 엽니다 → 위 메뉴 <span class="클릭">확장 프로그램</span> → <span class="클릭">Apps Script</span>. 새 탭에 코드 편집기가 열립니다.</li>
-<li>왼쪽 「파일」 목록에서 <span class="클릭">호갱약방_대장_캘린더.gs</span>를 누릅니다 → 가운데 코드 칸을 아무 데나 한 번 누릅니다 → <kbd>Ctrl</kbd>+<kbd>A</kbd> (전체 선택) → <kbd>Ctrl</kbd>+<kbd>C</kbd> (복사).</li>
+<li>왼쪽 「파일」 목록에서 <span class="클릭">Code.gs</span>를 누릅니다 → 가운데 코드 칸을 아무 데나 한 번 누릅니다 → <kbd>Ctrl</kbd>+<kbd>A</kbd> (전체 선택) → <kbd>Ctrl</kbd>+<kbd>C</kbd> (복사).</li>
 <li>윈도우 <span class="클릭">시작</span> → 「메모장」 입력 → 엽니다 → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd> → 바탕화면에 이름 <code>CRM백업_2026-11-27.txt</code>로 저장.</li>
 <li>왼쪽 목록에 <b>참셈문진</b>이나 <b>문진화면</b>이 이미 있으면 그것도 똑같이 메모장에 백업합니다 (없으면 넘어갑니다).</li>
 </ol>
 
 <h2>2. 파일 3개 바꾸기</h2>
 <ol class="단계">
-<li><b>① 호갱약방_대장_캘린더</b> — 아래 ① 카드의 <span class="클릭">📋 복사</span> → Apps Script 왼쪽 목록에서 <span class="클릭">호갱약방_대장_캘린더.gs</span> → 코드 칸 한 번 누르기 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>. 맨 아래로 내려 카드에 적힌 「맨 끝 줄」이 보이면 다 들어간 것입니다.</li>
+<li><b>① Code</b> — 아래 ① 카드의 <span class="클릭">📋 복사</span> → Apps Script 왼쪽 목록에서 <span class="클릭">Code.gs</span> → 코드 칸 한 번 누르기 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>. 맨 아래로 내려 카드에 적힌 「맨 끝 줄」이 보이면 다 들어간 것입니다.</li>
 <li><b>② 참셈문진</b> — 목록에 없으면: 「파일」 글자 오른쪽 <span class="클릭">＋</span> → <span class="클릭">스크립트</span> → 이름 칸에 <code>참셈문진</code> (뒤의 .gs는 저절로 붙음) → 엔터. 있으면 그 파일을 누릅니다. → 아래 ② 카드 <span class="클릭">📋 복사</span> → 코드 칸 한 번 누르기 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
 <li><b>③ 문진화면</b> — 목록에 없으면: <span class="클릭">＋</span> → <span class="클릭">HTML</span> → 이름 <code>문진화면</code> <span class="주의">(정확히 이 네 글자)</span> → 엔터. → ③ 카드 <span class="클릭">📋 복사</span> → 코드 칸 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
 <li>저장할 때 빨간 오류 줄이 뜨면 거기서 멈추고 화면을 찍어 보내 주십시오. (백업이 있으니 메모장 내용을 다시 붙이면 원래대로 돌아갑니다.)</li>
@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid
 
   <section class="파일" id="f-crm">
     <div class="파일머리">
-      <div><span class="번호">1</span> <b class="앱이름">호갱약방_대장_캘린더</b> <span class="종류">스크립트 (.gs)</span>
+      <div><span class="번호">1</span> <b class="앱이름">Code</b> <span class="종류">스크립트 (.gs)</span>
         <div class="작게">있는 파일 — 전체 바꾸기 · 985줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
       <button class="복사" data-for="t-crm" type="button">📋 복사</button>
     </div>
