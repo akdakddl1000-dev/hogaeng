@@ -32,4 +32,20 @@ const s = g[1].문진.답;
 const 기 = 상자.차트_기종찾기;
 봐('기종 맞추기: 폴드8울트라512 · S26+ · 아이폰18프로맥스512 · 모호하면 빈칸', 기('폴드8울트라512',문진목록.기종)==='갤럭시 Z 폴드8 울트라 (512GB)' && 기('s26 플러스',문진목록.기종)==='갤럭시 S26+' && 기('아이폰 18 pro max 512',문진목록.기종)==='아이폰 18 PRO MAX (512G)' && 기('폴드',문진목록.기종)==='', [기('폴드8울트라512',문진목록.기종),기('s26 플러스',문진목록.기종),기('아이폰 18 pro max 512',문진목록.기종),기('폴드',문진목록.기종)]);
 봐('예전 판(ver 없음)은 안 올림', 상담차트_묶음({people:[{name:'x'}]}, '2026-12-10', 문진목록).length===0);
+// 12-15: 앱 해지 비용 · 실제 청구액이 「덧」으로 넘어가고, 청구액 맞대기가 빼기만 하는지
+(function(){
+  const assert=require('assert');
+  const 가족={ver:"진맥 v1",netHave:"집에 있음",netBill:"38,500",people:[
+    {name:"가",carrier:"KT",plan:"베이직 110GB",bill:"69,000",contract:"선택약정",fee:"164,738"},
+    {name:"나",carrier:"KT",plan:"초이스 베이직",bill:"90,000",contract:"선택약정",end:"끝남"},
+    {name:"다",carrier:"KT",plan:"베이직 50GB",contract:"공시지원금",fee:"없음"}]};
+  const g=상담차트_묶음(가족,"2026-12-15",문진목록)[0];
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(g.덧.사람[0])),{앱위약금:{선약:164738},실제청구:69000});
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(g.덧.사람[1])),{앱위약금:{선약:0},실제청구:90000});
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(g.덧.사람[2])),{앱위약금:{공시:0}});
+  assert.strictEqual(g.덧.유선실제청구,38500);
+  assert(!g.못쓰는칸.some(x=>/해지하면 내는 돈/.test(x)),"해지 비용은 이제 쓰는 칸");
+  console.log("✔ 앱 해지 비용 → 앱위약금 · 실제 청구액 → 청구액 맞대기 (없음·끝남은 0원 · 모름은 안 넣음)");
+})();
+
 console.log(틀 ? `✘ ${틀}개 틀림` : '✔ 상담차트 → 참셈 바꾸기 통과'); process.exit(틀?1:0);

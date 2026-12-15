@@ -132,7 +132,7 @@ function chartRows_(ss) {
     상담차트_묶음(d, when.slice(0, 10), 문진목록).forEach(g => {
       if (한[g.키]) return;
       out.push({ receipt_id: id + '#' + g.키, 종류: '상담차트', 접수일시: when, 고객명: g.고객명, 연락처: g.연락처, 묶음: g.제목,
-                 정확도: 문진_정확도(g.문진).정확도, munjin: g.문진, 못쓰는칸: g.못쓰는칸 });
+                 정확도: 문진_정확도(g.문진).정확도, munjin: g.문진, 못쓰는칸: g.못쓰는칸, 덧: g.덧 });
     });
   });
   return out;

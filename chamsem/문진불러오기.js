@@ -99,6 +99,10 @@ function 문진불러오기(i){
   if(g.want){ $("want").value = g.want; 폼다시그리기(true); } else { $("want").value = ""; }
   ["SK","KT","LG"].forEach(x=>$("mnp_"+x).value=""); $("subsidy").value = "";
   상태 = {사람: 입.사람, 추가: []};
+  // 상담차트 손님: 앱 화면 해지 비용 · 실제 청구액 (문진 사전에는 없는 칸 — CRM이 「덧」으로 보냄)
+  const 덧 = r.덧 || null;
+  if(덧) (덧.사람||[]).forEach((x,i)=>{ if(!상태.사람[i]) return; if(x.앱위약금) 상태.사람[i].앱위약금 = {...x.앱위약금}; if(x.실제청구!=null) 상태.사람[i].실제청구 = x.실제청구; });
+  상태.유선실제청구 = 덧 && 덧.유선실제청구!=null ? 덧.유선실제청구 : null;
   상태.문진 = {접수ID:r.receipt_id, 고객명:r.고객명, 종류:r.종류||"셀프 문진", 묶음:r.묶음||"", 못쓰는칸:r.못쓰는칸||[], 표시:입.표시, 필수:입.필수, 원본:문, 정확도:문진_정확도(문).정확도, 사진:(문.사진||[]).length};
   drawPeople(); drawExtras(); 문진표시칠하기();
   탭열기("in"); window.scrollTo(0,0);

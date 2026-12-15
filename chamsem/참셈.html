@@ -449,6 +449,7 @@ function 읽기(){
     켜진정책: [...document.querySelectorAll("#policies input[type=checkbox]:checked")].map(x=>x.value),
     사람: 상태.사람, 추가할인: 상태.추가,
     마진설정: 마진설정읽기(), 매장지원금조정들: {...(상태.조정||{})},
+    유선실제청구: 상태.유선실제청구==null ? null : 상태.유선실제청구,
     유선: {있음: $("netOn").value==="?" ? null : $("netOn").value==="1", 속도:+$("netSpeed").value, 요금:$("netFee").value===""?null:+$("netFee").value, iptv:+$("iptv").value}
   };
 }
@@ -1036,6 +1037,13 @@ function drawRx(입력, R){
   }
 
   const G=R.관문, 이김=R.이기는것, 일위=이김[0]||null;
+
+  // 청구액 맞대기 — 실제 청구액을 받은 사람만 (상담차트 손님). 안 맞는 줄이 「소견」의 시작입니다
+  const 맞 = 청구맞대기(입력);
+  if(맞.전체) h+=`<div class="card" id="청구맞대기"><h2 style="margin:0 0 4px">청구액 맞대기 <span class="note">실제 청구액 ↔ 참셈이 센 「지금 그대로」 · ${맞.일치}/${맞.전체} 일치</span></h2>
+    <table><tr><th style="text-align:left">누구</th><th>실제 청구액</th><th>참셈 계산</th><th>차이</th><th style="text-align:left">뜻</th></tr>
+    ${맞.줄.map(x=>`<tr><td style="text-align:left"><b>${esc(x.이름)}</b><br><span class="note">${esc(x.구성)}</span></td><td class="mono">${won(x.실제)}</td><td class="mono">${won(x.계산)}</td><td class="mono" style="color:${x.뜻==="일치"?"var(--good)":"var(--critical)"}"><b>${x.차>0?"+":""}${won(x.차)}</b></td><td style="text-align:left" class="note">${esc(x.뜻)}</td></tr>`).join("")}</table>
+    <p class="note">안 맞는 줄을 풀기 전에는 아래 금액이 실제와 그만큼 다를 수 있습니다. 청구서 상세(앱 「요금 조회」)에서 그 줄을 같이 확인하십시오.</p></div>`;
 
   h+=`<div class="card">${단계(0,"지금 서 계신 자리","여기가 기준선입니다. 모든 갈래는 이 선을 이겨야 합니다.")}
     <div class="tiles">

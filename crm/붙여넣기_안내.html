@@ -1051,7 +1051,7 @@ function crmFind_(q) {
   <section class="파일" id="f-munjin">
     <div class="파일머리">
       <div><span class="번호">2</span> <b class="앱이름">참셈문진</b> <span class="종류">스크립트 (.gs)</span>
-        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,161줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
+        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,168줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
       <button class="복사" data-for="t-munjin" type="button">📋 복사</button>
     </div>
     <details><summary>내용 보기 (고치지 마십시오)</summary>
@@ -1940,7 +1940,7 @@ function 상담차트_묶음(d, 오늘, 목록){
   return 순서.map(사=&gt;{
     const 몫 = 무리[사].slice(0, 6).map(i=&gt;사람[i]), 첫 = 몫[0], 대표묶음 = 무리[사].includes(0);
     const 답 = {}, 넣 = (k, v, 출처) =&gt; { if(v!==undefined) 답[k] = v===null ? {값:null, 상태:"모름", 출처:출처||"상담차트"} : {값:v, 상태:"답", 출처:출처||"상담차트"}; };
-    const 못 = [];
+    const 못 = [], 덧 = {사람: 몫.map(()=&gt;({})), 유선실제청구: null};
     넣("이름", 첫.name || "");
     넣("연락처", 첫.phone || "");
     if(사!=="?") 넣("통신사", 사);
@@ -1968,7 +1968,14 @@ function 상담차트_묶음(d, 오늘, 목록){
         못.push(`${누} 폰 계획 「${p.phonePlan}」${p.want?" · "+p.want:""} — 참셈은 대표 한 사람 폰만 바꿈`);
       }
       // 엔진이 아직 못 쓰는 사람 칸
-      if(!차트_빈(p.fee) &amp;&amp; !차트_없음(p.fee) &amp;&amp; !차트_모름(p.fee)) 못.push(`${누} 오늘 해지하면 내는 돈(앱 화면) ${p.fee} — 엔진은 위약금을 공식으로 셈 (앱 값 대조 안 함)`);
+      // 앱 화면 「오늘 해지하면 내는 돈」 → 엔진 앱위약금(앱 값이 계산보다 우선 · 11-27 보스). 약정 방식에 맞는 칸에 넣음. 「없음」·약정 「끝남」은 0원
+      const 앱칸 = p.contract==="공시지원금" ? "공시" : p.contract==="선택약정" ? "선약" : null;
+      if(앱칸){
+        const 값 = 차트_없음(p.fee) || (차트_빈(p.fee) &amp;&amp; /끝/.test(p.end||"")) ? 0 : (차트_빈(p.fee) || 차트_모름(p.fee)) ? null : 차트_금액(p.fee);
+        if(값!=null) 덧.사람[i].앱위약금 = {[앱칸]: 값};
+      }
+      // 실제 청구액 → 진단 뒤 「청구액 맞대기」 (12-06 맞음의 기준: 매달 청구액 원 단위)
+      const 청 = 차트_금액(p.bill); if(청!=null &amp;&amp; !차트_모름(p.bill)) 덧.사람[i].실제청구 = 청;
       if(p.age) 못.push(`${누} 나이대 ${p.age} — 나이별 요금제 계산 없음`);
       if(p.welfare==="복지할인 받음") 못.push(`${누} 복지할인 받음 — 계산에 안 들어감`);
       if(p.owner==="다른 가족 명의") 못.push(`${누} 다른 가족 명의 — 준비할 것에만 적어야 함`);
@@ -1982,7 +1989,7 @@ function 상담차트_묶음(d, 오늘, 목록){
       const 결 = 차트_결합(사람[0].combo, 사); if(결) 넣("결합", 결); else if(차트_모름(사람[0].combo)) 넣("결합", null);
       if(결 &amp;&amp; 결.있음 &amp;&amp; !결.이름) 못.push(`결합 「${사람[0].combo}」 — 참셈 결합 목록과 못 맞춤 (상담사가 고름)`);
       const h = d.netHave || "";
-      if(h==="집에 있음"){ const 월 = 차트_모름(d.netBill) ? null : 차트_금액(d.netBill); 넣("인터넷", {있음:true, 월}); }
+      if(h==="집에 있음"){ const 월 = 차트_모름(d.netBill) ? null : 차트_금액(d.netBill); 넣("인터넷", {있음:true, 월}); 덧.유선실제청구 = 월; }
       else if(h==="없음" || h==="놓을 생각 있음") 넣("인터넷", {있음:false, 월:null});
       else if(h==="가족 집에 있음"){ 넣("인터넷", {있음:false, 월:null}); 못.push("가족 집 인터넷 — 결합에 쓸 수 있는지 계산 없음"); }
       if(h==="집에 있음" || h==="가족 집에 있음"){
@@ -2005,7 +2012,7 @@ function 상담차트_묶음(d, 오늘, 목록){
     const 이름들 = 몫.map(p=&gt;p.name).filter(Boolean).join("·");
     return {키: 사, 통신사: 사, 고객명: 첫.name || "", 연락처: 첫.phone || "",
       제목: 둘이상 ? `${가족이름} · ${사==="?"?"통신사 모름":사} ${몫.length}명 (${이름들})` : `${가족이름} · ${몫.length}명`,
-      문진: 문, 못쓰는칸: 못};
+      문진: 문, 못쓰는칸: 못, 덧};
   });
 }
 
@@ -2146,7 +2153,7 @@ function chartRows_(ss) {
     상담차트_묶음(d, when.slice(0, 10), 문진목록).forEach(g =&gt; {
       if (한[g.키]) return;
       out.push({ receipt_id: id + '#' + g.키, 종류: '상담차트', 접수일시: when, 고객명: g.고객명, 연락처: g.연락처, 묶음: g.제목,
-                 정확도: 문진_정확도(g.문진).정확도, munjin: g.문진, 못쓰는칸: g.못쓰는칸 });
+                 정확도: 문진_정확도(g.문진).정확도, munjin: g.문진, 못쓰는칸: g.못쓰는칸, 덧: g.덧 });
     });
   });
   return out;
