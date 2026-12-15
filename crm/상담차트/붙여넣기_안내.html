@@ -1,0 +1,788 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>상담차트 붙여넣기</title>
+<style>body{font:17px/1.6 "Malgun Gothic",sans-serif;max-width:860px;margin:30px auto;padding:0 16px;color:#1b1d21}h1{font-size:24px}
+.c{border:2px solid #8C2B22;border-radius:12px;padding:16px;margin:18px 0}h2{margin:0 0 6px;color:#8C2B22}
+button{font:inherit;font-weight:800;background:#8C2B22;color:#fff;border:0;border-radius:10px;padding:12px 20px;cursor:pointer}
+textarea{width:100%;height:70px;margin-top:10px;font:12px monospace;color:#999}.m{color:#666;font-size:14px}ol li{margin:6px 0}kbd{background:#eee;border-radius:4px;padding:1px 6px}</style></head><body>
+<h1>상담차트 새 판 붙여넣기</h1>
+<p>바꿀 곳: <b>호갱약방 상담차트</b> 편집 화면 (주소 끝 <b>…1r8UJQ09…</b>) — CRM이 아닙니다.<br>
+<a href="https://script.google.com/home/projects/1r8UJQ09n6NHNAL7fsbO1A83-p_YAWD-TlJSlSwTVJp4vS1cWQk1eleLD/edit" target="_blank">👉 상담차트 편집 화면 새 탭으로 열기</a></p>
+<ol><li>아래 ① 빨간 버튼 <b>「Code.gs 복사」</b>를 누릅니다 (「복사했습니다」가 뜸)</li>
+<li>상담차트 편집 화면 탭 → 왼쪽 <b>Code.gs</b> 클릭 → 가운데 코드 칸 아무 데나 한 번 클릭 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd></li>
+<li>이 화면으로 돌아와 ② <b>「Index 복사」</b> → 편집 화면 왼쪽 <b>Index</b> 클릭 → 코드 칸 클릭 → <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Ctrl</kbd>+<kbd>S</kbd></li>
+<li>편집 화면 오른쪽 위 파란 <b>배포 → 배포 관리 → ✏ 연필 → 버전: 새 버전 → 배포</b></li>
+<li>상담차트 웹앱을 새로 고침 → 위에 <b>1~7 장면 버튼</b>이 보이면 성공</li></ol>
+<div class="c"><h2>1 Code.gs</h2><p>왼쪽 목록의 Code.gs 에 붙여넣기</p><button onclick="cp('t1',this)">📋 Code.gs 복사</button> <span class="m">290줄 · 붙여넣은 뒤 맨 끝 줄이 <code>function deleteConsult(cid) { return withLock_(() =&gt; { deleteById_(&#x27;consult&#x27;, &#x27;상담ID&#x27;, cid); return true; }); }</code> 이면 다 들어간 것</span>
+<textarea id="t1" readonly>/**
+ * 호갱약방 상담차트 v3 = 새 판 (2026-12-08) — v2 + 대표 연락처로도 가족 찾기 · 제목 줄 중복 무시 · 글자 서식
+ * - 「호갱약방 고객대장」 시트에 가족 · 가족구성원 · 상담기록 탭을 쓰고 읽습니다.
+ * - 기존 「호갱약방 CRM」 스크립트와 따로 돌아갑니다. 기존 탭(고객대장·접수고객·잠재고객·문진표)은 읽기만 합니다.
+ * - 주민번호 · 카드번호 · 계좌번호는 받지 않습니다.
+ * v2 : 홈에 오늘 문진표 · 연락할 고객 / 새 손님 바로 상담(가족 자동 생성) / 상담 저장 때 구성원 정보 자동 갱신
+ *      결과 · 다시 연락할 날 · 상담사 칸 추가 / 같은 번호 중복 방지
+ */
+const SHEET_ID = &#x27;1c6RJ5iuP00Qgg24K3g_mFPFYq1j7ggXG4dGYBC2R5u0&#x27;;
+const TZ = &#x27;Asia/Seoul&#x27;;
+
+const TABS = {
+  family: { name: &#x27;가족&#x27;, head: [&#x27;가족ID&#x27;, &#x27;가족 이름&#x27;, &#x27;대표 연락처&#x27;, &#x27;사는 곳&#x27;, &#x27;집 인터넷·TV&#x27;, &#x27;메모&#x27;, &#x27;등록일&#x27;, &#x27;수정일&#x27;] },
+  member: { name: &#x27;가족구성원&#x27;, head: [&#x27;구성원ID&#x27;, &#x27;가족ID&#x27;, &#x27;이름&#x27;, &#x27;관계&#x27;, &#x27;연락처&#x27;, &#x27;통신사&#x27;, &#x27;요금제&#x27;, &#x27;월 청구액&#x27;, &#x27;데이터 사용&#x27;, &#x27;기종&#x27;, &#x27;약정·할부 끝&#x27;, &#x27;결합&#x27;, &#x27;복지할인&#x27;, &#x27;메모&#x27;, &#x27;수정일&#x27;] },
+  consult: { name: &#x27;상담기록&#x27;, head: [&#x27;상담ID&#x27;, &#x27;상담일시&#x27;, &#x27;가족ID&#x27;, &#x27;고객명&#x27;, &#x27;연락처&#x27;, &#x27;상담&#x27;, &#x27;단계&#x27;, &#x27;원하는 것&#x27;, &#x27;지원 방식&#x27;, &#x27;개통 예정일&#x27;, &#x27;매장 조건&#x27;, &#x27;현금선입금&#x27;, &#x27;6개월 프로그램&#x27;, &#x27;동의&#x27;, &#x27;메모&#x27;, &#x27;상담 내용(전체)&#x27;, &#x27;수정일시&#x27;, &#x27;결과&#x27;, &#x27;다시 연락할 날&#x27;, &#x27;상담사&#x27;] }
+};
+// 구성원 칸 ↔ 화면 키
+const MKEY = { mid: &#x27;구성원ID&#x27;, name: &#x27;이름&#x27;, rel: &#x27;관계&#x27;, phone: &#x27;연락처&#x27;, carrier: &#x27;통신사&#x27;, plan: &#x27;요금제&#x27;, bill: &#x27;월 청구액&#x27;, use: &#x27;데이터 사용&#x27;, device: &#x27;기종&#x27;, end: &#x27;약정·할부 끝&#x27;, combo: &#x27;결합&#x27;, welfare: &#x27;복지할인&#x27;, memo: &#x27;메모&#x27; };
+// 상담 때 구성원 정보로 다시 써 줄 칸
+const MSYNC = [&#x27;carrier&#x27;, &#x27;plan&#x27;, &#x27;bill&#x27;, &#x27;use&#x27;, &#x27;device&#x27;, &#x27;end&#x27;, &#x27;combo&#x27;, &#x27;welfare&#x27;];
+
+// 기존 탭 (읽기 전용)
+const LEDGERS = [
+  { name: &#x27;고객대장&#x27;, headRow: 1, nameCol: &#x27;고객명&#x27;, phoneCol: &#x27;연락처&#x27;, show: [&#x27;구분&#x27;, &#x27;통신사&#x27;, &#x27;개통유형&#x27;, &#x27;기준일&#x27;, &#x27;상품요약&#x27;, &#x27;알림일정&#x27;, &#x27;메모&#x27;] },
+  { name: &#x27;접수고객&#x27;, headRow: 2, nameCol: &#x27;고객명&#x27;, phoneCol: &#x27;연락처&#x27;, show: [&#x27;접수일시&#x27;, &#x27;구분&#x27;, &#x27;통신사&#x27;, &#x27;상태&#x27;, &#x27;상품요약&#x27;, &#x27;메모&#x27;] },
+  { name: &#x27;잠재고객&#x27;, headRow: 1, nameCol: &#x27;고객명&#x27;, phoneCol: &#x27;연락처&#x27;, show: [&#x27;상담일&#x27;, &#x27;구분&#x27;, &#x27;통신사&#x27;, &#x27;상품요약&#x27;, &#x27;다시 연락할 날&#x27;, &#x27;메모&#x27;] },
+  { name: &#x27;문진표&#x27;, headRow: 1, nameCol: &#x27;성함&#x27;, phoneCol: &#x27;휴대폰 번호&#x27;, show: [&#x27;타임스탬프&#x27;, &#x27;지금 통신사&#x27;, &#x27;한 달 휴대폰 요금&#x27;, &#x27;데이터 사용&#x27;, &#x27;오늘 상담&#x27;, &#x27;개인정보 동의&#x27;, &#x27;혜택 안내 동의&#x27;] }
+];
+
+function doGet() {
+  return HtmlService.createTemplateFromFile(&#x27;Index&#x27;).evaluate()
+    .setTitle(&#x27;호갱약방 상담차트&#x27;)
+    .addMetaTag(&#x27;viewport&#x27;, &#x27;width=device-width, initial-scale=1&#x27;)
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* ---------- 공통 ---------- */
+let SS_ = null;
+function ss_() { return SS_ || (SS_ = SpreadsheetApp.openById(SHEET_ID)); }
+function now_() { return Utilities.formatDate(new Date(), TZ, &#x27;yyyy-MM-dd HH:mm&#x27;); }
+function today_() { return Utilities.formatDate(new Date(), TZ, &#x27;yyyy-MM-dd&#x27;); }
+function addDays_(s, n) { const d = new Date(s + &#x27;T12:00:00&#x27;); d.setDate(d.getDate() + n); return Utilities.formatDate(d, TZ, &#x27;yyyy-MM-dd&#x27;); }
+function digits_(v) { return String(v || &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;); }
+function fmtPhone_(v) {
+  const d = digits_(v);
+  if (d.length === 11) return d.replace(/(\d{3})(\d{4})(\d{4})/, &#x27;$1-$2-$3&#x27;);
+  if (d.length === 10) return d.replace(/(\d{3})(\d{3})(\d{4})/, &#x27;$1-$2-$3&#x27;);
+  return String(v || &#x27;&#x27;);
+}
+function newId_(p) { return p + Utilities.formatDate(new Date(), TZ, &#x27;yyMMddHHmmss&#x27;) + Math.random().toString(16).slice(2, 6); }
+function cell_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, &#x27;yyyy-MM-dd HH:mm&#x27;).replace(&#x27; 00:00&#x27;, &#x27;&#x27;);
+  return v === null || v === undefined ? &#x27;&#x27; : String(v);
+}
+
+function tab_(key) {
+  const t = TABS[key], ss = ss_();
+  let sh = ss.getSheetByName(t.name);
+  if (!sh) {
+    sh = ss.insertSheet(t.name);
+    sh.getRange(1, 1, sh.getMaxRows(), t.head.length).setNumberFormat(&#x27;@&#x27;);
+    sh.getRange(1, 1, 1, t.head.length).setValues([t.head]).setFontWeight(&#x27;bold&#x27;).setBackground(&#x27;#f3f1ec&#x27;);
+    sh.setFrozenRows(1);
+  } else {
+    // v1 에서 만든 탭이면 새 칸 제목을 뒤에 붙입니다
+    const have = sh.getRange(1, 1, 1, t.head.length).getValues()[0].map(String);
+    if (have.join(&#x27;|&#x27;) !== t.head.join(&#x27;|&#x27;)) {
+      sh.getRange(1, 1, 1, t.head.length).setValues([t.head]).setFontWeight(&#x27;bold&#x27;).setBackground(&#x27;#f3f1ec&#x27;);
+      sh.getRange(1, 1, sh.getMaxRows(), t.head.length).setNumberFormat(&#x27;@&#x27;);
+    }
+  }
+  const P = PropertiesService.getScriptProperties(), fk = &#x27;fmt3_&#x27; + key;
+  if (!P.getProperty(fk)) { sh.getRange(1, 1, sh.getMaxRows(), t.head.length).setNumberFormat(&#x27;@&#x27;); P.setProperty(fk, &#x27;1&#x27;); }
+  return sh;
+}
+function rows_(key) {
+  const sh = tab_(key), t = TABS[key];
+  const n = sh.getLastRow() - 1;
+  if (n &lt; 1) return [];
+  return sh.getRange(2, 1, n, t.head.length).getValues().map((r, i) =&gt; {
+    const o = { _row: i + 2 };
+    t.head.forEach((h, j) =&gt; o[h] = cell_(r[j]));
+    return o;
+  }).filter(o =&gt; o[t.head[0]] &amp;&amp; o[t.head[0]] !== t.head[0]); // 제목 줄이 한 번 더 들어간 줄은 건너뜀
+}
+function write_(key, obj, idField) {
+  const sh = tab_(key), t = TABS[key];
+  const vals = [t.head.map(h =&gt; obj[h] === undefined ? &#x27;&#x27; : obj[h])];
+  const found = rows_(key).find(r =&gt; r[idField] === obj[idField]);
+  if (found) sh.getRange(found._row, 1, 1, t.head.length).setValues(vals);
+  else sh.appendRow(vals[0]);
+}
+function deleteById_(key, idField, id) {
+  const found = rows_(key).find(r =&gt; r[idField] === id);
+  if (found) tab_(key).deleteRow(found._row);
+}
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function ledgerRows_(L) {
+  const sh = ss_().getSheetByName(L.name);
+  if (!sh || sh.getLastRow() &lt;= L.headRow) return [];
+  const all = sh.getRange(L.headRow, 1, sh.getLastRow() - L.headRow + 1, sh.getLastColumn()).getValues();
+  const head = all[0].map(String);
+  const ni = head.indexOf(L.nameCol), pi = head.indexOf(L.phoneCol);
+  if (ni &lt; 0 || pi &lt; 0) return [];
+  return all.slice(1).filter(r =&gt; r[ni] || r[pi]).map(r =&gt; {
+    const o = { tab: L.name, name: cell_(r[ni]), phone: fmtPhone_(r[pi]), d: digits_(r[pi]), fields: [], raw: {} };
+    head.forEach((h, k) =&gt; o.raw[h] = cell_(r[k]));
+    L.show.forEach(h =&gt; { const k = head.indexOf(h); if (k &gt;= 0 &amp;&amp; r[k] !== &#x27;&#x27;) o.fields.push([h, cell_(r[k])]); });
+    return o;
+  });
+}
+function memberOut_(m) { const o = {}; Object.keys(MKEY).forEach(k =&gt; o[k] = m[MKEY[k]] || &#x27;&#x27;); return o; }
+function consultOut_(c) {
+  let data = {}; try { data = JSON.parse(c[&#x27;상담 내용(전체)&#x27;] || &#x27;{}&#x27;); } catch (e) {}
+  return { cid: c[&#x27;상담ID&#x27;], fid: c[&#x27;가족ID&#x27;], at: c[&#x27;상담일시&#x27;], name: c[&#x27;고객명&#x27;], phone: c[&#x27;연락처&#x27;], topic: c[&#x27;상담&#x27;], stage: c[&#x27;단계&#x27;], want: c[&#x27;원하는 것&#x27;], memo: c[&#x27;메모&#x27;], result: c[&#x27;결과&#x27;], next: c[&#x27;다시 연락할 날&#x27;], staff: c[&#x27;상담사&#x27;], data: data };
+}
+function yes_(v) { v = String(v || &#x27;&#x27;); return !!v &amp;&amp; !/미동의|동의\s*안|아니|않|^N/i.test(v); }
+
+/* ---------- 화면에서 부르는 함수 ---------- */
+
+/** 홈 화면 : 오늘 문진표 · 연락할 고객 · 최근 상담 */
+function homeData() {
+  const today = today_(), cons = rows_(&#x27;consult&#x27;);
+  const from = addDays_(today, -2);
+  const consulted = {}; cons.forEach(c =&gt; { if (String(c[&#x27;상담일시&#x27;]).slice(0, 10) &gt;= from) consulted[digits_(c[&#x27;연락처&#x27;])] = 1; });
+  const intake = ledgerRows_(LEDGERS[3]).filter(r =&gt; String(r.raw[&#x27;타임스탬프&#x27;]).slice(0, 10) &gt;= from &amp;&amp; !consulted[r.d])
+    .reverse().slice(0, 15).map(r =&gt; ({ name: r.name, phone: r.phone, at: r.raw[&#x27;타임스탬프&#x27;], carrier: r.raw[&#x27;지금 통신사&#x27;], fee: r.raw[&#x27;한 달 휴대폰 요금&#x27;], data: r.raw[&#x27;데이터 사용&#x27;], topic: r.raw[&#x27;오늘 상담&#x27;], consent: yes_(r.raw[&#x27;개인정보 동의&#x27;]), ad: yes_(r.raw[&#x27;혜택 안내 동의&#x27;]) }));
+  const limit = addDays_(today, 7);
+  const follow = cons.filter(c =&gt; c[&#x27;다시 연락할 날&#x27;] &amp;&amp; c[&#x27;다시 연락할 날&#x27;] &lt;= limit &amp;&amp; [&#x27;가입함&#x27;, &#x27;안 함&#x27;].indexOf(c[&#x27;결과&#x27;]) &lt; 0)
+    .sort((a, b) =&gt; a[&#x27;다시 연락할 날&#x27;] &lt; b[&#x27;다시 연락할 날&#x27;] ? -1 : 1).map(consultOut_)
+    .map(c =&gt; { c.late = c.next &lt; today; c.due = c.next === today; delete c.data; return c; });
+  const recent = cons.slice(-20).reverse().map(consultOut_).map(c =&gt; { delete c.data; return c; });
+  return { today: today, intake: intake, follow: follow, recent: recent };
+}
+
+/** 이름 · 번호(뒷자리 4개도 됨)로 찾기 */
+function search(q) {
+  q = String(q || &#x27;&#x27;).trim();
+  const qd = digits_(q), out = [], seen = {};
+  const hit = (name, phone) =&gt; (q &amp;&amp; name &amp;&amp; name.indexOf(q) &gt;= 0) || (qd.length &gt;= 4 &amp;&amp; digits_(phone).indexOf(qd) &gt;= 0);
+  const fams = rows_(&#x27;family&#x27;), mems = rows_(&#x27;member&#x27;);
+  const famName = {}; fams.forEach(f =&gt; famName[f[&#x27;가족ID&#x27;]] = f[&#x27;가족 이름&#x27;]);
+  fams.forEach(f =&gt; {
+    if (hit(f[&#x27;가족 이름&#x27;], f[&#x27;대표 연락처&#x27;])) { seen[f[&#x27;가족ID&#x27;]] = 1; out.push({ type: &#x27;family&#x27;, fid: f[&#x27;가족ID&#x27;], title: f[&#x27;가족 이름&#x27;], sub: f[&#x27;대표 연락처&#x27;] }); }
+  });
+  mems.forEach(m =&gt; {
+    if (hit(m[&#x27;이름&#x27;], m[&#x27;연락처&#x27;]) &amp;&amp; !seen[m[&#x27;가족ID&#x27;]]) {
+      seen[m[&#x27;가족ID&#x27;]] = 1;
+      out.push({ type: &#x27;family&#x27;, fid: m[&#x27;가족ID&#x27;], title: famName[m[&#x27;가족ID&#x27;]] || m[&#x27;이름&#x27;], sub: m[&#x27;이름&#x27;] + &#x27; &#x27; + m[&#x27;연락처&#x27;] + (m[&#x27;관계&#x27;] ? &#x27; · &#x27; + m[&#x27;관계&#x27;] : &#x27;&#x27;) });
+    }
+  });
+  const memDigits = {}; mems.forEach(m =&gt; memDigits[digits_(m[&#x27;연락처&#x27;])] = 1);
+  const loose = {};
+  LEDGERS.forEach(L =&gt; ledgerRows_(L).forEach(r =&gt; {
+    if (!hit(r.name, r.phone) || memDigits[r.d]) return;
+    const k = r.d || r.name;
+    if (!loose[k]) loose[k] = { type: &#x27;person&#x27;, title: r.name, sub: r.phone, phone: r.phone, tabs: [] };
+    if (loose[k].tabs.indexOf(r.tab) &lt; 0) loose[k].tabs.push(r.tab);
+  }));
+  Object.keys(loose).forEach(k =&gt; out.push(loose[k]));
+  return out.slice(0, 40);
+}
+
+/** 번호로 이미 등록된 가족 찾기 (중복 방지) */
+function findByPhone(phone) {
+  const d = digits_(phone); if (d.length &lt; 10) return null;
+  const m = rows_(&#x27;member&#x27;).find(x =&gt; digits_(x[&#x27;연락처&#x27;]) === d);
+  if (!m) {
+    // 구성원 번호가 바뀌었어도 가족의 대표 연락처가 같으면 그 가족 (12-08 새 판: 같은 사람이 가족 두 개로 갈라지던 문제)
+    const f = rows_(&#x27;family&#x27;).find(x =&gt; digits_(x[&#x27;대표 연락처&#x27;]) === d);
+    return f ? { fid: f[&#x27;가족ID&#x27;], title: f[&#x27;가족 이름&#x27;], name: &#x27;&#x27; } : null;
+  }
+  const f = rows_(&#x27;family&#x27;).find(x =&gt; x[&#x27;가족ID&#x27;] === m[&#x27;가족ID&#x27;]) || {};
+  return { fid: m[&#x27;가족ID&#x27;], title: f[&#x27;가족 이름&#x27;] || m[&#x27;이름&#x27;], name: m[&#x27;이름&#x27;] };
+}
+
+/** 가족 한 집 전체 */
+function getFamily(fid) {
+  const f = rows_(&#x27;family&#x27;).find(r =&gt; r[&#x27;가족ID&#x27;] === fid);
+  if (!f) throw new Error(&#x27;가족을 찾지 못했습니다&#x27;);
+  const members = rows_(&#x27;member&#x27;).filter(m =&gt; m[&#x27;가족ID&#x27;] === fid).map(memberOut_);
+  const consults = rows_(&#x27;consult&#x27;).filter(c =&gt; c[&#x27;가족ID&#x27;] === fid).reverse().map(consultOut_);
+  const ds = {}; members.forEach(m =&gt; { const d = digits_(m.phone); if (d) ds[d] = 1; });
+  const fd = digits_(f[&#x27;대표 연락처&#x27;]); if (fd) ds[fd] = 1;
+  const records = [];
+  LEDGERS.forEach(L =&gt; ledgerRows_(L).forEach(r =&gt; { if (r.d &amp;&amp; ds[r.d]) { delete r.raw; records.push(r); } }));
+  return { fid: fid, family: { title: f[&#x27;가족 이름&#x27;], phone: f[&#x27;대표 연락처&#x27;], area: f[&#x27;사는 곳&#x27;], net: f[&#x27;집 인터넷·TV&#x27;], memo: f[&#x27;메모&#x27;] }, members: members, consults: consults, records: records };
+}
+
+/** 기존 고객(가족 미등록)의 이름 · 통신사 */
+function personSeed(phone) {
+  const d = digits_(phone); const seed = { name: &#x27;&#x27;, phone: fmtPhone_(phone), carrier: &#x27;&#x27; };
+  LEDGERS.forEach(L =&gt; ledgerRows_(L).forEach(r =&gt; {
+    if (r.d !== d) return;
+    if (!seed.name) seed.name = r.name;
+    if (!seed.carrier) seed.carrier = r.raw[&#x27;통신사&#x27;] || r.raw[&#x27;지금 통신사&#x27;] || &#x27;&#x27;;
+  }));
+  return seed;
+}
+
+function saveFamily_(p) {
+  const fid = p.fid || newId_(&#x27;F&#x27;);
+  const old = rows_(&#x27;family&#x27;).find(r =&gt; r[&#x27;가족ID&#x27;] === fid);
+  const first = (p.members || []).find(m =&gt; m.name) || {};
+  write_(&#x27;family&#x27;, {
+    &#x27;가족ID&#x27;: fid, &#x27;가족 이름&#x27;: p.title || (first.name ? first.name + &#x27;네&#x27; : &#x27;&#x27;), &#x27;대표 연락처&#x27;: fmtPhone_(p.phone || first.phone), &#x27;사는 곳&#x27;: p.area || &#x27;&#x27;,
+    &#x27;집 인터넷·TV&#x27;: p.net || &#x27;&#x27;, &#x27;메모&#x27;: p.memo || &#x27;&#x27;, &#x27;등록일&#x27;: old ? old[&#x27;등록일&#x27;] : today_(), &#x27;수정일&#x27;: now_()
+  }, &#x27;가족ID&#x27;);
+  (p.removed || []).forEach(id =&gt; deleteById_(&#x27;member&#x27;, &#x27;구성원ID&#x27;, id));
+  (p.members || []).forEach(m =&gt; {
+    if (!m.name &amp;&amp; !m.phone) return;
+    const o = { &#x27;가족ID&#x27;: fid, &#x27;수정일&#x27;: now_() };
+    Object.keys(MKEY).forEach(k =&gt; o[MKEY[k]] = m[k] || &#x27;&#x27;);
+    o[&#x27;구성원ID&#x27;] = m.mid || newId_(&#x27;M&#x27;);
+    o[&#x27;연락처&#x27;] = fmtPhone_(m.phone);
+    write_(&#x27;member&#x27;, o, &#x27;구성원ID&#x27;);
+  });
+  return fid;
+}
+
+/** 가족 저장. 반환: 가족ID */
+function saveFamily(p) {
+  return withLock_(() =&gt; {
+    (p.members || []).forEach(m =&gt; {
+      if (m.mid) return;
+      const f = findByPhone(m.phone);
+      if (f &amp;&amp; f.fid !== p.fid) throw new Error(m.name + &#x27; 번호는 이미 「&#x27; + f.title + &#x27;」 가족에 있습니다. 찾기에서 여세요.&#x27;);
+    });
+    return saveFamily_(p);
+  });
+}
+
+/**
+ * 상담 저장 (새로 또는 수정)
+ * p = { cid, fid, data, people:[구성원 화면값], family:{title,area,net,memo} }
+ * - fid 가 없으면 대표 고객 번호로 기존 가족을 찾고, 없으면 가족을 새로 만듭니다
+ * - people 의 현재 정보(통신사·요금제 등)를 가족구성원 탭에도 반영합니다
+ * 반환: { cid, fid }
+ */
+function saveConsult(p) {
+  return withLock_(() =&gt; {
+    const d = p.data || {}, fam = p.family || {};
+    const people = (p.people || []).filter(x =&gt; x.name || x.phone);
+    let fid = p.fid, created = false;
+    if (!fid) { const f = findByPhone(d.phone); if (f) fid = f.fid; }
+    if (!fid) {
+      fid = saveFamily_({ title: fam.title, phone: d.phone, area: fam.area, net: fam.net, memo: fam.memo, members: people.length ? people : [{ name: d.name, phone: d.phone, rel: &#x27;본인&#x27; }] });
+      created = true;
+    }
+    if (!created) {
+      const mems = rows_(&#x27;member&#x27;).filter(m =&gt; m[&#x27;가족ID&#x27;] === fid);
+      people.forEach(pp =&gt; {
+        const cur = (pp.mid &amp;&amp; mems.find(m =&gt; m[&#x27;구성원ID&#x27;] === pp.mid)) || mems.find(m =&gt; digits_(m[&#x27;연락처&#x27;]) &amp;&amp; digits_(m[&#x27;연락처&#x27;]) === digits_(pp.phone));
+        const o = cur ? Object.assign({}, cur) : { &#x27;구성원ID&#x27;: newId_(&#x27;M&#x27;), &#x27;가족ID&#x27;: fid };
+        delete o._row;
+        MSYNC.forEach(k =&gt; { if (pp[k]) o[MKEY[k]] = pp[k]; });
+        [&#x27;name&#x27;, &#x27;rel&#x27;].forEach(k =&gt; { if (pp[k]) o[MKEY[k]] = pp[k]; });
+        if (pp.phone) o[&#x27;연락처&#x27;] = fmtPhone_(pp.phone);
+        o[&#x27;수정일&#x27;] = now_();
+        write_(&#x27;member&#x27;, o, &#x27;구성원ID&#x27;);
+      });
+      const f = rows_(&#x27;family&#x27;).find(r =&gt; r[&#x27;가족ID&#x27;] === fid);
+      if (f &amp;&amp; ((fam.area &amp;&amp; fam.area !== f[&#x27;사는 곳&#x27;]) || (fam.net &amp;&amp; fam.net !== f[&#x27;집 인터넷·TV&#x27;]))) {
+        if (fam.area) f[&#x27;사는 곳&#x27;] = fam.area;
+        if (fam.net) f[&#x27;집 인터넷·TV&#x27;] = fam.net;
+        f[&#x27;수정일&#x27;] = now_(); delete f._row; write_(&#x27;family&#x27;, f, &#x27;가족ID&#x27;);
+      }
+    }
+    const cid = p.cid || newId_(&#x27;S&#x27;);
+    const old = rows_(&#x27;consult&#x27;).find(r =&gt; r[&#x27;상담ID&#x27;] === cid);
+    d.people = people;
+    write_(&#x27;consult&#x27;, {
+      &#x27;상담ID&#x27;: cid, &#x27;상담일시&#x27;: old ? old[&#x27;상담일시&#x27;] : now_(), &#x27;가족ID&#x27;: fid, &#x27;고객명&#x27;: d.name || &#x27;&#x27;, &#x27;연락처&#x27;: fmtPhone_(d.phone),
+      &#x27;상담&#x27;: d.topic || &#x27;&#x27;, &#x27;단계&#x27;: d.stage || &#x27;&#x27;, &#x27;원하는 것&#x27;: [d.type, d.want, d.toCarrier].filter(Boolean).join(&#x27; · &#x27;),
+      &#x27;지원 방식&#x27;: d.support || &#x27;&#x27;, &#x27;개통 예정일&#x27;: d.openDay || &#x27;&#x27;, &#x27;매장 조건&#x27;: d.gift || &#x27;&#x27;, &#x27;현금선입금&#x27;: d.prepay || &#x27;&#x27;,
+      &#x27;6개월 프로그램&#x27;: d.six ? &#x27;가입 확인&#x27; : &#x27;&#x27;, &#x27;동의&#x27;: [d.consent ? &#x27;개인정보 Y&#x27; : &#x27;&#x27;, d.ad ? &#x27;광고 Y&#x27; : &#x27;&#x27;].filter(Boolean).join(&#x27; · &#x27;),
+      &#x27;메모&#x27;: d.memo || &#x27;&#x27;, &#x27;상담 내용(전체)&#x27;: JSON.stringify(d), &#x27;수정일시&#x27;: now_(),
+      &#x27;결과&#x27;: d.result || &#x27;&#x27;, &#x27;다시 연락할 날&#x27;: d.next || &#x27;&#x27;, &#x27;상담사&#x27;: d.staff || &#x27;&#x27;
+    }, &#x27;상담ID&#x27;);
+    return { cid: cid, fid: fid };
+  });
+}
+
+function deleteConsult(cid) { return withLock_(() =&gt; { deleteById_(&#x27;consult&#x27;, &#x27;상담ID&#x27;, cid); return true; }); }
+
+</textarea></div>
+<div class="c"><h2>2 Index</h2><p>왼쪽 목록의 Index 에 붙여넣기</p><button onclick="cp('t2',this)">📋 Index 복사</button> <span class="m">478줄 · 붙여넣은 뒤 맨 끝 줄이 <code>&lt;/html&gt;</code> 이면 다 들어간 것</span>
+<textarea id="t2" readonly>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;base target=&quot;_top&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&amp;family=Gothic+A1:wght@800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+:root{--bg:#f3f1ec;--paper:#fff;--ink:#1b1d22;--mut:#686b73;--line:#dedad2;--red:#c8372d;--redbg:#fbeceb;--chip:#f5f3ee;--warnbg:#fff6df;--warn:#8a5a00;--ok:#1f6f43}
+@media(prefers-color-scheme:dark){:root{--bg:#141518;--paper:#1d1f24;--ink:#eceae4;--mut:#9a9ca3;--line:#33363d;--red:#ff6b5e;--redbg:#3a1f1d;--chip:#26282e;--warnbg:#3a2f17;--warn:#f5c26b;--ok:#6fd39a}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 &quot;IBM Plex Sans KR&quot;,system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:16px max(16px,3vw) 110px}
+h1{font:800 clamp(24px,4vw,32px)/1.1 &quot;Gothic A1&quot;,sans-serif;margin:0}
+h2{font:800 19px/1.2 &quot;Gothic A1&quot;,sans-serif;margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btn{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:500;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.txt{border:0;background:none;color:var(--red);padding:0 6px}
+.btn:disabled{opacity:.5}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px clamp(14px,3vw,22px);margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}
+.f{display:flex;flex-direction:column;gap:4px}
+.w{grid-column:1/-1}
+.l{font-size:13px;font-weight:500;color:var(--mut)}
+input,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+.cs{display:flex;flex-wrap:wrap;gap:6px}
+.c{font:inherit;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:15px;cursor:pointer}
+.c[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line);padding:10px 2px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}
+.list li:first-child{border-top:0}
+.list li:hover{background:var(--chip)}
+.mut,small{color:var(--mut);font-size:14px}
+.late{color:var(--red);font-weight:700}
+.badge{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;border:1px solid var(--line);color:var(--mut);margin-right:4px;white-space:nowrap}
+.badge.red{border-color:var(--red);color:var(--red)}
+.badge.ok{border-color:var(--ok);color:var(--ok)}
+.person{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--chip)}
+.person input{background:var(--paper)}
+.sec{border-top:1px dashed var(--line);padding-top:16px;margin-top:16px}
+.sec:first-child{border-top:0;margin-top:0;padding-top:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 &quot;IBM Plex Sans KR&quot;,sans-serif;background:var(--chip);border-radius:10px;padding:12px;margin:0;max-height:55vh;overflow:auto}
+.warn{font-size:14px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:6px 0 0}
+.warn:empty{display:none}
+.miss{list-style:none;margin:8px 0 0;padding:0;color:var(--red);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.stick{position:sticky;top:12px}
+.rec{font-size:14px;border-top:1px solid var(--line);padding:8px 0}
+.rec:first-child{border-top:0}
+.msum{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.msum:first-child{border-top:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;z-index:5}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:24px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+.empty{color:var(--mut);font-size:14px;margin:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}}
+.steps{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}.st{font:inherit;font-size:14px;white-space:nowrap;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--mut);cursor:pointer;display:flex;gap:6px;align-items:center}.st span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--chip);font-size:12px;font-weight:700}.st.ok span{background:var(--ok);color:#fff}.st.on{border-color:var(--ink);color:var(--ink);font-weight:700}.st.on span{background:var(--ink);color:var(--paper)}.say{font-size:17px;margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--red);background:var(--chip);border-radius:0 10px 10px 0}.hint{font-size:14px;color:var(--ok);margin:8px 0 2px}.hint:empty{display:none}.pinfo{color:var(--ok);font-size:13px}.person .warn{margin-top:8px}.qk{margin-top:4px}.c.sm{min-height:30px;padding:0 10px;font-size:13px}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;wrap&quot; id=&quot;app&quot;&gt;&lt;p class=&quot;mut&quot;&gt;불러오는 중…&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;bar hidden&quot; id=&quot;bar&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;toast&quot; id=&quot;toast&quot; role=&quot;status&quot;&gt;&lt;/div&gt;
+&lt;datalist id=&quot;rels&quot;&gt;&lt;option&gt;본인&lt;option&gt;배우자&lt;option&gt;아들&lt;option&gt;딸&lt;option&gt;아버지&lt;option&gt;어머니&lt;option&gt;형제자매&lt;option&gt;기타&lt;/datalist&gt;
+&lt;datalist id=&quot;carriers&quot;&gt;&lt;option&gt;SKT&lt;option&gt;KT&lt;option&gt;LG U+&lt;option&gt;알뜰폰 SKT망&lt;option&gt;알뜰폰 KT망&lt;option&gt;알뜰폰 LG망&lt;/datalist&gt;
+
+&lt;script&gt;
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
+var esc=function(t){return String(t==null?&#x27;&#x27;:t).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,function(c){return{&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]})};
+var digits=function(v){return String(v||&#x27;&#x27;).replace(/\D/g,&#x27;&#x27;)};
+var fmtPhone=function(v){var d=digits(v);if(d.length===11)return d.replace(/(\d{3})(\d{4})(\d{4})/,&#x27;$1-$2-$3&#x27;);if(d.length===10)return d.replace(/(\d{3})(\d{3})(\d{4})/,&#x27;$1-$2-$3&#x27;);return v||&#x27;&#x27;};
+var won=function(v){var d=digits(v);return d?Number(d).toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&#x27;:&#x27;&#x27;};
+var clone=function(o){return JSON.parse(JSON.stringify(o||{}))};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||&#x27;null&#x27;);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+if(typeof google===&#x27;undefined&#x27;||!google.script){$(&#x27;#app&#x27;).innerHTML=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;이 파일은 직접 열어서 쓰는 파일이 아닙니다&lt;/h2&gt;&lt;p&gt;구글 앱스 스크립트에 붙여넣고 배포한 뒤 나오는 &lt;b&gt;웹 앱 주소&lt;/b&gt;로 열어야 고객대장 시트와 연결됩니다.&lt;/p&gt;&lt;/div&gt;&#x27;;return}
+function call(fn){var args=[].slice.call(arguments,1);return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){toast((e&amp;&amp;e.message)||String(e));no(e)});r[fn].apply(r,args)})}
+var tt;function toast(t,ms){var el=$(&#x27;#toast&#x27;);el.textContent=t;el.classList.add(&#x27;on&#x27;);clearTimeout(tt);tt=setTimeout(function(){el.classList.remove(&#x27;on&#x27;)},ms||2600)}
+function bar(html){var b=$(&#x27;#bar&#x27;);b.innerHTML=html||&#x27;&#x27;;b.classList.toggle(&#x27;hidden&#x27;,!html)}
+function chips(k,opts,val,multi){return &#x27;&lt;div class=&quot;cs&quot; data-k=&quot;&#x27;+k+&#x27;&quot;&#x27;+(multi?&#x27; data-multi=&quot;1&quot;&#x27;:&#x27;&#x27;)+&#x27;&gt;&#x27;+opts.map(function(o){var on=multi?(val||[]).indexOf(o)&gt;=0:val===o;return &#x27;&lt;button type=&quot;button&quot; class=&quot;c&quot; aria-pressed=&quot;&#x27;+on+&#x27;&quot; data-v=&quot;&#x27;+esc(o)+&#x27;&quot;&gt;&#x27;+esc(o)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}
+function armed(btn,label,go){if(btn.dataset.armed){go();return}var old=btn.textContent;btn.dataset.armed=1;btn.textContent=label;setTimeout(function(){btn.textContent=old;delete btn.dataset.armed},3000)}
+function ymd(d){return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
+function plusDays(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
+
+var PLANS={&quot;p&quot;:{&quot;sk&quot;:[{&quot;n&quot;:&quot;베스트 Max&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:129000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32250},{&quot;n&quot;:&quot;베스트 Pro&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:119000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:29750},{&quot;n&quot;:&quot;베스트 109&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:109000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27250},{&quot;n&quot;:&quot;베스트 99&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:99000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:24750},{&quot;n&quot;:&quot;베스트 89&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:89000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22250},{&quot;n&quot;:&quot;라이트 79&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:79000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;250GB+5Mbps&quot;,&quot;gb&quot;:250.0,&quot;u&quot;:false,&quot;s&quot;:19750},{&quot;n&quot;:&quot;라이트 69&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;110GB+5Mbps&quot;,&quot;gb&quot;:110.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;라이트 59 75GB업&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:68000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;99GB+1Mbps&quot;,&quot;gb&quot;:99.0,&quot;u&quot;:false,&quot;s&quot;:17000},{&quot;n&quot;:&quot;라이트 59 50GB업&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:66000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;74GB+1Mbps&quot;,&quot;gb&quot;:74.0,&quot;u&quot;:false,&quot;s&quot;:16500},{&quot;n&quot;:&quot;라이트 59 30GB업&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:64000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;54GB+1Mbps&quot;,&quot;gb&quot;:54.0,&quot;u&quot;:false,&quot;s&quot;:16000},{&quot;n&quot;:&quot;라이트 59 13GB업&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:62000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;37GB+1Mbps&quot;,&quot;gb&quot;:37.0,&quot;u&quot;:false,&quot;s&quot;:15500},{&quot;n&quot;:&quot;라이트 59&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:59000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;24GB+1Mbps&quot;,&quot;gb&quot;:24.0,&quot;u&quot;:false,&quot;s&quot;:14750},{&quot;n&quot;:&quot;라이트 55&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;15GB+1Mbps&quot;,&quot;gb&quot;:15.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;라이트 49&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:49000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;11GB+400Kbps&quot;,&quot;gb&quot;:11.0,&quot;u&quot;:false,&quot;s&quot;:12250},{&quot;n&quot;:&quot;라이트 45&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;8GB+400Kbps&quot;,&quot;gb&quot;:8.0,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;라이트 39&quot;,&quot;g&quot;:&quot;5GX 성인&quot;,&quot;f&quot;:39000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;6GB+400Kbps&quot;,&quot;gb&quot;:6.0,&quot;u&quot;:false,&quot;s&quot;:9750},{&quot;n&quot;:&quot;베스트 Max (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:129000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32250},{&quot;n&quot;:&quot;베스트 Pro (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:119000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:29750},{&quot;n&quot;:&quot;베스트 109 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:109000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27250},{&quot;n&quot;:&quot;베스트 99 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:99000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:24750},{&quot;n&quot;:&quot;베스트 89 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:89000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22250},{&quot;n&quot;:&quot;라이트 79 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:79000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;300GB+5Mbps&quot;,&quot;gb&quot;:300.0,&quot;u&quot;:false,&quot;s&quot;:19750},{&quot;n&quot;:&quot;라이트 69 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;160GB+5Mbps&quot;,&quot;gb&quot;:160.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;라이트 59 75GB업 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:68000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;136GB+1Mbps&quot;,&quot;gb&quot;:136.0,&quot;u&quot;:false,&quot;s&quot;:17000},{&quot;n&quot;:&quot;라이트 59 50GB업 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:66000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;96GB+1Mbps&quot;,&quot;gb&quot;:96.0,&quot;u&quot;:false,&quot;s&quot;:16500},{&quot;n&quot;:&quot;라이트 59 30GB업 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:64000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;72GB+1Mbps&quot;,&quot;gb&quot;:72.0,&quot;u&quot;:false,&quot;s&quot;:16000},{&quot;n&quot;:&quot;라이트 59 13GB업 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:62000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;51GB+1Mbps&quot;,&quot;gb&quot;:51.0,&quot;u&quot;:false,&quot;s&quot;:15500},{&quot;n&quot;:&quot;라이트 59 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:59000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;36GB+1Mbps&quot;,&quot;gb&quot;:36.0,&quot;u&quot;:false,&quot;s&quot;:14750},{&quot;n&quot;:&quot;라이트 55 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;21GB+1Mbps&quot;,&quot;gb&quot;:21.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;라이트 49 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:49000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;15GB+400Kbps&quot;,&quot;gb&quot;:15.0,&quot;u&quot;:false,&quot;s&quot;:12250},{&quot;n&quot;:&quot;라이트 45 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;10GB+400Kbps&quot;,&quot;gb&quot;:10.0,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;라이트 39 (청년)&quot;,&quot;g&quot;:&quot;5GX 청년&quot;,&quot;f&quot;:39000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;7GB+400Kbps&quot;,&quot;gb&quot;:7.0,&quot;u&quot;:false,&quot;s&quot;:9750},{&quot;n&quot;:&quot;베스트 Max (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:129000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32250},{&quot;n&quot;:&quot;베스트 Pro (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:119000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:29750},{&quot;n&quot;:&quot;베스트 109 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:109000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27250},{&quot;n&quot;:&quot;베스트 99 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:99000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:24750},{&quot;n&quot;:&quot;베스트 89 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:89000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22250},{&quot;n&quot;:&quot;라이트 79 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:79000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;300GB+5Mbps&quot;,&quot;gb&quot;:300.0,&quot;u&quot;:false,&quot;s&quot;:19750},{&quot;n&quot;:&quot;라이트 69 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;160GB+5Mbps&quot;,&quot;gb&quot;:160.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;라이트 59 75GB업 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:68000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;136GB+1Mbps&quot;,&quot;gb&quot;:136.0,&quot;u&quot;:false,&quot;s&quot;:17000},{&quot;n&quot;:&quot;라이트 59 50GB업 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:66000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;96GB+1Mbps&quot;,&quot;gb&quot;:96.0,&quot;u&quot;:false,&quot;s&quot;:16500},{&quot;n&quot;:&quot;라이트 59 30GB업 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:64000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;72GB+1Mbps&quot;,&quot;gb&quot;:72.0,&quot;u&quot;:false,&quot;s&quot;:16000},{&quot;n&quot;:&quot;라이트 59 13GB업 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:62000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;51GB+1Mbps&quot;,&quot;gb&quot;:51.0,&quot;u&quot;:false,&quot;s&quot;:15500},{&quot;n&quot;:&quot;라이트 59 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:59000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;36GB+1Mbps&quot;,&quot;gb&quot;:36.0,&quot;u&quot;:false,&quot;s&quot;:14750},{&quot;n&quot;:&quot;라이트 55 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;21GB+1Mbps&quot;,&quot;gb&quot;:21.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;라이트 49 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:49000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;15GB+400Kbps&quot;,&quot;gb&quot;:15.0,&quot;u&quot;:false,&quot;s&quot;:12250},{&quot;n&quot;:&quot;라이트 45 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;10.5GB+400Kbps&quot;,&quot;gb&quot;:10.5,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;라이트 39 (청소년)&quot;,&quot;g&quot;:&quot;5GX 청소년&quot;,&quot;f&quot;:39000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;7.5GB+400Kbps&quot;,&quot;gb&quot;:7.5,&quot;u&quot;:false,&quot;s&quot;:9750},{&quot;n&quot;:&quot;라이트 45 (시니어)&quot;,&quot;g&quot;:&quot;5GX 시니어&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;10.5GB+1Mbps&quot;,&quot;gb&quot;:10.5,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;라이트 39 (시니어)&quot;,&quot;g&quot;:&quot;5GX 시니어&quot;,&quot;f&quot;:39000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;7.5GB+400Kbps&quot;,&quot;gb&quot;:7.5,&quot;u&quot;:false,&quot;s&quot;:9750},{&quot;n&quot;:&quot;ZEM플랜 퍼펙트&quot;,&quot;g&quot;:&quot;5GX 어린이&quot;,&quot;f&quot;:36000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;6GB+1Mbps&quot;,&quot;gb&quot;:6.0,&quot;u&quot;:false,&quot;s&quot;:9000},{&quot;n&quot;:&quot;ZEM플랜 베스트&quot;,&quot;g&quot;:&quot;5GX 어린이&quot;,&quot;f&quot;:26000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;3GB+400Kbps&quot;,&quot;gb&quot;:3.0,&quot;u&quot;:false,&quot;s&quot;:6500},{&quot;n&quot;:&quot;ZEM플랜 스마트&quot;,&quot;g&quot;:&quot;5GX 어린이&quot;,&quot;f&quot;:19800,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1.5GB+400Kbps&quot;,&quot;gb&quot;:1.5,&quot;u&quot;:false,&quot;s&quot;:4950},{&quot;n&quot;:&quot;T플랜 세이브&quot;,&quot;g&quot;:&quot;LTE 성인&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;1.5GB+400Kbps&quot;,&quot;gb&quot;:1.5,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;T플랜 세이브 (청년)&quot;,&quot;g&quot;:&quot;LTE 청년&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;2GB+400Kbps&quot;,&quot;gb&quot;:2.0,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;T플랜 세이브 (청소년)&quot;,&quot;g&quot;:&quot;LTE 청소년/어린이&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;2.5GB+400Kbps&quot;,&quot;gb&quot;:2.5,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;T플랜 시니어 (시니어)&quot;,&quot;g&quot;:&quot;LTE 시니어&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;2.5GB+400Kbps&quot;,&quot;gb&quot;:2.5,&quot;u&quot;:false,&quot;s&quot;:8250}],&quot;kt&quot;:[{&quot;n&quot;:&quot;초이스 더블&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:120000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:30000},{&quot;n&quot;:&quot;초이스130&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:130000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32500},{&quot;n&quot;:&quot;초이스110&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:110000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27500},{&quot;n&quot;:&quot;초이스90&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:90000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22500},{&quot;n&quot;:&quot;베이직100&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:100000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:25000},{&quot;n&quot;:&quot;베이직80&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:80000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:20000},{&quot;n&quot;:&quot;베이직110GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;110GB+5Mbps&quot;,&quot;gb&quot;:110.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;베이직90GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:67000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;90GB+1Mbps&quot;,&quot;gb&quot;:90.0,&quot;u&quot;:false,&quot;s&quot;:16750},{&quot;n&quot;:&quot;베이직70GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:65000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;70GB+1Mbps&quot;,&quot;gb&quot;:70.0,&quot;u&quot;:false,&quot;s&quot;:16250},{&quot;n&quot;:&quot;베이직50GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;50GB+1Mbps&quot;,&quot;gb&quot;:50.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;베이직30GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;30GB+1Mbps&quot;,&quot;gb&quot;:30.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;베이직21GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:58000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;21GB+1Mbps&quot;,&quot;gb&quot;:21.0,&quot;u&quot;:false,&quot;s&quot;:14500},{&quot;n&quot;:&quot;베이직14GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;14GB+1Mbps&quot;,&quot;gb&quot;:14.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;베이직10GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:50000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;10GB+400Kbps&quot;,&quot;gb&quot;:10.0,&quot;u&quot;:false,&quot;s&quot;:12500},{&quot;n&quot;:&quot;베이직7GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;7GB+400Kbps&quot;,&quot;gb&quot;:7.0,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;베이직4GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;4GB+400Kbps&quot;,&quot;gb&quot;:4.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;베이직1.4GB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1.4GB+400Kbps&quot;,&quot;gb&quot;:1.4,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;초이스 더블 (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:120000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:30000},{&quot;n&quot;:&quot;초이스130 (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:130000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32500},{&quot;n&quot;:&quot;초이스110 (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:110000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27500},{&quot;n&quot;:&quot;초이스90 (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:90000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22500},{&quot;n&quot;:&quot;베이직100 (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:100000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:25000},{&quot;n&quot;:&quot;베이직80 (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:80000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:20000},{&quot;n&quot;:&quot;베이직110GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;220GB+5Mbps&quot;,&quot;gb&quot;:220.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;베이직90GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:67000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;180GB+1Mbps&quot;,&quot;gb&quot;:180.0,&quot;u&quot;:false,&quot;s&quot;:16750},{&quot;n&quot;:&quot;베이직70GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:65000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;140GB+1Mbps&quot;,&quot;gb&quot;:140.0,&quot;u&quot;:false,&quot;s&quot;:16250},{&quot;n&quot;:&quot;베이직50GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;100GB+1Mbps&quot;,&quot;gb&quot;:100.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;베이직30GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;60GB+1Mbps&quot;,&quot;gb&quot;:60.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;베이직21GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:58000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;42GB+1Mbps&quot;,&quot;gb&quot;:42.0,&quot;u&quot;:false,&quot;s&quot;:14500},{&quot;n&quot;:&quot;베이직14GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;28GB+1Mbps&quot;,&quot;gb&quot;:28.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;베이직10GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:50000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;20GB+400Kbps&quot;,&quot;gb&quot;:20.0,&quot;u&quot;:false,&quot;s&quot;:12500},{&quot;n&quot;:&quot;베이직7GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;14GB+400Kbps&quot;,&quot;gb&quot;:14.0,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;베이직4GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;8GB+400Kbps&quot;,&quot;gb&quot;:8.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;베이직1.4GB (Y덤)&quot;,&quot;g&quot;:&quot;Y덤(청년)&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2.8GB+400Kbps&quot;,&quot;gb&quot;:2.8,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;베이직600MB&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:28900,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;600MB+400Kbps&quot;,&quot;gb&quot;:0.6,&quot;u&quot;:false,&quot;s&quot;:7220},{&quot;n&quot;:&quot;음성18.7&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:18700,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;없음&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:4680},{&quot;n&quot;:&quot;음성12.1&quot;,&quot;g&quot;:&quot;성인&quot;,&quot;f&quot;:12100,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;없음&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:3020},{&quot;n&quot;:&quot;키즈38&quot;,&quot;g&quot;:&quot;키즈&quot;,&quot;f&quot;:38000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;5GB+1Mbps&quot;,&quot;gb&quot;:5.0,&quot;u&quot;:false,&quot;s&quot;:9500},{&quot;n&quot;:&quot;키즈28&quot;,&quot;g&quot;:&quot;키즈&quot;,&quot;f&quot;:28000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;3GB+400Kbps&quot;,&quot;gb&quot;:3.0,&quot;u&quot;:false,&quot;s&quot;:7000},{&quot;n&quot;:&quot;키즈24&quot;,&quot;g&quot;:&quot;키즈&quot;,&quot;f&quot;:24000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1.5GB+1Mbps&quot;,&quot;gb&quot;:1.5,&quot;u&quot;:false,&quot;s&quot;:6000},{&quot;n&quot;:&quot;키즈20&quot;,&quot;g&quot;:&quot;키즈&quot;,&quot;f&quot;:20000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;800MB+400Kbps&quot;,&quot;gb&quot;:0.8,&quot;u&quot;:false,&quot;s&quot;:5000},{&quot;n&quot;:&quot;키즈13&quot;,&quot;g&quot;:&quot;키즈&quot;,&quot;f&quot;:13000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;데이터 차단&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:3250},{&quot;n&quot;:&quot;초이스130 (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:130000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32500},{&quot;n&quot;:&quot;초이스110 (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:110000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27500},{&quot;n&quot;:&quot;초이스90 (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:90000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22500},{&quot;n&quot;:&quot;베이직100 (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:100000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:25000},{&quot;n&quot;:&quot;베이직80 (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:80000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:20000},{&quot;n&quot;:&quot;베이직110GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;220GB+5Mbps&quot;,&quot;gb&quot;:220.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;베이직90GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:67000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;180GB+1Mbps&quot;,&quot;gb&quot;:180.0,&quot;u&quot;:false,&quot;s&quot;:16750},{&quot;n&quot;:&quot;베이직70GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:65000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;140GB+1Mbps&quot;,&quot;gb&quot;:140.0,&quot;u&quot;:false,&quot;s&quot;:16250},{&quot;n&quot;:&quot;베이직50GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;100GB+1Mbps&quot;,&quot;gb&quot;:100.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;베이직30GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;60GB+1Mbps&quot;,&quot;gb&quot;:60.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;베이직21GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:58000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;42GB+1Mbps&quot;,&quot;gb&quot;:42.0,&quot;u&quot;:false,&quot;s&quot;:14500},{&quot;n&quot;:&quot;베이직14GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;28GB+1Mbps&quot;,&quot;gb&quot;:28.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;베이직10GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:50000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;20GB+400Kbps&quot;,&quot;gb&quot;:20.0,&quot;u&quot;:false,&quot;s&quot;:12500},{&quot;n&quot;:&quot;베이직7GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;14GB+400Kbps&quot;,&quot;gb&quot;:14.0,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;베이직4GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;8GB+400Kbps&quot;,&quot;gb&quot;:8.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;베이직1.4GB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2.8GB+400Kbps&quot;,&quot;gb&quot;:2.8,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;베이직600MB (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:28900,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1GB+400Kbps&quot;,&quot;gb&quot;:1.0,&quot;u&quot;:false,&quot;s&quot;:7220},{&quot;n&quot;:&quot;음성18.7 (스쿨덤)&quot;,&quot;g&quot;:&quot;스쿨덤(청소년)&quot;,&quot;f&quot;:18700,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;600MB (이월 가능)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:4680},{&quot;n&quot;:&quot;초이스 더블 (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:120000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:30000},{&quot;n&quot;:&quot;초이스130 (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:130000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32500},{&quot;n&quot;:&quot;초이스110 (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:110000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27500},{&quot;n&quot;:&quot;초이스90 (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:90000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22500},{&quot;n&quot;:&quot;베이직100 (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:100000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:25000},{&quot;n&quot;:&quot;베이직80 (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:80000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:20000},{&quot;n&quot;:&quot;베이직110GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;165GB+5Mbps&quot;,&quot;gb&quot;:165.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;베이직90GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:67000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;135GB+1Mbps&quot;,&quot;gb&quot;:135.0,&quot;u&quot;:false,&quot;s&quot;:16750},{&quot;n&quot;:&quot;베이직70GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:65000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;105GB+1Mbps&quot;,&quot;gb&quot;:105.0,&quot;u&quot;:false,&quot;s&quot;:16250},{&quot;n&quot;:&quot;베이직50GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;75GB+1Mbps&quot;,&quot;gb&quot;:75.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;베이직30GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;45GB+1Mbps&quot;,&quot;gb&quot;:45.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;베이직21GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:58000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;32GB+1Mbps&quot;,&quot;gb&quot;:32.0,&quot;u&quot;:false,&quot;s&quot;:14500},{&quot;n&quot;:&quot;베이직14GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;21GB+1Mbps&quot;,&quot;gb&quot;:21.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;베이직10GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:50000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;15GB+1Mbps&quot;,&quot;gb&quot;:15.0,&quot;u&quot;:false,&quot;s&quot;:12500},{&quot;n&quot;:&quot;베이직7GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;11GB+1Mbps&quot;,&quot;gb&quot;:11.0,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;베이직4GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;6GB+400Kbps&quot;,&quot;gb&quot;:6.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;베이직1.4GB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2.1GB+400Kbps&quot;,&quot;gb&quot;:2.1,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;베이직600MB (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:28900,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;800MB+400Kbps&quot;,&quot;gb&quot;:0.8,&quot;u&quot;:false,&quot;s&quot;:7220},{&quot;n&quot;:&quot;음성18.7 (65+덤)&quot;,&quot;g&quot;:&quot;65+덤(어르신)&quot;,&quot;f&quot;:18700,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;300MB (소진 시 차단)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:4680},{&quot;n&quot;:&quot;초이스 더블 (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:120000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:30000},{&quot;n&quot;:&quot;초이스130 (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:130000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32500},{&quot;n&quot;:&quot;초이스110 (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:110000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:27500},{&quot;n&quot;:&quot;초이스90 (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:90000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22500},{&quot;n&quot;:&quot;베이직100 (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:100000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:25000},{&quot;n&quot;:&quot;베이직80 (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:80000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:20000},{&quot;n&quot;:&quot;베이직110GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;220GB+5Mbps&quot;,&quot;gb&quot;:220.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;베이직90GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:67000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;180GB+1Mbps&quot;,&quot;gb&quot;:180.0,&quot;u&quot;:false,&quot;s&quot;:16750},{&quot;n&quot;:&quot;베이직70GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:65000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;140GB+1Mbps&quot;,&quot;gb&quot;:140.0,&quot;u&quot;:false,&quot;s&quot;:16250},{&quot;n&quot;:&quot;베이직50GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;100GB+1Mbps&quot;,&quot;gb&quot;:100.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;베이직30GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;60GB+1Mbps&quot;,&quot;gb&quot;:60.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;베이직21GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:58000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;42GB+1Mbps&quot;,&quot;gb&quot;:42.0,&quot;u&quot;:false,&quot;s&quot;:14500},{&quot;n&quot;:&quot;베이직14GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;28GB+1Mbps&quot;,&quot;gb&quot;:28.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;베이직10GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:50000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;20GB+1Mbps&quot;,&quot;gb&quot;:20.0,&quot;u&quot;:false,&quot;s&quot;:12500},{&quot;n&quot;:&quot;베이직7GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:45000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;14GB+1Mbps&quot;,&quot;gb&quot;:14.0,&quot;u&quot;:false,&quot;s&quot;:11250},{&quot;n&quot;:&quot;베이직4GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;8GB+400Kbps&quot;,&quot;gb&quot;:8.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;베이직1.4GB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2.8GB+400Kbps&quot;,&quot;gb&quot;:2.8,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;베이직600MB (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:28900,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1GB+400Kbps&quot;,&quot;gb&quot;:1.0,&quot;u&quot;:false,&quot;s&quot;:7220},{&quot;n&quot;:&quot;음성18.7 (75+덤)&quot;,&quot;g&quot;:&quot;75+덤(어르신)&quot;,&quot;f&quot;:18700,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;300MB (소진 시 차단)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:4680},{&quot;n&quot;:&quot;데이터 On 프리미엄&quot;,&quot;g&quot;:&quot;LTE 성인&quot;,&quot;f&quot;:89000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22250},{&quot;n&quot;:&quot;데이터 On 비디오 플러스&quot;,&quot;g&quot;:&quot;LTE 성인&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;110GB+5Mbps&quot;,&quot;gb&quot;:110.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;LTE 베이직&quot;,&quot;g&quot;:&quot;LTE 성인&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;1.4GB(밀당)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;Y 데이터 On 프리미엄&quot;,&quot;g&quot;:&quot;LTE Y&quot;,&quot;f&quot;:89000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:22250},{&quot;n&quot;:&quot;Y 데이터 On 비디오 플러스&quot;,&quot;g&quot;:&quot;LTE Y&quot;,&quot;f&quot;:69000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;110GB+5Mbps&quot;,&quot;gb&quot;:110.0,&quot;u&quot;:false,&quot;s&quot;:17250},{&quot;n&quot;:&quot;Y 베이직&quot;,&quot;g&quot;:&quot;LTE Y&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;2.5GB(밀당)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;Y 군인 77 PLUS&quot;,&quot;g&quot;:&quot;LTE Y군인&quot;,&quot;f&quot;:77000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:19250},{&quot;n&quot;:&quot;Y 군인 55 PLUS&quot;,&quot;g&quot;:&quot;LTE Y군인&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;100GB+5Mbps&quot;,&quot;gb&quot;:100.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;Y 군인 55 PLUS (미디어팩)&quot;,&quot;g&quot;:&quot;LTE Y군인&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;100GB+5Mbps&quot;,&quot;gb&quot;:100.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;Y 군인 33&quot;,&quot;g&quot;:&quot;LTE Y군인&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;일 2GB+3Mbps&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;Y틴 On&quot;,&quot;g&quot;:&quot;LTE 청소년&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;2.5GB+400Kbps&quot;,&quot;gb&quot;:2.5,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;Y틴 27&quot;,&quot;g&quot;:&quot;LTE 청소년&quot;,&quot;f&quot;:27390,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;43,008알 (음성·문자·데이터 조절)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:6850},{&quot;n&quot;:&quot;Y틴 20&quot;,&quot;g&quot;:&quot;LTE 청소년&quot;,&quot;f&quot;:20900,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;28,672알&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:5220},{&quot;n&quot;:&quot;Y 주니어 ON&quot;,&quot;g&quot;:&quot;LTE 어린이&quot;,&quot;f&quot;:24000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;1.5GB+400Kbps&quot;,&quot;gb&quot;:1.5,&quot;u&quot;:false,&quot;s&quot;:6000},{&quot;n&quot;:&quot;Y 주니어 19.8&quot;,&quot;g&quot;:&quot;LTE 어린이&quot;,&quot;f&quot;:19800,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;900MB+400Kbps&quot;,&quot;gb&quot;:0.9,&quot;u&quot;:false,&quot;s&quot;:4950},{&quot;n&quot;:&quot;LTE 키즈 알 115&quot;,&quot;g&quot;:&quot;LTE 어린이&quot;,&quot;f&quot;:12650,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;12,000알&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:3160},{&quot;n&quot;:&quot;시니어 베이직&quot;,&quot;g&quot;:&quot;LTE 시니어&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;2GB(밀당)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:8250}],&quot;lg&quot;:[{&quot;n&quot;:&quot;플러스플랜130&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:130000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:32500},{&quot;n&quot;:&quot;플러스플랜115&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:115000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:28750},{&quot;n&quot;:&quot;플러스플랜105&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:105000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:26250},{&quot;n&quot;:&quot;플러스플랜95&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:95000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:23750},{&quot;n&quot;:&quot;데이터플랜MAX&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:85000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:21250},{&quot;n&quot;:&quot;데이터플랜150GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:75000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;150GB+5Mbps&quot;,&quot;gb&quot;:150.0,&quot;u&quot;:false,&quot;s&quot;:18750},{&quot;n&quot;:&quot;데이터플랜125GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:70000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;125GB+5Mbps&quot;,&quot;gb&quot;:125.0,&quot;u&quot;:false,&quot;s&quot;:17500},{&quot;n&quot;:&quot;데이터플랜95GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:68000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;95GB+3Mbps&quot;,&quot;gb&quot;:95.0,&quot;u&quot;:false,&quot;s&quot;:17000},{&quot;n&quot;:&quot;데이터플랜80GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:66000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;80GB+1Mbps&quot;,&quot;gb&quot;:80.0,&quot;u&quot;:false,&quot;s&quot;:16500},{&quot;n&quot;:&quot;데이터플랜50GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;50GB+1Mbps&quot;,&quot;gb&quot;:50.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;데이터플랜31GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;31GB+1Mbps&quot;,&quot;gb&quot;:31.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;데이터플랜24GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:59000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;24GB+1Mbps&quot;,&quot;gb&quot;:24.0,&quot;u&quot;:false,&quot;s&quot;:14750},{&quot;n&quot;:&quot;데이터플랜14GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;14GB+1Mbps&quot;,&quot;gb&quot;:14.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;데이터플랜9GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:47000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;9GB+400Kbps&quot;,&quot;gb&quot;:9.0,&quot;u&quot;:false,&quot;s&quot;:11750},{&quot;n&quot;:&quot;데이터플랜5GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;5GB+400Kbps&quot;,&quot;gb&quot;:5.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;데이터플랜1.5GB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1.5GB+400Kbps&quot;,&quot;gb&quot;:1.5,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;데이터플랜750MB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:29000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;750MB+400Kbps&quot;,&quot;gb&quot;:0.75,&quot;u&quot;:false,&quot;s&quot;:7250},{&quot;n&quot;:&quot;데이터플랜300MB&quot;,&quot;g&quot;:&quot;5G 성인&quot;,&quot;f&quot;:28000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;300MB+400Kbps&quot;,&quot;gb&quot;:0.3,&quot;u&quot;:false,&quot;s&quot;:7000},{&quot;n&quot;:&quot;데이터플랜9GB (시니어+3GB)&quot;,&quot;g&quot;:&quot;5G 시니어&quot;,&quot;f&quot;:47000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;12GB+1Mbps&quot;,&quot;gb&quot;:12.0,&quot;u&quot;:false,&quot;s&quot;:11750},{&quot;n&quot;:&quot;데이터플랜5GB (시니어+3GB)&quot;,&quot;g&quot;:&quot;5G 시니어&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;8GB+400Kbps&quot;,&quot;gb&quot;:8.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;데이터플랜1.5GB (시니어+1GB)&quot;,&quot;g&quot;:&quot;5G 시니어&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2.5GB+400Kbps&quot;,&quot;gb&quot;:2.5,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;데이터플랜750MB (시니어+0.5GB)&quot;,&quot;g&quot;:&quot;5G 시니어&quot;,&quot;f&quot;:29000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1.25GB+400Kbps&quot;,&quot;gb&quot;:1.25,&quot;u&quot;:false,&quot;s&quot;:7250},{&quot;n&quot;:&quot;데이터플랜300MB (시니어+0.7GB)&quot;,&quot;g&quot;:&quot;5G 시니어&quot;,&quot;f&quot;:28000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1GB+400Kbps&quot;,&quot;gb&quot;:1.0,&quot;u&quot;:false,&quot;s&quot;:7000},{&quot;n&quot;:&quot;데이터플랜150GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:75000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;210GB+5Mbps&quot;,&quot;gb&quot;:210.0,&quot;u&quot;:false,&quot;s&quot;:18750},{&quot;n&quot;:&quot;데이터플랜125GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:70000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;185GB+5Mbps&quot;,&quot;gb&quot;:185.0,&quot;u&quot;:false,&quot;s&quot;:17500},{&quot;n&quot;:&quot;데이터플랜95GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:68000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;135GB+3Mbps&quot;,&quot;gb&quot;:135.0,&quot;u&quot;:false,&quot;s&quot;:17000},{&quot;n&quot;:&quot;데이터플랜80GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:66000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;110GB+1Mbps&quot;,&quot;gb&quot;:110.0,&quot;u&quot;:false,&quot;s&quot;:16500},{&quot;n&quot;:&quot;데이터플랜50GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;70GB+1Mbps&quot;,&quot;gb&quot;:70.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;데이터플랜31GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;41GB+1Mbps&quot;,&quot;gb&quot;:41.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;데이터플랜24GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:59000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;36GB+1Mbps&quot;,&quot;gb&quot;:36.0,&quot;u&quot;:false,&quot;s&quot;:14750},{&quot;n&quot;:&quot;데이터플랜14GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;26GB+1Mbps&quot;,&quot;gb&quot;:26.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;데이터플랜9GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:47000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;15GB+400Kbps&quot;,&quot;gb&quot;:15.0,&quot;u&quot;:false,&quot;s&quot;:11750},{&quot;n&quot;:&quot;데이터플랜5GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;9GB+400Kbps&quot;,&quot;gb&quot;:9.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;데이터플랜1.5GB (유쓰)&quot;,&quot;g&quot;:&quot;5G 유쓰&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2GB+400Kbps&quot;,&quot;gb&quot;:2.0,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;데이터플랜MAX (청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:85000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;완전 무제한&quot;,&quot;gb&quot;:0,&quot;u&quot;:true,&quot;s&quot;:21250},{&quot;n&quot;:&quot;데이터플랜150GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:75000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;150GB+5Mbps&quot;,&quot;gb&quot;:150.0,&quot;u&quot;:false,&quot;s&quot;:18750},{&quot;n&quot;:&quot;데이터플랜125GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:70000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;125GB+5Mbps&quot;,&quot;gb&quot;:125.0,&quot;u&quot;:false,&quot;s&quot;:17500},{&quot;n&quot;:&quot;데이터플랜95GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:68000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;95GB+3Mbps&quot;,&quot;gb&quot;:95.0,&quot;u&quot;:false,&quot;s&quot;:17000},{&quot;n&quot;:&quot;데이터플랜80GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:66000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;80GB+1Mbps&quot;,&quot;gb&quot;:80.0,&quot;u&quot;:false,&quot;s&quot;:16500},{&quot;n&quot;:&quot;데이터플랜50GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;50GB+1Mbps&quot;,&quot;gb&quot;:50.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;데이터플랜31GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;31GB+1Mbps&quot;,&quot;gb&quot;:31.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;데이터플랜24GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:59000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;24GB+1Mbps&quot;,&quot;gb&quot;:24.0,&quot;u&quot;:false,&quot;s&quot;:14750},{&quot;n&quot;:&quot;데이터플랜14GB (키즈/청소년)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;14GB+1Mbps&quot;,&quot;gb&quot;:14.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;데이터플랜9GB (청소년+2GB)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:47000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;11GB+1Mbps&quot;,&quot;gb&quot;:11.0,&quot;u&quot;:false,&quot;s&quot;:11750},{&quot;n&quot;:&quot;데이터플랜5GB (청소년+2GB)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;7GB+400Kbps&quot;,&quot;gb&quot;:7.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;데이터플랜1.5GB (청소년+1GB)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2.5GB+400Kbps&quot;,&quot;gb&quot;:2.5,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;데이터플랜750MB (청소년+0.5GB)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:29000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1.25GB+400Kbps&quot;,&quot;gb&quot;:1.25,&quot;u&quot;:false,&quot;s&quot;:7250},{&quot;n&quot;:&quot;데이터플랜300MB (청소년+0.7GB)&quot;,&quot;g&quot;:&quot;5G 청소년&quot;,&quot;f&quot;:28000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1GB+400Kbps&quot;,&quot;gb&quot;:1.0,&quot;u&quot;:false,&quot;s&quot;:7000},{&quot;n&quot;:&quot;데이터플랜9GB (키즈+1GB)&quot;,&quot;g&quot;:&quot;5G 어린이&quot;,&quot;f&quot;:47000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;10GB+1Mbps&quot;,&quot;gb&quot;:10.0,&quot;u&quot;:false,&quot;s&quot;:11750},{&quot;n&quot;:&quot;데이터플랜5GB (키즈+1GB)&quot;,&quot;g&quot;:&quot;5G 어린이&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;6GB+1Mbps&quot;,&quot;gb&quot;:6.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;데이터플랜1.5GB (키즈+3.5GB)&quot;,&quot;g&quot;:&quot;5G 어린이&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;5GB+400Kbps&quot;,&quot;gb&quot;:5.0,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;데이터플랜750MB (키즈+2.5GB)&quot;,&quot;g&quot;:&quot;5G 어린이&quot;,&quot;f&quot;:29000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;3.3GB+400Kbps&quot;,&quot;gb&quot;:3.3,&quot;u&quot;:false,&quot;s&quot;:7250},{&quot;n&quot;:&quot;데이터플랜300MB (키즈+0.7GB)&quot;,&quot;g&quot;:&quot;5G 어린이&quot;,&quot;f&quot;:28000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1GB+400Kbps&quot;,&quot;gb&quot;:1.0,&quot;u&quot;:false,&quot;s&quot;:7000},{&quot;n&quot;:&quot;데이터플랜150GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:75000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;150GB+5Mbps&quot;,&quot;gb&quot;:150.0,&quot;u&quot;:false,&quot;s&quot;:18750},{&quot;n&quot;:&quot;데이터플랜125GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:70000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;125GB+5Mbps&quot;,&quot;gb&quot;:125.0,&quot;u&quot;:false,&quot;s&quot;:17500},{&quot;n&quot;:&quot;데이터플랜95GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:68000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;95GB+3Mbps&quot;,&quot;gb&quot;:95.0,&quot;u&quot;:false,&quot;s&quot;:17000},{&quot;n&quot;:&quot;데이터플랜80GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:66000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;80GB+1Mbps&quot;,&quot;gb&quot;:80.0,&quot;u&quot;:false,&quot;s&quot;:16500},{&quot;n&quot;:&quot;데이터플랜50GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:63000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;50GB+1Mbps&quot;,&quot;gb&quot;:50.0,&quot;u&quot;:false,&quot;s&quot;:15750},{&quot;n&quot;:&quot;데이터플랜31GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:61000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;31GB+1Mbps&quot;,&quot;gb&quot;:31.0,&quot;u&quot;:false,&quot;s&quot;:15250},{&quot;n&quot;:&quot;데이터플랜24GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:59000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;24GB+1Mbps&quot;,&quot;gb&quot;:24.0,&quot;u&quot;:false,&quot;s&quot;:14750},{&quot;n&quot;:&quot;데이터플랜14GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:55000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;14GB+1Mbps&quot;,&quot;gb&quot;:14.0,&quot;u&quot;:false,&quot;s&quot;:13750},{&quot;n&quot;:&quot;데이터플랜9GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:47000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;10GB+1Mbps&quot;,&quot;gb&quot;:10.0,&quot;u&quot;:false,&quot;s&quot;:11750},{&quot;n&quot;:&quot;데이터플랜5GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:37000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;6GB+400Kbps&quot;,&quot;gb&quot;:6.0,&quot;u&quot;:false,&quot;s&quot;:9250},{&quot;n&quot;:&quot;데이터플랜1.5GB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;2.5GB+400Kbps&quot;,&quot;gb&quot;:2.5,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;데이터플랜750MB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:29000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1.2GB+400Kbps&quot;,&quot;gb&quot;:1.2,&quot;u&quot;:false,&quot;s&quot;:7250},{&quot;n&quot;:&quot;데이터플랜300MB (복지)&quot;,&quot;g&quot;:&quot;5G 복지&quot;,&quot;f&quot;:28000,&quot;net&quot;:&quot;5G&quot;,&quot;d&quot;:&quot;1GB+400Kbps&quot;,&quot;gb&quot;:1.0,&quot;u&quot;:false,&quot;s&quot;:7000},{&quot;n&quot;:&quot;LTE 표준&quot;,&quot;g&quot;:&quot;LTE 성인&quot;,&quot;f&quot;:11900,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;없음(종량)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:2980},{&quot;n&quot;:&quot;LTE 현역병사 데이터 33&quot;,&quot;g&quot;:&quot;LTE 현역병사&quot;,&quot;f&quot;:33000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;일 2GB+3Mbps&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:8250},{&quot;n&quot;:&quot;LTE 키즈 22&quot;,&quot;g&quot;:&quot;LTE 어린이&quot;,&quot;f&quot;:22000,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;700MB+400Kbps&quot;,&quot;gb&quot;:0.7,&quot;u&quot;:false,&quot;s&quot;:5500},{&quot;n&quot;:&quot;LTE 시니어 16.5&quot;,&quot;g&quot;:&quot;LTE 시니어&quot;,&quot;f&quot;:16500,&quot;net&quot;:&quot;LTE&quot;,&quot;d&quot;:&quot;300MB (소진 후 550MB 추가 뒤 200Kbps, 최대 3,300원)&quot;,&quot;gb&quot;:0,&quot;u&quot;:false,&quot;s&quot;:4120}]},&quot;floor&quot;:{&quot;SKT&quot;:{&quot;5G&quot;:42000,&quot;LTE&quot;:20000},&quot;KT&quot;:{&quot;5G&quot;:47000,&quot;LTE&quot;:20000},&quot;LG&quot;:{&quot;5G&quot;:47000,&quot;LTE&quot;:24000}},&quot;src&quot;:&quot;&quot;,&quot;wired&quot;:{&quot;src&quot;:&quot;레인보우 pro 유선 요금제표 — SK 유선 2-1·2-2 / SK브로드밴드 유선 2-1·2-2 / KT 유선 2-1·2-2 Ver 1.2 (2026-08-20) / U+ 유선 일반 2-1·2-2 · SOHO 2-1·2-2 Ver 1.2 (2026-08-20). 보스 PC 폴더와 채팅 첨부(2026-12-05). LG 원문: chamsem/창고/원문/2026-12/&quot;,&quot;date&quot;:&quot;2026-12-05&quot;,&quot;SK&quot;:{&quot;tv&quot;:{&quot;이코노미&quot;:9900,&quot;스탠다드&quot;:13200,&quot;스탠다드+&quot;:20900,&quot;All&quot;:16500,&quot;All+&quot;:22000,&quot;All+ 캐치온&quot;:25300,&quot;Max&quot;:23100,&quot;스탠다드 넷플릭스&quot;:25500,&quot;스탠다드 넷플릭스 프리미엄&quot;:28500,&quot;All 넷플릭스&quot;:28000,&quot;All 넷플릭스 프리미엄&quot;:31000},&quot;settop&quot;:{&quot;UHD&quot;:4400,&quot;Smart3&quot;:4400,&quot;AI&quot;:6600,&quot;AI 스피커형&quot;:6600,&quot;애플TV&quot;:6600,&quot;Btv Air&quot;:8800,&quot;AI 4 vision&quot;:8800,&quot;AI Sound Max&quot;:8800},&quot;net&quot;:{&quot;100&quot;:[19800,22000],&quot;500&quot;:[27500,33000],&quot;1000&quot;:[33000,38500],&quot;2500&quot;:[38500,44000],&quot;5000&quot;:[49500,55000],&quot;10000&quot;:[77000,82500]}},&quot;KT&quot;:{&quot;tv&quot;:{&quot;베이직&quot;:12100,&quot;라이트&quot;:13200,&quot;에센스&quot;:16500,&quot;에센스플러스&quot;:18700,&quot;모든G&quot;:19800,&quot;디즈니+모든G&quot;:21500,&quot;VOD초이스&quot;:20900,&quot;뮤즈 초이스&quot;:20900,&quot;키즈랜드팩 초이스&quot;:20900,&quot;슈퍼팩 초이스&quot;:25300,&quot;디즈니+ 초이스 스탠다드&quot;:25300,&quot;넷플릭스 초이스 HD&quot;:27800,&quot;티빙 초이스 스탠다드&quot;:27800,&quot;디즈니+ 초이스 프리미엄&quot;:28300,&quot;넷플릭스 초이스 UHD&quot;:31300,&quot;티빙 초이스 프리미엄&quot;:31300},&quot;settop&quot;:{&quot;기가지니A&quot;:3300,&quot;기가지니2&quot;:4400,&quot;기가지니3&quot;:4400,&quot;기가지니4&quot;:6600,&quot;사운드바&quot;:8800},&quot;net&quot;:{&quot;100&quot;:[22000,22000],&quot;200&quot;:[30250,30250],&quot;500&quot;:[27500,33000],&quot;1000&quot;:[33000,38500],&quot;2500&quot;:[38500,44000],&quot;5000&quot;:[55000,60500],&quot;10000&quot;:[77000,88000]}},&quot;LG&quot;:{&quot;tv&quot;:{&quot;실속형&quot;:13200,&quot;기본형&quot;:14300,&quot;고급형&quot;:15400,&quot;프리미엄&quot;:16500,&quot;프리미엄 플러스&quot;:17600,&quot;프리미엄 VOD&quot;:18700,&quot;프리미엄 디즈니+ 스탠다드&quot;:24600,&quot;프리미엄 디즈니+&quot;:28600,&quot;프리미엄 내맘대로&quot;:27500,&quot;프리미엄 티빙&quot;:29600,&quot;프리미엄 티빙 플러스&quot;:33100,&quot;프리미엄 넷플릭스 HD&quot;:27800,&quot;프리미엄 넷플릭스 UHD&quot;:31300,&quot;프리미엄 유플레이&quot;:24200},&quot;settop&quot;:{&quot;크롬캐스트&quot;:2750,&quot;고급&quot;:3300,&quot;4K UHD3&quot;:4400,&quot;4K UHD4&quot;:4400,&quot;U+tv 사운드바&quot;:6600,&quot;U+tv 사운드바2&quot;:8800,&quot;U+tv 프리3 LE&quot;:12527,&quot;U+tv 프리4 LE&quot;:15705,&quot;U+tv 프리5 SE&quot;:15705,&quot;U+tv 프리4 SE&quot;:21083},&quot;net&quot;:{&quot;100&quot;:[22000,22000],&quot;200&quot;:[25300,25300],&quot;500&quot;:[27500,33000],&quot;1000&quot;:[33000,38500],&quot;2500&quot;:[38500,44000],&quot;2500안심&quot;:[39600,45100],&quot;5000&quot;:[52800,58300],&quot;10000&quot;:[74800,85800]}}}};
+(function(){var h=&#x27;&#x27;;[&#x27;sk&#x27;,&#x27;kt&#x27;,&#x27;lg&#x27;].forEach(function(k){h+=&#x27;&lt;datalist id=&quot;pl-&#x27;+k+&#x27;&quot;&gt;&#x27;+PLANS.p[k].map(function(x){return &#x27;&lt;option value=&quot;&#x27;+(x.n+&#x27; · &#x27;+x.g).replace(/&quot;/g,&#x27;&amp;quot;&#x27;)+&#x27;&quot;&gt;&#x27;+x.f.toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원 · &#x27;+x.d+&#x27;&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/datalist&gt;&#x27;});[&#x27;SK&#x27;,&#x27;KT&#x27;,&#x27;LG&#x27;].forEach(function(k){var W=PLANS.wired[k];h+=&#x27;&lt;datalist id=&quot;tv-&#x27;+k+&#x27;&quot;&gt;&#x27;+Object.keys(W.tv).map(function(n){return &#x27;&lt;option value=&quot;&#x27;+n+&#x27;&quot;&gt;인터넷 결합 월 &#x27;+(W.tv[n]||0).toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/datalist&gt;&lt;datalist id=&quot;st-&#x27;+k+&#x27;&quot;&gt;&#x27;+Object.keys(W.settop).map(function(n){return &#x27;&lt;option value=&quot;&#x27;+n+&#x27;&quot;&gt;월 &#x27;+W.settop[n].toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/datalist&gt;&#x27;});document.body.insertAdjacentHTML(&#x27;beforeend&#x27;,h)})();
+var S={dirty:false};
+function leave(go){if(!S.dirty){go();return}if(S.leaveOk){S.leaveOk=0;S.dirty=false;go();return}S.leaveOk=1;toast(&#x27;저장 안 한 내용이 있습니다. 한 번 더 누르면 나갑니다&#x27;);setTimeout(function(){S.leaveOk=0},3000)}
+
+/* ================= 홈 ================= */
+function home(){
+  S.dirty=false;bar(&#x27;&#x27;);
+  var draft=ls(&#x27;hg-draft&#x27;);
+  $(&#x27;#app&#x27;).innerHTML=&#x27;&lt;div class=&quot;top&quot;&gt;&lt;h1&gt;호갱약방 상담차트&lt;/h1&gt;&lt;button class=&quot;btn pri&quot; id=&quot;bNew&quot;&gt;+ 새 상담&lt;/button&gt;&lt;/div&gt;&#x27;+
+  (draft?&#x27;&lt;div class=&quot;card row sp&quot;&gt;&lt;span&gt;작성하다 만 상담이 있습니다 &lt;b&gt;&#x27;+esc(draft.data.name||&#x27;이름 없음&#x27;)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(draft.at||&#x27;&#x27;)+&#x27;&lt;/small&gt;&lt;/span&gt;&lt;span class=&quot;row&quot;&gt;&lt;button class=&quot;btn sm&quot; id=&quot;bDraft&quot;&gt;이어서 쓰기&lt;/button&gt;&lt;button class=&quot;btn txt sm&quot; id=&quot;bDraftX&quot;&gt;버리기&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
+  &#x27;&lt;div class=&quot;card&quot;&gt;&lt;input id=&quot;q&quot; placeholder=&quot;이름 또는 번호(뒷자리 4개도 됨)로 찾기&quot; autocomplete=&quot;off&quot;&gt;&lt;ul class=&quot;list&quot; id=&quot;res&quot;&gt;&lt;/ul&gt;&lt;/div&gt;&#x27;+
+  &#x27;&lt;div class=&quot;cols&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;오늘 문진표&lt;/h2&gt;&lt;ul class=&quot;list&quot; id=&quot;intake&quot;&gt;&lt;li class=&quot;empty&quot;&gt;불러오는 중…&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;&#x27;+
+  &#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;연락할 고객 &lt;small&gt;(7일 안)&lt;/small&gt;&lt;/h2&gt;&lt;ul class=&quot;list&quot; id=&quot;follow&quot;&gt;&lt;li class=&quot;empty&quot;&gt;불러오는 중…&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;&lt;/div&gt;&#x27;+
+  &#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;최근 상담&lt;/h2&gt;&lt;ul class=&quot;list&quot; id=&quot;recent&quot;&gt;&lt;li class=&quot;empty&quot;&gt;불러오는 중…&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;&#x27;;
+  $(&#x27;#bNew&#x27;).onclick=function(){newConsult({})};
+  if(draft){$(&#x27;#bDraft&#x27;).onclick=function(){S.fam=draft.fam;openConsultData(draft.cid,draft.data,draft.people)};$(&#x27;#bDraftX&#x27;).onclick=function(){armed(this,&#x27;정말 버리기&#x27;,function(){ls(&#x27;hg-draft&#x27;,null);home()})}}
+  var timer;$(&#x27;#q&#x27;).oninput=function(){clearTimeout(timer);var v=this.value.trim();if(v.length&lt;2){$(&#x27;#res&#x27;).innerHTML=&#x27;&#x27;;return}timer=setTimeout(function(){call(&#x27;search&#x27;,v).then(showRes)},300)};
+  call(&#x27;homeData&#x27;).then(function(h){
+    S.home=h;
+    $(&#x27;#intake&#x27;).innerHTML=h.intake.length?h.intake.map(function(r,i){return &#x27;&lt;li data-i=&quot;&#x27;+i+&#x27;&quot;&gt;&lt;span&gt;&lt;b&gt;&#x27;+esc(r.name)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(r.phone)+&#x27;&lt;/small&gt;&lt;br&gt;&lt;small&gt;&#x27;+esc([r.topic,r.carrier,r.fee,r.data].filter(Boolean).join(&#x27; · &#x27;))+&#x27;&lt;/small&gt;&lt;/span&gt;&lt;small&gt;&#x27;+esc(String(r.at).slice(11,16))+&#x27; 상담 시작&lt;/small&gt;&lt;/li&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;li class=&quot;empty&quot;&gt;최근 3일 문진표 중 아직 상담 안 한 손님이 없습니다.&lt;/li&gt;&#x27;;
+    $(&#x27;#follow&#x27;).innerHTML=h.follow.length?h.follow.map(function(c){return &#x27;&lt;li data-fid=&quot;&#x27;+esc(c.fid)+&#x27;&quot; data-cid=&quot;&#x27;+esc(c.cid)+&#x27;&quot;&gt;&lt;span&gt;&lt;b&gt;&#x27;+esc(c.name)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(c.phone)+&#x27;&lt;/small&gt;&lt;br&gt;&lt;small&gt;&#x27;+esc([c.result||c.stage,c.want].filter(Boolean).join(&#x27; · &#x27;))+&#x27;&lt;/small&gt;&lt;/span&gt;&lt;small class=&quot;&#x27;+(c.late?&#x27;late&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+(c.late?&#x27;지남 &#x27;:c.due?&#x27;오늘 &#x27;:&#x27;&#x27;)+esc(c.next.slice(5).replace(&#x27;-&#x27;,&#x27;/&#x27;))+&#x27;&lt;/small&gt;&lt;/li&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;li class=&quot;empty&quot;&gt;연락할 고객이 없습니다.&lt;/li&gt;&#x27;;
+    $(&#x27;#recent&#x27;).innerHTML=h.recent.length?h.recent.map(function(c){return &#x27;&lt;li data-fid=&quot;&#x27;+esc(c.fid)+&#x27;&quot; data-cid=&quot;&#x27;+esc(c.cid)+&#x27;&quot;&gt;&lt;span&gt;&lt;b&gt;&#x27;+esc(c.name||&#x27;이름 없음&#x27;)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(c.phone)+&#x27;&lt;/small&gt;&lt;br&gt;&lt;small&gt;&#x27;+(c.result?&#x27;&lt;span class=&quot;badge &#x27;+(c.result===&#x27;가입함&#x27;?&#x27;ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+esc(c.result)+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+esc([c.topic,c.want].filter(Boolean).join(&#x27; · &#x27;))+&#x27;&lt;/small&gt;&lt;/span&gt;&lt;small&gt;&#x27;+esc(c.at.slice(5))+&#x27;&lt;/small&gt;&lt;/li&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;li class=&quot;empty&quot;&gt;아직 상담 기록이 없습니다. 「+ 새 상담」으로 시작하세요.&lt;/li&gt;&#x27;;
+  });
+  $(&#x27;#intake&#x27;).onclick=function(e){var li=e.target.closest(&#x27;li[data-i]&#x27;);if(!li)return;var r=S.home.intake[+li.dataset.i];
+    var seed={name:r.name,phone:r.phone,carrier:r.carrier,intake:&#x27;QR로 작성함&#x27;,consent:r.consent,ad:r.ad,topic:r.topic===&#x27;둘 다&#x27;?&#x27;둘 다&#x27;:/인터넷|TV/.test(r.topic||&#x27;&#x27;)?&#x27;인터넷·TV&#x27;:r.topic?&#x27;휴대폰&#x27;:&#x27;&#x27;,memoIntake:[r.fee?&#x27;월 요금 &#x27;+r.fee:&#x27;&#x27;,r.data?&#x27;데이터 &#x27;+r.data:&#x27;&#x27;].filter(Boolean).join(&#x27; · &#x27;)};
+    newConsult(seed)};
+  var openRow=function(e){var li=e.target.closest(&#x27;li[data-cid]&#x27;);if(li)openFamily(li.dataset.fid,li.dataset.cid)};
+  $(&#x27;#follow&#x27;).onclick=openRow;$(&#x27;#recent&#x27;).onclick=openRow;
+  $(&#x27;#q&#x27;).focus();
+}
+function showRes(a){
+  $(&#x27;#res&#x27;).innerHTML=a.length?a.map(function(r,i){return &#x27;&lt;li data-i=&quot;&#x27;+i+&#x27;&quot;&gt;&lt;span&gt;&lt;b&gt;&#x27;+esc(r.title)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(r.sub)+&#x27;&lt;/small&gt;&#x27;+(r.type===&#x27;person&#x27;?&#x27;&lt;br&gt;&lt;small&gt;&#x27;+r.tabs.map(function(t){return &#x27;&lt;span class=&quot;badge&quot;&gt;&#x27;+esc(t)+&#x27;&lt;/span&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;가족 미등록&lt;/small&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;small&gt;&#x27;+(r.type===&#x27;family&#x27;?&#x27;열기&#x27;:&#x27;상담 시작&#x27;)+&#x27;&lt;/small&gt;&lt;/li&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;li class=&quot;empty&quot;&gt;찾는 고객이 없습니다. 「+ 새 상담」으로 시작하세요.&lt;/li&gt;&#x27;;
+  $(&#x27;#res&#x27;).onclick=function(e){var li=e.target.closest(&#x27;li[data-i]&#x27;);if(!li)return;var r=a[+li.dataset.i];if(r.type===&#x27;family&#x27;)openFamily(r.fid);else call(&#x27;personSeed&#x27;,r.phone).then(function(s){newConsult(s)})};
+}
+
+/* ================= 상담 (새 판 · 7장면 진맥) =================
+   2026-12-08 · 근거 docs/상담차트_새판_설계.md
+   - 칸을 채우는 표가 아니라 장면을 차례로 넘기며 손님과 대화하는 흐름. 앞 답에 따라 다음 질문이 바뀜
+   - 요금제는 3사 242개(data/carriers.json)에서 고르면 월 요금·데이터·선택약정 할인이 채워짐
+   - 저장은 v2와 같음(가족 · 가족구성원 · 상담기록). 화면 값 전체는 상담 내용(전체) JSON에 들어가고 ver = &quot;진맥 v1&quot;
+   - 숫자는 이 코드가 표에서 고르기만 함. 사용량에 맞는 요금제 안내는 「참고」이고 정확한 계산은 참셈 진단
+*/
+var O={topic:[&#x27;휴대폰&#x27;,&#x27;인터넷·TV&#x27;,&#x27;둘 다&#x27;],via:[&#x27;지나가다&#x27;,&#x27;지인 소개&#x27;,&#x27;검색·블로그&#x27;,&#x27;당근·SNS&#x27;,&#x27;재방문&#x27;],
+house:[&#x27;혼자 볼게요&#x27;,&#x27;가족 것까지 (대신 왔어요)&#x27;,&#x27;가족이 같이 왔어요&#x27;],
+caps:[&#x27;요금제·청구 화면&#x27;,&#x27;약정·할인 정보 화면&#x27;,&#x27;해지하면 내는 돈 화면&#x27;],
+phonePlan:[&#x27;새 폰으로 바꿀래요&#x27;,&#x27;지금 폰 그대로 쓸래요&#x27;,&#x27;아직 모르겠어요&#x27;],
+months:[&#x27;24개월&#x27;,&#x27;36개월&#x27;,&#x27;한 번에&#x27;,&#x27;상관없어요&#x27;],insure:[&#x27;폰 보험 들 생각 있음&#x27;,&#x27;안 들어요&#x27;],cond:[&#x27;깨끗함&#x27;,&#x27;보통&#x27;,&#x27;파손·고장&#x27;],
+type:[&#x27;번호이동&#x27;,&#x27;기기변경&#x27;,&#x27;신규&#x27;,&#x27;유심 단독&#x27;],toCarrier:[&#x27;SKT&#x27;,&#x27;KT&#x27;,&#x27;LG U+&#x27;,&#x27;알뜰폰&#x27;],
+netHave:[&#x27;집에 있음&#x27;,&#x27;놓을 생각 있음&#x27;,&#x27;가족 집에 있음&#x27;,&#x27;없음&#x27;],
+netCarrier:[&#x27;SKB&#x27;,&#x27;KT&#x27;,&#x27;LG U+&#x27;,&#x27;케이블·기타&#x27;],speed:[&#x27;100M&#x27;,&#x27;200M&#x27;,&#x27;500M&#x27;,&#x27;1G&#x27;,&#x27;2.5G 이상&#x27;,&#x27;모름&#x27;],tvCount:[&#x27;TV 없음&#x27;,&#x27;1대&#x27;,&#x27;2대&#x27;,&#x27;3대 이상&#x27;],netAge:[&#x27;가입한 지 1년 안 됨&#x27;,&#x27;1년 넘음&#x27;,&#x27;모름&#x27;],netOwner:[&#x27;본인 명의&#x27;,&#x27;가족 명의&#x27;,&#x27;모름&#x27;],
+netExtra:[&#x27;집전화&#x27;,&#x27;공유기 따로&#x27;,&#x27;홈CCTV·IoT&#x27;],netQuit:[&#x27;최근 1년 안에 해지한 적 있음&#x27;,&#x27;없음&#x27;],
+netUse:[&#x27;식구가 많이 씀&#x27;,&#x27;게임&#x27;,&#x27;재택·화상회의&#x27;,&#x27;TV 많이 봄&#x27;,&#x27;와이파이만 조금&#x27;],move:[&#x27;이사 계획 없음&#x27;,&#x27;1년 안에 이사&#x27;,&#x27;모름&#x27;],
+when:[&#x27;오늘 꼭 (쓰던 폰 고장 등)&#x27;,&#x27;이번 달 안에&#x27;,&#x27;기다려도 돼요&#x27;],
+need:[&#x27;매장·대리점 도움 필요&#x27;,&#x27;통화 품질·속도 걱정&#x27;,&#x27;멤버십 실제로 씀&#x27;,&#x27;사업자 명의 회선 있음&#x27;],
+otts:[&#x27;넷플릭스&#x27;,&#x27;티빙&#x27;,&#x27;유튜브 프리미엄&#x27;,&#x27;디즈니+&#x27;,&#x27;쿠팡플레이&#x27;,&#x27;없음&#x27;],
+card:[&#x27;매달 카드 쓰는 금액 있음&#x27;,&#x27;카드 실적 없음·모름&#x27;],
+stage:[&#x27;상담만 (처방전)&#x27;,&#x27;가입 (가입안내서)&#x27;],support:[&#x27;공통지원금&#x27;,&#x27;선택약정 25%&#x27;,&#x27;아직 미정&#x27;],
+prepay:[&#x27;없음&#x27;,&#x27;고객이 냄&#x27;,&#x27;매장이 냄 (매장지원)&#x27;],result:[&#x27;진행 중&#x27;,&#x27;가입함&#x27;,&#x27;보류 (다시 연락)&#x27;,&#x27;안 함&#x27;]};
+var MULTI={caps:1,netExtra:1,netUse:1,need:1,otts:1};
+var PO={carrier:[&#x27;SKT&#x27;,&#x27;KT&#x27;,&#x27;LG U+&#x27;,&#x27;알뜰폰&#x27;],age:[&#x27;19세 이하&#x27;,&#x27;20~34세&#x27;,&#x27;35~64세&#x27;,&#x27;65세 이상&#x27;],
+contract:[&#x27;선택약정&#x27;,&#x27;공시지원금&#x27;,&#x27;무약정&#x27;,&#x27;모름&#x27;],owner:[&#x27;본인 명의&#x27;,&#x27;다른 가족 명의&#x27;,&#x27;모름&#x27;],
+welfare:[&#x27;복지할인 받음&#x27;,&#x27;안 받음&#x27;,&#x27;모름&#x27;],phonePlan:[&#x27;새 폰으로 바꿀래요&#x27;,&#x27;지금 폰 그대로 쓸래요&#x27;,&#x27;아직 모르겠어요&#x27;],months:[&#x27;24개월&#x27;,&#x27;36개월&#x27;,&#x27;한 번에&#x27;,&#x27;상관없어요&#x27;],insure:[&#x27;폰 보험 들 생각 있음&#x27;,&#x27;안 들어요&#x27;],cond:[&#x27;깨끗함&#x27;,&#x27;보통&#x27;,&#x27;파손·고장&#x27;],moveP:[&#x27;이번에 같이 바꿀 수 있음&#x27;,&#x27;이번엔 안 됨&#x27;,&#x27;모름&#x27;],useq:[&#x27;3&#x27;,&#x27;10&#x27;,&#x27;30&#x27;,&#x27;70&#x27;,&#x27;100&#x27;]};
+/* 가족 화면이 같이 씀 (시트 칸과 1:1) */
+var PF=[[&#x27;name&#x27;,&#x27;이름&#x27;],[&#x27;rel&#x27;,&#x27;관계&#x27;],[&#x27;phone&#x27;,&#x27;연락처&#x27;],[&#x27;carrier&#x27;,&#x27;통신사&#x27;],[&#x27;plan&#x27;,&#x27;요금제 이름&#x27;],[&#x27;bill&#x27;,&#x27;한 달 청구액 (원)&#x27;],[&#x27;use&#x27;,&#x27;평균 데이터 사용 (GB)&#x27;],[&#x27;device&#x27;,&#x27;기종 · 용량&#x27;],[&#x27;end&#x27;,&#x27;약정·할부 끝 (대략)&#x27;],[&#x27;combo&#x27;,&#x27;결합 (화면 그대로)&#x27;],[&#x27;welfare&#x27;,&#x27;복지할인&#x27;]];
+var SC=[[&#x27;who&#x27;,&#x27;누구 상담인가요&#x27;],[&#x27;now&#x27;,&#x27;지금 쓰는 것&#x27;],[&#x27;use&#x27;,&#x27;얼마나 쓰세요&#x27;],[&#x27;phone&#x27;,&#x27;폰은 어떻게&#x27;],[&#x27;net&#x27;,&#x27;집 인터넷·TV&#x27;],[&#x27;need&#x27;,&#x27;손님 사정&#x27;],[&#x27;go&#x27;,&#x27;진행 · 결과&#x27;]];
+var C={},P=[];
+
+/* ---------- 요금제 (carriers.json에서 만든 PLANS) ---------- */
+function ckey(c){c=String(c||&#x27;&#x27;);return /^SK/.test(c)?&#x27;sk&#x27;:/^KT/.test(c)?&#x27;kt&#x27;:/^LG/.test(c)?&#x27;lg&#x27;:&#x27;&#x27;}
+function planLabel(x){return x.n+&#x27; · &#x27;+x.g}
+function findPlan(p){var k=ckey(p.carrier);if(!k||!p.plan)return null;var v=String(p.plan).trim();return PLANS.p[k].filter(function(x){return planLabel(x)===v})[0]||PLANS.p[k].filter(function(x){return x.n===v})[0]||null}
+function floorOf(carrier,net){var c=PLANS.floor[{sk:&#x27;SKT&#x27;,kt:&#x27;KT&#x27;,lg:&#x27;LG&#x27;}[ckey(carrier)]];return c?c[net]:null}
+function planInfo(p){var x=findPlan(p);if(!x)return p.plan&amp;&amp;ckey(p.carrier)?&#x27;목록에 없는 요금제입니다 — 이름을 화면 그대로 적어 두면 됩니다.&#x27;:&#x27;&#x27;;
+  return x.net+&#x27; · 월 &#x27;+won(x.f)+&#x27; · 데이터 &#x27;+x.d+(x.s?&#x27; · 선택약정 25% 할인 &#x27;+won(x.s):&#x27;&#x27;)}
+/* 나이대 → 요금제 묶음 (청소년·청년·시니어 요금제가 따로 있음) */
+var AGE_RE={&#x27;19세 이하&#x27;:/청소년|스쿨|어린이|키즈/,&#x27;20~34세&#x27;:/청년|유쓰|Y덤|Y군인/,&#x27;65세 이상&#x27;:/시니어|65|어르신|75/};
+function groupFor(p,k){var cur=findPlan(p);if(cur&amp;&amp;!(p.age&amp;&amp;AGE_RE[p.age]&amp;&amp;!AGE_RE[p.age].test(cur.g)))return cur.g;
+  var re=AGE_RE[p.age];if(re){var g=PLANS.p[k].filter(function(x){return re.test(x.g)&amp;&amp;x.net===&#x27;5G&#x27;})[0]||PLANS.p[k].filter(function(x){return re.test(x.g)})[0];if(g)return g.g}
+  var a=PLANS.p[k].filter(function(x){return /성인/.test(x.g)&amp;&amp;x.net===&#x27;5G&#x27;})[0];return a?a.g:null}
+/* 사용량에 맞는 가장 싼 요금제 (그 사람 나이 묶음 · 하한 이상) — 참고용 한 줄 */
+function sugg(p){
+  var k=ckey(p.carrier),u=Number(digits(p.use));if(!k||!digits(p.use))return &#x27;&#x27;;
+  var cur=findPlan(p),g=groupFor(p,k);
+  var c=PLANS.p[k].filter(function(x){return x.g===g&amp;&amp;(x.u||x.gb&gt;=u)&amp;&amp;x.f&gt;=(floorOf(p.carrier,x.net)||0)}).sort(function(a,b){return a.f-b.f})[0];
+  if(!c)return &#x27;&#x27;;
+  if(cur&amp;&amp;c.f&gt;=cur.f)return &#x27;지금 요금제가 이 사용량에 맞는 가장 싼 쪽입니다.&#x27;;
+  return &#x27;한 달 &#x27;+u+&#x27;GB면 「&#x27;+c.n+&#x27;」(&#x27;+c.g+&#x27;, 월 &#x27;+won(c.f)+&#x27;, &#x27;+c.d+&#x27;)로도 충분합니다&#x27;+(cur?&#x27; — 지금보다 월 &#x27;+won(cur.f-c.f)+&#x27; 적음&#x27;:&#x27;&#x27;)+&#x27;. (참고 · 정확한 건 참셈 진단)&#x27;;
+}
+/* 유선: 표 기준 요금 (레인보우 유선 손님 요금표 · 할인·결합 전 정가, TV 1대 기준) — 참고 */
+function wkey(c){return c===&#x27;SKB&#x27;?&#x27;SK&#x27;:c===&#x27;KT&#x27;?&#x27;KT&#x27;:c===&#x27;LG U+&#x27;?&#x27;LG&#x27;:&#x27;&#x27;}
+function speedKey(v){return {&#x27;100M&#x27;:&#x27;100&#x27;,&#x27;200M&#x27;:&#x27;200&#x27;,&#x27;500M&#x27;:&#x27;500&#x27;,&#x27;1G&#x27;:&#x27;1000&#x27;,&#x27;2.5G 이상&#x27;:&#x27;2500&#x27;}[v]||&#x27;&#x27;}
+function wiredRef(){var wk=wkey(C.netCarrier);if(!wk)return &#x27;&#x27;;var W=PLANS.wired[wk],tv=C.tvCount&amp;&amp;C.tvCount!==&#x27;TV 없음&#x27;,L=[],sum=0,ok=true;
+  var n=W.net[speedKey(C.speed)];if(n){var v=tv?n[0]:n[1];L.push(&#x27;인터넷 &#x27;+C.speed+&#x27; &#x27;+won(v));sum+=v}else ok=false;
+  if(tv){var t=W.tv[String(C.tvGrade||&#x27;&#x27;).trim()];if(t){L.push(&#x27;TV &#x27;+C.tvGrade+&#x27; &#x27;+won(t));sum+=t}else ok=false;
+    var st=W.settop[String(C.settop||&#x27;&#x27;).trim()];if(st){L.push(&#x27;셋톱 &#x27;+C.settop+&#x27; &#x27;+won(st));sum+=st}else ok=false}
+  if(!L.length)return &#x27;&#x27;;
+  return &#x27;표 기준 정가: &#x27;+L.join(&#x27; + &#x27;)+(ok?&#x27; = 월 &#x27;+won(sum):&#x27; (고르지 않은 칸이 있어 합계는 안 냄)&#x27;)+(C.tvCount===&#x27;2대&#x27;||C.tvCount===&#x27;3대 이상&#x27;?&#x27; · 2대째부터 요금은 따로&#x27;:&#x27;&#x27;)+&#x27; — 실제 청구액과 다르면 결합·약정 할인 때문입니다.&#x27;}
+function floorLine(p){var k=ckey(p.carrier);if(!k)return &#x27;&#x27;;var f=PLANS.floor[{sk:&#x27;SKT&#x27;,kt:&#x27;KT&#x27;,lg:&#x27;LG&#x27;}[k]];return &#x27;지원금 받고 개통하면 6개월 뒤 내릴 수 있는 하한: 5G &#x27;+won(f[&#x27;5G&#x27;])+&#x27; · LTE &#x27;+won(f.LTE)}
+
+/* ---------- 새 상담 ---------- */
+function newConsult(seed){
+  var start=function(fam){
+    S.fam=fam;var p0={name:seed.name||&#x27;&#x27;,phone:seed.phone||&#x27;&#x27;,carrier:seed.carrier||&#x27;&#x27;,rel:&#x27;본인&#x27;};
+    var people=[p0];
+    if(fam.fid){var m=fam.members.filter(function(x){return digits(x.phone)&amp;&amp;digits(x.phone)===digits(seed.phone)})[0];people=[m?clone(m):p0];if(m&amp;&amp;seed.carrier&amp;&amp;!m.carrier)people[0].carrier=seed.carrier}
+    var d={ver:&#x27;진맥 v1&#x27;,name:people[0].name,phone:people[0].phone,intake:seed.intake||&#x27;&#x27;,topic:seed.topic||&#x27;&#x27;,consent:!!seed.consent,ad:!!seed.ad,memo:seed.memoIntake||&#x27;&#x27;,staff:ls(&#x27;hg-staff&#x27;)||&#x27;&#x27;,result:&#x27;진행 중&#x27;};
+    openConsultData(null,d,people);
+  };
+  if(seed.phone&amp;&amp;digits(seed.phone).length&gt;=10){call(&#x27;findByPhone&#x27;,seed.phone).then(function(f){if(f){toast(&#x27;이미 등록된 「&#x27;+f.title+&#x27;」 가족으로 엽니다&#x27;);call(&#x27;getFamily&#x27;,f.fid).then(start)}else start({members:[],family:{},consults:[],records:[]})})}
+  else start({members:[],family:{},consults:[],records:[]});
+}
+function openConsultData(cid,data,people){S.cid=cid||null;C=clone(data);if(!C.ver)C.ver=&#x27;진맥 v1&#x27;;P=clone(people&amp;&amp;people.length?people:[{rel:&#x27;본인&#x27;,name:C.name,phone:C.phone}]);
+  /* 예전 판: 약정·남은 할부가 대표 한 사람 칸이었음 → 대표 손님 칸으로 */
+  if(P[0]){if(C.contract&amp;&amp;!P[0].contract)P[0].contract=C.contract;if(C.left&amp;&amp;!P[0].left)P[0].left=C.left;
+    /* 12-10: 폰 계획이 대표 한 사람 칸이었음 → 대표 손님 칸으로 */
+    [&#x27;phonePlan&#x27;,&#x27;months&#x27;,&#x27;insure&#x27;,&#x27;cond&#x27;].forEach(function(k){if(C[k]&amp;&amp;!P[0][k]){P[0][k]=C[k]}delete C[k]});
+    if(C.want&amp;&amp;!P[0].want&amp;&amp;(C.stage||&#x27;&#x27;).indexOf(&#x27;가입&#x27;)!==0)P[0].want=C.want}
+  S.dirty=false;S.sc=0;renderConsult()}
+
+/* ---------- 조각 ---------- */
+function inp(k,label,ph,type,full){return &#x27;&lt;div class=&quot;f&#x27;+(full?&#x27; w&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+label+&#x27;&lt;/span&gt;&lt;input data-k=&quot;&#x27;+k+&#x27;&quot; type=&quot;&#x27;+(type||&#x27;text&#x27;)+&#x27;&quot; value=&quot;&#x27;+esc(C[k])+&#x27;&quot; placeholder=&quot;&#x27;+esc(ph||&#x27;&#x27;)+&#x27;&quot;&#x27;+(/Bill/.test(k)?&#x27; inputmode=&quot;numeric&quot;&#x27;:&#x27;&#x27;)+&#x27;&gt;&lt;/div&gt;&#x27;}
+function ch(k,label,w,opts){return &#x27;&lt;div class=&quot;f&#x27;+(w?&#x27; w&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+label+&#x27;&lt;/span&gt;&#x27;+chips(k,opts||O[k],C[k],!!MULTI[k])+&#x27;&lt;/div&gt;&#x27;}
+function pin(i,k,label,ph,attr){return &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+label+&#x27;&lt;/span&gt;&lt;input data-pi=&quot;&#x27;+i+&#x27;&quot; data-pk=&quot;&#x27;+k+&#x27;&quot; value=&quot;&#x27;+esc(P[i][k])+&#x27;&quot; placeholder=&quot;&#x27;+esc(ph||&#x27;&#x27;)+&#x27;&quot;&#x27;+(attr||&#x27;&#x27;)+&#x27;&gt;&lt;/div&gt;&#x27;}
+function pch(i,k,label,half){var v=P[i][k]||&#x27;&#x27;;return &#x27;&lt;div class=&quot;f&#x27;+(half?&#x27;&#x27;:&#x27; w&#x27;)+&#x27;&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+label+&#x27;&lt;/span&gt;&lt;div class=&quot;cs&quot;&gt;&#x27;+PO[k].map(function(o){var on=k===&#x27;carrier&#x27;?v.indexOf(o)===0:k===&#x27;useq&#x27;?digits(P[i].use)===o:v===o;return &#x27;&lt;button type=&quot;button&quot; class=&quot;c&quot; data-pi=&quot;&#x27;+i+&#x27;&quot; data-pc=&quot;&#x27;+k+&#x27;&quot; data-v=&quot;&#x27;+esc(o)+&#x27;&quot; aria-pressed=&quot;&#x27;+on+&#x27;&quot;&gt;&#x27;+esc(k===&#x27;useq&#x27;?o+(o===&#x27;100&#x27;?&#x27;GB 이상&#x27;:&#x27;GB&#x27;):o)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;}
+/* 칸 옆 빠른 버튼: 손님이 &quot;없어요·끝났어요·몰라요&quot;라고 하면 한 번에 */
+function qb(val,opts,attr){return &#x27;&lt;div class=&quot;cs qk&quot;&gt;&#x27;+opts.map(function(o){return &#x27;&lt;button type=&quot;button&quot; class=&quot;c sm&quot; &#x27;+attr+&#x27; data-fill=&quot;&#x27;+esc(o)+&#x27;&quot; aria-pressed=&quot;&#x27;+(String(val||&#x27;&#x27;)===o)+&#x27;&quot;&gt;&#x27;+esc(o)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}
+function pinq(i,k,label,ph,opts,attr){return &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+label+&#x27;&lt;/span&gt;&lt;input data-pi=&quot;&#x27;+i+&#x27;&quot; data-pk=&quot;&#x27;+k+&#x27;&quot; value=&quot;&#x27;+esc(P[i][k])+&#x27;&quot; placeholder=&quot;&#x27;+esc(ph||&#x27;&#x27;)+&#x27;&quot;&#x27;+(attr||&#x27;&#x27;)+&#x27;&gt;&#x27;+qb(P[i][k],opts,&#x27;data-pi=&quot;&#x27;+i+&#x27;&quot; data-qk=&quot;&#x27;+k+&#x27;&quot;&#x27;)+&#x27;&lt;/div&gt;&#x27;}
+function inpq(k,label,ph,opts){return &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+label+&#x27;&lt;/span&gt;&lt;input data-k=&quot;&#x27;+k+&#x27;&quot; value=&quot;&#x27;+esc(C[k])+&#x27;&quot; placeholder=&quot;&#x27;+esc(ph||&#x27;&#x27;)+&#x27;&quot;&#x27;+(/Bill/.test(k)?&#x27; inputmode=&quot;numeric&quot;&#x27;:&#x27;&#x27;)+&#x27;&gt;&#x27;+qb(C[k],opts,&#x27;data-ck=&quot;&#x27;+k+&#x27;&quot;&#x27;)+&#x27;&lt;/div&gt;&#x27;}
+function filled(v){return hasNum(v)||/^(없음|끝남)$/.test(String(v||&#x27;&#x27;).trim())}
+function say(t){return &#x27;&lt;p class=&quot;say&quot;&gt;&#x27;+t+&#x27;&lt;/p&gt;&#x27;}
+function note(t){return &#x27;&lt;p class=&quot;warn&quot;&gt;&#x27;+t+&#x27;&lt;/p&gt;&#x27;}
+function who(p,i){return esc(p.name||(i?&#x27;가족 &#x27;+i:&#x27;손님&#x27;))+(p.rel?&#x27; &lt;small&gt;(&#x27;+esc(p.rel)+&#x27;)&lt;/small&gt;&#x27;:&#x27;&#x27;)}
+function pp(p){return p.name||p.phone}
+function hasNum(v){return /\d/.test(String(v||&#x27;&#x27;))}
+function needFee(p){return p.contract===&#x27;선택약정&#x27;||p.contract===&#x27;공시지원금&#x27;}
+
+/* ---------- 장면 ---------- */
+var SCENE={
+who:function(){
+  var F=S.fam,fam=F.family||{},isNew=!F.fid;
+  var others=(F.members||[]).filter(function(m){return !P.some(function(p){return (p.mid&amp;&amp;p.mid===m.mid)||(digits(p.phone)&amp;&amp;digits(p.phone)===digits(m.phone))})});
+  var fam3=C.house&amp;&amp;C.house!==&#x27;혼자 볼게요&#x27;;
+  return say(&#x27;&quot;오늘은 손님 것만 볼까요, 가족 것까지 같이 볼까요?&quot;&#x27;)+&#x27;&lt;div class=&quot;g&quot;&gt;&#x27;+ch(&#x27;house&#x27;,&#x27;누구 것을 보나요&#x27;,1)+ch(&#x27;topic&#x27;,&#x27;오늘 오신 일&#x27;,1)+&#x27;&lt;/div&gt;&#x27;+
+   (isNew?&#x27;&lt;p class=&quot;mut&quot; style=&quot;margin:10px 0&quot;&gt;처음 오신 손님입니다. 저장하면 「대표 이름+네」 가족이 자동으로 만들어집니다 (이름은 가족 화면에서 바꿀 수 있음).&lt;/p&gt;&#x27;:&#x27;&#x27;)+
+   &#x27;&lt;div id=&quot;people&quot;&gt;&#x27;+P.map(function(p,i){return &#x27;&lt;div class=&quot;person&quot;&gt;&lt;div class=&quot;row sp&quot; style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;&#x27;+who(p,i)+(i===0?&#x27; &lt;span class=&quot;badge red&quot;&gt;대표&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/b&gt;&#x27;+(i&gt;0?&#x27;&lt;button type=&quot;button&quot; class=&quot;btn txt sm&quot; data-rm=&quot;&#x27;+i+&#x27;&quot;&gt;빼기&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;g&quot;&gt;&#x27;+
+     pin(i,&#x27;name&#x27;,&#x27;이름&#x27;+(i?&#x27;&#x27;:&#x27; *&#x27;))+pin(i,&#x27;rel&#x27;,&#x27;관계&#x27;,&#x27;&#x27;,&#x27; list=&quot;rels&quot;&#x27;)+pin(i,&#x27;phone&#x27;,&#x27;연락처&#x27;+(i?&#x27; (앞자리만 적어도 됨)&#x27;:&#x27; *&#x27;),&#x27;010-&#x27;,&#x27; inputmode=&quot;numeric&quot;&#x27;)+pch(i,&#x27;age&#x27;,&#x27;나이대 — 청소년·청년·시니어 요금제와 결합 조건&#x27;)+
+     (i?pch(i,&#x27;moveP&#x27;,&#x27;이번에 같이 바꿀 수 있나요&#x27;):&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+(f_dup(p,i)?note(esc(f_dup(p,i))):&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+   (fam3||others.length?&#x27;&lt;div class=&quot;row&quot;&gt;&#x27;+(others.length?&#x27;&lt;span class=&quot;l&quot;&gt;등록된 가족:&lt;/span&gt;&#x27;+others.map(function(m){return &#x27;&lt;button type=&quot;button&quot; class=&quot;c&quot; data-add=&quot;&#x27;+esc(m.mid)+&#x27;&quot;&gt;+ &#x27;+esc(m.name)+(m.rel?&#x27; (&#x27;+esc(m.rel)+&#x27;)&#x27;:&#x27;&#x27;)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&#x27;)+&#x27;&lt;button type=&quot;button&quot; class=&quot;btn sm&quot; id=&quot;bAddP&quot;&gt;+ 가족 한 명 더&lt;/button&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
+   (fam3&amp;&amp;P.length&lt;2?note(&#x27;가족 이름과 번호 앞자리만 적어 두셔도 됩니다. 내용이 부족하면 있는 만큼으로 처방하고, 더 주시면 가족분들까지 처방해 드린다고 안내하세요.&#x27;):&#x27;&#x27;);
+},
+now:function(){
+  return say(&#x27;&quot;통신사 앱에서 이 세 화면만 보여 주세요. 묻는 것보다 정확해요.&quot;&#x27;)+&#x27;&lt;div class=&quot;g&quot;&gt;&#x27;+ch(&#x27;caps&#x27;,&#x27;받은 화면 (사람마다 같은 세 화면)&#x27;,1)+&#x27;&lt;/div&gt;&#x27;+
+   ((C.caps||[]).length?note(&#x27;화면에 적힌 그대로 옮기고, 손님에게는 &quot;이렇게 읽었는데 맞나요?&quot;만 확인하세요. 화면이 없는 칸만 물어봅니다.&#x27;):&#x27;&#x27;)+
+   P.map(function(p,i){if(!pp(p))return &#x27;&#x27;;var k=ckey(p.carrier),alt=(p.carrier||&#x27;&#x27;).indexOf(&#x27;알뜰폰&#x27;)===0;
+    return &#x27;&lt;div class=&quot;person&quot;&gt;&lt;b&gt;&#x27;+who(p,i)+&#x27;&lt;/b&gt;&lt;div class=&quot;g&quot; style=&quot;margin-top:8px&quot;&gt;&#x27;+pch(i,&#x27;carrier&#x27;,&#x27;통신사&#x27;)+
+     (alt?&#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;어느 알뜰폰 · 무슨 망&lt;/span&gt;&lt;input data-pi=&quot;&#x27;+i+&#x27;&quot; data-pk=&quot;mvno&quot; value=&quot;&#x27;+esc(p.mvno||(p.carrier||&#x27;&#x27;).replace(/^알뜰폰\s*·?\s*/,&#x27;&#x27;))+&#x27;&quot; placeholder=&quot;헬로모바일 · LG망&quot;&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
+     &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;요금제 &#x27;+(k?&#x27;(이름 일부를 쳐서 고르세요)&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;input data-pi=&quot;&#x27;+i+&#x27;&quot; data-pk=&quot;plan&quot; value=&quot;&#x27;+esc(p.plan)+&#x27;&quot;&#x27;+(k?&#x27; list=&quot;pl-&#x27;+k+&#x27;&quot;&#x27;:&#x27;&#x27;)+&#x27; placeholder=&quot;&#x27;+(k?&#x27;예: 베이직&#x27;:&#x27;요금제 이름&#x27;)+&#x27;&quot;&gt;&lt;small class=&quot;pinfo&quot; data-info=&quot;&#x27;+i+&#x27;&quot;&gt;&#x27;+esc(planInfo(p))+&#x27;&lt;/small&gt;&lt;/div&gt;&#x27;+
+     pin(i,&#x27;bill&#x27;,&#x27;실제 한 달 청구액 (원)&#x27;,&#x27;&#x27;,&#x27; inputmode=&quot;numeric&quot;&#x27;)+pch(i,&#x27;contract&#x27;,&#x27;약정 방식&#x27;)+
+     (p.contract===&#x27;무약정&#x27;?&#x27;&#x27;:pinq(i,&#x27;end&#x27;,&#x27;약정 끝나는 때&#x27;,&#x27;2027-05&#x27;,[&#x27;끝남&#x27;,&#x27;모름&#x27;]))+pinq(i,&#x27;left&#x27;,&#x27;남은 할부금&#x27;,&#x27;월 4만 · 잔액 60만&#x27;,[&#x27;없음&#x27;,&#x27;모름&#x27;])+
+     (needFee(p)||p.contract===&#x27;모름&#x27;?pinq(i,&#x27;fee&#x27;,&#x27;오늘 해지하면 내는 돈 (앱 화면, 원)&#x27;,&#x27;&#x27;,[&#x27;없음&#x27;,&#x27;모름&#x27;],&#x27; inputmode=&quot;numeric&quot;&#x27;):&#x27;&#x27;)+
+     pinq(i,&#x27;combo&#x27;,&#x27;결합 (화면 그대로)&#x27;,&#x27;추측 금지&#x27;,[&#x27;없음&#x27;,&#x27;모름&#x27;])+pin(i,&#x27;device&#x27;,&#x27;지금 기종 · 용량&#x27;,&#x27;갤럭시 S24 256GB&#x27;)+pch(i,&#x27;owner&#x27;,&#x27;명의&#x27;)+pch(i,&#x27;welfare&#x27;,&#x27;복지할인 (종류는 묻지 않음)&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+     (p.contract===&#x27;모름&#x27;?note(&#x27;고객센터 앱 또는 114로 약정 방식과 해지하면 내는 돈을 확인해 주세요. 모르면 그 길은 「확인 필요」로 남습니다.&#x27;):&#x27;&#x27;)+
+     (p.owner===&#x27;다른 가족 명의&#x27;?note(&#x27;명의자가 따로면 바꿀 때 명의자 동행이나 위임이 필요합니다 — 처방의 「준비할 것」에 들어갑니다.&#x27;):&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;);
+},
+use:function(){
+  return say(&#x27;&quot;한 달에 데이터를 얼마나 쓰세요? 앱 화면에 지난달 사용량이 있어요.&quot;&#x27;)+
+   P.map(function(p,i){if(!pp(p))return &#x27;&#x27;;var s=sugg(p),f=floorLine(p);
+    return &#x27;&lt;div class=&quot;person&quot;&gt;&lt;b&gt;&#x27;+who(p,i)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc([p.carrier,p.plan,p.age].filter(Boolean).join(&#x27; · &#x27;))+&#x27;&lt;/small&gt;&lt;div class=&quot;g&quot; style=&quot;margin-top:8px&quot;&gt;&#x27;+pin(i,&#x27;use&#x27;,&#x27;평균 데이터 사용 (GB)&#x27;,&#x27;예: 15&#x27;,&#x27; inputmode=&quot;numeric&quot;&#x27;)+pch(i,&#x27;useq&#x27;,&#x27;빠르게 고르기&#x27;,1)+&#x27;&lt;/div&gt;&#x27;+
+     &#x27;&lt;p class=&quot;hint&quot; data-sugg=&quot;&#x27;+i+&#x27;&quot;&gt;&#x27;+esc(s)+&#x27;&lt;/p&gt;&#x27;+(f?&#x27;&lt;small class=&quot;mut&quot;&gt;&#x27;+esc(f)+&#x27;&lt;/small&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;);
+},
+phone:function(){
+  return say(&#x27;&quot;폰은 새로 바꾸실 생각이세요, 지금 폰 그대로 쓰실 생각이세요?&quot; — 한 분씩 여쭤보세요.&#x27;)+
+   P.map(function(p,i){if(!pp(p))return &#x27;&#x27;;var pl=p.phonePlan||&#x27;&#x27;;
+    return &#x27;&lt;div class=&quot;person&quot;&gt;&lt;b&gt;&#x27;+who(p,i)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(p.device||&#x27;&#x27;)+&#x27;&lt;/small&gt;&lt;div class=&quot;g&quot; style=&quot;margin-top:8px&quot;&gt;&#x27;+pch(i,&#x27;phonePlan&#x27;,&#x27;폰 계획&#x27;)+
+     (pl===&#x27;새 폰으로 바꿀래요&#x27;||pl===&#x27;아직 모르겠어요&#x27;?pin(i,&#x27;want&#x27;,&#x27;원하는 기종 · 용량&#x27;,&#x27;갤럭시 S26 256GB&#x27;)+pch(i,&#x27;months&#x27;,&#x27;새 폰값 내는 방식&#x27;)+pch(i,&#x27;insure&#x27;,&#x27;폰 보험&#x27;):&#x27;&#x27;)+
+     (pl?pch(i,&#x27;cond&#x27;,&#x27;지금 폰 상태 — 중고 참고값&#x27;):&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+     (pl===&#x27;지금 폰 그대로 쓸래요&#x27;?note(&#x27;폰을 안 바꿔도 통신사를 옮기면 매장 지원금을 드릴 수 있습니다 (3사 유심 단독 정책 있음). 요금제만 내리는 길도 같이 계산합니다.&#x27;):&#x27;&#x27;)+
+     (pl===&#x27;아직 모르겠어요&#x27;?note(&#x27;새 폰 길과 지금 폰 그대로 길을 참셈이 둘 다 계산합니다.&#x27;):&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+
+   note(&#x27;고른 기종과 출고가가 비슷한 5개는 참셈이 늘 같이 비교합니다. 통신사·자급제·알뜰 어느 쪽이 싼지는 묻지 않고 계산으로 보여 줍니다.&#x27;);
+},
+net:function(){
+  var h=C.netHave||&#x27;&#x27;,have=h===&#x27;집에 있음&#x27;||h===&#x27;가족 집에 있음&#x27;,fam=(S.fam&amp;&amp;S.fam.family)||{},wk=wkey(C.netCarrier),tv=C.tvCount&amp;&amp;C.tvCount!==&#x27;TV 없음&#x27;;
+  var area=&#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;사는 곳 (동까지만)&lt;/span&gt;&lt;input id=&quot;famArea&quot; value=&quot;&#x27;+esc(fam.area||&#x27;&#x27;)+&#x27;&quot;&gt;&lt;/div&gt;&#x27;;
+  var tvBox=tv?(wk?&#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;TV 상품 (이름 일부를 쳐서 고르세요)&lt;/span&gt;&lt;input data-k=&quot;tvGrade&quot; list=&quot;tv-&#x27;+wk+&#x27;&quot; value=&quot;&#x27;+esc(C.tvGrade)+&#x27;&quot; placeholder=&quot;&#x27;+esc(Object.keys(PLANS.wired[wk].tv).slice(0,3).join(&#x27; / &#x27;))+&#x27;&quot;&gt;&lt;/div&gt;&#x27;+
+      &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;셋톱박스 (TV 1대째)&lt;/span&gt;&lt;input data-k=&quot;settop&quot; list=&quot;st-&#x27;+wk+&#x27;&quot; value=&quot;&#x27;+esc(C.settop)+&#x27;&quot; placeholder=&quot;&#x27;+esc(Object.keys(PLANS.wired[wk].settop).slice(0,3).join(&#x27; / &#x27;))+&#x27;&quot;&gt;&lt;/div&gt;&#x27;
+     :inp(&#x27;tvGrade&#x27;,&#x27;TV 상품 이름 (화면 그대로)&#x27;)+inp(&#x27;settop&#x27;,&#x27;셋톱박스 (화면 그대로)&#x27;)):&#x27;&#x27;;
+  return say(&#x27;&quot;집에 인터넷이나 TV 쓰고 계세요?&quot; — 휴대폰만 보러 오신 손님에게도 꼭 묻습니다.&#x27;)+&#x27;&lt;div class=&quot;g&quot;&gt;&#x27;+ch(&#x27;netHave&#x27;,&#x27;집 인터넷&#x27;,1)+&#x27;&lt;/div&gt;&#x27;+
+   (have?&#x27;&lt;div class=&quot;g&quot; style=&quot;margin-top:10px&quot;&gt;&#x27;+ch(&#x27;netCarrier&#x27;,&#x27;어느 통신사&#x27;,1)+ch(&#x27;speed&#x27;,&#x27;인터넷 속도&#x27;,1)+ch(&#x27;tvCount&#x27;,&#x27;TV 대수&#x27;,1)+tvBox+
+     &#x27;&lt;p class=&quot;hint w&quot; id=&quot;wiredRef&quot;&gt;&#x27;+esc(wiredRef())+&#x27;&lt;/p&gt;&#x27;+
+     inpq(&#x27;netBill&#x27;,&#x27;실제 한 달 청구액 (인터넷+TV, 할인 후 · 원)&#x27;,&#x27;&#x27;,[&#x27;모름&#x27;])+inpq(&#x27;netEnd&#x27;,&#x27;약정 끝나는 때&#x27;,&#x27;2027-03&#x27;,[&#x27;끝남&#x27;,&#x27;모름&#x27;])+ch(&#x27;netAge&#x27;,&#x27;인터넷 가입한 지&#x27;,1)+(C.netAge===&#x27;가입한 지 1년 안 됨&#x27;?inp(&#x27;netStart&#x27;,&#x27;가입일&#x27;,&#x27;&#x27;,&#x27;date&#x27;)+inp(&#x27;netGift&#x27;,&#x27;가입할 때 받은 사은품 (금액)&#x27;,&#x27;현금 30만 / 상품권 10만&#x27;):&#x27;&#x27;)+
+     ch(&#x27;netOwner&#x27;,&#x27;인터넷 명의&#x27;,1)+ch(&#x27;netExtra&#x27;,&#x27;같이 쓰는 것 (여러 개)&#x27;,1)+ch(&#x27;netUse&#x27;,&#x27;어떻게 쓰나요 (여러 개) — 속도 고르는 기준&#x27;,1)+ch(&#x27;move&#x27;,&#x27;이사 계획&#x27;,1)+area+&#x27;&lt;/div&gt;&#x27;+(C.netAge===&#x27;가입한 지 1년 안 됨&#x27;?note(&#x27;1년 안에 옮기면 받은 사은품을 쓴 날수만큼 빼고 돌려줘야 합니다 (사은품 × (365 − 쓴 날수) ÷ 365). 1년이 넘었으면 0원이라 묻지 않습니다.&#x27;):&#x27;&#x27;)+
+     (C.tv&amp;&amp;!C.tvCount?note(&#x27;예전에 적은 TV: &#x27;+esc(C.tv)):&#x27;&#x27;):&#x27;&#x27;)+
+   (h===&#x27;놓을 생각 있음&#x27;?&#x27;&lt;div class=&quot;g&quot; style=&quot;margin-top:10px&quot;&gt;&#x27;+ch(&#x27;tvCount&#x27;,&#x27;TV도 놓을 건가요&#x27;,1)+ch(&#x27;netUse&#x27;,&#x27;어떻게 쓸 건가요 (여러 개)&#x27;,1)+ch(&#x27;netQuit&#x27;,&#x27;최근 인터넷 해지&#x27;,1)+area+inp(&#x27;installDay&#x27;,&#x27;희망 설치일&#x27;,&#x27;&#x27;,&#x27;date&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
+   (h===&#x27;가족 집에 있음&#x27;?note(&#x27;가족 집 인터넷도 휴대폰 결합에 쓸 수 있습니다. 명의를 꼭 확인하세요.&#x27;):&#x27;&#x27;);
+},
+need:function(){
+  return say(&#x27;&quot;언제까지 바꾸셔야 해요? 그리고 저희가 알고 있어야 할 사정이 있을까요?&quot;&#x27;)+&#x27;&lt;div class=&quot;g&quot;&gt;&#x27;+ch(&#x27;when&#x27;,&#x27;언제&#x27;,1)+&#x27;&lt;/div&gt;&#x27;+
+   (C.when===&#x27;오늘 꼭 (쓰던 폰 고장 등)&#x27;?note(&#x27;오늘 개통되는 길을 표시하고, 매장 임대폰을 빌려 드리고 더 좋은 조건을 기다리는 길도 같이 보여 줍니다.&#x27;):&#x27;&#x27;)+
+   &#x27;&lt;div class=&quot;g&quot; style=&quot;margin-top:10px&quot;&gt;&#x27;+ch(&#x27;otts&#x27;,&#x27;돈 내고 보는 구독 (여러 개) — 요금제에 들어 있으면 그만큼 빠짐&#x27;,1)+ch(&#x27;need&#x27;,&#x27;손님 사정 (여러 개)&#x27;,1)+
+   ((C.need||[]).indexOf(&#x27;멤버십 실제로 씀&#x27;)&gt;=0?inp(&#x27;memberUse&#x27;,&#x27;멤버십으로 한 달에 아끼는 금액&#x27;,&#x27;예: 영화·편의점 월 1만&#x27;):&#x27;&#x27;)+ch(&#x27;card&#x27;,&#x27;제휴카드&#x27;,1)+&#x27;&lt;/div&gt;&#x27;+
+   (C.card===&#x27;매달 카드 쓰는 금액 있음&#x27;?note(&#x27;지금 카드에서 통신비 할인을 제대로 못 받고 있을 때만 제휴카드를 권합니다. 총액에는 넣지 않고 「카드를 쓰시면 ○원 더」로 따로 보여 줍니다.&#x27;):&#x27;&#x27;)+
+   &#x27;&lt;p class=&quot;mut&quot; style=&quot;margin:10px 0 0&quot;&gt;통신사·번호 바꾸기 싫음, 통신사에서만 사기, 6개월마다 옮기기 싫음은 미리 묻지 않습니다. 모든 길을 보여 드린 뒤 손님이 빼면 다시 순위를 냅니다 (가이드라인 9-3).&lt;/p&gt;&#x27;;
+},
+go:function(){
+  var signup=(C.stage||&#x27;&#x27;).indexOf(&#x27;가입&#x27;)===0;
+  return &#x27;&lt;div class=&quot;g&quot;&gt;&#x27;+ch(&#x27;stage&#x27;,&#x27;단계&#x27;,1)+&#x27;&lt;/div&gt;&#x27;+
+   (signup?&#x27;&lt;div class=&quot;g&quot; style=&quot;margin-top:10px&quot;&gt;&#x27;+ch(&#x27;type&#x27;,&#x27;개통 유형&#x27;,1)+ch(&#x27;toCarrier&#x27;,&#x27;가입할 통신사&#x27;)+inp(&#x27;want&#x27;,&#x27;가입할 기종 · 용량 · 색상&#x27;,&#x27;아이폰 18 Pro 512GB 실버&#x27;)+ch(&#x27;support&#x27;,&#x27;지원 방식&#x27;)+inp(&#x27;openDay&#x27;,&#x27;개통(설치) 예정일&#x27;,&#x27;&#x27;,&#x27;date&#x27;)+inp(&#x27;gift&#x27;,&#x27;매장 지원 · 사은품 조건&#x27;,&#x27;현금 20만 · 12/31 입금&#x27;)+ch(&#x27;prepay&#x27;,&#x27;견적서 현금선입금&#x27;)+
+     &#x27;&lt;div class=&quot;f w&quot;&gt;&lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; data-k=&quot;six&quot;&#x27;+(C.six?&#x27; checked&#x27;:&#x27;&#x27;)+&#x27;&gt; 6개월 유지 프로그램 가입 확인 (프리미엄패스·심플코스·식스플랜)&lt;/label&gt;&lt;/div&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
+   &#x27;&lt;div class=&quot;g&quot; style=&quot;margin-top:10px&quot;&gt;&lt;div class=&quot;f w&quot;&gt;&lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; data-k=&quot;consent&quot;&#x27;+(C.consent?&#x27; checked&#x27;:&#x27;&#x27;)+&#x27;&gt; 개인정보 동의 (고객이 직접)&lt;/label&gt;&lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; data-k=&quot;ad&quot;&#x27;+(C.ad?&#x27; checked&#x27;:&#x27;&#x27;)+&#x27;&gt; 혜택 안내(광고) 동의 (고객이 직접)&lt;/label&gt;&lt;/div&gt;&lt;/div&gt;&#x27;+
+   &#x27;&lt;div class=&quot;g&quot; style=&quot;margin-top:14px&quot;&gt;&#x27;+ch(&#x27;result&#x27;,&#x27;결과&#x27;,1)+(C.result===&#x27;보류 (다시 연락)&#x27;||C.next?&#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;다시 연락할 날 — 홈 「연락할 고객」에 뜸&lt;/span&gt;&lt;input data-k=&quot;next&quot; type=&quot;date&quot; value=&quot;&#x27;+esc(C.next)+&#x27;&quot;&gt;&lt;div class=&quot;cs&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;c&quot; data-next=&quot;1&quot;&gt;내일&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;c&quot; data-next=&quot;3&quot;&gt;3일 뒤&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;c&quot; data-next=&quot;7&quot;&gt;1주 뒤&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;c&quot; data-next=&quot;30&quot;&gt;한 달 뒤&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+inp(&#x27;staff&#x27;,&#x27;상담사&#x27;)+ch(&#x27;via&#x27;,&#x27;방문 계기&#x27;)+inp(&#x27;ref&#x27;,&#x27;소개해 준 분&#x27;)+
+    &#x27;&lt;div class=&quot;f w&quot;&gt;&lt;span class=&quot;l&quot;&gt;상담 메모&lt;/span&gt;&lt;textarea data-k=&quot;memo&quot; placeholder=&quot;고객이 한 말, 걱정하는 점&quot;&gt;&#x27;+esc(C.memo)+&#x27;&lt;/textarea&gt;&lt;/div&gt;&lt;p class=&quot;mut w&quot; style=&quot;margin:0&quot;&gt;주민등록번호 · 카드번호 · 계좌번호는 적지 않습니다.&lt;/p&gt;&lt;/div&gt;&#x27;;
+}};
+function f_dup(p,i){var d=digits(p.phone);if(i&amp;&amp;d.length&lt;10)return &#x27;&#x27;;return d&amp;&amp;d.length!==11?&#x27;번호가 &#x27;+d.length+&#x27;자리입니다. 한 번 더 확인해 주세요.&#x27;:&#x27;&#x27;}
+function sceneDone(id){
+  var ps=P.filter(pp);
+  if(id===&#x27;who&#x27;)return !!(P[0]&amp;&amp;P[0].name&amp;&amp;digits(P[0].phone)&amp;&amp;C.house&amp;&amp;C.topic);
+  if(id===&#x27;now&#x27;)return ps.every(function(p){return p.carrier&amp;&amp;p.contract&amp;&amp;(!needFee(p)||filled(p.fee)||p.end===&#x27;끝남&#x27;)});
+  if(id===&#x27;use&#x27;)return ps.every(function(p){return digits(p.use)});
+  if(id===&#x27;phone&#x27;)return ps.every(function(p){return p.phonePlan});if(id===&#x27;net&#x27;)return !!C.netHave;if(id===&#x27;need&#x27;)return !!C.when;
+  if(id===&#x27;go&#x27;)return !!C.result;return false;
+}
+
+function renderConsult(){
+  var F=S.fam,fam=F.family||{},isNew=!F.fid,i=S.sc||0,id=SC[i][0];
+  bar(&#x27;&lt;button class=&quot;btn&quot; id=&quot;bCopy2&quot;&gt;메시지 복사&lt;/button&gt;&lt;button class=&quot;btn pri&quot; id=&quot;bSave&quot;&gt;상담 저장&lt;/button&gt;&#x27;);
+  $(&#x27;#app&#x27;).innerHTML=&#x27;&lt;div class=&quot;top&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;btn sm&quot; id=&quot;bBack&quot;&gt;← 홈&lt;/button&gt;&#x27;+(isNew?&#x27;&#x27;:&#x27;&lt;button class=&quot;btn sm&quot; id=&quot;bFam&quot;&gt;&#x27;+esc(fam.title||&#x27;가족&#x27;)+&#x27; 보기&lt;/button&gt;&#x27;)+&#x27;&lt;h1&gt;&#x27;+(S.cid?&#x27;상담 고치기&#x27;:&#x27;새 상담&#x27;)+&#x27;&lt;/h1&gt;&lt;/div&gt;&#x27;+(S.cid?&#x27;&lt;button class=&quot;btn txt sm&quot; id=&quot;bDel&quot;&gt;이 상담 삭제&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+  &#x27;&lt;div class=&quot;steps&quot;&gt;&#x27;+SC.map(function(s,j){return &#x27;&lt;button type=&quot;button&quot; class=&quot;st&#x27;+(j===i?&#x27; on&#x27;:&#x27;&#x27;)+(sceneDone(s[0])?&#x27; ok&#x27;:&#x27;&#x27;)+&#x27;&quot; data-sc=&quot;&#x27;+j+&#x27;&quot;&gt;&lt;span&gt;&#x27;+(j+1)+&#x27;&lt;/span&gt;&#x27;+esc(s[1])+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+  &#x27;&lt;div class=&quot;two&quot;&gt;&lt;div class=&quot;card&quot; id=&quot;cf&quot;&gt;&lt;h2&gt;&#x27;+(i+1)+&#x27;. &#x27;+esc(SC[i][1])+&#x27;&lt;/h2&gt;&#x27;+SCENE[id]()+
+   &#x27;&lt;div class=&quot;row sp&quot; style=&quot;margin-top:18px&quot;&gt;&#x27;+(i?&#x27;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-go=&quot;&#x27;+(i-1)+&#x27;&quot;&gt;← 이전&lt;/button&gt;&#x27;:&#x27;&lt;span&gt;&lt;/span&gt;&#x27;)+(i&lt;SC.length-1?&#x27;&lt;button type=&quot;button&quot; class=&quot;btn pri&quot; data-go=&quot;&#x27;+(i+1)+&#x27;&quot;&gt;다음: &#x27;+esc(SC[i+1][1])+&#x27; →&lt;/button&gt;&#x27;:&#x27;&lt;button type=&quot;button&quot; class=&quot;btn pri&quot; id=&quot;bSave3&quot;&gt;상담 저장&lt;/button&gt;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+  &#x27;&lt;div class=&quot;stick&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;클로드에게 보낼 메시지&lt;/h2&gt;&lt;pre id=&quot;out&quot;&gt;&lt;/pre&gt;&lt;ul class=&quot;miss&quot; id=&quot;miss&quot;&gt;&lt;/ul&gt;&lt;button class=&quot;btn pri&quot; id=&quot;bCopy&quot; style=&quot;width:100%;margin-top:10px&quot;&gt;메시지 복사&lt;/button&gt;&lt;p class=&quot;mut&quot; style=&quot;margin:8px 0 0&quot;&gt;접수화면 캡처와 함께 보내 주세요.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  $(&#x27;#bBack&#x27;).onclick=function(){leave(home)};
+  if($(&#x27;#bFam&#x27;))$(&#x27;#bFam&#x27;).onclick=function(){leave(function(){openFamily(F.fid)})};
+  if($(&#x27;#bDel&#x27;))$(&#x27;#bDel&#x27;).onclick=function(){var b=this;armed(b,&#x27;정말 삭제&#x27;,function(){call(&#x27;deleteConsult&#x27;,S.cid).then(function(){toast(&#x27;삭제했습니다&#x27;);S.dirty=false;openFamily(F.fid)})})};
+  $(&#x27;.steps&#x27;).onclick=function(e){var b=e.target.closest(&#x27;[data-sc]&#x27;);if(b){readP();S.sc=+b.dataset.sc;renderConsult();scrollTo(0,0)}};
+  var cf=$(&#x27;#cf&#x27;);
+  cf.onclick=function(e){
+    var b=e.target.closest(&#x27;button&#x27;);if(!b)return;
+    if(b.dataset.go!==undefined){readP();S.sc=+b.dataset.go;renderConsult();scrollTo(0,0);return}
+    if(b.id===&#x27;bSave3&#x27;){saveC();return}
+    if(b.dataset.rm!==undefined){readP();P.splice(+b.dataset.rm,1);touch(true);return}
+    if(b.dataset.add){readP();var m=F.members.filter(function(x){return x.mid===b.dataset.add})[0];if(m)P.push(clone(m));touch(true);return}
+    if(b.id===&#x27;bAddP&#x27;){readP();P.push({});touch(true);return}
+    if(b.dataset.next){C.next=plusDays(+b.dataset.next);if(!C.result||C.result===&#x27;진행 중&#x27;)C.result=&#x27;보류 (다시 연락)&#x27;;touch(true);return}
+    if(b.dataset.fill!==undefined){readP();var fv=b.dataset.fill;
+      if(b.dataset.qk){var pq=P[+b.dataset.pi],kq=b.dataset.qk;pq[kq]=pq[kq]===fv?&#x27;&#x27;:fv;if(kq===&#x27;end&#x27;&amp;&amp;pq.end===&#x27;끝남&#x27;&amp;&amp;!pq.fee)pq.fee=&#x27;없음&#x27;}
+      else{var kc=b.dataset.ck;C[kc]=C[kc]===fv?&#x27;&#x27;:fv}
+      touch(true);return}
+    if(b.dataset.pc){readP();var p=P[+b.dataset.pi],k=b.dataset.pc,v=b.dataset.v;
+      if(k===&#x27;carrier&#x27;){var was=ckey(p.carrier);p.carrier=(p.carrier||&#x27;&#x27;).indexOf(v)===0?&#x27;&#x27;:v;if(ckey(p.carrier)!==was&amp;&amp;findPlan(p)===null)p.plan=p.plan&amp;&amp;was?&#x27;&#x27;:p.plan;p.mvno=&#x27;&#x27;}
+      else if(k===&#x27;useq&#x27;)p.use=digits(p.use)===v?&#x27;&#x27;:v;
+      else p[k]=p[k]===v?&#x27;&#x27;:v;touch(true);return}
+    if(!b.classList.contains(&#x27;c&#x27;))return;
+    var g=b.parentElement,k2=g.dataset.k;if(!k2)return;
+    if(g.dataset.multi){var a=C[k2]||[];var j=a.indexOf(b.dataset.v);if(j&gt;=0)a.splice(j,1);else a.push(b.dataset.v);C[k2]=a}else C[k2]=C[k2]===b.dataset.v?&#x27;&#x27;:b.dataset.v;
+    if(k2===&#x27;house&#x27;&amp;&amp;C.house===&#x27;혼자 볼게요&#x27;)P=P.slice(0,1);
+    touch(true)};
+  cf.oninput=function(e){var t=e.target;if(t.dataset.k){C[t.dataset.k]=t.type===&#x27;checkbox&#x27;?t.checked:t.value}
+    if(t.dataset.pk){readP();var i2=+t.dataset.pi;if(t.dataset.pk===&#x27;mvno&#x27;){P[i2].carrier=&#x27;알뜰폰&#x27;+(t.value.trim()?&#x27; · &#x27;+t.value.trim():&#x27;&#x27;)}
+      if(t.dataset.pk===&#x27;plan&#x27;){var x=findPlan(P[i2]);var inf=$(&#x27;[data-info=&quot;&#x27;+i2+&#x27;&quot;]&#x27;);if(inf)inf.textContent=planInfo(P[i2]);if(x&amp;&amp;!digits(P[i2].bill)){P[i2].bill=String(x.f);var bi=$(&#x27;[data-pi=&quot;&#x27;+i2+&#x27;&quot;][data-pk=&quot;bill&quot;]&#x27;);if(bi)bi.value=P[i2].bill}}
+      if(t.dataset.pk===&#x27;use&#x27;){var sg=$(&#x27;[data-sugg=&quot;&#x27;+i2+&#x27;&quot;]&#x27;);if(sg)sg.textContent=sugg(P[i2])}}
+    if(/^(tvGrade|settop)$/.test(t.dataset.k||&#x27;&#x27;)){var wr=$(&#x27;#wiredRef&#x27;);if(wr)wr.textContent=wiredRef()}
+    if(t.id===&#x27;famArea&#x27;||t.id===&#x27;famTitle&#x27;){S.fam.family=S.fam.family||{};S.fam.family[t.id===&#x27;famArea&#x27;?&#x27;area&#x27;:&#x27;title&#x27;]=t.value}touch()};
+  cf.addEventListener(&#x27;focusout&#x27;,function(e){var t=e.target;if(t.dataset.pk===&#x27;phone&#x27;){var f=fmtPhone(t.value);if(f!==t.value){t.value=f;readP();touch()}
+    if(!S.fam.fid&amp;&amp;t.dataset.pi===&#x27;0&#x27;&amp;&amp;digits(f).length&gt;=10)call(&#x27;findByPhone&#x27;,f).then(function(x){if(x){toast(&#x27;이 번호는 「&#x27;+x.title+&#x27;」 가족에 있습니다. 그 가족으로 바꿉니다&#x27;);call(&#x27;getFamily&#x27;,x.fid).then(function(fam){var keep=clone(C);S.fam=fam;var m=fam.members.filter(function(mm){return digits(mm.phone)===digits(f)})[0];if(m){var cur=P[0];P[0]=clone(m);Object.keys(cur).forEach(function(k){if(cur[k]&amp;&amp;!P[0][k])P[0][k]=cur[k]})}C=keep;renderConsult()})}})}});
+  $(&#x27;#bCopy&#x27;).onclick=copy;$(&#x27;#bCopy2&#x27;).onclick=copy;$(&#x27;#bSave&#x27;).onclick=saveC;
+  update();
+}
+function readP(){$$(&#x27;#cf [data-pk]&#x27;).forEach(function(el){var p=P[+el.dataset.pi];if(p&amp;&amp;el.dataset.pk!==&#x27;mvno&#x27;)p[el.dataset.pk]=el.value.trim()});if(P[0]){C.name=P[0].name;C.phone=P[0].phone}}
+function touch(rerender){S.dirty=true;ls(&#x27;hg-draft&#x27;,{at:new Date().toLocaleString(&#x27;ko-KR&#x27;),cid:S.cid,data:C,people:P,fam:S.fam});if(rerender)renderConsult();else update()}
+function misses(){
+  var tp=C.topic||&#x27;&#x27;,signup=(C.stage||&#x27;&#x27;).indexOf(&#x27;가입&#x27;)===0,miss=[],p0=P[0]||{},phone=tp!==&#x27;인터넷·TV&#x27;;
+  if(!p0.name)miss.push(&#x27;대표 고객 이름&#x27;);if(!digits(p0.phone))miss.push(&#x27;대표 고객 번호&#x27;);
+  P.forEach(function(p){if(!pp(p))return;var n=p.name||&#x27;가족&#x27;;
+    if(!p.carrier)miss.push(n+&#x27; 지금 통신사&#x27;);
+    if(phone&amp;&amp;!p.contract)miss.push(n+&#x27; 약정 방식&#x27;);
+    if(p.contract===&#x27;모름&#x27;)miss.push(n+&#x27; 약정 방식 (고객센터 앱·114)&#x27;);
+    if(needFee(p)&amp;&amp;!filled(p.fee)&amp;&amp;p.end!==&#x27;끝남&#x27;)miss.push(n+&#x27; 오늘 해지하면 내는 돈 (앱 화면)&#x27;);
+    if(phone&amp;&amp;!p.phonePlan)miss.push(n+&#x27; 폰 계획&#x27;);
+    if(phone&amp;&amp;!digits(p.use))miss.push(n+&#x27; 데이터 사용량&#x27;);});
+  if(!C.netHave)miss.push(&#x27;집 인터넷 있는지 (모든 손님)&#x27;);
+  if(signup){if(!C.type)miss.push(&#x27;개통 유형&#x27;);if(tp!==&#x27;인터넷·TV&#x27;&amp;&amp;!C.toCarrier)miss.push(&#x27;가입할 통신사&#x27;);if(!C.support||C.support===&#x27;아직 미정&#x27;)miss.push(&#x27;지원 방식&#x27;);if(!C.openDay)miss.push(&#x27;개통 예정일&#x27;);if(tp!==&#x27;인터넷·TV&#x27;&amp;&amp;!C.six)miss.push(&#x27;6개월 유지 프로그램 가입 확인&#x27;);if(!C.prepay)miss.push(&#x27;현금선입금 누가 냈는지&#x27;);if(!C.consent)miss.push(&#x27;개인정보 동의&#x27;)}
+  if(C.result===&#x27;보류 (다시 연락)&#x27;&amp;&amp;!C.next)miss.push(&#x27;다시 연락할 날&#x27;);
+  return miss;
+}
+function update(){
+  $(&#x27;#out&#x27;).textContent=msg();
+  $(&#x27;#miss&#x27;).innerHTML=misses().map(function(m){return &#x27;&lt;li&gt;· &#x27;+esc(m)+&#x27; 확인 필요&lt;/li&gt;&#x27;}).join(&#x27;&#x27;);
+  $$(&#x27;.steps [data-sc]&#x27;).forEach(function(b){b.classList.toggle(&#x27;ok&#x27;,sceneDone(SC[+b.dataset.sc][0]))});
+}
+function msg(){
+  var s=C,tp=s.topic||&#x27;&#x27;,signup=(s.stage||&#x27;&#x27;).indexOf(&#x27;가입&#x27;)===0,L=[],fam=(S.fam&amp;&amp;S.fam.family)||{};
+  function add(k,v){if(v&amp;&amp;String(v).trim())L.push(k+&#x27;: &#x27;+v)}
+  function wonOr(v){return /^\d[\d,]*$/.test(String(v||&#x27;&#x27;).trim())?won(v):v}
+  var p0=P[0]||{},nm=p0.name||&#x27;(이름)&#x27;;
+  if(signup){var h=[nm+&#x27; 가입&#x27;];if(s.gift)h.push(s.gift);if(s.openDay)h.push(s.openDay.slice(5).replace(&#x27;-&#x27;,&#x27;/&#x27;)+&#x27; 개통&#x27;);L.push(h.join(&#x27; · &#x27;))}else L.push(nm+&#x27; 처방전&#x27;);
+  add(&#x27;연락처&#x27;,fmtPhone(p0.phone));add(&#x27;상담&#x27;,tp);add(&#x27;누구&#x27;,s.house);add(&#x27;문진표&#x27;,s.intake);add(&#x27;받은 화면&#x27;,(s.caps||[]).join(&#x27;, &#x27;));
+  P.forEach(function(p,i){if(!pp(p))return;var x=findPlan(p);L.push(&#x27;&#x27;,&#x27;[지금 휴대폰 · &#x27;+(p.name||&#x27;&#x27;)+(p.rel?&#x27; (&#x27;+p.rel+&#x27;)&#x27;:&#x27;&#x27;)+&#x27;]&#x27;);if(i)add(&#x27;연락처&#x27;,fmtPhone(p.phone));
+    add(&#x27;나이대&#x27;,p.age);add(&#x27;명의&#x27;,p.owner);add(&#x27;통신사&#x27;,p.carrier);add(&#x27;요금제&#x27;,p.plan+(x?&#x27; (정가 &#x27;+won(x.f)+&#x27; · &#x27;+x.d+&#x27;)&#x27;:&#x27;&#x27;));add(&#x27;월 청구&#x27;,won(p.bill));add(&#x27;평균 사용&#x27;,p.use?digits(p.use)+&#x27;GB&#x27;:&#x27;&#x27;);
+    add(&#x27;약정&#x27;,p.contract);add(&#x27;약정·할부 끝&#x27;,p.end);add(&#x27;남은 할부&#x27;,p.left);add(&#x27;오늘 해지하면 내는 돈&#x27;,wonOr(p.fee));add(&#x27;결합&#x27;,p.combo);add(&#x27;복지할인&#x27;,p.welfare);add(&#x27;기종&#x27;,p.device);if(i)add(&#x27;이번에 같이&#x27;,p.moveP);
+    if(tp!==&#x27;인터넷·TV&#x27;&amp;&amp;p.phonePlan){add(&#x27;폰 계획&#x27;,p.phonePlan);add(&#x27;원하는 기종&#x27;,p.want);add(&#x27;새 폰값&#x27;,p.months);add(&#x27;폰 보험&#x27;,p.insure);add(&#x27;지금 폰 상태&#x27;,p.cond)}});
+  if(tp!==&#x27;인터넷·TV&#x27;&amp;&amp;signup){L.push(&#x27;&#x27;,&#x27;[원하는 것]&#x27;);add(&#x27;개통유형&#x27;,s.type===&#x27;유심 단독&#x27;?&#x27;무선 · 유심단독&#x27;:s.type);add(&#x27;기종&#x27;,s.want);add(&#x27;통신사&#x27;,s.toCarrier)}
+  if(s.netHave||tp===&#x27;인터넷·TV&#x27;||tp===&#x27;둘 다&#x27;){L.push(&#x27;&#x27;,&#x27;[인터넷·TV]&#x27;);add(&#x27;집 인터넷&#x27;,s.netHave);add(&#x27;지금 통신사&#x27;,s.netCarrier);add(&#x27;속도&#x27;,s.speed);add(&#x27;TV&#x27;,s.tvCount?[s.tvCount,s.tvGrade,s.settop?&#x27;셋톱 &#x27;+s.settop:&#x27;&#x27;].filter(Boolean).join(&#x27; · &#x27;):s.tv);add(&#x27;월 요금&#x27;,wonOr(s.netBill));add(&#x27;약정 만료&#x27;,s.netEnd);add(&#x27;가입한 지&#x27;,s.netAge);add(&#x27;가입일&#x27;,s.netStart);add(&#x27;받은 사은품&#x27;,s.netGift);add(&#x27;명의&#x27;,s.netOwner);add(&#x27;같이 쓰는 것&#x27;,(s.netExtra||[]).join(&#x27;, &#x27;));add(&#x27;최근 해지&#x27;,s.netQuit);add(&#x27;쓰는 방식&#x27;,(s.netUse||[]).join(&#x27;, &#x27;));add(&#x27;이사&#x27;,s.move);add(&#x27;지역&#x27;,fam.area);add(&#x27;희망 설치일&#x27;,s.installDay)}
+  L.push(&#x27;&#x27;,&#x27;[손님 사정]&#x27;);add(&#x27;언제&#x27;,s.when);add(&#x27;구독&#x27;,(s.otts||[]).join(&#x27;, &#x27;));add(&#x27;사정&#x27;,(s.need||[]).join(&#x27;, &#x27;));add(&#x27;멤버십&#x27;,s.memberUse);add(&#x27;제휴카드&#x27;,s.card);
+  L.push(&#x27;&#x27;,&#x27;[진행]&#x27;);add(&#x27;단계&#x27;,s.stage);if(signup){add(&#x27;지원 방식&#x27;,s.support);add(&#x27;개통 예정일&#x27;,s.openDay);add(&#x27;매장 조건&#x27;,s.gift);add(&#x27;현금선입금&#x27;,s.prepay)}
+  if(tp!==&#x27;인터넷·TV&#x27;&amp;&amp;signup)add(&#x27;6개월 유지 프로그램&#x27;,s.six?&#x27;가입 확인&#x27;:&#x27;확인 안 됨&#x27;);
+  add(&#x27;동의&#x27;,[s.consent?&#x27;개인정보 Y&#x27;:&#x27;&#x27;,s.ad?&#x27;광고 Y&#x27;:&#x27;&#x27;].filter(Boolean).join(&#x27; · &#x27;)||(signup?&#x27;확인 필요&#x27;:&#x27;&#x27;));
+  add(&#x27;방문 계기&#x27;,[s.via,s.ref].filter(Boolean).join(&#x27; · &#x27;));add(&#x27;상담사&#x27;,s.staff);add(&#x27;메모&#x27;,s.memo);
+  return L.filter(function(l,i,a){return !(/^\[/.test(l)&amp;&amp;(a[i+1]===undefined||a[i+1]===&#x27;&#x27;))}).join(&#x27;\n&#x27;).replace(/\n{3,}/g,&#x27;\n\n&#x27;).replace(/\n+$/,&#x27;&#x27;);
+}
+function copy(){readP();var t=msg();
+  function sel(){var r=document.createRange();r.selectNodeContents($(&#x27;#out&#x27;));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand(&#x27;copy&#x27;);toast(&#x27;복사했습니다&#x27;)}catch(e){toast(&#x27;선택했습니다. 길게 눌러 복사하세요&#x27;)}}
+  if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast(&#x27;복사했습니다. 클로드 대화에 붙여넣으세요&#x27;)},sel);else sel()}
+function saveC(){
+  readP();var p0=P[0]||{};
+  if(!p0.name||!digits(p0.phone)){toast(&#x27;대표 고객 이름과 번호를 적어 주세요&#x27;);S.sc=0;renderConsult();return}
+  var bad=P.filter(function(p,i){var d=digits(p.phone);return d&amp;&amp;d.length!==11&amp;&amp;!(i&amp;&amp;d.length&lt;10)})[0];
+  var btn=$(&#x27;#bSave&#x27;);
+  var go=function(){
+    P.forEach(function(p){p.phone=fmtPhone(p.phone)});C.name=p0.name;C.phone=p0.phone;C.ver=&#x27;진맥 v1&#x27;;if(C.staff)ls(&#x27;hg-staff&#x27;,C.staff);
+    btn.disabled=true;var fam=S.fam.family||{};
+    call(&#x27;saveConsult&#x27;,{cid:S.cid,fid:S.fam.fid,data:C,people:P,family:{title:fam.title,area:fam.area,net:[C.netCarrier,C.speed,C.tvCount===&#x27;TV 없음&#x27;?&#x27;&#x27;:C.tvCount,C.tvGrade].filter(Boolean).join(&#x27; · &#x27;)}}).then(function(r){
+      S.dirty=false;ls(&#x27;hg-draft&#x27;,null);toast(&#x27;저장했습니다&#x27;);var sc=S.sc;
+      call(&#x27;getFamily&#x27;,r.fid).then(function(fam){S.fam=fam;var c=fam.consults.filter(function(x){return x.cid===r.cid})[0];openConsultData(r.cid,c?c.data:C,c&amp;&amp;c.data.people||P);S.sc=sc;renderConsult()});
+    }).catch(function(){btn.disabled=false});
+  };
+  if(bad)armed(btn,(bad.name||&#x27;&#x27;)+&#x27; 번호 &#x27;+digits(bad.phone).length+&#x27;자리 · 그래도 저장&#x27;,go);else go();
+}
+
+/* ================= 가족 ================= */
+function openFamily(fid,cid){
+  $(&#x27;#app&#x27;).innerHTML=&#x27;&lt;p class=&quot;mut&quot;&gt;불러오는 중…&lt;/p&gt;&#x27;;bar(&#x27;&#x27;);
+  call(&#x27;getFamily&#x27;,fid).then(function(d){
+    S.fam=d;
+    if(cid){var c=d.consults.filter(function(x){return x.cid===cid})[0];if(c){openConsultData(c.cid,c.data,c.data.people&amp;&amp;c.data.people.length?c.data.people:null);return}}
+    renderFamily();
+  });
+}
+var MF=PF.concat([[&#x27;memo&#x27;,&#x27;메모&#x27;]]);
+function renderFamily(){
+  var F=S.fam,f=F.family;S.dirty=false;S.editM={};S.removed=[];
+  $(&#x27;#app&#x27;).innerHTML=&#x27;&lt;div class=&quot;top&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;btn sm&quot; id=&quot;bHome&quot;&gt;← 홈&lt;/button&gt;&lt;h1&gt;&#x27;+esc(f.title||&#x27;가족&#x27;)+&#x27;&lt;/h1&gt;&lt;/div&gt;&lt;button class=&quot;btn pri&quot; id=&quot;bNewC&quot;&gt;+ 이 가족 새 상담&lt;/button&gt;&lt;/div&gt;&#x27;+
+  &#x27;&lt;div class=&quot;two&quot;&gt;&lt;div&gt;&#x27;+
+   &#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;가족 구성원 &lt;small&gt;&#x27;+F.members.length+&#x27;명&lt;/small&gt;&lt;/h2&gt;&lt;div id=&quot;mlist&quot;&gt;&lt;/div&gt;&lt;button class=&quot;btn sm&quot; id=&quot;bAddM&quot; style=&quot;margin-top:8px&quot;&gt;+ 가족 추가&lt;/button&gt;&lt;/div&gt;&#x27;+
+   &#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;가족 정보&lt;/h2&gt;&lt;div class=&quot;g&quot;&gt;&#x27;+
+    &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;가족 이름&lt;/span&gt;&lt;input id=&quot;fTitle&quot; value=&quot;&#x27;+esc(f.title)+&#x27;&quot;&gt;&lt;/div&gt;&#x27;+
+    &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;대표 연락처&lt;/span&gt;&lt;input id=&quot;fPhone&quot; inputmode=&quot;numeric&quot; value=&quot;&#x27;+esc(f.phone)+&#x27;&quot;&gt;&lt;/div&gt;&#x27;+
+    &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;사는 곳 (동까지만)&lt;/span&gt;&lt;input id=&quot;fArea&quot; value=&quot;&#x27;+esc(f.area)+&#x27;&quot;&gt;&lt;/div&gt;&#x27;+
+    &#x27;&lt;div class=&quot;f&quot;&gt;&lt;span class=&quot;l&quot;&gt;집 인터넷·TV&lt;/span&gt;&lt;input id=&quot;fNet&quot; value=&quot;&#x27;+esc(f.net)+&#x27;&quot;&gt;&lt;/div&gt;&#x27;+
+    &#x27;&lt;div class=&quot;f w&quot;&gt;&lt;span class=&quot;l&quot;&gt;가족 메모&lt;/span&gt;&lt;textarea id=&quot;fMemo&quot;&gt;&#x27;+esc(f.memo)+&#x27;&lt;/textarea&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;+
+  &#x27;&lt;/div&gt;&lt;div class=&quot;stick&quot;&gt;&#x27;+
+   &#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;상담 기록&lt;/h2&gt;&#x27;+(F.consults.length?&#x27;&lt;ul class=&quot;list&quot; id=&quot;cl&quot;&gt;&#x27;+F.consults.map(function(c,i){return &#x27;&lt;li data-i=&quot;&#x27;+i+&#x27;&quot;&gt;&lt;span&gt;&lt;b&gt;&#x27;+esc(c.name)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(c.at)+&#x27;&lt;/small&gt;&lt;br&gt;&lt;small&gt;&#x27;+(c.result?&#x27;&lt;span class=&quot;badge &#x27;+(c.result===&#x27;가입함&#x27;?&#x27;ok&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+esc(c.result)+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+esc([c.topic,c.want].filter(Boolean).join(&#x27; · &#x27;))+(c.next?&#x27; · 연락 &#x27;+esc(c.next.slice(5)):&#x27;&#x27;)+&#x27;&lt;/small&gt;&lt;/span&gt;&lt;small&gt;열기&lt;/small&gt;&lt;/li&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/ul&gt;&#x27;:&#x27;&lt;p class=&quot;empty&quot;&gt;아직 없습니다.&lt;/p&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+   &#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;고객대장 · 접수 · 문진표&lt;/h2&gt;&#x27;+(F.records.length?F.records.map(function(r){return &#x27;&lt;div class=&quot;rec&quot;&gt;&lt;span class=&quot;badge&quot;&gt;&#x27;+esc(r.tab)+&#x27;&lt;/span&gt;&lt;b&gt;&#x27;+esc(r.name)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(r.phone)+&#x27;&lt;/small&gt;&lt;br&gt;&#x27;+r.fields.map(function(x){return &#x27;&lt;small&gt;&#x27;+esc(x[0])+&#x27;&lt;/small&gt; &#x27;+esc(x[1])}).join(&#x27; · &#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;p class=&quot;empty&quot;&gt;구성원 번호와 같은 기록이 없습니다.&lt;/p&gt;&#x27;)+&#x27;&lt;p class=&quot;mut&quot; style=&quot;margin:8px 0 0&quot;&gt;보기만 됩니다. 고치려면 시트에서 고쳐 주세요.&lt;/p&gt;&lt;/div&gt;&#x27;+
+  &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  drawMembers();
+  $(&#x27;#bHome&#x27;).onclick=function(){leave(home)};
+  $(&#x27;#bNewC&#x27;).onclick=function(){leave(function(){var m=F.members[0]||{};openConsultData(null,{name:m.name,phone:m.phone,staff:ls(&#x27;hg-staff&#x27;)||&#x27;&#x27;,result:&#x27;진행 중&#x27;},[clone(m)])})};
+  $(&#x27;#bAddM&#x27;).onclick=function(){readM();F.members.push({});S.editM[F.members.length-1]=1;S.dirty=true;drawMembers()};
+  $(&#x27;#app&#x27;).oninput=function(e){S.dirty=true;if(e.target.dataset.m)readM();bar(&#x27;&lt;button class=&quot;btn pri&quot; id=&quot;bSaveF&quot;&gt;가족 저장&lt;/button&gt;&#x27;);$(&#x27;#bSaveF&#x27;).onclick=saveFam};
+  if($(&#x27;#cl&#x27;))$(&#x27;#cl&#x27;).onclick=function(e){var li=e.target.closest(&#x27;li[data-i]&#x27;);if(!li)return;var c=F.consults[+li.dataset.i];leave(function(){openConsultData(c.cid,c.data,c.data.people&amp;&amp;c.data.people.length?c.data.people:null)})};
+}
+function drawMembers(){
+  var F=S.fam;
+  $(&#x27;#mlist&#x27;).innerHTML=F.members.length?F.members.map(function(m,i){
+    if(S.editM[i])return &#x27;&lt;div class=&quot;person&quot; data-mi=&quot;&#x27;+i+&#x27;&quot;&gt;&lt;div class=&quot;row sp&quot; style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;&#x27;+esc(m.name||&#x27;새 가족&#x27;)+&#x27;&lt;/b&gt;&lt;button type=&quot;button&quot; class=&quot;btn txt sm&quot; data-del=&quot;&#x27;+i+&#x27;&quot;&gt;빼기&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;g&quot;&gt;&#x27;+MF.map(function(f){return &#x27;&lt;div class=&quot;f&#x27;+(f[0]===&#x27;memo&#x27;?&#x27; w&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+f[1]+&#x27;&lt;/span&gt;&lt;input data-m=&quot;&#x27;+f[0]+&#x27;&quot; value=&quot;&#x27;+esc(m[f[0]])+&#x27;&quot;&#x27;+(f[0]===&#x27;rel&#x27;?&#x27; list=&quot;rels&quot;&#x27;:&#x27;&#x27;)+(f[0]===&#x27;carrier&#x27;?&#x27; list=&quot;carriers&quot;&#x27;:&#x27;&#x27;)+&#x27;&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    return &#x27;&lt;div class=&quot;msum&quot;&gt;&lt;span&gt;&lt;b&gt;&#x27;+esc(m.name||&#x27;이름 없음&#x27;)+&#x27;&lt;/b&gt; &lt;small&gt;&#x27;+esc(m.rel)+&#x27; · &#x27;+esc(m.phone)+&#x27;&lt;/small&gt;&lt;br&gt;&lt;small&gt;&#x27;+esc([m.carrier,m.plan,m.bill?won(m.bill):&#x27;&#x27;,m.use?digits(m.use)+&#x27;GB&#x27;:&#x27;&#x27;,m.device,m.end?&#x27;약정 &#x27;+m.end:&#x27;&#x27;,m.combo].filter(Boolean).join(&#x27; · &#x27;)||&#x27;정보 없음&#x27;)+&#x27;&lt;/small&gt;&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;btn sm&quot; data-edit=&quot;&#x27;+i+&#x27;&quot;&gt;고치기&lt;/button&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;p class=&quot;empty&quot;&gt;구성원이 없습니다.&lt;/p&gt;&#x27;;
+  $(&#x27;#mlist&#x27;).onclick=function(e){var b=e.target.closest(&#x27;button&#x27;);if(!b)return;
+    if(b.dataset.edit!==undefined){readM();S.editM[+b.dataset.edit]=1;drawMembers()}
+    if(b.dataset.del!==undefined){var i=+b.dataset.del;armed(b,&#x27;정말 빼기&#x27;,function(){readM();var m=F.members.splice(i,1)[0];if(m&amp;&amp;m.mid)S.removed.push(m.mid);var ne={};Object.keys(S.editM).forEach(function(k){k=+k;if(k&lt;i)ne[k]=1;else if(k&gt;i)ne[k-1]=1});S.editM=ne;S.dirty=true;drawMembers();bar(&#x27;&lt;button class=&quot;btn pri&quot; id=&quot;bSaveF&quot;&gt;가족 저장&lt;/button&gt;&#x27;);$(&#x27;#bSaveF&#x27;).onclick=saveFam})}};
+}
+function readM(){$$(&#x27;#mlist .person&#x27;).forEach(function(el){var m=S.fam.members[+el.dataset.mi];$$(&#x27;#mlist [data-mi=&quot;&#x27;+el.dataset.mi+&#x27;&quot;] [data-m]&#x27;).forEach(function(i){m[i.dataset.m]=i.value.trim()})})}
+function saveFam(){
+  readM();var F=S.fam;
+  var p={fid:F.fid,title:$(&#x27;#fTitle&#x27;).value.trim(),phone:$(&#x27;#fPhone&#x27;).value,area:$(&#x27;#fArea&#x27;).value.trim(),net:$(&#x27;#fNet&#x27;).value.trim(),memo:$(&#x27;#fMemo&#x27;).value.trim(),members:F.members.map(function(m){m.phone=fmtPhone(m.phone);return m}),removed:S.removed};
+  var btn=$(&#x27;#bSaveF&#x27;);btn.disabled=true;
+  call(&#x27;saveFamily&#x27;,p).then(function(fid){S.dirty=false;toast(&#x27;저장했습니다&#x27;);openFamily(fid)}).catch(function(){btn.disabled=false});
+}
+
+home();
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+</textarea></div>
+<script>function cp(id,b){var t=document.getElementById(id);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(function(){b.textContent='✔ 복사했습니다 — 편집 화면에 붙여넣으세요'});else if(ok)b.textContent='✔ 복사했습니다 — 편집 화면에 붙여넣으세요'}</script>
+</body></html>
