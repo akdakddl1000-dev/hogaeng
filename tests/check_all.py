@@ -1541,6 +1541,7 @@ for 이름, ok in 줄:
 for 이름, 명령 in [('상담차트 7장면 저장·다시 열기 (가짜 시트)', [sys.executable, 'tests/상담차트/시험.py']),
                   ('상담차트 → 참셈 문진 바꾸기 (통신사별 묶음 · 요금제 정가 · 할부·약정 글 읽기 · 기종 맞추기)', ['node', 'tests/상담차트/참셈연결.js']),
                   ('청구액 맞대기 · 앱 해지 비용 우선 (손계산 대조)', ['node', 'tests/상담차트/청구맞대기.js']),
+                  ('가족 설계표 — 상담차트 한 건에서 길 전부 값 매기기 (12-16 실제 가족)', ['node', 'tests/설계/가족설계표.js']),
                   ('CRM 대기 손님에 상담차트 묶음 · 확정하면 빠짐 (CRM 완성본 + 참셈문진.gs 실제로 돌림)', ['node', 'tests/상담차트/CRM연결.js']),
                   ('참셈 화면: 대기 손님 → 불러오기 → 문진 확정 → 진단 (브라우저)', [sys.executable, 'tests/상담차트/참셈연결_브라우저.py'])]:
     rr = subprocess.run(명령, cwd=ROOT, capture_output=True, text=True, timeout=600)

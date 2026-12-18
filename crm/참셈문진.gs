@@ -870,6 +870,48 @@ function 차트_기종찾기(글, 목록){
 }
 const 차트_폰상태 = {"깨끗함":"A-", "보통":"B", "파손·고장":"액파"};
 
+/* 상담 한 건 → 가족 설계표에 넣을 「가족」 (가족설계표.js) — 통신사가 섞여 있어도 쪼개지 않고 한 가족으로 (2026-12-18)
+   d = 상담 내용(전체) JSON · 목록 = 문진목록(요금제 정가) · 기종들 = 엔진 공통기종목록()
+   적힌 그대로만 옮깁니다. 모르는 칸은 null. 요금(bill)은 손님이 적은 값이라 정가를 적었을 수 있습니다 — 청구액 맞대기가 따로 봅니다. */
+function 차트_기종넓게(글, 기종들){
+  const 한 = 차트_기종찾기(글, 기종들); if(한) return 한;
+  if(차트_빈(글) || !기종들 || !기종들.length) return "";
+  const q = 차트_기종깎기(글).replace(/(\d)(기가|gb|g)$/, "$1"); if(!q) return "";
+  const 깎 = 기종들.map(n=>[n, 차트_기종깎기(n)]);
+  // ① 용량을 뗀 이름이 목록의 기본판과 같을 때 — 256이라고 적었고 목록 이름에 용량이 없거나 256일 때만 ("s26 256기가" → 갤럭시 S26)
+  const 용 = (q.match(/(128|256|512|1024)$/)||[])[1], 몸 = 용 ? q.slice(0, -용.length) : q;
+  if(용==="256"){ const 꼭 = 깎.filter(([,k])=>k===몸); if(꼭.length===1) return 꼭[0][0]; const x = 깎.filter(([,k])=>k===몸+"256"); if(x.length===1) return x[0][0]; }
+  // ② 숫자가 없는 이름인데 목록에 그 이름으로 시작하는 기종이 딱 하나이고 나머지가 용량뿐일 때 ("아이폰듀오" → 아이폰 듀오 (256GB))
+  const 시 = 깎.filter(([,k])=>k.startsWith(몸) && /^\d*$/.test(k.slice(몸.length)));
+  if(시.length===1 && (!용 || 시[0][1]===몸+용)) return 시[0][0];
+  return "";
+}
+function 상담차트_가족(d, 오늘, 목록, 기종들){
+  if(!d || d.ver!==차트_판) return null;
+  const 메모 = [];
+  const 사람 = (d.people||[]).map((p,i)=>{
+    const 이름 = p.name || ("가족 " + (i+1)), 사 = 차트_통신사(p.carrier) || null;
+    if(!사) 메모.push(`${이름}: 지금 통신사 칸이 비어 있습니다`);
+    const 요금제이름 = 차트_빈(p.plan) ? null : String(p.plan).split(" · ")[0].trim();
+    const 찾 = 요금제이름 && 사 && 목록 && 목록.요금제 && 목록.요금제[사] ? 목록.요금제[사].find(x=>x.이름===요금제이름) : null;
+    const 약 = 차트_약정(p.end, 오늘), 선약중 = p.contract==="선택약정" && !(약 && 약.남은개월===0);
+    const 약정없음 = !p.contract || /없음/.test(p.contract) || !!(약 && 약.남은개월===0);
+    const 위 = 차트_없음(p.fee) ? 0 : 차트_모름(p.fee) ? null : 차트_빈(p.fee) ? (약정없음 ? 0 : null) : 차트_금액(p.fee);
+    const 새폰 = /새 폰/.test(p.phonePlan||""), 기종 = 새폰 ? (차트_기종넓게(p.want, 기종들) || null) : null;
+    const 쓴 = String(p.use||"").replace(/[^\d.]/g,"");
+    return {이름, 통신사:사, 요금: 차트_모름(p.bill) ? null : 차트_금액(p.bill), 요금제이름, 요금제정가: 찾 ? 찾.정가 : null, 선약중,
+      사용GB: 쓴 ? +쓴 : null, 청소년: p.age==="19세 이하" ? true : (p.age ? false : null), 앱위약금: 위,
+      새폰, 기종, 기종원글: p.want||"", 할부개월: +(String(p.months||"").replace(/\D/g,"")) || 24, 쓰던폰: p.device||""};
+  });
+  let 유선 = null;
+  if(d.netHave==="집에 있음"){
+    const 속 = /10G/i.test(d.speed||"") ? 10000 : /1G/i.test(d.speed||"") ? 1000 : /500/.test(d.speed||"") ? 500 : /100/.test(d.speed||"") ? 100 : null;
+    유선 = {있음:true, 통신사: 차트_통신사(d.netCarrier)||null, 속도:속, tv: +(String(d.tvCount||"").replace(/\D/g,"")) || 0, 요금: 차트_모름(d.netBill) ? null : 차트_금액(d.netBill)};
+    if(속==null) 메모.push("인터넷 속도 칸이 비어 있습니다");
+  }
+  return {오늘, 기간:24, 사람, 유선, 메모};
+}
+
 /* 상담 한 건 → 통신사별 묶음 [{키, 제목, 통신사, 고객명, 연락처, 문진, 못쓰는칸}]
    d = 상담 내용(전체) JSON · 오늘 = 상담한 날 "yyyy-MM-dd" · 목록 = 문진목록 {요금제:{SK:[{이름,정가}]}, 기종:[…]} */
 function 상담차트_묶음(d, 오늘, 목록){
@@ -959,7 +1001,7 @@ function 상담차트_묶음(d, 오늘, 목록){
   });
 }
 
-if(typeof module!=="undefined") module.exports = {상담차트_묶음, 차트_할부, 차트_약정, 차트_결합, 차트_기종찾기, 차트_금액};
+if(typeof module!=="undefined") module.exports = {상담차트_가족, 차트_기종넓게, 상담차트_묶음, 차트_할부, 차트_약정, 차트_결합, 차트_기종찾기, 차트_금액};
 
 // ===== crm/참셈문진_서버.js =====
 /* ───────── 셀프 문진 서버 (호갱약방 CRM에 붙는 부분 · 2026-11-27) ─────────
