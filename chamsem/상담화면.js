@@ -1,0 +1,182 @@
+/* ── 참셈 상담 화면 (2026-12-19) — 상담사가 말로 시키고, 화면이 숫자를 보여 줍니다 (자비스형 · 12-18 보스) ──
+   손님과 같이 보는 화면입니다. 그리는 것은 설계표_손님용() 사본뿐 — 마진·RB·남는 지원금은 이 화면 어디에도 그리지 않습니다 (원칙 4).
+   금액은 전부 가족설계표()가 낸 값입니다. 목소리는 결론 한 줄만, 숫자는 화면으로. 못 알아들은 말은 적어 둡니다(localStorage 「참셈_못받은말」). */
+(function(){
+  const $ = s => document.querySelector(s), 원 = n => n==null ? "확인 필요" : Math.round(n).toLocaleString("ko-KR") + "원", 수 = n => Math.round(n).toLocaleString("ko-KR");
+  const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const Q = new URLSearchParams(location.search);
+  const 오늘 = Q.get("오늘") || (d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
+  const S = {오늘, 자료:null, 가족:null, 가족이름:"", 조건:{}, 기준:null, 결과:null, 보기:null, 고른길:null, 목소리:Q.get("목소리")!=="끔", 바쁨:false, 마지막:null};
+
+  /* 크기 맞추기: 1920×1080 한 장을 창에 맞게 줄이거나 늘림 */
+  function 맞춤(){ const k = Math.min(innerWidth/1920, innerHeight/1080), st = $("#stage"); st.style.transform = "scale("+k+")"; st.style.left = ((innerWidth-1920*k)/2)+"px"; st.style.top = ((innerHeight-1080*k)/2)+"px"; }
+  addEventListener("resize", 맞춤); 맞춤();
+
+  /* 자료 */
+  S.자료 = 오늘자료_끼우기(오늘);
+  const 늦 = Math.round((new Date(오늘) - new Date(S.자료.날짜))/864e5);
+  $("#datechip").textContent = "자료 " + S.자료.날짜.slice(5) + (늦>0 ? " · " + 늦 + "일 전" : " · 오늘");
+  if(S.자료.묵은통신사.length){ $("#datechip").classList.add("warn"); $("#datechip").textContent += " · 단가표 기한 지남: " + S.자료.묵은통신사.join("·"); }
+  $("#foot").textContent = "숫자는 엔진이 센 값 · 자료 " + S.자료.날짜 + (typeof 받은판!=="undefined" && 받은판 ? " · 판 " + 받은판 : "");
+
+  /* 말하기(목소리) · 눈 */
+  let 말끝 = 0, 듣는중 = false;
+  function 상태(글, 듣기){ $("#pillt").textContent = 글; $("#pill").className = "tb" + (듣기 ? " l" : ""); }
+  function 말(글, 누구){
+    const who = $("#who"), say = $("#say"); who.style.opacity = 1; who.className = 누구==="참셈" ? "a" : "c"; who.textContent = 누구; say.className = 누구==="참셈" ? "a" : ""; say.textContent = 글;
+    if(누구!=="참셈") return;
+    S.마지막 = 글; 말끝 = performance.now() + Math.min(9000, 900 + 글.length*95);
+    if(S.목소리 && window.speechSynthesis){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(글.replace(/(\d),(\d)/g,"$1$2")); u.lang = "ko-KR"; u.rate = 1.05;
+      const v = speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang)); if(v) u.voice = v; u.onend = ()=>{ 말끝 = performance.now(); }; speechSynthesis.speak(u); } catch(e){} }
+  }
+  (function 눈(){ const cv = $("#orb"), g = cv.getContext("2d"), NB = 72; let t0 = performance.now();
+    (function 그림(now){ const t = (now-t0)/1000, 말중 = now < 말끝, amp = 듣는중 ? .35+.25*Math.sin(t*9) : 말중 ? .45+.35*Math.sin(t*13)*Math.sin(t*5.1) : 0, br = .5+.5*Math.sin(t*1.6);
+      const col = 듣는중 ? [120,214,186] : [241,214,153]; g.clearRect(0,0,360,360); g.save(); g.translate(180,180); g.scale(.6,.6);
+      let gr = g.createRadialGradient(0,0,40,0,0,290); gr.addColorStop(0,"rgba("+col+","+(.2+.28*amp+.05*br)+")"); gr.addColorStop(.45,"rgba("+col+","+(.07+.1*amp)+")"); gr.addColorStop(1,"rgba("+col+",0)"); g.fillStyle = gr; g.beginPath(); g.arc(0,0,290,0,7); g.fill();
+      for(let i=0;i<NB;i++){ const an = i/NB*Math.PI*2-Math.PI/2, n = .55+.45*Math.sin(i*2.3+t*11)*Math.cos(i*.7-t*7), L = amp>0.02 ? 6+(18+120*amp)*Math.abs(n) : 6+4*br;
+        g.strokeStyle = "rgba("+col+","+(.35+.6*Math.min(1,amp*1.4+.1)).toFixed(3)+")"; g.lineWidth = 3.4; g.lineCap = "round"; g.beginPath(); g.moveTo(Math.cos(an)*132,Math.sin(an)*132); g.lineTo(Math.cos(an)*(132+L),Math.sin(an)*(132+L)); g.stroke(); }
+      if(S.바쁨) for(let k=0;k<2;k++){ const r = 176+k*26, a0 = t*(k?-3.1:2.4)+k; g.strokeStyle = "rgba(241,214,153,"+(.75-.3*k)+")"; g.lineWidth = 5; g.beginPath(); g.arc(0,0,r,a0,a0+1.5); g.stroke(); g.beginPath(); g.arc(0,0,r,a0+Math.PI,a0+Math.PI+.8); g.stroke(); }
+      g.strokeStyle = "rgba("+col+",.55)"; g.lineWidth = 2; g.beginPath(); g.arc(0,0,116,0,7); g.stroke();
+      gr = g.createRadialGradient(-26,-30,6,0,0,100); gr.addColorStop(0,듣는중?"#E9FFF8":"#FFF6DC"); gr.addColorStop(.35,듣는중?"#57B79C":"#E2BD72"); gr.addColorStop(1,듣는중?"#123A31":"#4A3512"); g.fillStyle = gr; g.beginPath(); g.arc(0,0,96+6*amp,0,7); g.fill();
+      g.fillStyle = "rgba(11,16,15,.82)"; g.beginPath(); g.arc(0,0,58-10*amp,0,7); g.fill(); g.fillStyle = "rgba("+col+","+(.5+.5*amp)+")"; g.beginPath(); g.arc(0,0,10+20*amp,0,7); g.fill(); g.restore();
+      requestAnimationFrame(그림); })(t0); })();
+
+  function 보기(v){ S.보기 = v; ["A","B","E"].forEach(k=>$("#v"+k).classList.toggle("on", k===v)); }
+
+  /* 가족 불러오기 */
+  function 불러오기(차트, 정정, 이름){
+    const 가족 = 상담차트_가족(차트, 오늘, 문진목록, 공통기종목록());
+    if(!가족){ 말("상담차트 내용을 읽지 못했습니다. 「진맥 v1」 상담차트가 맞는지 봐 주십시오.", "참셈"); return false; }
+    if(정정){ for(const [n, v] of Object.entries(정정.사람||{})){ const p = 가족.사람.find(x=>x.이름===n); if(p) Object.assign(p, v); }
+      if(정정.유선) Object.assign(가족.유선 || (가족.유선 = {}), 정정.유선); if(정정.자급제가) 가족.자급제가 = 정정.자급제가; }
+    가족.묵은통신사 = S.자료.묵은통신사;
+    S.가족 = 가족; S.가족이름 = 이름 || "가족"; S.조건 = {}; S.기준 = S.결과 = null; S.고른길 = null;
+    $("#famchip").textContent = S.가족이름 + " · " + 가족.사람.length + "명" + (가족.유선 && 가족.유선.있음 ? " + 인터넷" : "");
+    진맥그림(); 보기("A");
+    const 합 = 가족.사람.every(p=>p.요금!=null) && (!가족.유선 || !가족.유선.있음 || 가족.유선.요금!=null) ? 가족.사람.reduce((s,p)=>s+p.요금,0) + (가족.유선&&가족.유선.있음?가족.유선.요금:0) : null;
+    말(합==null ? `${가족.사람.length}분의 상담차트를 읽었습니다. 요금을 모르는 칸이 있어 한 달 합계는 아직 못 냅니다.` : `가족 ${가족.사람.length}명${가족.유선&&가족.유선.있음?"과 인터넷까지":""}, 지금 한 달에 ${수(합)}원을 내고 계십니다.`, "참셈");
+    return true;
+  }
+  function 진맥그림(){
+    const 가 = S.가족, R = [];
+    가.사람.forEach((p,i)=>R.push(`<div class="pr" style="animation-delay:${i*70}ms"><span class="nm">${esc(p.이름)}</span><span class="cp">${esc(p.통신사||"?")}</span><span class="pl">${esc(p.요금제이름||"요금제 확인 필요")}${p.사용GB!=null?" · 월 "+p.사용GB+"GB":""}</span>`
+      + `<span class="am num ${p.요금==null?"q":""}">${p.요금==null?"확인 필요":수(p.요금)+"<small>원</small>"}</span><span class="fe num ${p.앱위약금==null?"q":""}">${p.앱위약금==null?"확인 필요":수(p.앱위약금)+"원"}</span>`
+      + `<span class="ph ${p.새폰&&!p.기종?"q":""}">${p.새폰 ? esc(p.기종 || ("「"+(p.기종원글||"")+"」 못 찾음")) : "쓰던 폰 그대로"}</span></div>`));
+    if(가.유선 && 가.유선.있음) R.push(`<div class="pr" style="animation-delay:${가.사람.length*70}ms"><span class="nm">인터넷·TV</span><span class="cp">${esc(가.유선.통신사||"?")}</span><span class="pl">${가.유선.속도?가.유선.속도+"M":"속도 확인 필요"} · TV ${가.유선.tv||0}대</span><span class="am num ${가.유선.요금==null?"q":""}">${가.유선.요금==null?"확인 필요":수(가.유선.요금)+"<small>원</small>"}</span><span class="fe"></span><span class="ph"></span></div>`);
+    $("#rows").innerHTML = R.join("");
+    const 다 = 가.사람.every(p=>p.요금!=null) && (!가.유선 || !가.유선.있음 || 가.유선.요금!=null), 합 = 다 ? 가.사람.reduce((s,p)=>s+p.요금,0) + (가.유선&&가.유선.있음?가.유선.요금:0) : null;
+    $("#totv").innerHTML = 합==null ? "확인 필요" : 수(합) + "<small style='font-size:.45em;color:var(--dim);margin-left:6px'>원</small>";
+    const 위 = 가.사람.every(p=>p.앱위약금!=null) ? 가.사람.reduce((s,p)=>s+p.앱위약금,0) : null, 새 = 가.사람.filter(p=>p.새폰).length;
+    $("#tots").innerHTML = `지금 모두 해지하면 <b class="num">${위==null?"확인 필요":원(위)}</b> · 새 폰 <b>${새}대</b>`;
+    $("#memo").innerHTML = (가.메모||[]).map(esc).join("<br>");
+  }
+
+  /* 세기 */
+  function 세기(조){ return 설계표_손님용(가족설계표(S.가족, Object.assign({}, S.자료.옵션, {조건:조}))); }
+  function 계산(조건, 뒤){
+    if(!S.가족){ 말("먼저 가족을 불러와 주십시오.", "참셈"); return; }
+    S.바쁨 = true; 상태("계산 중"); 보기("B"); $("#busy").classList.add("on"); $("#busyn").textContent = "0";
+    setTimeout(()=>{ const t = performance.now();
+      try { if(!S.기준) S.기준 = 세기({}); S.결과 = Object.keys(조건).length ? 세기(조건) : S.기준; S.조건 = 조건; }
+      catch(e){ S.바쁨 = false; $("#busy").classList.remove("on"); 상태("대기"); 말("계산하다 멈췄습니다: " + e.message, "참셈"); return; }
+      const 걸 = Math.max(.1, (performance.now()-t)/1000), N = S.결과.안수, s0 = performance.now();
+      (function 올림(now){ const u = Math.min(1, (now-s0)/650); $("#busyn").textContent = 수(N*(1-Math.pow(1-u,3))); if(u<1) return requestAnimationFrame(올림);
+        S.바쁨 = false; $("#busy").classList.remove("on"); 상태("대기"); S.걸림 = 걸; 순위그림(); 뒤 && 뒤(); document.body.dataset.세기 = String((+document.body.dataset.세기||0)+1); })(s0);
+    }, 40);
+  }
+  const 센길 = r => { const 나 = 상담말_나눔(r); return 나.확정.length ? 나.확정 : 나.어림; };   // 1등·순위는 확정(「계산」) 길끼리 — 어림은 따로
+  function 순위그림(){
+    const r = S.결과, 나 = 상담말_나눔(r), 확 = 센길(r), 센 = 확.concat(나.확정.length ? 나.어림 : []), 못 = 나.못, 기 = r.그대로.총, 큰 = 센.length ? Math.max(...센.map(g=>g.총-(기||0)), 1) : 1;
+    $("#bline").innerHTML = 기==null ? "지금 요금을 모르는 칸이 있어 「지금 그대로」와는 견주지 못합니다" : `막대 = 「지금 그대로」(${r.기간/12}년 <b class="num">${원(기)}</b>)보다 더 드는 돈 · 값 매긴 안 <b class="num">${수(r.안수)}</b>가지${S.걸림?" · "+S.걸림.toFixed(1)+"초":""}`;
+    const 줄 = [];
+    센.forEach((g,i)=>{ const 더 = 기==null ? null : g.총-기, w = 더==null ? 0 : Math.max(2, Math.round(Math.max(0,더)/큰*1000)/10), 어 = g.상태==="어림" && 나.확정.length;
+      줄.push(`<div class="rk ${i===0?"win":""} ${어?"est":""} ${S.고른길===g.이름?"sel":""}" data-g="${esc(g.이름)}" style="animation-delay:${i*90}ms"><div class="no">${어?"어림":i+1}</div><div class="nm">${esc(g.이름)}<small>${어?"어림값 — 순위에 넣지 않음 · 확인 필요":g.안수>1?수(g.안수)+"가지 중 가장 싼 안":g.상태==="어림"?"어림값":""}${g.채널?" · "+esc(String(g.채널).replace(/^SK-/,""))+" 채널":""}</small></div>`
+        + `<div class="bw"><div class="bar" style="width:${w}%;animation-delay:${i*90+150}ms"></div><div class="ex" style="${w>84?"right:"+(100-w)+"%;padding:0 10px 0 0;color:#1B1915;font-weight:600":"left:"+w+"%"}">${더==null?"":(더>=0?"+":"−")+수(Math.abs(더))}</div></div><div class="v num">${어?"약 ":""}${수(g.총)}<small>원</small></div></div>`); });
+    못.forEach(g=>줄.push(`<div class="rk q" data-g="${esc(g.이름)}"><div class="no">–</div><div class="nm">${esc(g.이름)}</div><div class="bw"><div class="bar" style="width:40%;background:none;border:1.5px dashed rgba(233,220,196,.4)"></div><div class="ex" style="left:40%">${esc(String((g.못||[])[0]||"").slice(0,44))}</div></div><div class="v">확인 필요</div></div>`));
+    $("#rank").innerHTML = 줄.join("");
+    $("#conds").innerHTML = 상담말_조건이름(S.조건).map(c=>`<span class="cc">${esc(c.글)}<b data-k="${c.키}" data-n="${esc(c.안||"")}">✕</b></span>`).join("") || "";
+
+  }
+  /* 답 판 */
+  function 답_일등(머리){ const r = S.결과, 센 = 센길(r), g = 센[0]; if(!g){ $("#ans").innerHTML = `<div class="k">값을 매긴 길이 없습니다</div><div class="nt r">${r.길.map(x=>esc(x.이름+": "+((x.못||[])[0]||""))).join("<br>")}</div>`; return; }
+    const d = g.일등, 달 = d ? d.구간값.map(x=>`<div class="ln"><span>한 달 · ${x.부터}~${x.까지}개월</span><b class="num">${원(x.월)}</b></div>`).join("") : "";
+    const 못 = r.길.filter(x=>x.총==null).length;
+    $("#ans").innerHTML = `<div class="k">${esc(머리 || (수(r.안수)+"가지 중 1등"))}</div><div class="t">${esc(g.이름)}</div><div class="big num">${수(g.총)}<small>원</small></div><div class="lst">`
+      + (센[1] ? `<div class="ln w"><span>둘째 길(${esc(센[1].이름)})과 차이</span><b class="num">−${원(센[1].총-g.총)}</b></div>` : "") + 달
+      + `<div class="ln"><span>못 센 길</span><b>${못 ? 못+"개 · 숨기지 않음" : "없음"}</b></div></div>`
+      + (g.가정||[]).slice(0,2).map(x=>`<div class="nt">· ${esc(x)}</div>`).join("") + ((g.못||[]).length ? `<div class="nt r">· 빼거나 못 센 것 ${g.못.length}가지 — ${esc(g.못[0])}</div>` : ""); }
+  function 답_맞대기(m, 머리){ if(!m) return 답_일등();
+    $("#ans").innerHTML = `<div class="k">${esc(머리||"두 길을 맞대면")}</div><div class="t">${esc(m.B)}</div><table><tr><th>어디서</th><th>${esc(m.A)}</th><th>${esc(m.B)}</th><th>차이</th></tr>`
+      + m.줄.map(x=>`<tr><td>${esc(x.항목)}</td><td class="num">${수(x.A)}</td><td class="num">${수(x.B)}</td><td class="num ${x.차>0?"p":x.차<0?"m":""}">${x.차===0?"같음":(x.차>0?"+":"−")+수(Math.abs(x.차))}</td></tr>`).join("")
+      + `<tr><td><b>합계</b></td><td class="num">${수(m.A총)}</td><td class="num">${수(m.B총)}</td><td class="num p">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}</td></tr></table>`
+      + `<div class="res"><div class="a">그래서 ${esc(m.B)}이</div><div class="b num">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}<small>원 ${m.차>=0?"더 듭니다":"덜 듭니다"}</small></div></div>`; }
+  function 답_조건(a){ const r = S.결과, g = 센길(r)[0], 이름 = 상담말_조건이름(S.조건).map(c=>c.글).join(" · "), d = g.일등;
+    $("#ans").innerHTML = `<div class="k">이러면요? · ${esc(이름)}</div><div class="t">${esc(g.이름)}</div><div class="big num">${수(g.총)}<small>원</small></div><div class="lst">`
+      + (a.기준총!=null && S.기준.기간===r.기간 ? `<div class="ln"><span>조건 없을 때 1등 (${esc(a.기준이름)})</span><b class="num">${원(a.기준총)}</b></div><div class="ln ${a.차>0?"w":"j"}"><span>차이</span><b class="num">${a.차===0?"같음":(a.차>0?"+":"−")+원(Math.abs(a.차))}</b></div>` : "")
+      + (d ? d.구간값.map(x=>`<div class="ln"><span>한 달 · ${x.부터}~${x.까지}개월</span><b class="num">${원(x.월)}</b></div>`).join("") : "") + `</div>`
+      + (g.가정||[]).slice(0,2).map(x=>`<div class="nt">· ${esc(x)}</div>`).join(""); }
+  function 답_못센(g){ $("#ans").innerHTML = `<div class="k">아직 못 센 길</div><div class="t">${esc(g.이름)}</div><div class="nt r" style="font-size:19px">${(g.못||[]).slice(0,6).map(x=>"· "+esc(x)).join("<br>")}</div>${g.부분메모?`<div class="nt">${esc(g.부분메모)}</div>`:""}<div class="nt">비어 있는 값을 채우면 이 길도 같은 표에 올라옵니다.</div>`; }
+
+  /* 처방전 */
+  function 처방그림(){ const r = S.결과, g = 센길(r)[0], d = g.일등, 센 = 센길(r), 조 = 상담말_조건이름(S.조건).map(c=>c.글);
+    const 줄 = d ? d.고른.map((c,i)=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}${c.기기&&c.기기.출고가?`<br><span class="sm">폰값 ${원(c.폰값)} = 출고가 ${원(c.기기.출고가)}${c.기기.공통?" − 공통지원금 "+원(c.기기.공통):""} − 매장 지원금 ${원(c.지원금)}</span>`:""}</td><td class="m num">${d.구간값.every(x=>x.사람[i]===d.구간값[0].사람[i]) ? 수(d.구간값[0].사람[i]) : d.구간값.map((x,k)=>k===d.구간값.length-1?`<b>${수(x.사람[i])}</b>`:수(x.사람[i])).join("<i>→</i>")}</td></tr>`).join("")
+      : (g.고른||[]).map(c=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}</td><td></td></tr>`).join("");
+    const 꼴 = 센[센.length-1];
+    $("#rx").innerHTML = `<div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · ${esc(S.자료.날짜)} 자료 · ${r.기간/12}년 기준</span></div><h2>${esc(g.이름)}</h2>`
+      + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(g.총)}</b></div>${센[1]?`<div class="s num">둘째 길(${esc(센[1].이름)})보다 −${원(센[1].총-g.총)}</div>`:""}</div><table>${줄}</table>`
+      + (d ? `<div class="mon"><span>한 달${g.유선&&g.유선.있음?" (인터넷·TV 포함)":""}</span><span class="num">${d.구간값.map(x=>`${x.부터}~${x.까지}개월 <b>${원(x.월)}</b>`).join("<i>→</i>")}</span></div>` : "")
+      + `<div class="keep">${d && d.구간값.length>1 ? `<span>${d.구간값[1].부터}개월째 요금제 내리기</span>`:""}${d && d.결합 ? `<span>${esc(d.결합.replace(/^[A-Z]+_/,""))} 유지${d.베이스?" · 베이스 "+esc(d.베이스):""}</span>`:""}${조.map(x=>`<span>${esc(x)}</span>`).join("")}`
+      + (g.가정||[]).map(x=>`<span class="q">확인 · ${esc(x.length>64?x.slice(0,64)+"…":x)}</span>`).join("") + r.길.filter(x=>x.총==null).map(x=>`<span class="q">못 센 길 · ${esc(x.이름)}</span>`).join("") + `</div>`;
+    보기("E"); }
+
+  /* 말 받기 */
+  function 못받음(글){ try { const a = JSON.parse(localStorage.getItem("참셈_못받은말")||"[]"); a.push({말:글, 때:new Date().toISOString(), 가족:S.가족이름}); localStorage.setItem("참셈_못받은말", JSON.stringify(a.slice(-200))); } catch(e){} }
+  function 말받기(글, 누구){
+    글 = String(글||"").trim(); if(!글) return;
+    말(글, 누구 || "상담사");
+    const 뜻 = 상담말_뜻(글, S.가족, 공통기종목록()); document.body.dataset.뜻 = 뜻.종류;
+    const 답하기 = () => { const a = 상담말_답(뜻, S.결과, S.기준); S.고른길 = a.길; 순위그림();
+      if(뜻.종류==="처방"){ 처방그림(); } else if(a.못센){ 보기("B"); 답_못센(a.못센); } else if(a.맞대기){ 보기("B"); 답_맞대기(a.맞대기, 뜻.종류==="왜" ? "왜 이 길인가 · 둘째 길과 맞대면" : "이 길은요? · 1등과 맞대면"); }
+      else if(뜻.종류==="조건" && Object.keys(S.조건).length){ 보기("B"); 답_조건(a); } else if(뜻.종류==="진맥"){ 보기("A"); } else { 보기("B"); 답_일등(); }
+      setTimeout(()=>말(a.한줄, "참셈"), 350); document.body.dataset.답 = a.한줄; };
+    if(!S.가족){ setTimeout(()=>말("먼저 「가족 불러오기」로 가족을 불러와 주십시오.", "참셈"), 300); return; }
+    if(뜻.종류==="모름"){ 못받음(글); setTimeout(()=>말("그 말은 아직 계산식으로 못 받습니다. 적어 두었습니다. 다른 말로 한 번 더 해 주십시오.", "참셈"), 300); document.body.dataset.답 = "모름"; return; }
+    if(뜻.종류==="진맥"){ 보기("A"); if(S.결과) 답하기(); else setTimeout(()=>말(S.마지막||"", "참셈"), 300); return; }
+    if(뜻.종류==="조건" || 뜻.종류==="조건지움") return 계산(상담말_조건합치기(S.조건, 뜻), 답하기);
+    if(!S.결과) return 계산(S.조건, 답하기);
+    답하기();
+  }
+
+  /* 단추들 */
+  $("#txt").addEventListener("keydown", e=>{ if(e.key==="Enter"){ const v = e.target.value; e.target.value = ""; 말받기(v); } });
+  document.querySelectorAll(".qk").forEach(b=>b.addEventListener("click", ()=>말받기(b.dataset.q)));
+  $("#rank").addEventListener("click", e=>{ const el = e.target.closest(".rk"); if(!el || !S.결과) return; const g = S.결과.길.find(x=>x.이름===el.dataset.g); if(!g) return;
+    S.고른길 = g.이름; 순위그림(); if(g.총==null) return 답_못센(g); const 센 = 센길(S.결과); if(센[0].이름===g.이름) return 답_일등(); 답_맞대기(설계표_맞대기(S.결과, 센[0].이름, g.이름), "이 길은요? · 1등과 맞대면"); });
+  $("#conds").addEventListener("click", e=>{ const b = e.target.closest("b[data-k]"); if(!b) return; const 조 = JSON.parse(JSON.stringify(S.조건)), k = b.dataset.k, n = b.dataset.n;
+    if(n && 조[k]){ delete 조[k][n]; if(!Object.keys(조[k]).length) delete 조[k]; } else delete 조[k];
+    계산(조, ()=>{ const a = 상담말_답({종류:Object.keys(조).length?"조건":"조건지움"}, S.결과, S.기준); if(Object.keys(조).length) 답_조건(a); else 답_일등(); 말(a.한줄, "참셈"); }); });
+  $("#loadbtn").addEventListener("click", ()=>$("#menu").classList.toggle("on"));
+  $("#m_sample").addEventListener("click", ()=>{ $("#menu").classList.remove("on"); 불러오기(시험가족.차트, 시험가족.정정, "시험 가족"); });
+  $("#m_paste").addEventListener("click", ()=>{ let d = null; try { d = JSON.parse($("#m_json").value); } catch(e){} if(!d){ 말("붙여넣은 내용이 상담차트 모양이 아닙니다.", "참셈"); return; } $("#menu").classList.remove("on"); 불러오기(d, null, ((d.people||[])[0]||{}).name ? "상담차트 가족" : "가족"); });
+  $("#voicebtn").textContent = S.목소리 ? "목소리 켬" : "목소리 끔";
+  $("#voicebtn").addEventListener("click", ()=>{ S.목소리 = !S.목소리; $("#voicebtn").textContent = S.목소리 ? "목소리 켬" : "목소리 끔"; if(!S.목소리 && window.speechSynthesis) speechSynthesis.cancel(); });
+  $("#e_print").addEventListener("click", ()=>print()); $("#e_back").addEventListener("click", ()=>{ 보기("B"); });
+
+  /* 누르고 말하기 (크롬 음성 인식) — 누르고 있을 때만 듣습니다. 알아들은 말을 먼저 화면에 보여 줍니다 */
+  (function(){ const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $("#mic");
+    if(!SR){ b.disabled = true; b.textContent = "음성 인식 없음 — 글로"; b.title = "이 브라우저는 음성 인식을 쓸 수 없습니다. 크롬에서 열거나 글로 넣어 주십시오."; return; }
+    let rec = null, 글 = "";
+    const 시작 = () => { if(rec) return; 글 = ""; rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = true;
+      rec.onresult = e => { 글 = [...e.results].map(r=>r[0].transcript).join(" "); 말(글, "알아들은 말"); };
+      rec.onerror = e => { 말(e.error==="not-allowed" ? "마이크를 쓸 수 없습니다. 주소창의 마이크 허용을 눌러 주십시오." : "잘 못 들었습니다. 한 번 더 말씀해 주십시오.", "참셈"); };
+      rec.onend = () => { rec = null; 듣는중 = false; b.classList.remove("on"); 상태("대기"); if(글.trim()) 말받기(글.trim()); };
+      try { if(window.speechSynthesis) speechSynthesis.cancel(); rec.start(); 듣는중 = true; b.classList.add("on"); 상태("듣는 중", true); } catch(e){ rec = null; } };
+    const 끝 = () => { if(rec) try { rec.stop(); } catch(e){} };
+    b.addEventListener("pointerdown", e=>{ e.preventDefault(); 시작(); }); addEventListener("pointerup", 끝);
+    addEventListener("keydown", e=>{ if(e.code==="Space" && document.activeElement!==$("#txt") && !e.repeat){ e.preventDefault(); 시작(); } });
+    addEventListener("keyup", e=>{ if(e.code==="Space") 끝(); });
+  })();
+
+  window.상담 = {S, 말받기, 불러오기, 계산};
+  if(Q.get("가족")==="시험") 불러오기(시험가족.차트, 시험가족.정정, "시험 가족"); else { 보기("A"); $("#rows").innerHTML = '<div class="memo" style="font-size:22px;color:var(--dim);padding:30px 0">오른쪽 위 「가족 불러오기」로 시작합니다.</div>'; 말("참셈입니다. 가족을 불러와 주십시오.", "참셈"); }
+})();

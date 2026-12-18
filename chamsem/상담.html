@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>참셈 상담 — 말로 시키는 통신비 계산</title>
+<link rel="stylesheet" href="상담.css">
+</head>
+<body>
+<div id="stage">
+  <div class="bg"><div class="base"></div><div class="glow a"></div><div class="glow b"></div><div class="grid"></div></div>
+
+  <div id="top">
+    <div class="mark">참셈<i></i><small>호갱약방</small></div>
+    <div id="bar">
+      <span class="tb" id="famchip">가족 없음</span>
+      <span class="tb" id="datechip">자료 —</span>
+      <button class="tb" id="voicebtn">목소리 켬</button>
+      <button class="tb" id="loadbtn">가족 불러오기</button>
+      <span class="tb" id="pill"><i></i><span id="pillt">대기</span></span>
+    </div>
+    <div id="menu">
+      <button id="m_sample">시험 가족 불러오기<small>12-16 실제 가족 (이름 없음) · 12-18 자료</small></button>
+      <button id="m_paste">상담차트 내용 붙여넣기<small>고객대장 「상담기록」 칸의 내용(JSON)을 아래에 붙이고 누르십시오</small></button>
+      <textarea id="m_json" placeholder='{"ver":"진맥 v1", ...}'></textarea>
+    </div>
+  </div>
+
+  <section class="scene" id="vA">
+    <div class="hd2"><div class="eyebrow"><b></b>진맥</div><h1>지금 <em>이렇게</em> 내고 계십니다</h1></div>
+    <div class="panel"><div class="hd"><span>누구</span><span>통신사</span><span>요금제 · 쓰는 양</span><span>한 달 요금</span><span>지금 해지하면</span><span>새 폰</span></div>
+      <div id="rows"></div>
+      <div class="tot"><span class="k">한 달 합계</span><span class="v num" id="totv">—</span><span class="s" id="tots"></span></div>
+      <div class="memo" id="memo"></div></div>
+  </section>
+
+  <section class="scene" id="vB">
+    <div class="hd2"><div class="eyebrow"><b></b>계산 · 결과</div><h1 id="bh" style="font-size:42px">길마다 <em>가장 싼 안</em></h1></div>
+    <div class="bline2" id="bline"></div>
+    <div id="conds"></div>
+    <div class="rank" id="rank"></div>
+    <div id="busy"><b class="num" id="busyn">0</b><span id="busyt">갈 수 있는 길을 전부 만들어 값을 매기는 중</span></div>
+    <div class="panel" id="ans"></div>
+  </section>
+
+  <section class="scene" id="vE">
+    <div class="hd2"><div class="eyebrow"><b></b>처방</div><h1 style="font-size:42px">결국, <em>최선의 하나</em></h1></div>
+    <div class="side"><button id="e_print">처방전 인쇄</button><button id="e_back">순위로 돌아가기</button></div>
+    <div class="rxw"><div class="rx" id="rx"></div><div class="rxseal"><div class="sealbox" style="transform:rotate(-6deg)"><span>호</span><span>갱</span><span>약</span><span>방</span></div></div></div>
+  </section>
+
+  <div id="strip"><div class="ln0"></div>
+    <canvas id="orb" width="360" height="360"></canvas>
+    <div id="who" class="a">참셈</div><div id="say"></div>
+    <div id="inrow">
+      <input id="txt" placeholder="말하거나 적으십시오 — 예: 알뜰폰은요?" autocomplete="off">
+      <button id="mic">누르고 말하기</button>
+      <button class="qk" data-q="갈 수 있는 길 전부 계산해 줘">전부 계산</button>
+      <button class="qk" data-q="왜 이 길이야?">왜?</button>
+      <button class="qk" data-q="알뜰폰이 제일 싸지 않나요?">알뜰폰은?</button>
+      <button class="qk" data-q="계속 무제한으로 쓰면요?">무제한이면?</button>
+      <button class="qk" data-q="인터넷은 그대로 두면요?">인터넷 그대로면?</button>
+      <button class="qk" data-q="조건 없이 처음으로">조건 지우기</button>
+      <button class="qk" data-q="처방전으로 정리해 줘">처방전</button>
+    </div>
+  </div>
+  <div id="foot"></div>
+  <div class="bg" style="pointer-events:none"><div class="grain"></div><div class="vig"></div></div>
+</div>
+<script src="판.js"></script>
+<script src="engine.js"></script>
+<script src="data/창고.js"></script>
+<script src="data/단가표.js"></script>
+<script src="data/단가표_자동.js"></script>
+<script src="data/공시.js"></script>
+<script src="data/요금제.js"></script>
+<script src="data/중고.js"></script>
+<script src="data/알뜰매장.js"></script>
+<script src="단가표넣기.js"></script>
+<script src="엑셀단가표.js"></script>
+<script src="고객데이터.js"></script>
+<script src="가족설계표.js"></script>
+<script src="data/문진목록.js"></script>
+<script src="상담차트읽기.js"></script>
+<script src="data/오늘자료.js"></script>
+<script src="data/시험가족.js"></script>
+<script src="상담말.js"></script>
+<script src="상담화면.js"></script>
+</body>
+</html>
