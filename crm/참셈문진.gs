@@ -884,6 +884,9 @@ function 차트_기종넓게(글, 기종들){
   // ② 숫자가 없는 이름인데 목록에 그 이름으로 시작하는 기종이 딱 하나이고 나머지가 용량뿐일 때 ("아이폰듀오" → 아이폰 듀오 (256GB))
   const 시 = 깎.filter(([,k])=>k.startsWith(몸) && /^\d*$/.test(k.slice(몸.length)));
   if(시.length===1 && (!용 || 시[0][1]===몸+용)) return 시[0][0];
+  // ③ 용량을 안 적었는데 같은 이름이 용량만 다르게 여럿이면 기본 용량(256 · 용량 표시 없음)으로 — 통신사마다 표기가 달라 같은 기종이 두 번 나오는 것도 여기서 하나로
+  if(!용 && 시.length>1){ const 기 = 시.filter(([,k])=>k===몸 || k===몸+"256"); if(기.length && new Set(시.map(([,k])=>k.slice(몸.length)||"256")).size>=1 && 기.every(([,k])=>k===몸 || k===몸+"256")) return (기.find(([n])=>/\(/.test(n)) || 기[0])[0]; }
+  if(용){ const x = 시.filter(([,k])=>k===몸+용); if(x.length) return (x.find(([n])=>/\(/.test(n)) || x[0])[0]; }
   return "";
 }
 function 상담차트_가족(d, 오늘, 목록, 기종들){

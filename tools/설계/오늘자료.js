@@ -2,7 +2,7 @@
 // 쓰는 법: const 자료 = await require('./오늘자료.js')(참셈, '2026-12-18');  → {옵션, 묵은통신사, 보고}
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
 module.exports = async function 오늘자료(참셈, 날짜){
-  const 폴더 = path.join(R, 'tests/정답지_단가표', 날짜), 보고 = [];
+  const 폴더 = path.join(R, 'tests/정답지_단가표', 날짜), 보고 = [], 채널표 = {};
   const J = c => JSON.parse(참셈.run(`JSON.stringify(${c})`));
   // KT · SK 엑셀
   const 엑폴 = path.join(폴더, '엑셀');
@@ -11,6 +11,11 @@ module.exports = async function 오늘자료(참셈, 날짜){
     참셈.ctx.__f = f; 참셈.ctx.__d = 날짜;
     const r = J('(()=>{const 읽=엑셀표읽기(__g); const r=엑셀로단가표(읽, __d, __f); if(r.반영) 단가표들[단가표키(r.표)]=r.표; return {반영:r.반영, 이유:r.이유||null, 통신사:읽.통신사, 채움:r.셈&&r.셈.채움, 새기종:r.셈&&r.셈.새기종.length}})()');
     보고.push(r.반영 ? `${r.통신사} 단가표: 엑셀 ${f} 반영 (${r.채움}칸)` : `엑셀 ${f}: 반영 안 함 — ${r.이유}`);
+    // 한 표에 채널이 여럿(KT 레드·실버)이면 채널마다 표를 따로 만들어 둠 — 가족 설계표가 한 건을 한 채널로 통일해 비교 (12-18 보스: 단가 좋은 채널로 · 인터넷을 같이 팔면 전 회선 같은 채널)
+    const 채널들 = J('(()=>{const 읽=엑셀표읽기(__g); return 단가표들[Object.keys(단가표들).find(k=>단가표들[k].값.carrier===읽.통신사)].값.RB.유통망 ? 읽.채널 : []})()');
+    if(r.반영 && 채널들.length > 1){ 채널표[r.통신사] = {};
+      for(const c of 채널들){ 참셈.ctx.__c = c; 채널표[r.통신사][c.replace(/^[A-Z]+-/, '')] = J('(()=>{const r=엑셀로단가표(엑셀표읽기(__g), __d, __f, __c); return r.반영 ? r.표 : null})()'); }
+      보고.push(`${r.통신사} 채널 ${Object.keys(채널표[r.통신사]).join('·')} 따로 준비`); }
   }
   // LG 사진 판독
   const lg = path.join(폴더, 'LG_무선_ver26_판독.json');
@@ -43,5 +48,5 @@ module.exports = async function 오늘자료(참셈, 날짜){
     return 위 ? 위[1].값 : 줄.sort((a, b) => (상한(b.구간) || 0) - (상한(a.구간) || 0))[0].값;
   };
   const 유선손님요금 = JSON.parse(fs.readFileSync(path.join(R, 'chamsem/창고/값/유선손님요금_레인보우_2026-08.json'), 'utf8')).값;
-  return {옵션: {공통표, 유선손님요금}, 묵은통신사, 보고};
+  return {옵션: {공통표, 유선손님요금, 채널표}, 묵은통신사, 보고};
 };

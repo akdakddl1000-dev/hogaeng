@@ -8,11 +8,17 @@ const {돌리기, 글쓰기} = require(path.join(R, 'tools/설계/가족설계�
   assert.strictEqual(날.가족.사람.length, 5, '통신사 칸이 빈 사람도 한 가족으로');
   assert.strictEqual(날.가족.사람[0].기종, '아이폰 듀오 (256GB)'); assert.strictEqual(날.가족.사람[1].기종, '갤럭시 S26');
   assert(날.가족.메모.some(x => /통신사 칸이 비어/.test(x)));
-  assert(날.표.길.find(x => x.이름 === '모두 SK로').상태 === '못 셈', 'SK 단가표가 없으면 못 셈이라고 말함');
+  { const 늦 = await 돌리기(차트, '2026-12-18', null); 늦.가족.묵은통신사 = ['SK', 'KT', 'LG']; }   // (묵은 통신사는 도구가 날짜로 정함 — 아래 ②에서 세 통신사 모두 오늘 표로 셈)
   // ② 캡처로 확인된 값으로 고친 뒤 — 그대로 = 실제 청구액 합
   const 규 = await 돌리기(차트, '2026-12-18', 정정);
   assert.strictEqual(규.표.그대로.총, 257848 * 24);
   const kt = 규.표.길.find(x => x.이름 === '모두 KT로'); assert.strictEqual(kt.상태, '계산'); assert(kt.안수 > 10000, '안 ' + kt.안수);
+  assert.strictEqual(규.표.길.find(x => x.이름 === '모두 SK로').상태, '계산', 'SK 엑셀(12-18)로 SK 길도 셈');
+  // 채널: 한 건은 한 채널 — 손님에게 더 싼 실버를 고르고 레드와 비교를 남김 (12-18 보스)
+  assert.strictEqual(kt.채널, '실버'); assert.deepStrictEqual(kt.채널비교.map(c => c.채널), ['레드', '실버']); assert(kt.채널비교[1].총 < kt.채널비교[0].총);
+  // 몰아주기: 폰값 0원을 만들고 남은 지원금이 폰값이 남은 가족에게 — 준 합 ≥ 받은 합 · 받은 사람의 폰값이 그만큼 줄어듦 · 순마진(단가 기준)은 회선마다 그대로
+  const 받 = kt.일등.고른.filter(c => c.받음 > 0), 줌 = kt.일등.고른.reduce((s, c) => s + (c.줌 || 0), 0);
+  assert(받.length >= 1 && 줌 >= 받.reduce((s, c) => s + c.받음, 0)); 받.forEach(c => { assert.strictEqual(c.최종원금, c.기기.원금 - c.받음); assert.strictEqual(c.받음 % 10000, 0); });
   assert.strictEqual(규.표.길.find(x => x.이름 === '그대로 두고 자급제로 사기').총, 257848 * 24 + 3191200 + 1235100 * 3);
   // ③ 그날 보스가 정한 지원금·인터넷 구성을 넣으면 — 「모두 완전 무제한」 1등이 그날 실제 설계(엄마만 선택약정이 더 쌈)와 같은 모양
   process.argv.push('--보스값'); const 보 = await 돌리기(차트, '2026-12-18', 정정); process.argv.pop();
