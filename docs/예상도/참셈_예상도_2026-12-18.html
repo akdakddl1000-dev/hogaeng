@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>참셈 예상도 — 2026-12-18</title>
+<style>
+:root{
+  --ink:#0B100F; --ink2:#111917; --line:rgba(233,220,196,.14);
+  --paper:#F2E9D8; --paper2:#E9DEC8; --text:#EFE7D8; --dim:#9C9484; --dim2:#6F695D;
+  --brass:#D9B36A; --brass2:#F1D699; --seal:#C5402E; --jade:#57B79C; --black:#1B1915;
+  --serif:'Noto Serif CJK KR','Noto Serif KR',serif; --sans:'Noto Sans CJK KR','Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+body{word-break:keep-all;font-family:var(--sans);color:var(--text);font-feature-settings:"tnum";-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--ink)}
+.bg,.bg>*{position:absolute;inset:0}
+.bg .base{background:radial-gradient(1200px 800px at 18% 12%,#1B2420 0%,transparent 60%),radial-gradient(1100px 900px at 88% 92%,#152320 0%,transparent 62%),linear-gradient(160deg,#0C1211,#090D0C)}
+.glow{inset:auto!important;width:900px;height:900px;border-radius:50%;filter:blur(120px);opacity:.34}
+.glow.a{left:-260px;top:-320px;background:#8B6A2B}
+.glow.b{left:1240px;top:520px;background:#1E6B5A;opacity:.3}
+.grid{background-image:linear-gradient(rgba(233,220,196,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(233,220,196,.045) 1px,transparent 1px);background-size:96px 96px;background-position:0 12px;-webkit-mask-image:radial-gradient(1000px 700px at 50% 50%,#000 0%,transparent 80%)}
+.grain{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");opacity:.07;mix-blend-mode:overlay}
+.vig{background:radial-gradient(1500px 950px at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+.scene{position:absolute;inset:0;opacity:0}
+.eyebrow{font-size:24px;letter-spacing:.32em;color:var(--brass);font-weight:500}
+.eyebrow b{display:inline-block;width:44px;height:1px;background:var(--brass);vertical-align:middle;margin-right:18px;opacity:.7}
+h1{font-family:var(--serif);font-weight:700;font-size:66px;line-height:1.24;letter-spacing:-.015em;color:#F6EFE1}
+h1 em{font-style:normal;color:var(--brass2)}
+.sub{font-size:27px;line-height:1.6;color:var(--dim);font-weight:400}
+.head{position:absolute;left:96px;top:128px}
+.head h1{margin-top:22px}.head .sub{margin-top:20px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* HUD */
+#hud{position:absolute;inset:0;opacity:0;pointer-events:none}
+#hud .mark{position:absolute;left:96px;top:52px;font-family:var(--serif);font-weight:900;font-size:30px;letter-spacing:.06em;color:#F6EFE1}
+#hud .mark i{font-style:normal;display:inline-block;width:10px;height:10px;background:var(--seal);border-radius:2px;margin-left:10px;transform:translateY(-3px)}
+#hud .steps{position:absolute;right:96px;top:58px;display:flex;gap:14px;align-items:center;font-size:20px;color:var(--dim2);letter-spacing:.08em}
+#hud .steps span{position:relative;padding:6px 2px}
+#hud .steps span u{position:absolute;inset:0;text-decoration:none;color:var(--brass2);opacity:0;padding:6px 2px;font-weight:700}
+#hud .steps s{width:26px;height:1px;background:rgba(233,220,196,.2)}
+#hud .foot{position:absolute;left:96px;bottom:34px;font-size:17px;color:var(--dim2);letter-spacing:.02em}
+#hud .foot2{position:absolute;right:96px;bottom:34px;font-size:17px;color:var(--dim2)}
+
+/* S0 title */
+#s0 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#s0 .small{font-size:26px;letter-spacing:.5em;color:var(--brass);padding-left:.5em}
+#s0 .big{font-family:var(--serif);font-weight:900;font-size:260px;line-height:1.1;letter-spacing:.04em;color:#F7F0E2;margin-top:8px;text-shadow:0 0 90px rgba(217,179,106,.25)}
+#s0 .rule{width:520px;height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent);margin:18px 0 34px}
+#s0 .line{font-size:40px;color:#DCD3C2;font-weight:300;letter-spacing:.01em}
+#s0 .line b{font-weight:600;color:var(--brass2)}
+#s0 .note{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:19px;color:var(--dim2);line-height:1.7}
+.sealbox{display:grid;grid-template-columns:1fr 1fr;width:118px;height:118px;background:var(--seal);border-radius:10px;padding:10px;font-family:var(--serif);font-weight:900;color:#F8E9DC;font-size:40px;line-height:49px;text-align:center;box-shadow:inset 0 0 0 3px rgba(248,233,220,.55),inset 0 0 22px rgba(90,10,0,.45)}
+
+/* S1 진맥 */
+.phones{position:absolute;left:96px;top:508px;width:700px;height:520px}
+.pw{position:absolute;top:0}.pw.p1{left:0}.pw.p2{left:226px;top:-26px}.pw.p3{left:452px}
+.phone{width:228px;height:440px;border-radius:36px;background:linear-gradient(170deg,#1F2A27,#131A18);border:1.5px solid rgba(233,220,196,.22);box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 0 0 6px #0A0E0D;padding:30px 22px;position:relative;overflow:hidden}
+.pw.p1 .phone{transform:rotate(-5deg)}.pw.p3 .phone{transform:rotate(5deg)}
+.phone .notch{position:absolute;left:50%;top:12px;width:64px;height:8px;margin-left:-32px;border-radius:6px;background:#0A0E0D}
+.phone .t{font-size:13px;color:#8C9a95;margin-top:16px}
+.phone .who{font-size:17px;color:#D8E0DC;font-weight:600;margin-top:4px}
+.phone .amt{font-size:31px;font-weight:700;color:#fff;margin-top:14px;position:relative;display:inline-block;padding:2px 6px;margin-left:-6px}
+.phone .amt .hl{position:absolute;inset:0;border:2px solid var(--brass2);border-radius:8px;box-shadow:0 0 18px rgba(241,214,153,.55);opacity:0}
+.phone .row{display:flex;justify-content:space-between;font-size:13px;color:#8C9A95;margin-top:13px;border-top:1px solid rgba(255,255,255,.06);padding-top:12px}
+.phone .row b{color:#C9D2CE;font-weight:500}
+.phone .bar{height:9px;border-radius:5px;background:rgba(255,255,255,.07);margin-top:14px}
+.phone .bar.w6{width:60%}.phone .bar.w8{width:82%}
+.scan{position:absolute;left:-20px;width:740px;top:0;height:130px;background:linear-gradient(180deg,transparent,rgba(241,214,153,.0) 30%,rgba(241,214,153,.22) 92%,rgba(255,240,200,.95) 99%,transparent);opacity:0;mix-blend-mode:screen}
+.panel{background:linear-gradient(180deg,rgba(255,250,240,.055),rgba(255,250,240,.025));border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(6px)}
+#roster{position:absolute;left:880px;top:150px;width:944px;padding:30px 36px 30px}
+#roster .hd{display:flex;justify-content:space-between;font-size:20px;color:var(--dim);letter-spacing:.06em;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.r{display:flex;align-items:center;height:78px;border-bottom:1px solid rgba(233,220,196,.07)}
+.r .av{width:46px;height:46px;border-radius:50%;background:rgba(217,179,106,.14);border:1px solid rgba(217,179,106,.45);color:var(--brass2);font-family:var(--serif);font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
+.r .nm{width:130px;margin-left:18px;font-size:27px;font-weight:600;color:#F3ECDD}
+.r .cp{font-size:16px;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.07);color:#C9C2B4;letter-spacing:.04em}
+.r .pl{margin-left:16px;font-size:22px;color:var(--dim);flex:1;white-space:nowrap}
+.r .am{font-size:30px;font-weight:600;color:#F6EFE1}
+.r .am small,.tot small{font-size:.6em;font-weight:400;color:var(--dim);margin-left:3px}
+.tot{display:flex;align-items:baseline;justify-content:space-between;padding-top:26px}
+.tot .k{font-size:26px;color:var(--dim)}
+.tot .v{font-family:var(--serif);font-size:74px;font-weight:700;color:var(--brass2);line-height:1}
+.chips{display:flex;gap:12px;margin-top:22px}
+.chip{font-size:20px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);color:#D8CFBE;background:rgba(255,255,255,.03);white-space:nowrap}
+.chip b{color:#F6EFE1;font-weight:600}
+.stampw{position:absolute;left:176px;top:570px}
+.stamp{border:3px solid var(--seal);color:#E8604C;border-radius:10px;padding:10px 20px;font-family:var(--serif);font-weight:700;font-size:28px;letter-spacing:.06em;background:rgba(197,64,46,.08);box-shadow:0 0 0 1px rgba(197,64,46,.3) inset}
+
+/* S2 계산 */
+#counter{position:absolute;right:96px;top:120px;text-align:right}
+#counter .n{font-family:var(--serif);font-weight:900;font-size:132px;line-height:1;color:#F7F0E2;text-shadow:0 0 70px rgba(217,179,106,.35)}
+#counter .n small{font-family:var(--sans);font-size:34px;font-weight:400;color:var(--dim);margin-left:10px}
+#counter .st{font-size:23px;color:var(--brass);margin-top:14px;letter-spacing:.08em;height:34px;position:relative}
+#counter .st span{position:absolute;right:0;top:0;opacity:0;white-space:nowrap}
+.factors{position:absolute;left:96px;top:352px;display:flex;align-items:center;gap:12px}
+.fc{padding:11px 18px;border-radius:12px;border:1px solid rgba(217,179,106,.4);background:rgba(217,179,106,.08);font-size:21px;color:#F3ECDD;white-space:nowrap}
+.fc small{display:block;font-size:14px;color:var(--brass);letter-spacing:.1em;margin-bottom:2px}
+.x{font-size:22px;color:var(--dim2)}
+#dots{position:absolute;left:96px;top:446px;width:1728px;height:520px}
+.blk{position:absolute;left:96px;font-size:18px;color:var(--dim);letter-spacing:.04em;background:rgba(11,16,15,.82);padding:5px 12px;border-radius:6px;border:1px solid var(--line)}
+.blk b{color:#F3ECDD;font-weight:600}
+.legend{position:absolute;left:96px;top:984px;display:flex;gap:30px;font-size:18px;color:var(--dim)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--brass);margin-right:9px}
+.legend .q i{background:none;border:1.5px dashed var(--dim)}
+.beam{position:absolute;top:436px;left:96px;width:190px;height:540px;background:linear-gradient(90deg,transparent,rgba(241,214,153,.08) 60%,rgba(255,236,190,.5) 97%,#fff 99%,transparent);mix-blend-mode:screen;opacity:0}
+.call{position:absolute;left:1180px;top:520px;padding:22px 28px;border-radius:18px;background:rgba(14,20,18,.94);border:1px solid rgba(241,214,153,.6);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(217,179,106,.18)}
+.call .a{font-size:19px;color:var(--brass);letter-spacing:.14em}
+.call .b{font-family:var(--serif);font-size:40px;font-weight:700;color:#F7F0E2;margin-top:6px}
+.call .c2{font-size:40px;font-weight:700;color:var(--brass2);margin-top:4px}
+.call .c2 small{font-size:22px;color:var(--dim);font-weight:400;margin-right:10px}
+
+/* S3 순위 */
+.rank{position:absolute;left:96px;right:96px;top:372px}
+.rk{display:flex;align-items:center;height:104px;border-bottom:1px solid rgba(233,220,196,.08)}
+.rk .no{width:64px;font-family:var(--serif);font-size:36px;font-weight:700;color:var(--dim2)}
+.rk .nm{width:420px;font-size:31px;font-weight:600;color:#F3ECDD}
+.rk .nm small{display:block;font-size:18px;color:var(--dim);font-weight:400;margin-top:4px}
+.rk .bw{flex:1;height:30px;position:relative}
+.rk .bar{position:absolute;left:0;top:0;height:30px;border-radius:4px;background:linear-gradient(90deg,rgba(233,220,196,.18),rgba(233,220,196,.38));transform-origin:left center}
+.rk .ex{position:absolute;top:1px;font-size:20px;color:var(--dim);padding-left:14px;white-space:nowrap;line-height:28px}
+.rk .v{width:330px;text-align:right;font-size:38px;font-weight:600;color:#E6DECE}
+.rk .v small{font-size:22px;color:var(--dim);font-weight:400;margin-left:4px}
+.rk.win .no{color:var(--brass2)}.rk.win .nm{color:#fff}
+.rk.win .bar{background:linear-gradient(90deg,#B98D3C,#F1D699);box-shadow:0 0 30px rgba(217,179,106,.45)}
+.rk.win .v{color:var(--brass2);font-family:var(--serif);font-size:46px;font-weight:700}
+.rk.win .ex{color:var(--brass2)}
+.rk.q .bar{background:none;border:1.5px dashed rgba(233,220,196,.4)}
+.rk.q .nm,.rk.q .v{color:var(--dim)}.rk.q .v{font-size:26px}
+.axis{position:absolute;left:580px;top:330px;font-size:18px;color:var(--dim2);letter-spacing:.04em}
+.honest{position:absolute;right:96px;top:918px;font-size:24px;color:var(--brass);font-family:var(--serif)}
+.bline{position:absolute;right:96px;top:150px;text-align:right}
+.bline .k{font-size:21px;color:var(--dim)}.bline .v{font-size:40px;font-weight:600;color:#E6DECE;margin-top:4px}
+.bline .v small{font-size:22px;color:var(--dim);font-weight:400}
+#s2 h1{font-size:58px}
+
+/* S4 처방 */
+.why{position:absolute;left:96px;top:520px;width:672px}
+.why .w{display:flex;gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.why .w i{font-style:normal;font-family:var(--serif);font-size:26px;color:var(--brass);width:30px}
+.why .w p{font-size:24px;line-height:1.5;color:#DCD3C2}
+.why .w p b{color:var(--brass2);font-weight:700}
+.rxw{position:absolute;left:800px;top:110px;width:1024px}
+.rx{background:linear-gradient(180deg,#F5EDDD,#EADFC9);color:var(--black);border-radius:6px;padding:40px 48px 36px;box-shadow:0 50px 120px rgba(0,0,0,.6),0 2px 0 #fff inset;position:relative;overflow:hidden}
+.rx:before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .22  0 0 0 .5 0'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>");opacity:.16}
+.rx:after{content:"";position:absolute;left:14px;right:14px;top:14px;bottom:14px;border:1px solid rgba(60,45,25,.35);pointer-events:none}
+.rx>*{position:relative}
+.rx .top{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;color:#6C5F49;letter-spacing:.06em}
+.rx .top b{font-family:var(--serif);font-size:26px;letter-spacing:.5em;color:#3B3122}
+.rx h2{font-family:var(--serif);font-weight:900;font-size:60px;margin-top:16px;letter-spacing:-.01em;color:#1B1915}
+.rx h2 span{color:var(--seal)}
+.rx .big{display:flex;gap:40px;align-items:baseline;margin-top:8px;padding-bottom:18px;border-bottom:2px solid #2A241A}
+.rx .big .a{font-size:24px;color:#5B4F3B}
+.rx .big .a b{font-family:var(--serif);font-size:42px;color:#1B1915;font-weight:700;margin-left:10px}
+.rx .big .s{font-size:22px;color:#fff;background:var(--seal);padding:6px 14px;border-radius:4px;font-weight:600;transform:translateY(-6px)}
+.rx table{width:100%;border-collapse:collapse;margin-top:6px}
+.rx td{padding:12px 0;border-bottom:1px solid rgba(60,45,25,.2);font-size:22px;color:#3B3122;white-space:nowrap}
+.rx td.n{font-family:var(--serif);font-weight:700;font-size:25px;color:#1B1915;width:92px}
+.rx td.p{width:176px;color:#5B4F3B}
+.rx td.m{text-align:right;font-weight:600;color:#1B1915}
+.rx td.m i{font-style:normal;color:#8B7C62;margin:0 8px;font-weight:400}
+.rx td.m b{color:var(--seal)}
+.rx .mon{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:23px;color:#3B3122}
+.rx .mon b{font-size:30px;color:#1B1915}
+.rx .mon i{font-style:normal;color:#8B7C62;margin:0 12px}
+.rx .keep{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.rx .keep span{font-size:18px;padding:7px 13px;border:1px solid rgba(60,45,25,.45);border-radius:4px;color:#3B3122}
+.rx .keep span.q{border-style:dashed;color:#8A4A2B;border-color:#8A4A2B}
+.rxseal{position:absolute;right:58px;top:76px}
+
+/* S5 한 수 */
+.ask{position:absolute;left:96px;top:470px;width:760px;padding:34px 38px}
+.ask .k{font-size:21px;color:var(--brass);letter-spacing:.12em}
+.ask .q{font-family:var(--serif);font-size:46px;font-weight:700;margin-top:10px;color:#F6EFE1}
+.ask .in{margin-top:24px;border:1px solid rgba(233,220,196,.3);border-radius:12px;padding:20px 22px;font-size:27px;color:#F3ECDD;background:rgba(0,0,0,.25);height:78px;position:relative;white-space:nowrap;overflow:hidden}
+.ask .in span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:top}
+.ask .ex{font-size:17px;color:var(--dim2);margin-top:12px}
+.arrow{position:absolute;left:880px;top:640px;width:110px;height:2px;background:linear-gradient(90deg,transparent,var(--brass));transform-origin:left center}
+.arrow:after{content:"";position:absolute;right:-2px;top:-7px;border-left:14px solid var(--brass);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.ans{position:absolute;left:1020px;top:430px;width:804px;padding:38px 42px}
+.ans .k{font-size:21px;color:var(--dim);letter-spacing:.08em}
+.ans .v{font-family:var(--serif);font-size:84px;font-weight:900;color:var(--brass2);line-height:1.1;margin-top:10px}
+.ans .v small{font-family:var(--sans);font-size:30px;color:#DCD3C2;font-weight:400;margin-left:8px}
+.ans .cmp{margin-top:24px}
+.ans .cmp div{display:flex;justify-content:space-between;font-size:24px;padding:13px 0;border-top:1px solid var(--line);color:#DCD3C2}
+.ans .cmp div b{font-weight:600;color:#F6EFE1}
+.ans .cmp div.w b{color:var(--brass2)}
+
+/* S6 마무리 */
+.tl{position:absolute;left:150px;right:150px;top:620px;height:2px;background:linear-gradient(90deg,var(--brass),rgba(217,179,106,.25));transform-origin:left center}
+.nd{position:absolute;top:596px;width:50px;height:50px;margin-left:-25px}
+.nd .d{width:50px;height:50px;border-radius:50%;background:var(--ink);border:2px solid var(--brass);display:flex;align-items:center;justify-content:center}
+.nd .d i{width:16px;height:16px;border-radius:50%;background:var(--brass2);box-shadow:0 0 22px var(--brass)}
+.ndt{position:absolute;top:676px;width:420px;margin-left:-210px;text-align:center}
+.ndt .w{font-size:22px;color:var(--brass);letter-spacing:.1em}
+.ndt .t{font-family:var(--serif);font-size:36px;font-weight:700;color:#F6EFE1;margin-top:8px}
+.ndt .s{font-size:22px;color:var(--dim);margin-top:8px;line-height:1.5}
+.ndt .s b{color:var(--brass2)}
+.noti{position:absolute;left:662px;top:392px;width:596px;padding:22px 26px;border-radius:22px;background:rgba(244,238,226,.96);color:#1B1915;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.noti .h{display:flex;align-items:center;gap:12px;font-size:17px;color:#6C5F49}
+.noti .h i{width:26px;height:26px;border-radius:6px;background:var(--seal);display:inline-block}
+.noti .h span{margin-left:auto}
+.noti .m{font-size:25px;font-weight:700;margin-top:10px}
+.noti .b{font-size:21px;color:#3B3122;margin-top:4px;line-height:1.45}
+.noti:after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-14px;border-top:14px solid rgba(244,238,226,.96);border-left:14px solid transparent;border-right:14px solid transparent}
+
+/* S7 끝 */
+#s7 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#s7 .tri{display:flex;align-items:center;gap:44px;font-family:var(--serif);font-weight:900;font-size:124px;color:#F7F0E2}
+#s7 .tri s{width:90px;height:2px;background:var(--brass);text-decoration:none}
+#s7 .tri span:nth-of-type(2){color:var(--brass2)}
+#s7 .g{font-family:var(--serif);font-size:48px;color:#DCD3C2;margin-top:70px;font-weight:500}
+#s7 .g b{color:var(--seal);font-weight:700}
+#s7 .e{position:absolute;bottom:90px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:18px;font-size:20px;color:var(--dim2);letter-spacing:.2em}
+#s7 .sealbox{width:84px;height:84px;font-size:28px;line-height:34px;padding:8px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"><div class="base"></div><div class="glow a" id="ga"></div><div class="glow b" id="gb"></div><div class="grid"></div></div>
+
+  <!-- S0 -->
+  <section class="scene" id="s0"><div class="c">
+    <div class="small" id="t0a">호 갱 약 방</div>
+    <div class="big" id="t0b">참셈</div>
+    <div class="rule" id="t0c"></div>
+    <div class="line" id="t0d">가족의 통신비, <b>갈 수 있는 길을 전부</b> 계산합니다</div>
+  </div>
+  <div class="note" id="t0e">예상도 · 2026-12-18<br>숫자는 실제 가족 상담 한 건을 엔진이 계산한 값입니다 (이름 없음). 화면은 앞으로 만들 모습입니다.</div></section>
+
+  <!-- S1 진맥 -->
+  <section class="scene" id="s1">
+    <div class="head"><div class="eyebrow" id="a1"><b></b>① 진맥</div><h1 id="a2">묻지 않고,<br><em>읽습니다</em></h1><div class="sub" id="a3">통신사 앱 화면 몇 장이면 가족의 지금이 숫자로 정리됩니다.</div></div>
+    <div class="phones">
+      <div class="pw p1"><div class="phone"><div class="notch"></div><div class="t">이번 달 요금</div><div class="who">엄마 · 휴대폰</div><div class="amt">72,498원<span class="hl"></span></div><div class="row"><span>요금제</span><b>플러스플랜130</b></div><div class="row"><span>약정 할인</span><b>−32,501</b></div><div class="row"><span>결합 할인</span><b>−25,001</b></div><div class="bar w8"></div><div class="bar w6"></div><div class="bar w8"></div></div></div>
+      <div class="pw p2"><div class="phone"><div class="notch"></div><div class="t">이번 달 요금</div><div class="who">아빠 · 휴대폰</div><div class="amt">73,590원<span class="hl"></span></div><div class="row"><span>요금제</span><b>플러스플랜130</b></div><div class="row"><span>지금 해지하면</span><b>136,292</b></div><div class="row"><span>데이터</span><b>월 100GB</b></div><div class="bar w6"></div><div class="bar w8"></div><div class="bar w6"></div></div></div>
+      <div class="pw p3"><div class="phone"><div class="notch"></div><div class="t">이번 달 요금</div><div class="who">집 · 인터넷·TV</div><div class="amt">55,000원<span class="hl"></span></div><div class="row"><span>인터넷</span><b>1000M</b></div><div class="row"><span>TV</span><b>2대</b></div><div class="row"><span>결합</span><b>가족 5회선</b></div><div class="bar w8"></div><div class="bar w6"></div><div class="bar w8"></div></div></div>
+      <div class="scan" id="scan"></div>
+    </div>
+    <div class="panel" id="roster">
+      <div class="hd"><span>가족 5명 · 인터넷 1</span><span>지금 한 달에 내는 돈</span></div>
+      <div class="r"><div class="av">엄</div><div class="nm">엄마</div><span class="cp">LG</span><span class="pl">플러스플랜130</span><span class="am num" data-v="72498">0<small>원</small></span></div>
+      <div class="r"><div class="av">아</div><div class="nm">아빠</div><span class="cp">LG</span><span class="pl">플러스플랜130</span><span class="am num" data-v="73590">0<small>원</small></span></div>
+      <div class="r"><div class="av">1</div><div class="nm">아들1</div><span class="cp">LG</span><span class="pl">5G 프리미어 에센셜</span><span class="am num" data-v="25730">0<small>원</small></span></div>
+      <div class="r"><div class="av">2</div><div class="nm">아들2</div><span class="cp">LG</span><span class="pl">LTE 프리미어 에센셜(청소년)</span><span class="am num" data-v="2030">0<small>원</small></span></div>
+      <div class="r"><div class="av">딸</div><div class="nm">딸</div><span class="cp">LG</span><span class="pl">5G 키즈 29</span><span class="am num" data-v="29000">0<small>원</small></span></div>
+      <div class="r"><div class="av">집</div><div class="nm">인터넷·TV</div><span class="cp">LG</span><span class="pl">1000M · TV 2대</span><span class="am num" data-v="55000">0<small>원</small></span></div>
+      <div class="tot" id="tot"><span class="k">한 달 합계</span><span class="v num" id="totv">0<small>원</small></span></div>
+      <div class="chips"><span class="chip" id="c1">지금 해지하면 <b>690,815원</b></span><span class="chip" id="c2">새 폰 4대 · <b>아이폰 듀오 1 · 갤럭시 S26 3</b></span></div>
+      <div class="stampw" id="stw"><div class="stamp">청구서와 원 단위 일치</div></div>
+    </div>
+  </section>
+
+  <!-- S2 계산 -->
+  <section class="scene" id="s2">
+    <div class="head"><div class="eyebrow" id="b1"><b></b>② 계산</div><h1 id="b2">갈 수 있는 길을 <em>전부</em> 만들고,<br>전부 값을 매깁니다</h1></div>
+    <div id="counter"><div class="n num" id="cn"><span id="cnv">0</span><small>가지</small></div>
+      <div class="st"><span id="st1">길을 만드는 중</span><span id="st2">값을 매기는 중</span><span id="st3">순위를 매겼습니다 · 0.5초</span></div></div>
+    <div class="factors" id="fac">
+      <div class="fc"><small>어디로</small>3사 · 알뜰 · 그대로</div><span class="x">×</span>
+      <div class="fc"><small>지원 방식</small>공통지원금 / 선택약정</div><span class="x">×</span>
+      <div class="fc"><small>처음 요금제</small>단가표 구간마다</div><span class="x">×</span>
+      <div class="fc"><small>내릴 요금제</small>쓰는 양에 맞게</div><span class="x">×</span>
+      <div class="fc"><small>결합</small>누구를 중심으로</div><span class="x">×</span>
+      <div class="fc"><small>파는 방식</small>채널마다</div><span class="x">×</span>
+      <div class="fc"><small>가족</small>5명 한꺼번에</div>
+    </div>
+    <canvas id="dots" width="1728" height="520"></canvas>
+    <div class="beam" id="beam"></div>
+    <div class="blk" id="bk1" style="top:452px">모두 KT로 · <b>21,168</b>가지</div>
+    <div class="blk" id="bk2" style="top:828px">모두 SK로 · <b>8,232</b>가지</div>
+    <div class="legend" id="lg"><span><i></i>자급제 + 알뜰폰 1가지</span><span><i></i>쓰던 곳 그대로 + 자급제 1가지</span><span class="q"><i></i>LG에 남아 기기변경 — 확인 필요</span></div>
+    <div class="call" id="call"><div class="a">29,402가지 중 1등</div><div class="b">모두 KT로</div><div class="c2 num"><small>2년 합계</small>11,349,743원</div></div>
+  </section>
+
+  <!-- S3 순위 -->
+  <section class="scene" id="s3">
+    <div class="head"><div class="eyebrow" id="d1"><b></b>② 계산 · 결과</div><h1 id="d2">길마다 <em>가장 싼 안</em>을 나란히</h1></div>
+    <div class="bline" id="d3"><div class="k">지금 그대로 · 폰 안 바꿈 · 2년</div><div class="v num">6,188,352<small>원</small></div></div>
+    <div class="axis" id="d4">막대 = 새 폰 4대를 사며 2년 동안 「지금 그대로」보다 더 드는 돈</div>
+    <div class="rank">
+      <div class="rk win"><div class="no">1</div><div class="nm">모두 KT로<small>21,168가지 중 가장 싼 안</small></div><div class="bw"><div class="bar" data-w="74.84"></div><div class="ex" data-w="74.84">+5,161,391</div></div><div class="v num">11,349,743<small>원</small></div></div>
+      <div class="rk"><div class="no">2</div><div class="nm">자급제 + 알뜰폰</div><div class="bw"><div class="bar" data-w="89.71"></div><div class="ex" data-w="89.71">+6,186,963</div></div><div class="v num">12,375,315<small>원</small></div></div>
+      <div class="rk"><div class="no">3</div><div class="nm">모두 SK로<small>8,232가지 중 가장 싼 안</small></div><div class="bw"><div class="bar" data-w="90.38"></div><div class="ex" data-w="90.38">+6,233,183</div></div><div class="v num">12,421,535<small>원</small></div></div>
+      <div class="rk"><div class="no">4</div><div class="nm">쓰던 곳 그대로 + 자급제</div><div class="bw"><div class="bar" data-w="100"></div><div class="ex" data-w="100" style="left:auto;right:0;padding-right:14px;color:#1B1915;font-weight:600">+6,896,500</div></div><div class="v num">13,084,852<small>원</small></div></div>
+      <div class="rk q"><div class="no">–</div><div class="nm">LG에 남아 기기변경</div><div class="bw"><div class="bar" data-w="46"></div><div class="ex" data-w="46">요금제 정가 1건이 비어 있음</div></div><div class="v">확인 필요</div></div>
+    </div>
+    <div class="honest" id="d5">못 센 길도 숨기지 않습니다.</div>
+  </section>
+
+  <!-- S4 처방 -->
+  <section class="scene" id="s4">
+    <div class="head"><div class="eyebrow" id="e1"><b></b>③ 처방</div><h1 id="e2">어디로, 왜,<br><em>얼마</em></h1></div>
+    <div class="why">
+      <div class="w"><i>一</i><p>둘째로 싼 길보다 <b>1,025,572원</b> 덜 듭니다.</p></div>
+      <div class="w"><i>二</i><p>7개월째 요금제를 내려 한 달 <b>127,500원</b>을 줄입니다.</p></div>
+      <div class="w"><i>三</i><p>같은 KT 안에서도 <b>523,248원</b> 차이. 싼 쪽으로 셌습니다.</p></div>
+    </div>
+    <div class="rxw" id="rxw"><div class="rx">
+      <div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · 2026-12-18 자료 · 2년 기준</span></div>
+      <h2>모두 <span>KT</span>로 옮기세요</h2>
+      <div class="big"><div class="a">2년 합계<b class="num">11,349,743원</b></div><div class="s num">쓰던 곳에서 자급제로 살 때보다 −1,735,109원</div></div>
+      <table>
+        <tr><td class="n">엄마</td><td class="p">아이폰 듀오</td><td>초이스110 → 7개월째 베이직50GB</td><td class="m num">93,390<i>→</i><b>35,390</b></td></tr>
+        <tr><td class="n">아빠</td><td class="p">갤럭시 S26</td><td>초이스110 → 7개월째 베이직80</td><td class="m num">82,500<i>→</i><b>60,000</b></td></tr>
+        <tr><td class="n">아들1</td><td class="p">갤럭시 S26</td><td>초이스 더블 → 7개월째 베이직30GB</td><td class="m num">84,500<i>→</i><b>61,000</b></td></tr>
+        <tr><td class="n">아들2</td><td class="p">갤럭시 S26</td><td>초이스 더블 → 7개월째 베이직30GB</td><td class="m num">84,500<i>→</i><b>61,000</b></td></tr>
+        <tr><td class="n">딸</td><td class="p">쓰던 폰</td><td>선택약정 · 베이직80</td><td class="m num">34,500</td></tr>
+      </table>
+      <div class="mon" id="mon"><span>한 달 (인터넷·TV 포함)</span><span class="num">1~6개월 <b>431,090원</b><i>→</i>7~24개월 <b>303,590원</b></span></div>
+      <div class="keep" id="keep"><span>7개월째 요금제 내리기</span><span>가족결합 유지</span><span class="q">확인 필요 · 인터넷 지원금은 아직 안 뺌 — 받으면 더 쌉니다</span></div>
+    </div><div class="rxseal" id="rxs"><div class="sealbox" style="transform:rotate(-6deg)"><span>호</span><span>갱</span><span>약</span><span>방</span></div></div></div>
+  </section>
+
+  <!-- S5 한 수 -->
+  <section class="scene" id="s5">
+    <div class="head"><div class="eyebrow" id="f1"><b></b>④ 한 수</div><h1 id="f2">다른 곳 견적도 <em>같은 잣대</em>로</h1><div class="sub" id="f3">가져오신 견적이 어디쯤인지, 어디서 차이가 나는지.</div></div>
+    <div class="panel ask" id="ask"><div class="k">손님이 가져온 견적</div><div class="q">“이 길은요?”</div>
+      <div class="in"><span id="typ">KT · 같은 폰 4대 · 2년 합계 11,872,991원</span></div><div class="ex">예시 화면입니다 · 견적 금액은 엔진이 센 KT의 다른 판매 방식 값</div></div>
+    <div class="arrow" id="arw"></div>
+    <div class="panel ans" id="ans"><div class="k">참셈 1등과 맞대면</div><div class="v num"><span id="dv">0</span><small>원 더 듭니다</small></div>
+      <div class="cmp"><div><span>가져오신 견적</span><b class="num">11,872,991원</b></div><div class="w"><span>참셈 1등 · 모두 KT로</span><b class="num">11,349,743원</b></div><div><span>차이 나는 곳</span><b>줄마다 보여 드립니다</b></div></div></div>
+  </section>
+
+  <!-- S6 마무리 -->
+  <section class="scene" id="s6">
+    <div class="head"><div class="eyebrow" id="g1"><b></b>⑤ 마무리</div><h1 id="g2">말로 끝내지 않고,<br><em>날짜를 챙깁니다</em></h1></div>
+    <div class="tl" id="tl"></div>
+    <div class="nd" style="left:330px" id="n1"><div class="d"><i></i></div></div>
+    <div class="nd" style="left:960px" id="n2"><div class="d"><i></i></div></div>
+    <div class="nd" style="left:1590px" id="n3"><div class="d"><i></i></div></div>
+    <div class="ndt" style="left:330px" id="m1"><div class="w">오늘</div><div class="t">개통</div><div class="s">처방전 그대로 가입 · 고객대장에 자동 기록</div></div>
+    <div class="ndt" style="left:960px" id="m2"><div class="w">7개월째</div><div class="t">요금제 내리기</div><div class="s">한 달 <b>127,500원</b>이 줄어드는 날</div></div>
+    <div class="ndt" style="left:1590px" id="m3"><div class="w">25개월째</div><div class="t">다시 진맥</div><div class="s">약정이 끝나면 그때의 모든 길을 다시 계산</div></div>
+    <div class="noti" id="noti"><div class="h"><i></i>호갱약방<span>지금</span></div><div class="m">오늘부터 요금제를 내릴 수 있습니다</div><div class="b">네 회선 · 한 달 127,500원이 줄어듭니다. 눌러서 바로 바꾸기</div></div>
+  </section>
+
+  <!-- S7 끝 -->
+  <section class="scene" id="s7"><div class="c">
+    <div class="tri"><span id="h1">진맥</span><s id="h1s"></s><span id="h2">계산</span><s id="h2s"></s><span id="h3">처방</span></div>
+    <div class="g" id="h4">참셈 밖에서 더 싼 길이 나오면, <b>고장</b>입니다.</div>
+  </div><div class="e" id="h5"><div class="sealbox"><span>호</span><span>갱</span><span>약</span><span>방</span></div>호갱약방 참셈 · 예상도 2026-12-18</div></section>
+
+  <div id="hud">
+    <div class="mark">참셈<i></i></div>
+    <div class="steps"><span>진맥<u id="u1">진맥</u></span><s></s><span>계산<u id="u2">계산</u></span><s></s><span>처방<u id="u3">처방</u></span><s></s><span>한 수<u id="u4">한 수</u></span><s></s><span>마무리<u id="u5">마무리</u></span></div>
+    <div class="foot">예상도 · 숫자는 2026-12-18 실제 가족 상담 한 건의 계산값 (이름 없음)</div>
+  </div>
+  <div class="bg" style="pointer-events:none"><div class="grain"></div><div class="vig"></div></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const EXPO='cubic-bezier(.16,1,.3,1)', OUTQ='cubic-bezier(.5,0,.8,.4)';
+const anims=[], TL=[]; const DUR=88;
+function reg(a){a.pause();anims.push(a);return a}
+const FX={
+ up:[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'translateY(0)'}],
+ down:[{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'translateY(0)'}],
+ fade:[{opacity:0},{opacity:1}],
+ left:[{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'translateX(0)'}],
+ right:[{opacity:0,transform:'translateX(60px)'},{opacity:1,transform:'translateX(0)'}],
+ pop:[{opacity:0,transform:'scale(.84)'},{opacity:1,transform:'scale(1)'}],
+ blur:[{opacity:0,filter:'blur(18px)',transform:'translateY(20px) scale(1.04)'},{opacity:1,filter:'blur(0px)',transform:'translateY(0) scale(1)'}],
+ stamp:[{opacity:0,transform:'scale(2.4) rotate(-20deg)'},{opacity:1,transform:'scale(1) rotate(-7deg)'}],
+ sx:[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+ rise:[{opacity:0,transform:'translateY(120px) rotate(2.5deg)'},{opacity:1,transform:'translateY(0) rotate(0deg)'}],
+};
+function inn(el,t,o={}){ if(typeof el==='string')el=$(el); return reg(el.animate(FX[o.fx||'up'],{delay:t*1000,duration:(o.d||0.9)*1000,fill:'both',easing:o.ease||EXPO})) }
+function stag(sel,t,gap,o){ $$(sel).forEach((el,i)=>inn(el,t+i*gap,o)) }
+function scene(id,t0,t1){ const el=$(id), tot=t1+0.6-t0;
+  reg(el.animate([{opacity:0,transform:'scale(1)',filter:'blur(0px)',offset:0},{opacity:1,offset:.35/tot},{opacity:1,transform:'scale(1)',filter:'blur(0px)',offset:(t1-t0)/tot,easing:OUTQ},{opacity:0,transform:'scale(1.035)',filter:'blur(10px)',offset:1}],{delay:t0*1000,duration:tot*1000,fill:'both'})) }
+function span(el,t0,t1,o={}){ if(typeof el==='string')el=$(el); const d=o.d||.5, tot=t1+d-t0;
+  reg(el.animate([{opacity:0,offset:0},{opacity:o.max||1,offset:d/tot},{opacity:o.max||1,offset:(t1-t0)/tot},{opacity:0,offset:1}],{delay:t0*1000,duration:tot*1000,fill:'both'})) }
+const ease3=x=>1-Math.pow(1-x,3), clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+function count(el,to,t0,d,from=0){ if(typeof el==='string')el=$(el); const node=el.firstChild; TL.push(t=>{ node.nodeValue=fmt(from+(to-from)*ease3(clamp((t-t0)/d))) }) }
+
+/* 배경 */
+reg($('#ga').animate([{transform:'translate(0,0)'},{transform:'translate(520px,260px)'}],{duration:DUR*1000,fill:'both',easing:'ease-in-out'}));
+reg($('#gb').animate([{transform:'translate(0,0)'},{transform:'translate(-620px,-300px)'}],{duration:DUR*1000,fill:'both',easing:'ease-in-out'}));
+
+/* 시간표 */
+const T={s0:[0,5.2],s1:[5.6,19.4],s2:[19.9,38.6],s3:[39.1,50.2],s4:[50.7,64.6],s5:[65.1,73.6],s6:[74.1,82.2],s7:[82.7,87.4]};
+for(const k in T) scene('#'+k,T[k][0],T[k][1]);
+span('#hud',5.6,82.2,{d:.8});
+[['#u1',5.6,19.6],['#u2',19.9,50.4],['#u3',50.7,64.8],['#u4',65.1,73.8],['#u5',74.1,82.2]].forEach(a=>span(...a));
+
+/* S0 */
+inn('#t0a',.3,{fx:'fade',d:1.2}); inn('#t0b',.6,{fx:'blur',d:1.6}); inn('#t0c',1.5,{fx:'sx',d:1.2}); inn('#t0d',1.9,{fx:'up',d:1.1}); inn('#t0e',2.6,{fx:'fade',d:1.2});
+
+/* S1 */
+let t=T.s1[0];
+inn('#a1',t+.2,{fx:'left'}); inn('#a2',t+.4,{fx:'blur',d:1.2}); inn('#a3',t+.9);
+stag('#s1 .pw',t+1.1,.22,{fx:'up',d:1.1});
+reg($('#scan').animate([{opacity:0,transform:'translateY(-120px)',offset:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{opacity:0,transform:'translateY(400px)',offset:1}],{delay:(t+2.6)*1000,duration:2600,fill:'both',easing:'cubic-bezier(.45,0,.55,1)'}));
+$$('#s1 .hl').forEach((el,i)=>reg(el.animate([{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(1)'}],{delay:(t+3.35+i*.12)*1000,duration:500,fill:'both',easing:EXPO})));
+inn('#roster',t+2.2,{fx:'right',d:1.1});
+$$('#roster .r').forEach((el,i)=>{ inn(el,t+3.9+i*.42,{fx:'left',d:.8}); count(el.querySelector('.am'),+el.querySelector('.am').dataset.v,t+3.95+i*.42,.9) });
+inn('#tot',t+6.8,{fx:'up'}); count('#totv',257848,t+6.9,1.6);
+inn('#c1',t+8.7,{fx:'up',d:.7}); inn('#c2',t+9.0,{fx:'up',d:.7});
+inn('#stw',t+9.9,{fx:'stamp',d:.45,ease:'cubic-bezier(.3,1.4,.5,1)'});
+
+/* S2 */
+t=T.s2[0];
+inn('#b1',t+.2,{fx:'left'}); inn('#b2',t+.4,{fx:'blur',d:1.2});
+$$('#fac>*').forEach((el,i)=>inn(el,t+1.5+i*.16,{fx:'up',d:.7}));
+inn('#counter',t+3.6,{fx:'fade',d:.8});
+span('#st1',t+3.8,t+8.4,{d:.3}); span('#st2',t+8.9,t+12.6,{d:.3}); span('#st3',t+13.1,T.s2[1]+1,{d:.3});
+inn('#bk1',t+5.2,{fx:'fade'}); inn('#bk2',t+6.6,{fx:'fade'}); inn('#lg',t+7.6,{fx:'fade'});
+reg($('#beam').animate([{opacity:0,transform:'translateX(-190px)',offset:0},{opacity:1,offset:.06},{opacity:1,offset:.94},{opacity:0,transform:'translateX(1728px)',offset:1}],{delay:(t+8.9)*1000,duration:3600,fill:'both',easing:'linear'}));
+inn('#call',t+15.6,{fx:'pop',d:.9});
+count('#cnv',29402,t+4.0,4.4);
+/* 점 29,400개: 294 x 100 (KT 72줄 = 21,168 · SK 28줄 = 8,232) */
+(function(){
+  const cv=$('#dots'), g=cv.getContext('2d'), W=294,H=100, px=1728/W, pyK=5.0, gap=16;
+  const N=W*H, ta=new Float32Array(N), tp=new Float32Array(N), val=new Float32Array(N), X=new Float32Array(N), Y=new Float32Array(N);
+  let seed=7; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0; return seed/4294967296};
+  const best={c:214,r:27};
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){ const i=r*W+c, u=c/W, isSK=r>=72;
+    X[i]=c*px+px/2; Y[i]=r*pyK+(isSK?gap:0)+3;
+    ta[i]=4.0+(isSK?1.3:0)+3.0*(u*.8+rnd()*.2);
+    tp[i]=8.9+3.6*((c*px+60)/1918)+rnd()*.05;
+    let v=.5+.28*Math.sin(c*.071+r*.19)+.22*Math.cos(r*.33-c*.027)+.18*Math.sin(c*.31)*Math.cos(r*.9)+(rnd()-.5)*.5;
+    if(isSK) v-=.22; const dx=(c-best.c)/26, dy=(r-best.r)/14; v+= .55*Math.exp(-(dx*dx+dy*dy));
+    val[i]=clamp(v);
+  }
+  const bi=best.r*W+best.c; val[bi]=1;
+  const sorted=[...val].sort((a,b)=>b-a), cut=sorted[60];
+  const t0=T.s2[0];
+  const pal=[]; for(let k=0;k<=40;k++){ const x=k/40, e=x*x; const R=Math.round(70+185*e), G=Math.round(58+158*e), B=Math.round(44+92*e*e); pal.push([R,G,B]) }
+  TL.push(tt=>{ const t=tt-t0; g.clearRect(0,0,1728,520); if(t<3.9||tt>T.s2[1]+.7) return;
+    const dim=clamp((t-13.0)/1.2), s=3.1;
+    for(let i=0;i<N;i++){ const a=clamp((t-ta[i])/.35); if(a<=0) continue;
+      const p=clamp((t-tp[i])/.5); let R=150,G=142,B=128,al=.34*a;
+      if(p>0){ const c=pal[Math.round(val[i]*40)], fl=p<.35?1-p/.35:0; R=c[0]+(255-c[0])*fl; G=c[1]+(250-c[1])*fl; B=c[2]+(230-c[2])*fl; al=(.42+.58*val[i]*val[i])*(1-fl)+fl;
+        if(dim>0){ const keep=val[i]>=cut; al*= keep? 1 : 1-dim*.86 } }
+      g.fillStyle='rgba('+(R|0)+','+(G|0)+','+(B|0)+','+al.toFixed(3)+')'; g.fillRect(X[i]-s/2,Y[i]-s/2,s,s);
+    }
+    const b=clamp((t-14.2)/.8); if(b>0){ const x=X[bi],y=Y[bi];
+      for(let k=0;k<3;k++){ const ph=((t-14.2)*.7+k/3)%1; g.beginPath(); g.arc(x,y,6+ph*70,0,7); g.strokeStyle='rgba(241,214,153,'+(.7*(1-ph)*b).toFixed(3)+')'; g.lineWidth=2; g.stroke() }
+      const gr=g.createRadialGradient(x,y,0,x,y,46); gr.addColorStop(0,'rgba(255,240,200,'+(.95*b)+')'); gr.addColorStop(.25,'rgba(241,214,153,'+(.5*b)+')'); gr.addColorStop(1,'rgba(241,214,153,0)'); g.fillStyle=gr; g.beginPath(); g.arc(x,y,46,0,7); g.fill();
+      g.fillStyle='#fff'; g.beginPath(); g.arc(x,y,5*b,0,7); g.fill();
+    }
+  });
+  window.__best={x:96+X[bi],y:446+Y[bi]};
+})();
+/* 1등 점 옆에 말풍선 자리 맞추기 */
+(function(){ const b=window.__best, c=$('#call'); c.style.left=(b.x+44)+'px'; c.style.top=(b.y-40)+'px' })();
+
+/* S3 */
+t=T.s3[0];
+inn('#d1',t+.2,{fx:'left'}); inn('#d2',t+.4,{fx:'blur',d:1.2}); inn('#d3',t+1.0,{fx:'fade'}); inn('#d4',t+1.6,{fx:'fade'});
+$$('#s3 .rk').forEach((el,i)=>{ const tt=t+1.7+i*.5+(i==4?1.6:0); inn(el,tt,{fx:'up',d:.8});
+  const bar=el.querySelector('.bar'), ex=el.querySelector('.ex'), w=bar.dataset.w; bar.style.width=w+'%'; if(!ex.style.right) ex.style.left=w+'%';
+  inn(bar,tt+.25,{fx:'sx',d:1.3}); inn(ex,tt+1.1,{fx:'fade',d:.6}) });
+inn('#d5',t+6.9,{fx:'up'});
+
+/* S4 */
+t=T.s4[0];
+inn('#e1',t+.2,{fx:'left'}); inn('#e2',t+.4,{fx:'blur',d:1.2});
+inn('#rxw',t+.9,{fx:'rise',d:1.4});
+stag('#s4 .rx .top, #s4 .rx h2, #s4 .rx .big',t+1.7,.3,{fx:'up',d:.8});
+stag('#s4 .rx tr',t+2.9,.36,{fx:'left',d:.7});
+inn('#mon',t+5.0,{fx:'up',d:.8}); inn('#keep',t+5.7,{fx:'up',d:.8});
+inn('#rxs',t+6.7,{fx:'stamp',d:.4,ease:'cubic-bezier(.3,1.4,.5,1)'});
+stag('#s4 .why .w',t+7.6,1.25,{fx:'left',d:.9});
+
+/* S5 */
+t=T.s5[0];
+inn('#f1',t+.2,{fx:'left'}); inn('#f2',t+.4,{fx:'blur',d:1.2}); inn('#f3',t+.9);
+inn('#ask',t+1.3,{fx:'up',d:1});
+(function(){ const el=$('#typ'); const w=el.getBoundingClientRect().width||560; el.style.width=w+'px'; reg(el.animate([{width:'0px'},{width:w+'px'}],{delay:(t+2.2)*1000,duration:1500,fill:'both',easing:'steps(26,end)'})) })();
+inn('#arw',t+3.9,{fx:'sx',d:.6}); inn('#ans',t+4.2,{fx:'right',d:1}); count('#dv',523248,t+4.5,1.3);
+stag('#s5 .cmp div',t+5.2,.3,{fx:'up',d:.7});
+
+/* S6 */
+t=T.s6[0];
+inn('#g1',t+.2,{fx:'left'}); inn('#g2',t+.4,{fx:'blur',d:1.2});
+inn('#tl',t+1.2,{fx:'sx',d:3.2,ease:'cubic-bezier(.4,0,.2,1)'});
+[['#n1','#m1',1.4],['#n2','#m2',2.5],['#n3','#m3',3.7]].forEach(([n,m,d])=>{ inn(n,t+d,{fx:'pop',d:.6}); inn(m,t+d+.15,{fx:'up',d:.8}) });
+inn('#noti',t+4.6,{fx:'down',d:.8,ease:'cubic-bezier(.3,1.35,.5,1)'});
+
+/* S7 */
+t=T.s7[0];
+inn('#h1',t+.3,{fx:'blur',d:1}); inn('#h1s',t+.8,{fx:'sx',d:.6}); inn('#h2',t+1.0,{fx:'blur',d:1}); inn('#h2s',t+1.5,{fx:'sx',d:.6}); inn('#h3',t+1.7,{fx:'blur',d:1});
+inn('#h4',t+2.5,{fx:'up',d:1.1}); inn('#h5',t+3.2,{fx:'fade',d:1});
+
+window.seek=function(sec){ const ms=sec*1000; for(const a of anims) a.currentTime=ms; for(const f of TL) f(sec) };
+window.DUR=DUR;
+if(location.hash==='#play'){ const s=performance.now(); (function loop(){ let x=((performance.now()-s)/1000)%DUR; seek(x); requestAnimationFrame(loop) })() } else seek(0);
+</script>
+</body>
+</html>
