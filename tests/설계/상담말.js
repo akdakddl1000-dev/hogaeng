@@ -1,6 +1,6 @@
 // 상담말 검사 (node tests/설계/상담말.js) — 말 → 무엇을 다시 셀지. 정해진 말틀로만 알아듣고, 모르는 말은 「모름」.
 const assert = require('assert'), path = require('path'), R = path.join(__dirname, '..', '..');
-const 참셈 = require(path.join(R, 'chamsem/load.js'))([path.join(R, 'chamsem/data/문진목록.js'), path.join(R, 'chamsem/상담차트읽기.js'), path.join(R, 'chamsem/상담말.js')]);
+const 참셈 = require(path.join(R, 'chamsem/load.js'))([path.join(R, 'chamsem/data/문진목록.js'), path.join(R, 'chamsem/상담차트읽기.js'), path.join(R, 'chamsem/단가표읽기.js'), path.join(R, 'chamsem/상담말.js'), path.join(R, 'chamsem/상담AI.js')]);
 const 가족 = {사람: [{이름: '엄마'}, {이름: '아빠'}, {이름: '아들1'}, {이름: '아들2'}, {이름: '딸'}]};
 참셈.ctx.__가 = 가족;
 const 뜻 = 말 => { 참셈.ctx.__말 = 말; return JSON.parse(참셈.run('JSON.stringify(상담말_뜻(__말, __가, 공통기종목록()))')); };
@@ -28,4 +28,20 @@ let 조 = 합({}, '계속 무제한으로 쓰면요?'); 조 = 합(조, '인터�
 조 = 합(조, '아들2는 폰 안 바꾸면'); 조 = 합(조, '아빠도 폰 빼고'); assert.deepStrictEqual(조.새폰, {아들2: false, 아빠: false});
 조 = 합(조, '무제한 말고요'); assert(!('무제한만' in 조)); assert.deepStrictEqual(합(조, '조건 없이 처음으로'), {});
 assert.deepStrictEqual(합({기간: 36}, '2년으로 보면'), {});
-console.log(`✔ 상담말 — 말 ${표.length + 1}가지를 종류·조건으로 · 여러 조건 한 번에 · 합치기·지우기 · 모르는 말은 「모름」`);
+// AI가 준 뜻 검사: 허락된 것만 통과 · 하나라도 어긋나면 버림 (금액·모르는 키·가족에 없는 이름)
+const 검 = x => { 참셈.ctx.__x = x; return JSON.parse(참셈.run('JSON.stringify(상담말_뜻검사(__x, __가))')); };
+assert.deepStrictEqual(검({종류: '조건', 조건: {무제한만: true, 새폰: {아들2: false}}}).조건, {무제한만: true, 새폰: {아들2: false}});
+assert.deepStrictEqual(검({종류: '맞대기', 대상: 'SK'}).대상, 'SK'); assert.strictEqual(검({종류: '조건', 지움: ['인터넷']}).지움[0], '인터넷');
+for(const 나쁨 of [{종류: '조건', 조건: {무제한만: true, 총: 9000000}}, {종류: '조건', 조건: {마진: 0}}, {종류: '조건', 조건: {새폰: {옆집: false}}}, {종류: '조건', 조건: {기간: 12}}, {종류: '맞대기', 대상: '성지'}, {종류: '할인해줘'}, {종류: '조건', 조건: {}}, {종류: '조건', 조건: {무제한만: 'yes'}}, null, '무제한', [1]])
+  assert.strictEqual(검(나쁨), null, 'AI 답을 걸러야 함: ' + JSON.stringify(나쁨));
+// AI로 가는 글: 말 한 줄 + 가족 호칭 + 조건 목록뿐 — 금액·전화·단가표 없음
+참셈.ctx.__가2 = {사람: [{이름: '엄마', 요금: 72498, 앱위약금: 289891, 전화: '010-0000-0000'}]};
+const 본 = JSON.parse(참셈.run('JSON.stringify(상담AI_본문("데이터 걱정 없이 쓰고 싶어요", __가2))')), 글 = JSON.stringify(본);
+assert(글.includes('엄마') && !/72498|289891|010-0000/.test(글) && 본.model === 'claude-haiku-5-5' && 본.max_tokens <= 300);
+(async () => {
+  const 가짜 = 답 => async (u, o) => ({ok: true, status: 200, json: async () => ({content: [{type: 'text', text: 답}]})});
+  참셈.ctx.__f = 가짜('{"종류":"조건","조건":{"무제한만":true}}'); assert.deepStrictEqual(JSON.parse(JSON.stringify(await 참셈.run('상담AI_묻기("데이터 걱정 없이", __가, {키:"sk-ant-api-x", fetch:__f})'))).조건, {무제한만: true});
+  참셈.ctx.__f = 가짜('네! 계산해 보니 2년에 900만 원입니다.'); assert.strictEqual(await 참셈.run('상담AI_묻기("x", __가, {키:"sk-ant-api-x", fetch:__f})'), null, '글로만 답하면 버림');
+  참셈.ctx.__f = 가짜('{"종류":"조건","조건":{"무제한만":true,"할인":500000}}'); assert.strictEqual(await 참셈.run('상담AI_묻기("x", __가, {키:"sk-ant-api-x", fetch:__f})'), null, '금액을 끼워 넣으면 버림');
+  console.log(`✔ 상담말 — 말 ${표.length + 1}가지를 종류·조건으로 · 여러 조건 한 번에 · 합치기·지우기 · 모르는 말은 「모름」 · AI가 준 뜻 검사(허락된 것만 · 금액·모르는 키·없는 이름은 버림) · AI로 가는 글에 금액·전화 없음`);
+})().catch(e => { console.error('✘', e.message); process.exit(1); });

@@ -137,17 +137,27 @@
     보기("E"); }
 
   /* 말 받기 */
-  function 못받음(글){ try { const a = JSON.parse(localStorage.getItem("참셈_못받은말")||"[]"); a.push({말:글, 때:new Date().toISOString(), 가족:S.가족이름}); localStorage.setItem("참셈_못받은말", JSON.stringify(a.slice(-200))); } catch(e){} }
+  function 못받음(글, AI뜻){ try { const a = JSON.parse(localStorage.getItem("참셈_못받은말")||"[]"); a.push({말:글, 때:new Date().toISOString(), AI:AI뜻||null}); localStorage.setItem("참셈_못받은말", JSON.stringify(a.slice(-200))); } catch(e){} }
+  function AI키(){ try { return localStorage.getItem("참셈_AI키") || ""; } catch(e){ return ""; } }
   function 말받기(글, 누구){
     글 = String(글||"").trim(); if(!글) return;
     말(글, 누구 || "상담사");
-    const 뜻 = 상담말_뜻(글, S.가족, 공통기종목록()); document.body.dataset.뜻 = 뜻.종류;
+    뜻처리(상담말_뜻(글, S.가족, 공통기종목록()), 글);
+  }
+  function 뜻처리(뜻, 글){
+    document.body.dataset.뜻 = 뜻.종류 + (뜻.AI ? "(AI)" : "");
     const 답하기 = () => { const a = 상담말_답(뜻, S.결과, S.기준); S.고른길 = a.길; 순위그림();
       if(뜻.종류==="처방"){ 처방그림(); } else if(a.못센){ 보기("B"); 답_못센(a.못센); } else if(a.맞대기){ 보기("B"); 답_맞대기(a.맞대기, 뜻.종류==="왜" ? "왜 이 길인가 · 둘째 길과 맞대면" : "이 길은요? · 1등과 맞대면"); }
       else if(뜻.종류==="조건" && Object.keys(S.조건).length){ 보기("B"); 답_조건(a); } else if(뜻.종류==="진맥"){ 보기("A"); } else { 보기("B"); 답_일등(); }
       setTimeout(()=>말(a.한줄, "참셈"), 350); document.body.dataset.답 = a.한줄; };
     if(!S.가족){ setTimeout(()=>말("먼저 「가족 불러오기」로 가족을 불러와 주십시오.", "참셈"), 300); return; }
-    if(뜻.종류==="모름"){ 못받음(글); setTimeout(()=>말("그 말은 아직 계산식으로 못 받습니다. 적어 두었습니다. 다른 말로 한 번 더 해 주십시오.", "참셈"), 300); document.body.dataset.답 = "모름"; return; }
+    if(뜻.종류==="모름"){
+      const 모름 = () => { 못받음(글); 상태("대기"); setTimeout(()=>말("그 말은 아직 못 알아듣습니다. 적어 두었습니다. 다른 말로 한 번 더 해 주십시오.", "참셈"), 200); document.body.dataset.답 = "모름"; };
+      // 처음 듣는 말만 AI에게 — 말을 뜻으로 옮기기만 하고(금액 없음), 검사를 통과한 뜻만 씁니다
+      const 키 = AI키(); if(뜻.AI시도 || !키 || typeof 상담AI_묻기!=="function") return 모름();
+      상태("AI에게 묻는 중");
+      상담AI_묻기(글, S.가족, {키}).then(x=>{ if(!x) return 모름(); 못받음(글, x); 뜻처리(Object.assign(x, {AI:true, AI시도:true}), 글); }).catch(()=>모름());
+      return; }
     if(뜻.종류==="소견"){ 보기("A"); const 글2 = 소견말(); setTimeout(()=>말(글2, "참셈"), 300); document.body.dataset.답 = 글2; return; }
     if(뜻.종류==="진맥"){ 보기("A"); if(S.결과) 답하기(); else setTimeout(()=>말(S.마지막||"", "참셈"), 300); return; }
     if(뜻.종류==="조건" || 뜻.종류==="조건지움") return 계산(상담말_조건합치기(S.조건, 뜻), 답하기);

@@ -38,6 +38,18 @@ with sync_playwright() as p:
     말('조건 없이 처음으로', True)
     답 = 말('오늘 날씨 어때'); 확인(답 == '모름' and pg.evaluate("JSON.parse(localStorage.getItem('참셈_못받은말')||'[]').length") == 1, '모르는 말은 적어 둠')
     답 = 말('왜 이 길이야?'); 확인('폰값에서' in 답 and '휴대폰 요금만 보면' in 답, '왜: ' + 답)
+    # 처음 듣는 말만 AI에게 (가짜 AI) — AI는 말을 뜻으로만 옮기고, 금액은 엔진이 다시 셈. 검사를 못 넘는 AI 답은 버림. 키가 없으면 안 부름
+    pg.evaluate("""()=>{ window.__ai = []; window.__aians = '{"종류":"조건","조건":{"무제한만":true}}'; const 옛 = window.fetch;
+      window.fetch = async (u, o) => { if(String(u).includes('api.anthropic.com')){ window.__ai.push(JSON.parse(o.body)); return {ok:true, status:200, json: async () => ({content:[{type:'text', text:window.__aians}]})}; } return 옛(u, o); }; }""")
+    답 = 말('데이터 걱정 없이 쓰고 싶어요'); 확인(답 == '모름' and pg.evaluate("window.__ai.length") == 0, '키가 없으면 AI를 안 부름')
+    pg.evaluate("localStorage.setItem('참셈_AI키', 'sk-ant-api-test')")
+    답 = 말('데이터 걱정 없이 쓰고 싶어요', True); t = 글()
+    확인(pg.evaluate("window.__ai.length") == 1 and '11,739,275' in t and '전부 무제한' in pg.inner_text('#conds') and pg.evaluate("document.body.dataset.뜻") == '조건(AI)', 'AI가 옮긴 뜻으로 엔진이 다시 셈: ' + 답)
+    보낸 = pg.evaluate("JSON.stringify(window.__ai[0])"); 확인('엄마' in 보낸 and '72498' not in 보낸 and '257848' not in 보낸 and 'claude-haiku-5-5' in 보낸, 'AI로 가는 글에 금액 없음')
+    말('조건 없이 처음으로', True)
+    pg.evaluate("a=>{window.__aians=a}", '{"종류":"조건","조건":{"무제한만":true,"총":9000000}}')
+    답 = 말('데이터 걱정 없이 쓰고 싶어요'); 확인(답 == '모름' and pg.inner_text('#conds').strip() == '', '금액을 끼운 AI 답은 버림')
+    pg.evaluate("localStorage.removeItem('참셈_AI키')")
     답 = 말('처방전으로 정리해 줘'); t = pg.inner_text('#rx'); 본.append(t)
     확인(pg.locator('#vE.on').count() == 1 and all(x in t for x in ['11,316,095', '초이스 더블', '438,590', '303,590', '7개월째 요금제 내리기', '2,380,000']), '처방전')
     # 손님과 같이 보는 화면 — 마진·RB 글자와 값이 어디에도 없음
