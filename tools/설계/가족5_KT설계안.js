@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..',
 const 참셈 = require(path.join(R, 'chamsem/load.js'))();
 const 답 = JSON.parse(fs.readFileSync(path.join(R, '정답지/2026-12-16_가족5_KT이동.json'), 'utf8'));
 const S = 답.설계, 전 = 답.전;
-const 사용 = Object.fromEntries(전.사람.map(p => [p.이름, p.사용GB]));
+const 사용 = Object.fromEntries(전.사람.map(p => [p.이름, typeof p.사용GB === 'object' ? Math.ceil(Math.max(...Object.values(p.사용GB))) : p.사용GB]));
 
 const 일 = function(명세){
   const {S, 사용, 유선단계} = 명세;
