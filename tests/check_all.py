@@ -106,6 +106,11 @@ for f in sorted(glob.glob(os.path.join(ROOT, '정답지', '*.json'))):
         print(f"   ⚠ 휴대폰 회선 {len(휴)}개 중 {sum(abs(x['차']) < 10000 for x in 휴)}개가 2년 총액 1만 원 안 — 어긋남 {len(o['어긋남'])}칸은 보스 확인 (안내서가 틀렸을 수도 있음)")
         for a in o['어긋남']: print('      · ' + a)
         continue
+    if d.get('종류') == '가족설계':   # 실제 가족 설계 — tools/정답지/가족설계대조.js (아래 검사 목록에서 따로 돎)
+        rr = subprocess.run(['node', 'tools/정답지/가족설계대조.js', '--검사'], cwd=ROOT, capture_output=True, text=True)
+        print(f"· {os.path.basename(f)}"); print('   ' + (rr.stdout.strip().split('\n')[-1] if rr.stdout.strip() else rr.stderr[-300:]))
+        if rr.returncode: 실패.append(os.path.basename(f) + ' (node tools/정답지/가족설계대조.js --쓰기)')
+        continue
     i, e = d['입력'], d['기대']
     결과 = []
     통신사 = {'LG': 'LG', 'KT': 'KT', 'SK': 'SKT', 'SKT': 'SKT'}[i['이동']]
