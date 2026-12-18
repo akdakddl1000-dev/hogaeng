@@ -904,7 +904,8 @@ function 상담차트_가족(d, 오늘, 목록, 기종들){
     const 쓴 = String(p.use||"").replace(/[^\d.]/g,"");
     return {이름, 통신사:사, 요금: 차트_모름(p.bill) ? null : 차트_금액(p.bill), 요금제이름, 요금제정가: 찾 ? 찾.정가 : null, 선약중,
       사용GB: 쓴 ? +쓴 : null, 청소년: p.age==="19세 이하" ? true : (p.age ? false : null), 앱위약금: 위,
-      새폰, 기종, 기종원글: p.want||"", 할부개월: +(String(p.months||"").replace(/\D/g,"")) || 24, 쓰던폰: p.device||""};
+      새폰, 기종, 기종원글: p.want||"", 할부개월: +(String(p.months||"").replace(/\D/g,"")) || 24, 쓰던폰: p.device||"",
+      약정없음: 차트_빈(p.contract) && !약 ? null : 약정없음, 약정남은: 약 ? 약.남은개월 : null};   // 소견(약정 할인 없이 쓰는 회선)용 — 약정 칸이 비어 있으면 모름(null)
   });
   let 유선 = null;
   if(d.netHave==="집에 있음"){
