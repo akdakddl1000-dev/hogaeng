@@ -13,11 +13,12 @@
   addEventListener("resize", 맞춤); 맞춤();
 
   /* 자료 */
+  try { 저장된단가표끼우기(window.localStorage); } catch(e){}   // 매장에서 ⓪ 「오늘 단가표」로 넣어 둔 표가 먼저
   S.자료 = 오늘자료_끼우기(오늘);
-  const 늦 = Math.round((new Date(오늘) - new Date(S.자료.날짜))/864e5);
-  $("#datechip").textContent = "자료 " + S.자료.날짜.slice(5) + (늦>0 ? " · " + 늦 + "일 전" : " · 오늘");
+  const 날들 = ["SK","KT","LG"].map(c=>[c, S.자료.표날[c]]), 한날 = 날들.every(x=>x[1]===날들[0][1]);
+  $("#datechip").textContent = "단가표 " + (한날 ? (날들[0][1]||"없음").slice(5) : 날들.map(x=>x[0]+" "+(x[1]||"없음").slice(5)).join(" · "));
   if(S.자료.묵은통신사.length){ $("#datechip").classList.add("warn"); $("#datechip").textContent += " · 단가표 기한 지남: " + S.자료.묵은통신사.join("·"); }
-  $("#foot").textContent = "숫자는 엔진이 센 값 · 자료 " + S.자료.날짜 + (typeof 받은판!=="undefined" && 받은판 ? " · 판 " + 받은판 : "");
+  $("#foot").textContent = "숫자는 엔진이 센 값 · 단가표 " + 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + " · 공통지원금 " + S.자료.날짜 + (typeof 받은판!=="undefined" && 받은판 ? " · 판 " + 받은판 : "");
 
   /* 말하기(목소리) · 눈 */
   let 말끝 = 0, 듣는중 = false;
@@ -122,7 +123,7 @@
     const 줄 = d ? d.고른.map((c,i)=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}${c.기기&&c.기기.출고가?`<br><span class="sm">폰값 ${원(c.폰값)} = 출고가 ${원(c.기기.출고가)}${c.기기.공통?" − 공통지원금 "+원(c.기기.공통):""} − 매장 지원금 ${원(c.지원금)}</span>`:""}</td><td class="m num">${d.구간값.every(x=>x.사람[i]===d.구간값[0].사람[i]) ? 수(d.구간값[0].사람[i]) : d.구간값.map((x,k)=>k===d.구간값.length-1?`<b>${수(x.사람[i])}</b>`:수(x.사람[i])).join("<i>→</i>")}</td></tr>`).join("")
       : (g.고른||[]).map(c=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}</td><td></td></tr>`).join("");
     const 꼴 = 센[센.length-1];
-    $("#rx").innerHTML = `<div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · ${esc(S.자료.날짜)} 자료 · ${r.기간/12}년 기준</span></div><h2>${esc(g.이름)}</h2>`
+    $("#rx").innerHTML = `<div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · ${esc(g.통신사 && S.자료.표날[g.통신사] || S.자료.날짜)} 자료 · ${r.기간/12}년 기준</span></div><h2>${esc(g.이름)}</h2>`
       + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(g.총)}</b></div>${센[1]?`<div class="s num">둘째 길(${esc(센[1].이름)})보다 −${원(센[1].총-g.총)}</div>`:""}</div><table>${줄}</table>`
       + (d ? `<div class="mon"><span>한 달${g.유선&&g.유선.있음?" (인터넷·TV 포함)":""}</span><span class="num">${d.구간값.map(x=>`${x.부터}~${x.까지}개월 <b>${원(x.월)}</b>`).join("<i>→</i>")}</span></div>` : "")
       + `<div class="keep">${d && d.구간값.length>1 ? `<span>${d.구간값[1].부터}개월째 요금제 내리기</span>`:""}${d && d.결합 ? `<span>${esc(d.결합.replace(/^[A-Z]+_/,""))} 유지${d.베이스?" · 베이스 "+esc(d.베이스):""}</span>`:""}${조.map(x=>`<span>${esc(x)}</span>`).join("")}`
@@ -158,6 +159,18 @@
   $("#loadbtn").addEventListener("click", ()=>$("#menu").classList.toggle("on"));
   $("#m_sample").addEventListener("click", ()=>{ $("#menu").classList.remove("on"); 불러오기(시험가족.차트, 시험가족.정정, "시험 가족"); });
   $("#m_paste").addEventListener("click", ()=>{ let d = null; try { d = JSON.parse($("#m_json").value); } catch(e){} if(!d){ 말("붙여넣은 내용이 상담차트 모양이 아닙니다.", "참셈"); return; } $("#menu").classList.remove("on"); 불러오기(d, null, ((d.people||[])[0]||{}).name ? "상담차트 가족" : "가족"); });
+  /* 대기 손님 — 고객대장(CRM)의 상담차트. 주소·토큰은 참셈(상담사 화면)에서 연결해 둔 것을 같이 씁니다 */
+  $("#m_wait").addEventListener("click", async ()=>{ const box = $("#m_list"); box.innerHTML = '<div class="nt">불러오는 중…</div>';
+    try { let c = {}; try { c = JSON.parse(localStorage.getItem("참셈_CRM")||"{}"); } catch(e){}
+      if(!/^https:\/\/script\.google\.com\//.test(c.url||"") || !c.token) throw new Error("이 컴퓨터에 고객대장 연결이 없습니다 — 참셈(상담사 화면) 「대기 손님 새로 고침」으로 먼저 연결해 주십시오");
+      const j = await (await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, action:"munjin_list"})})).json();
+      if(!j.ok) throw new Error(j.error || "고객대장이 거절했습니다");
+      const 본 = new Map(); (j.rows||[]).filter(x=>x.종류==="상담차트").forEach(x=>{ const id = String(x.receipt_id).split("#")[0]; if(!본.has(id)) 본.set(id, x); });
+      const 줄 = [...본.values()].sort((a,b)=>String(b.접수일시).localeCompare(String(a.접수일시)));
+      if(!줄.length){ box.innerHTML = '<div class="nt">대기 중인 상담차트가 없습니다.</div>'; return; }
+      box.innerHTML = 줄.map((x,i)=>`<button data-i="${i}">${esc(x.고객명||"이름 없음")}네<small>${esc(x.접수일시||"")}${x.가족차트?"":" · 고객대장 서버가 옛 판이라 가족 전체가 안 넘어옵니다"}</small></button>`).join("");
+      box.querySelectorAll("button").forEach(b=>b.addEventListener("click", ()=>{ const x = 줄[+b.dataset.i]; if(!x.가족차트){ 말("고객대장 서버를 새 판으로 바꿔야 가족 전체를 불러올 수 있습니다.", "참셈"); return; } $("#menu").classList.remove("on"); 불러오기(x.가족차트, null, (x.고객명||"손님") + "네"); }));
+    } catch(e){ box.innerHTML = '<div class="nt r">' + esc(e.message) + '</div>'; } });
   $("#voicebtn").textContent = S.목소리 ? "목소리 켬" : "목소리 끔";
   $("#voicebtn").addEventListener("click", ()=>{ S.목소리 = !S.목소리; $("#voicebtn").textContent = S.목소리 ? "목소리 켬" : "목소리 끔"; if(!S.목소리 && window.speechSynthesis) speechSynthesis.cancel(); });
   $("#e_print").addEventListener("click", ()=>print()); $("#e_back").addEventListener("click", ()=>{ 보기("B"); });

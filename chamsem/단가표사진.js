@@ -405,6 +405,7 @@ async function 엑셀파일넣기(f, 출처){
       else {
         단가표들[단가표키(결.표)] = 결.표;
         try{ 단가표저장(결.표); }catch(e){}
+        try{ 채널표보관(읽, 오늘, f.name, 결.표); }catch(e){}
         const 폴더말 = await 폴더에저장(결.표);
         const 원본말 = await 엑셀원본쌓기(f, 오늘);
         말.push(`<div class="ok-box"><b>${esc(f.name)} → ${결.표.값.carrier} 단가표 ${오늘}</b> · 채운 칸 ${결.셈.채움.toLocaleString("ko-KR")} · 빈 칸(확인 필요) ${결.셈.빈칸}` +
@@ -416,6 +417,14 @@ async function 엑셀파일넣기(f, 출처){
   }catch(e){ 말.push(`<div class="stop-box"><b>${esc(f.name)}</b> — 엑셀을 못 읽었습니다: ${esc(e.message)}</div>`); }
   단가사진.엑셀결과 = 말.join("") + (단가사진.엑셀결과||"");
   const 칸 = document.getElementById("엑셀결과"); if(칸) 칸.innerHTML = 단가사진.엑셀결과;
+}
+/* 한 엑셀에 채널이 여럿(KT 레드·실버)이면 채널마다 표를 따로 만들어 이 컴퓨터에 보관 (12-19) — 「참셈 상담」 화면이 읽어 한 건을 한 채널로 통일해 비교합니다 (12-18 보스) */
+const 채널표_저장키 = "참셈_채널표";
+function 채널표보관(읽, 오늘, 파일이름, 표){
+  const 채널들 = 읽.채널 || []; if(채널들.length < 2 || !(표.값.RB && 표.값.RB.유통망)) return null;
+  const o = {}; 채널들.forEach(c=>{ const r = 엑셀로단가표(읽, 오늘, 파일이름, c); if(r.반영) o[String(c).replace(/^[A-Z]+-/, "")] = r.표; });
+  if(Object.keys(o).length < 2) return null;
+  const d = JSON.parse(localStorage.getItem(채널표_저장키)||"{}"); d[표.값.carrier] = {날짜:표.취득일, 표:o}; localStorage.setItem(채널표_저장키, JSON.stringify(d)); return o;
 }
 /* 받은 엑셀 원본을 폴더 「참셈_저장본」에 날짜·시각을 붙여 쌓기 (덮어쓰지 않음) */
 async function 엑셀원본쌓기(f, 오늘){

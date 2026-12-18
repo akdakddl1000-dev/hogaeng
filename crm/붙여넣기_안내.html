@@ -1051,7 +1051,7 @@ function crmFind_(q) {
   <section class="파일" id="f-munjin">
     <div class="파일머리">
       <div><span class="번호">2</span> <b class="앱이름">참셈문진</b> <span class="종류">스크립트 (.gs)</span>
-        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,213줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
+        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,214줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
       <button class="복사" data-for="t-munjin" type="button">📋 복사</button>
     </div>
     <details><summary>내용 보기 (고치지 마십시오)</summary>
@@ -2198,7 +2198,8 @@ function chartRows_(ss) {
     상담차트_묶음(d, when.slice(0, 10), 문진목록).forEach(g =&gt; {
       if (한[g.키]) return;
       out.push({ receipt_id: id + '#' + g.키, 종류: '상담차트', 접수일시: when, 고객명: g.고객명, 연락처: g.연락처, 묶음: g.제목,
-                 정확도: 문진_정확도(g.문진).정확도, munjin: g.문진, 못쓰는칸: g.못쓰는칸, 덧: g.덧 });
+                 정확도: 문진_정확도(g.문진).정확도, munjin: g.문진, 못쓰는칸: g.못쓰는칸, 덧: g.덧,
+                 가족차트: d });   // 12-19: 가족 전체 상담 내용 — 「참셈 상담」 화면(가족 설계표)이 통신사로 쪼개지 않고 한 번에 셈
     });
   });
   return out;

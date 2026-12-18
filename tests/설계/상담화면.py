@@ -40,6 +40,20 @@ with sync_playwright() as p:
     # 손님과 같이 보는 화면 — 마진·RB 글자와 값이 어디에도 없음
     전 = '\n'.join(본)
     for 금 in ['마진', 'RB', '리베이트', '환수', '도매', '106,800', 'undefined', 'NaN', 'null']: 확인(금 not in 전, '화면에 나오면 안 되는 글자: ' + 금)
+    # 대기 손님: 고객대장(가짜)에서 상담차트 가족을 통째로 불러옴 — 정정 전 상담차트 그대로라 못 맞춘 칸은 「확인 필요」
+    pg.evaluate("""()=>{ localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/x/exec', token:'t'}));
+      window.fetch = async (u, o) => ({json: async () => ({ok:true, rows:[{receipt_id:'S1#LG', 종류:'상담차트', 접수일시:'2026-12-16 15:00', 고객명:'시험', 가족차트:시험가족.차트}, {receipt_id:'S1#?', 종류:'상담차트', 접수일시:'2026-12-16 15:00', 고객명:'시험', 가족차트:시험가족.차트}, {receipt_id:'S0#KT', 종류:'상담차트', 접수일시:'2026-12-15 11:00', 고객명:'옛판'}, {receipt_id:'M1', 종류:'셀프', 고객명:'셀프'}]})}); }""")
+    pg.click('#loadbtn', timeout=5000); pg.click('#m_wait', timeout=5000); pg.wait_for_selector('#m_list button')   # 진짜 마우스로 누름 — 다른 층에 가려 안 눌리면 여기서 걸림
+    확인(pg.locator('#m_list button').count() == 2 and '옛 판' in pg.inner_text('#m_list'), '대기 손님: 상담차트만 · 한 건 한 줄 · 옛 판 표시')
+    pg.click('#m_list button >> nth=0', timeout=5000); pg.wait_for_timeout(500); t = 글()
+    확인('시험네 · 5명 + 인터넷' in pg.inner_text('#famchip') and '통신사 칸이 비어' in t, '대기 손님 가족 불러오기')
+    # 매장에서 엑셀을 넣으며 보관한 채널표(같은 날)가 묶음 것보다 먼저
+    pg.evaluate("()=>localStorage.setItem('참셈_채널표', JSON.stringify({KT:{날짜:'2026-12-18', 표:{레드:오늘자료_묶음.채널표.KT.레드, 실버:오늘자료_묶음.채널표.KT.레드}}}))")
+    pg.goto(주소 + '?오늘=2026-12-18&가족=시험&목소리=끔'); pg.wait_for_timeout(700)
+    말('전부 계산', True); 확인('11,872,991' in pg.inner_text('.rk.win') , '매장 채널표 우선 (레드만 넣으면 레드 값)')
+    pg.click('.rk >> nth=1', timeout=5000); pg.wait_for_timeout(200); 확인('1등과 맞대면' in pg.inner_text('#ans') and pg.locator('.rk.sel').count() == 1, '순위 줄을 누르면 1등과 맞대기')
+    pg.click('.qk >> text=처방전', timeout=5000); pg.wait_for_timeout(600); 확인(pg.locator('#vE.on').count() == 1, '빠른 단추 「처방전」'); pg.click('#e_back', timeout=5000)
+    pg.evaluate("()=>localStorage.removeItem('참셈_채널표')")
     # 단가표 7일이 지난 날: 새 폰 길은 확정으로 말하지 않음 (원칙 6)
     pg.goto(주소 + '?오늘=2026-12-30&가족=시험&목소리=끔'); pg.wait_for_timeout(700)
     확인('기한 지남' in pg.inner_text('#datechip'), '자료 기한 표시')
