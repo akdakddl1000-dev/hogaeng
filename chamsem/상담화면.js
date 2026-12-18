@@ -18,7 +18,8 @@
   const 날들 = ["SK","KT","LG"].map(c=>[c, S.자료.표날[c]]), 한날 = 날들.every(x=>x[1]===날들[0][1]);
   $("#datechip").textContent = "단가표 " + (한날 ? (날들[0][1]||"없음").slice(5) : 날들.map(x=>x[0]+" "+(x[1]||"없음").slice(5)).join(" · "));
   if(S.자료.묵은통신사.length){ $("#datechip").classList.add("warn"); $("#datechip").textContent += " · 단가표 기한 지남: " + S.자료.묵은통신사.join("·"); }
-  $("#foot").textContent = "숫자는 엔진이 센 값 · 단가표 " + 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + " · 공통지원금 " + S.자료.날짜 + (typeof 받은판!=="undefined" && 받은판 ? " · 판 " + 받은판 : "");
+  $("#datechip").title = "단가표 " + 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + " · 공통지원금 " + S.자료.날짜;
+  $("#foot").textContent = "숫자는 전부 계산식이 센 값입니다" + (typeof 받은판!=="undefined" && 받은판 ? " · 판 " + 받은판 : "");
 
   /* 말하기(목소리) · 눈 */
   let 말끝 = 0, 듣는중 = false;
@@ -55,7 +56,7 @@
     $("#famchip").textContent = S.가족이름 + " · " + 가족.사람.length + "명" + (가족.유선 && 가족.유선.있음 ? " + 인터넷" : "");
     진맥그림(); 보기("A");
     const 합 = 가족.사람.every(p=>p.요금!=null) && (!가족.유선 || !가족.유선.있음 || 가족.유선.요금!=null) ? 가족.사람.reduce((s,p)=>s+p.요금,0) + (가족.유선&&가족.유선.있음?가족.유선.요금:0) : null;
-    말(합==null ? `${가족.사람.length}분의 상담차트를 읽었습니다. 요금을 모르는 칸이 있어 한 달 합계는 아직 못 냅니다.` : `가족 ${가족.사람.length}명${가족.유선&&가족.유선.있음?"과 인터넷까지":""}, 지금 한 달에 ${수(합)}원을 내고 계십니다.`, "참셈");
+    말((합==null ? `${가족.사람.length}분의 상담차트를 읽었습니다. 요금을 모르는 칸이 있어 한 달 합계는 아직 못 냅니다.` : `가족 ${가족.사람.length}명${가족.유선&&가족.유선.있음?"과 인터넷까지":""}, 지금 한 달에 ${수(합)}원을 내고 계십니다.`) + (S.소견.length ? ` 소견이 ${S.소견.length}가지 있습니다.` : ""), "참셈");
     return true;
   }
   function 진맥그림(){
@@ -70,7 +71,11 @@
     const 위 = 가.사람.every(p=>p.앱위약금!=null) ? 가.사람.reduce((s,p)=>s+p.앱위약금,0) : null, 새 = 가.사람.filter(p=>p.새폰).length;
     $("#tots").innerHTML = `지금 모두 해지하면 <b class="num">${위==null?"확인 필요":원(위)}</b> · 새 폰 <b>${새}대</b>`;
     $("#memo").innerHTML = (가.메모||[]).map(esc).join("<br>");
+    S.소견 = 설계표_소견(가); const 샘 = S.소견.reduce((s,x)=>s+(x.월||0),0);
+    $("#sogyeon").innerHTML = S.소견.length ? `<div class="sh"><b>소견</b> 옮기기 전에, 지금 새고 있는 돈${샘?` · 한 달 최대 약 <em class="num">${수(샘)}원</em> (어림)`:""}</div>` + S.소견.slice(0,4).map(x=>`<div class="sg"><i>${esc(x.누구)}</i><b class="num">${x.월?"월 "+수(x.월)+"원":"확인"}</b><span>${esc(x.글)}</span></div>`).join("") + (S.소견.length>4?`<div class="sg"><span>그 밖에 ${S.소견.length-4}가지</span></div>`:"") : `<div class="sh"><b>소견</b> 지금 요금에서 새는 돈은 찾지 못했습니다 (약정 할인 · 요금제 크기 · 결합을 봤습니다)</div>`;
   }
+  function 소견말(){ const s = S.소견||[]; if(!s.length) return "지금 요금에서 새는 돈은 찾지 못했습니다."; const 합 = s.reduce((a,x)=>a+(x.월||0),0);
+    return `소견이 ${s.length}가지 있습니다.${합?` 지금 그대로 두어도 한 달 최대 약 ${수(합)}원을 줄일 수 있습니다. 어림값입니다.`:""} 가장 큰 것은 ${s[0].누구}, ${s[0].글.split(". ")[0]}.`; }
 
   /* 세기 */
   function 세기(조){ return 설계표_손님용(가족설계표(S.가족, Object.assign({}, S.자료.옵션, {조건:조}))); }
@@ -104,6 +109,7 @@
     const 못 = r.길.filter(x=>x.총==null).length;
     $("#ans").innerHTML = `<div class="k">${esc(머리 || (수(r.안수)+"가지 중 1등"))}</div><div class="t">${esc(g.이름)}</div><div class="big num">${수(g.총)}<small>원</small></div><div class="lst">`
       + (센[1] ? `<div class="ln w"><span>둘째 길(${esc(센[1].이름)})과 차이</span><b class="num">−${원(센[1].총-g.총)}</b></div>` : "") + 달
+      + (g.검산 ? `<div class="ln ${g.검산.같음?"j":"w"}"><span>검산 · 달마다 다시 셈</span><b>${g.검산.같음 ? "같음 ✔" : "다름 — 확정 아님"}</b></div>` : "")
       + `<div class="ln"><span>못 센 길</span><b>${못 ? 못+"개 · 숨기지 않음" : "없음"}</b></div></div>`
       + (g.가정||[]).slice(0,2).map(x=>`<div class="nt">· ${esc(x)}</div>`).join("") + ((g.못||[]).length ? `<div class="nt r">· 빼거나 못 센 것 ${g.못.length}가지 — ${esc(g.못[0])}</div>` : ""); }
   function 답_맞대기(m, 머리){ if(!m) return 답_일등();
@@ -142,6 +148,7 @@
       setTimeout(()=>말(a.한줄, "참셈"), 350); document.body.dataset.답 = a.한줄; };
     if(!S.가족){ setTimeout(()=>말("먼저 「가족 불러오기」로 가족을 불러와 주십시오.", "참셈"), 300); return; }
     if(뜻.종류==="모름"){ 못받음(글); setTimeout(()=>말("그 말은 아직 계산식으로 못 받습니다. 적어 두었습니다. 다른 말로 한 번 더 해 주십시오.", "참셈"), 300); document.body.dataset.답 = "모름"; return; }
+    if(뜻.종류==="소견"){ 보기("A"); const 글2 = 소견말(); setTimeout(()=>말(글2, "참셈"), 300); document.body.dataset.답 = 글2; return; }
     if(뜻.종류==="진맥"){ 보기("A"); if(S.결과) 답하기(); else setTimeout(()=>말(S.마지막||"", "참셈"), 300); return; }
     if(뜻.종류==="조건" || 뜻.종류==="조건지움") return 계산(상담말_조건합치기(S.조건, 뜻), 답하기);
     if(!S.결과) return 계산(S.조건, 답하기);

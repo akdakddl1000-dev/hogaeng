@@ -35,11 +35,22 @@ const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
   const 만 = 돌({통신사: ['KT']}); assert(!길(만, '모두 SK로') && 길(만, '모두 KT로').총 === kt.총);
   const 셋 = 돌({기간: 36}); assert.strictEqual(셋.기간, 36); assert.strictEqual(셋.그대로.총, 257848 * 36);
   const 결 = 길(돌({결합: '없음'}), '모두 KT로'); assert.strictEqual(결.일등.결합, null); assert(결.총 > kt.총);
+  // 검산: 조건마다 1등 안을 가족설계()로 한 달씩 다시 세어 원 단위로 같음 (가입안내서와 맞춘 함수)
+  for(const 조 of [{}, {무제한만: true}, {내리지않음: true}, {인터넷: '그대로'}, {새폰: {아들2: false}}, {기간: 36}, {결합: '없음'}, {채널: '레드'}])
+    for(const g of 돌(조).길.filter(g => g.일등)){ assert(g.검산 && g.검산.같음 === true && g.검산.차 === 0, `검산 ${JSON.stringify(조)} ${g.이름} ${JSON.stringify(g.검산)}`); }
+  { const g = JSON.parse(JSON.stringify(kt)); g.일등.총 += 1; const r = 참셈.ctx.설계표_검산(참셈.ctx.__가, 'KT', g.급, g.유선, g.일등, 24); assert(r.같음 === false && r.차 === -1, '1원만 달라도 검산이 잡음'); }
+  // 소견: 지금 새는 돈 — 시험 가족은 요금제가 쓰는 양보다 큰 사람 셋(정가 차이 × 선택약정 75%) + 청구액이 정가 그대로인 사람 하나
+  { const s = JSON.parse(JSON.stringify(참셈.ctx.설계표_소견(참셈.ctx.__가)));
+    assert.deepStrictEqual(s.map(x => [x.누구, x.종류, x.월]), [['엄마', '요금제큼', 50250], ['아빠', '요금제큼', 45000], ['아들1', '요금제큼', 22000], ['딸', '정가그대로', null]]);
+    참셈.ctx.__소 = {사람: [{이름: '갑', 통신사: 'KT', 요금제정가: 90000, 요금: 90000, 약정없음: true, 선약중: false, 사용GB: null}, {이름: '을', 통신사: 'KT', 요금제정가: 69000, 요금: 51750, 약정없음: false, 선약중: true, 사용GB: 200}, {이름: '병', 통신사: '알뜰', 요금제정가: 20000}],
+      유선: {있음: true, 통신사: 'SK', 요금: 30000}};
+    const t = JSON.parse(JSON.stringify(참셈.ctx.설계표_소견(참셈.ctx.__소)));
+    assert.deepStrictEqual(t.map(x => [x.누구, x.종류, x.월]), [['갑', '약정할인없음', 22500], ['인터넷·TV', '결합없음', null]], JSON.stringify(t)); }
   // ⑤ 손님용 사본 — 마진·RB·남는 지원금·몰아주기 내역이 없음 (값으로도 없음)
   const 손 = 참셈.ctx.설계표_손님용(기본), 글 = JSON.stringify(손);
   assert(!/순마진|RB|여유|마진|받음|"줌"|정함/.test(글), '금지 키');
   const 숨길 = new Set(); kt.일등.고른.forEach(c => { if(c.기기 && c.기기.RB합 != null){ 숨길.add(c.기기.RB합); 숨길.add(c.기기.순마진); } });
   for(const n of 숨길) if(n > 1000) assert(!new RegExp('[^0-9]' + n + '[^0-9]').test(글) || [...글.matchAll(/"(지원금|폰값|총|월|출고가|공통|원금)":(\d+)/g)].some(x => +x[2] === n), '숨길 값이 보임: ' + n);
   assert.strictEqual(손.길.find(g => g.이름 === '모두 KT로').일등.고른[0].폰값, kt.일등.고른[0].최종원금);
-  console.log(`✔ 조건·맞대기 — 전부 셈(1등 ${kt.총.toLocaleString()}원 · 줄여 세면 ${줄인.총.toLocaleString()}원으로 놓침) · 풀이 합 = 합계 · 조건 10가지(무제한만 ${무.총.toLocaleString()} · 안 내림 ${안내.총.toLocaleString()} · 인터넷 그대로 ${남.총.toLocaleString()} · 레드 ${레.총.toLocaleString()}) · 손님용 사본에 마진·RB 없음`);
+  console.log(`✔ 조건·맞대기 — 전부 셈(1등 ${kt.총.toLocaleString()}원 · 줄여 세면 ${줄인.총.toLocaleString()}원으로 놓침) · 풀이 합 = 합계 · 조건 10가지(무제한만 ${무.총.toLocaleString()} · 안 내림 ${안내.총.toLocaleString()} · 인터넷 그대로 ${남.총.toLocaleString()} · 레드 ${레.총.toLocaleString()}) · 검산(다른 계산식으로 한 달씩) 16번 전부 같음 · 소견(약정 할인 없음 · 요금제 큼 · 결합 없음) · 손님용 사본에 마진·RB 없음`);
 })().catch(e => { console.error('✘', e.stack || e.message); process.exit(1); });
