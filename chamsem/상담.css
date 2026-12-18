@@ -116,8 +116,10 @@ h1 em{font-style:normal;color:var(--brass2)}
 .rk .bw{flex:1;height:30px;position:relative}
 .rk .bar{position:absolute;left:0;top:0;height:30px;border-radius:4px;background:linear-gradient(90deg,rgba(233,220,196,.18),rgba(233,220,196,.38));transform-origin:left center}
 .rk .ex{position:absolute;top:1px;font-size:20px;color:var(--dim);padding-left:14px;white-space:nowrap;line-height:28px}
-.rk .v{width:330px;text-align:right;font-size:38px;font-weight:600;color:#E6DECE}
+.rk .v{width:330px;text-align:right;font-size:38px;font-weight:600;color:#E6DECE;line-height:1.08;white-space:nowrap}
+.rk .v em u{text-decoration:none;color:var(--brass2)}
 .rk .v small{font-size:22px;color:var(--dim);font-weight:400;margin-left:4px}
+.rk .v em{display:block;font-style:normal;font-family:var(--sans,inherit);font-size:19px;font-weight:400;color:var(--dim);margin-top:2px;letter-spacing:0}
 .rk.win .no{color:var(--brass2)}.rk.win .nm{color:#fff}
 .rk.win .bar{background:linear-gradient(90deg,#B98D3C,#F1D699);box-shadow:0 0 30px rgba(217,179,106,.45)}
 .rk.win .v{color:var(--brass2);font-family:var(--serif);font-size:46px;font-weight:700}
@@ -146,10 +148,10 @@ h1 em{font-style:normal;color:var(--brass2)}
 .rx .top b{font-family:var(--serif);font-size:26px;letter-spacing:.5em;color:#3B3122}
 .rx h2{font-family:var(--serif);font-weight:900;font-size:60px;margin-top:16px;letter-spacing:-.01em;color:#1B1915}
 .rx h2 span{color:var(--seal)}
-.rx .big{display:flex;gap:40px;align-items:baseline;margin-top:8px;padding-bottom:18px;border-bottom:2px solid #2A241A}
-.rx .big .a{font-size:24px;color:#5B4F3B}
+.rx .big{display:flex;flex-wrap:wrap;column-gap:36px;row-gap:6px;padding-right:150px;align-items:baseline;margin-top:8px;padding-bottom:18px;border-bottom:2px solid #2A241A}
+.rx .big .a{font-size:24px;color:#5B4F3B;white-space:nowrap}
 .rx .big .a b{font-family:var(--serif);font-size:42px;color:#1B1915;font-weight:700;margin-left:10px}
-.rx .big .s{font-size:22px;color:#fff;background:var(--seal);padding:6px 14px;border-radius:4px;font-weight:600;transform:translateY(-6px)}
+.rx .big .s{font-size:22px;color:#fff;background:var(--seal);padding:4px 12px;border-radius:4px;font-weight:600;white-space:nowrap}
 .rx table{width:100%;border-collapse:collapse;margin-top:6px}
 .rx td{padding:12px 0;border-bottom:1px solid rgba(60,45,25,.2);font-size:22px;color:#3B3122;white-space:nowrap}
 .rx td.n{font-family:var(--serif);font-weight:700;font-size:25px;color:#1B1915;width:92px}

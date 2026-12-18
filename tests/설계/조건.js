@@ -34,6 +34,13 @@ const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
   assert.strictEqual(길(빼, 'LG에 남아 기기변경').상태, '어림', '정가를 모르는 사람이 폰을 안 바꾸면 LG 남는 길이 어림으로 나옴');
   const 만 = 돌({통신사: ['KT']}); assert(!길(만, '모두 SK로') && 길(만, '모두 KT로').총 === kt.총);
   const 셋 = 돌({기간: 36}); assert.strictEqual(셋.기간, 36); assert.strictEqual(셋.그대로.총, 257848 * 36);
+  // 2년·3년 함께 (가이드라인): 3년으로 보면 순위가 뒤집힘 — 새 폰을 사면 알뜰폰 길이 2등 → 꼴찌, 아무도 폰을 안 바꾸면 1등이 알뜰폰 → KT
+  const 순 = r => [...r.길].filter(g => g.총 != null && g.상태 !== '어림').sort((a, b) => a.총 - b.총).map(g => String(g.이름));
+  assert.deepStrictEqual(순(기본).slice(0, 2), ['모두 KT로', '자급제 + 알뜰폰']); assert.deepStrictEqual(순(셋), ['모두 KT로', '모두 SK로', '그대로 두고 자급제로 사기', '자급제 + 알뜰폰']);
+  assert.strictEqual(길(셋, '모두 KT로').총, 14164175); assert.strictEqual(길(셋, '자급제 + 알뜰폰').총, 16269315); assert.strictEqual(기본.새폰수, 4);
+  const 안바꿈 = {엄마: false, 아빠: false, 아들1: false, 아들2: false}, 무2 = 돌({새폰: 안바꿈}), 무3 = 돌({새폰: 안바꿈, 기간: 36});
+  assert.strictEqual(무2.새폰수, 0); assert.strictEqual(순(무2)[0], '자급제 + 알뜰폰'); assert.strictEqual(길(무2, '자급제 + 알뜰폰').총, 5478815); assert(길(무2, '모두 KT로').총 > 무2.그대로.총, '2년: KT로 옮기면 지금 그대로보다 비쌈');
+  assert.strictEqual(순(무3)[0], '모두 KT로'); assert.strictEqual(길(무3, '모두 KT로').총, 9145055); assert(길(무3, '자급제 + 알뜰폰').총 > 무3.그대로.총, '3년: 알뜰폰이 지금 그대로보다 비쌈');
   const 결 = 길(돌({결합: '없음'}), '모두 KT로'); assert.strictEqual(결.일등.결합, null); assert(결.총 > kt.총);
   // 검산: 조건마다 1등 안을 가족설계()로 한 달씩 다시 세어 원 단위로 같음 (가입안내서와 맞춘 함수)
   for(const 조 of [{}, {무제한만: true}, {내리지않음: true}, {인터넷: '그대로'}, {새폰: {아들2: false}}, {기간: 36}, {결합: '없음'}, {채널: '레드'}])

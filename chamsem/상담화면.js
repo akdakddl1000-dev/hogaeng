@@ -78,7 +78,15 @@
     return `소견이 ${s.length}가지 있습니다.${합?` 지금 그대로 두어도 한 달 최대 약 ${수(합)}원을 줄일 수 있습니다. 어림값입니다.`:""} 가장 큰 것은 ${s[0].누구}, ${s[0].글.split(". ")[0]}.`; }
 
   /* 세기 */
-  function 세기(조){ return 설계표_손님용(가족설계표(S.가족, Object.assign({}, S.자료.옵션, {조건:조}))); }
+  function 한번(조){ return 설계표_손님용(가족설계표(S.가족, Object.assign({}, S.자료.옵션, {조건:조}))); }
+  // 2년과 3년을 늘 함께 셉니다 (가이드라인: 3년으로 보면 순위가 뒤집히는 경우가 있음). 곁 = 보고 있지 않은 쪽 기간 — 길마다 그 기간에 가장 싼 안
+  function 세기(조){ const 주 = 한번(조), 곁기간 = 주.기간===36 ? 24 : 36; let 곁 = null;
+    try { 곁 = 한번(Object.assign({}, 조, {기간:곁기간})); } catch(e){ 곁 = null; }
+    if(곁){ const 일 = x => { const 나 = 상담말_나눔(x); return (나.확정[0] || 나.어림[0] || {}).이름 || null; }, 안글 = g => g && g.일등 ? g.일등.고른.map(c=>c.이름+":"+c.표시).join("|") : null;
+      const 줄 = x => { const 나 = 상담말_나눔(x); return 나.확정.map(g=>g.이름); }, 주줄 = 줄(주), 곁줄 = 줄(곁);
+      주.곁 = {기간:곁기간, 그대로:곁.그대로.총, 일등:일(곁), 뒤집힘: 일(곁)!==일(주), 순위:곁줄, 바뀐: 주줄.filter((n,i)=>곁줄.indexOf(n)>=0 && 곁줄.indexOf(n)!==i).map(n=>({이름:n, 앞:주줄.indexOf(n)+1, 뒤:곁줄.indexOf(n)+1}))};
+      주.길.forEach(g=>{ const o = 곁.길.find(x=>x.이름===g.이름); g.곁총 = o && o.총!=null ? o.총 : null; g.곁안다름 = !!(o && o.일등 && g.일등 && 안글(o)!==안글(g)); g.곁검산 = o && o.검산 ? o.검산.같음 : null; }); }
+    return 주; }
   function 계산(조건, 뒤){
     if(!S.가족){ 말("먼저 가족을 불러와 주십시오.", "참셈"); return; }
     S.바쁨 = true; 상태("계산 중"); 보기("B"); $("#busy").classList.add("on"); $("#busyn").textContent = "0";
@@ -91,24 +99,40 @@
     }, 40);
   }
   const 센길 = r => { const 나 = 상담말_나눔(r); return 나.확정.length ? 나.확정 : 나.어림; };   // 1등·순위는 확정(「계산」) 길끼리 — 어림은 따로
+  // 원칙 5: 현상유지는 갈래가 아니라 기준선 — 새 폰을 사는 사람이 없고 지금 그대로가 가장 싸면 권할 길이 없음
+  const 그대로최선 = r => { const g = 센길(r)[0]; return !r.새폰수 && r.그대로.총!=null && !!g && r.그대로.총 <= g.총; };
+  // 얼마를 아끼나: 새 폰이 없으면 「지금 그대로」와, 새 폰이 있으면 「같은 폰을 사서 지금처럼 쓰기」와 견줌
+  function 아낌(r, g){ if(!g || r.그대로.총==null) return null; if(!r.새폰수) return r.그대로.총 > g.총 ? {글:"지금 그대로보다", 원:r.그대로.총-g.총} : null;
+    const 같 = r.길.find(x=>x.이름==="그대로 두고 자급제로 사기" && x.총!=null); return 같 && 같.이름!==g.이름 && 같.총 > g.총 ? {글:"같은 폰을 사서 지금처럼 쓸 때보다", 원:같.총-g.총} : null; }
   function 순위그림(){
     const r = S.결과, 나 = 상담말_나눔(r), 확 = 센길(r), 센 = 확.concat(나.확정.length ? 나.어림 : []), 못 = 나.못, 기 = r.그대로.총, 큰 = 센.length ? Math.max(...센.map(g=>g.총-(기||0)), 1) : 1;
     $("#bline").innerHTML = 기==null ? "지금 요금을 모르는 칸이 있어 「지금 그대로」와는 견주지 못합니다" : `막대 = 「지금 그대로」(${r.기간/12}년 <b class="num">${원(기)}</b>)보다 더 드는 돈 · 값 매긴 안 <b class="num">${수(r.안수)}</b>가지${S.걸림?" · "+S.걸림.toFixed(1)+"초":""}`;
-    const 줄 = [];
+    const 줄 = [], 기최 = 그대로최선(r);
+    if(기최) 줄.push(`<div class="rk win" data-g="그대로"><div class="no">★</div><div class="nm">지금 그대로<small>기준선 — 옮기는 길이 모두 이보다 비쌉니다</small></div><div class="bw"><div class="bar" style="width:2%"></div><div class="ex" style="left:2%">권해 드릴 길이 없습니다</div></div><div class="v num">${수(기)}<small>원</small>${r.곁 && r.곁.그대로!=null ? `<em>${r.곁.기간/12}년 ${수(r.곁.그대로)}</em>` : ""}</div></div>`);
     센.forEach((g,i)=>{ const 더 = 기==null ? null : g.총-기, w = 더==null ? 0 : Math.max(2, Math.round(Math.max(0,더)/큰*1000)/10), 어 = g.상태==="어림" && 나.확정.length;
-      줄.push(`<div class="rk ${i===0?"win":""} ${어?"est":""} ${S.고른길===g.이름?"sel":""}" data-g="${esc(g.이름)}" style="animation-delay:${i*90}ms"><div class="no">${어?"어림":i+1}</div><div class="nm">${esc(g.이름)}<small>${어?"어림값 — 순위에 넣지 않음 · 확인 필요":g.안수>1?수(g.안수)+"가지 중 가장 싼 안":g.상태==="어림"?"어림값":""}${g.채널?" · "+esc(String(g.채널).replace(/^SK-/,""))+" 채널":""}</small></div>`
-        + `<div class="bw"><div class="bar" style="width:${w}%;animation-delay:${i*90+150}ms"></div><div class="ex" style="${w>84?"right:"+(100-w)+"%;padding:0 10px 0 0;color:#1B1915;font-weight:600":"left:"+w+"%"}">${더==null?"":(더>=0?"+":"−")+수(Math.abs(더))}</div></div><div class="v num">${어?"약 ":""}${수(g.총)}<small>원</small></div></div>`); });
+      줄.push(`<div class="rk ${i===0&&!기최?"win":""} ${어?"est":""} ${S.고른길===g.이름?"sel":""}" data-g="${esc(g.이름)}" style="animation-delay:${i*90}ms"><div class="no">${어?"어림":i+1}</div><div class="nm">${esc(g.이름)}<small>${어?"어림값 — 순위에 넣지 않음 · 확인 필요":g.안수>1?수(g.안수)+"가지 중 가장 싼 안":g.상태==="어림"?"어림값":""}${g.채널?" · "+esc(String(g.채널).replace(/^SK-/,""))+" 채널":""}</small></div>`
+        + `<div class="bw"><div class="bar" style="width:${w}%;animation-delay:${i*90+150}ms"></div><div class="ex" style="${w>84?"right:"+(100-w)+"%;padding:0 10px 0 0;color:#1B1915;font-weight:600":"left:"+w+"%"}">${더==null?"":(더>=0?"+":"−")+수(Math.abs(더))}</div></div><div class="v num">${어?"약 ":""}${수(g.총)}<small>원</small>${r.곁 && g.곁총!=null ? `<em>${r.곁.기간/12}년 ${어?"약 ":""}${수(g.곁총)}${(r.곁.바뀐.find(x=>x.이름===g.이름)||{}).뒤 ? ` · <u>${r.곁.기간/12}년엔 ${r.곁.바뀐.find(x=>x.이름===g.이름).뒤}등</u>` : ""}</em>` : r.곁 ? `<em>${r.곁.기간/12}년 확인 필요</em>` : ""}</div></div>`); });
     못.forEach(g=>줄.push(`<div class="rk q" data-g="${esc(g.이름)}"><div class="no">–</div><div class="nm">${esc(g.이름)}</div><div class="bw"><div class="bar" style="width:40%;background:none;border:1.5px dashed rgba(233,220,196,.4)"></div><div class="ex" style="left:40%">${esc(String((g.못||[])[0]||"").slice(0,44))}</div></div><div class="v">확인 필요</div></div>`));
     $("#rank").innerHTML = 줄.join("");
+    const 곁기최 = r.곁 && !r.새폰수 && r.곁.그대로!=null && 센.every(g=>g.곁총==null || g.곁총 >= r.곁.그대로);
+    if(r.곁 && 기최!==곁기최) $("#bline").innerHTML += ` · <b style="color:var(--brass2)">${r.곁.기간/12}년으로 보면 ${곁기최 ? "지금 그대로가 가장 쌉니다" : "옮기는 길이 지금 그대로보다 쌉니다"}</b>`;
+    else if(r.곁) $("#bline").innerHTML += r.곁.뒤집힘 ? ` · <b style="color:var(--seal2,#E0705F)">${r.곁.기간/12}년으로 보면 1등이 「${esc(r.곁.일등||"?")}」로 바뀝니다</b>` : ` · ${r.곁.기간/12}년으로 봐도 1등은 같습니다${r.곁.바뀐.length ? " (아래 순위는 바뀜)" : ""}`;
     $("#conds").innerHTML = 상담말_조건이름(S.조건).map(c=>`<span class="cc">${esc(c.글)}<b data-k="${c.키}" data-n="${esc(c.안||"")}">✕</b></span>`).join("") || "";
 
   }
   /* 답 판 */
   function 답_일등(머리){ const r = S.결과, 센 = 센길(r), g = 센[0]; if(!g){ $("#ans").innerHTML = `<div class="k">값을 매긴 길이 없습니다</div><div class="nt r">${r.길.map(x=>esc(x.이름+": "+((x.못||[])[0]||""))).join("<br>")}</div>`; return; }
     const d = g.일등, 달 = d ? d.구간값.map(x=>`<div class="ln"><span>한 달 · ${x.부터}~${x.까지}개월</span><b class="num">${원(x.월)}</b></div>`).join("") : "";
-    const 못 = r.길.filter(x=>x.총==null).length;
+    const 못 = r.길.filter(x=>x.총==null).length, 아 = 아낌(r, g);
+    if(그대로최선(r)){ $("#ans").innerHTML = `<div class="k">${수(r.안수)}가지를 세어 봤지만</div><div class="t">지금 그대로가 가장 쌉니다</div><div class="big num">${수(r.그대로.총)}<small>원</small></div><div class="lst">`
+      + `<div class="ln"><span>한 달 (지금)</span><b class="num">${원(r.그대로.월)}</b></div><div class="ln w"><span>가장 가까운 길 · ${esc(g.이름)}</span><b class="num">+${원(g.총-r.그대로.총)}</b></div>`
+      + (r.곁 && r.곁.그대로!=null && g.곁총!=null ? `<div class="ln ${g.곁총<r.곁.그대로?"j":""}"><span>${r.곁.기간/12}년으로 보면 · ${esc(g.이름)}</span><b class="num">${g.곁총<r.곁.그대로?"−":"+"}${원(Math.abs(g.곁총-r.곁.그대로))}</b></div>` : "")
+      + `</div><div class="nt">· 권해 드릴 길이 없습니다. 옮기지 않고 줄일 수 있는 것은 「소견」에 있습니다.</div>`; return; }
     $("#ans").innerHTML = `<div class="k">${esc(머리 || (수(r.안수)+"가지 중 1등"))}</div><div class="t">${esc(g.이름)}</div><div class="big num">${수(g.총)}<small>원</small></div><div class="lst">`
+      + (아 ? `<div class="ln j"><span>${아.글}</span><b class="num">−${원(아.원)}</b></div>` : "")
       + (센[1] ? `<div class="ln w"><span>둘째 길(${esc(센[1].이름)})과 차이</span><b class="num">−${원(센[1].총-g.총)}</b></div>` : "") + 달
+      + (r.곁 && g.곁총!=null ? `<div class="ln"><span>${r.곁.기간/12}년으로 보면${g.곁안다름?" (안이 달라짐)":""}</span><b class="num">${원(g.곁총)}</b></div>` : "")
+      + (r.곁 && r.곁.뒤집힘 ? `<div class="ln w"><span>${r.곁.기간/12}년 기준 1등</span><b>${esc(r.곁.일등||"")}</b></div>` : "")
       + (g.검산 ? `<div class="ln ${g.검산.같음?"j":"w"}"><span>검산 · 달마다 다시 셈</span><b>${g.검산.같음 ? "같음 ✔" : "다름 — 확정 아님"}</b></div>` : "")
       + `<div class="ln"><span>못 센 길</span><b>${못 ? 못+"개 · 숨기지 않음" : "없음"}</b></div></div>`
       + (g.가정||[]).slice(0,2).map(x=>`<div class="nt">· ${esc(x)}</div>`).join("") + ((g.못||[]).length ? `<div class="nt r">· 빼거나 못 센 것 ${g.못.length}가지 — ${esc(g.못[0])}</div>` : ""); }
@@ -117,20 +141,30 @@
       + m.줄.map(x=>`<tr><td>${esc(x.항목)}</td><td class="num">${수(x.A)}</td><td class="num">${수(x.B)}</td><td class="num ${x.차>0?"p":x.차<0?"m":""}">${x.차===0?"같음":(x.차>0?"+":"−")+수(Math.abs(x.차))}</td></tr>`).join("")
       + `<tr><td><b>합계</b></td><td class="num">${수(m.A총)}</td><td class="num">${수(m.B총)}</td><td class="num p">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}</td></tr></table>`
       + `<div class="res"><div class="a">그래서 ${esc(m.B)}이</div><div class="b num">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}<small>원 ${m.차>=0?"더 듭니다":"덜 듭니다"}</small></div></div>`; }
-  function 답_조건(a){ const r = S.결과, g = 센길(r)[0], 이름 = 상담말_조건이름(S.조건).map(c=>c.글).join(" · "), d = g.일등;
+  function 답_조건(a){ if(그대로최선(S.결과)) return 답_일등(); const r = S.결과, g = 센길(r)[0], 이름 = 상담말_조건이름(S.조건).map(c=>c.글).join(" · "), d = g.일등;
     $("#ans").innerHTML = `<div class="k">이러면요? · ${esc(이름)}</div><div class="t">${esc(g.이름)}</div><div class="big num">${수(g.총)}<small>원</small></div><div class="lst">`
       + (a.기준총!=null && S.기준.기간===r.기간 ? `<div class="ln"><span>조건 없을 때 1등 (${esc(a.기준이름)})</span><b class="num">${원(a.기준총)}</b></div><div class="ln ${a.차>0?"w":"j"}"><span>차이</span><b class="num">${a.차===0?"같음":(a.차>0?"+":"−")+원(Math.abs(a.차))}</b></div>` : "")
       + (d ? d.구간값.map(x=>`<div class="ln"><span>한 달 · ${x.부터}~${x.까지}개월</span><b class="num">${원(x.월)}</b></div>`).join("") : "") + `</div>`
       + (g.가정||[]).slice(0,2).map(x=>`<div class="nt">· ${esc(x)}</div>`).join(""); }
+  function 답_견적(q){ $("#ans").innerHTML = `<div class="k">이 길은요? · 다른 곳 견적</div><div class="t">가져오신 견적과 맞대면</div><div class="big num">${q.차>=0?"+":"−"}${수(Math.abs(q.차))}<small>원 ${q.차>=0?"더 듭니다":"쌉니다"}</small></div><div class="lst">`
+    + `<div class="ln"><span>가져오신 견적 (합계)</span><b class="num">${원(q.금액)}</b></div><div class="ln w"><span>참셈 1등 · ${esc(q.일등)}</span><b class="num">${원(q.일등총)}</b></div><div class="ln"><span>참셈 표에서</span><b>${q.등}등 자리</b></div></div>`
+    + `<div class="nt ${q.차<0?"r":""}">${q.차<0 ? "· 참셈보다 싼 견적입니다. 기종·용량·요금제·기간·인터넷이 같은 조건인지 줄마다 확인해야 합니다. 같은 조건인데도 더 싸면 참셈이 놓친 길입니다 — 적어 두었습니다." : "· 합계끼리만 견줬습니다. 폰값·요금·위약금을 따로 알려 주시면 어디서 차이 나는지 줄마다 보여 드립니다."}</div>`; }
   function 답_못센(g){ $("#ans").innerHTML = `<div class="k">아직 못 센 길</div><div class="t">${esc(g.이름)}</div><div class="nt r" style="font-size:19px">${(g.못||[]).slice(0,6).map(x=>"· "+esc(x)).join("<br>")}</div>${g.부분메모?`<div class="nt">${esc(g.부분메모)}</div>`:""}<div class="nt">비어 있는 값을 채우면 이 길도 같은 표에 올라옵니다.</div>`; }
 
   /* 처방전 */
   function 처방그림(){ const r = S.결과, g = 센길(r)[0], d = g.일등, 센 = 센길(r), 조 = 상담말_조건이름(S.조건).map(c=>c.글);
     const 줄 = d ? d.고른.map((c,i)=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}${c.기기&&c.기기.출고가?`<br><span class="sm">폰값 ${원(c.폰값)} = 출고가 ${원(c.기기.출고가)}${c.기기.공통?" − 공통지원금 "+원(c.기기.공통):""} − 매장 지원금 ${원(c.지원금)}</span>`:""}</td><td class="m num">${d.구간값.every(x=>x.사람[i]===d.구간값[0].사람[i]) ? 수(d.구간값[0].사람[i]) : d.구간값.map((x,k)=>k===d.구간값.length-1?`<b>${수(x.사람[i])}</b>`:수(x.사람[i])).join("<i>→</i>")}</td></tr>`).join("")
       : (g.고른||[]).map(c=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}</td><td></td></tr>`).join("");
-    const 꼴 = 센[센.length-1];
+    const 꼴 = 센[센.length-1], 아 = 아낌(r, g);
+    if(그대로최선(r)){ const so = S.소견||[];
+      $("#rx").innerHTML = `<div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · ${esc(S.자료.날짜)} 자료 · ${r.기간/12}년 기준</span></div><h2>지금 그대로</h2>`
+        + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(r.그대로.총)}</b></div><div class="s">옮기는 길 ${수(r.안수)}가지가 모두 이보다 비쌉니다</div></div>`
+        + `<table>${센.slice(0,4).map(x=>`<tr><td class="n" style="width:auto">${esc(x.이름)}</td><td class="d"></td><td class="m num">+${수(x.총-r.그대로.총)}</td></tr>`).join("")}</table>`
+        + `<div class="mon"><span>한 달 (지금)</span><span class="num"><b>${원(r.그대로.월)}</b></span></div>`
+        + `<div class="keep"><span>권해 드릴 길이 없습니다</span>${so.slice(0,4).map(x=>`<span class="q">소견 · ${esc(x.누구)} ${esc(String(x.글).split(". ")[0].slice(0,40))}${x.월?" (월 "+수(x.월)+"원 어림)":""}</span>`).join("")}</div>`;
+      보기("E"); return; }
     $("#rx").innerHTML = `<div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · ${esc(g.통신사 && S.자료.표날[g.통신사] || S.자료.날짜)} 자료 · ${r.기간/12}년 기준</span></div><h2>${esc(g.이름)}</h2>`
-      + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(g.총)}</b></div>${센[1]?`<div class="s num">둘째 길(${esc(센[1].이름)})보다 −${원(센[1].총-g.총)}</div>`:""}</div><table>${줄}</table>`
+      + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(g.총)}</b></div>${r.곁 && g.곁총!=null ? `<div class="a">${r.곁.기간/12}년 합계<b class="num" style="font-size:32px">${원(g.곁총)}</b></div>` : ""}${아?`<div class="s num">${아.글} −${원(아.원)}</div>`:""}${센[1]?`<div class="s num" style="background:#5B4F3B">둘째 길(${esc(센[1].이름)})보다 −${원(센[1].총-g.총)}</div>`:""}</div><table>${줄}</table>`
       + (d ? `<div class="mon"><span>한 달${g.유선&&g.유선.있음?" (인터넷·TV 포함)":""}</span><span class="num">${d.구간값.map(x=>`${x.부터}~${x.까지}개월 <b>${원(x.월)}</b>`).join("<i>→</i>")}</span></div>` : "")
       + `<div class="keep">${d && d.구간값.length>1 ? `<span>${d.구간값[1].부터}개월째 요금제 내리기</span>`:""}${d && d.결합 ? `<span>${esc(d.결합.replace(/^[A-Z]+_/,""))} 유지${d.베이스?" · 베이스 "+esc(d.베이스):""}</span>`:""}${조.map(x=>`<span>${esc(x)}</span>`).join("")}`
       + (g.가정||[]).map(x=>`<span class="q">확인 · ${esc(x.length>64?x.slice(0,64)+"…":x)}</span>`).join("") + r.길.filter(x=>x.총==null).map(x=>`<span class="q">못 센 길 · ${esc(x.이름)}</span>`).join("") + `</div>`;
@@ -147,7 +181,8 @@
   function 뜻처리(뜻, 글){
     document.body.dataset.뜻 = 뜻.종류 + (뜻.AI ? "(AI)" : "");
     const 답하기 = () => { const a = 상담말_답(뜻, S.결과, S.기준); S.고른길 = a.길; 순위그림();
-      if(뜻.종류==="처방"){ 처방그림(); } else if(a.못센){ 보기("B"); 답_못센(a.못센); } else if(a.맞대기){ 보기("B"); 답_맞대기(a.맞대기, 뜻.종류==="왜" ? "왜 이 길인가 · 둘째 길과 맞대면" : "이 길은요? · 1등과 맞대면"); }
+      if(a.견적){ 보기("B"); 답_견적(a.견적); if(a.견적.차 < 0){ try { const z = JSON.parse(localStorage.getItem("참셈_놓친길")||"[]"); z.push({때:new Date().toISOString(), 견적:a.견적.금액, 일등:a.견적.일등총, 말:글}); localStorage.setItem("참셈_놓친길", JSON.stringify(z.slice(-100))); } catch(e){} } }
+      else if(뜻.종류==="처방"){ 처방그림(); } else if(a.못센){ 보기("B"); 답_못센(a.못센); } else if(a.맞대기){ 보기("B"); 답_맞대기(a.맞대기, 뜻.종류==="왜" ? "왜 이 길인가 · 둘째 길과 맞대면" : "이 길은요? · 1등과 맞대면"); }
       else if(뜻.종류==="조건" && Object.keys(S.조건).length){ 보기("B"); 답_조건(a); } else if(뜻.종류==="진맥"){ 보기("A"); } else { 보기("B"); 답_일등(); }
       setTimeout(()=>말(a.한줄, "참셈"), 350); document.body.dataset.답 = a.한줄; };
     if(!S.가족){ setTimeout(()=>말("먼저 「가족 불러오기」로 가족을 불러와 주십시오.", "참셈"), 300); return; }
@@ -158,6 +193,7 @@
       상태("AI에게 묻는 중");
       상담AI_묻기(글, S.가족, {키}).then(x=>{ if(!x) return 모름(); 못받음(글, x); 뜻처리(Object.assign(x, {AI:true, AI시도:true}), 글); }).catch(()=>모름());
       return; }
+    if(뜻.종류==="못함"){ 못받음(글, {못함:뜻.이유}); const g2 = `그 길은 아직 못 셉니다 — ${뜻.이유}. 적어 두었습니다.`; setTimeout(()=>말(g2, "참셈"), 250); document.body.dataset.답 = g2; return; }
     if(뜻.종류==="소견"){ 보기("A"); const 글2 = 소견말(); setTimeout(()=>말(글2, "참셈"), 300); document.body.dataset.답 = 글2; return; }
     if(뜻.종류==="진맥"){ 보기("A"); if(S.결과) 답하기(); else setTimeout(()=>말(S.마지막||"", "참셈"), 300); return; }
     if(뜻.종류==="조건" || 뜻.종류==="조건지움") return 계산(상담말_조건합치기(S.조건, 뜻), 답하기);
@@ -171,7 +207,7 @@
   $("#rank").addEventListener("click", e=>{ const el = e.target.closest(".rk"); if(!el || !S.결과) return; const g = S.결과.길.find(x=>x.이름===el.dataset.g); if(!g) return;
     S.고른길 = g.이름; 순위그림(); if(g.총==null) return 답_못센(g); const 센 = 센길(S.결과); if(센[0].이름===g.이름) return 답_일등(); 답_맞대기(설계표_맞대기(S.결과, 센[0].이름, g.이름), "이 길은요? · 1등과 맞대면"); });
   $("#conds").addEventListener("click", e=>{ const b = e.target.closest("b[data-k]"); if(!b) return; const 조 = JSON.parse(JSON.stringify(S.조건)), k = b.dataset.k, n = b.dataset.n;
-    if(n && 조[k]){ delete 조[k][n]; if(!Object.keys(조[k]).length) delete 조[k]; } else delete 조[k];
+    if(n && n!=="*" && 조[k]){ delete 조[k][n]; if(!Object.keys(조[k]).length) delete 조[k]; } else delete 조[k];
     계산(조, ()=>{ const a = 상담말_답({종류:Object.keys(조).length?"조건":"조건지움"}, S.결과, S.기준); if(Object.keys(조).length) 답_조건(a); else 답_일등(); 말(a.한줄, "참셈"); }); });
   $("#loadbtn").addEventListener("click", ()=>$("#menu").classList.toggle("on"));
   $("#m_sample").addEventListener("click", ()=>{ $("#menu").classList.remove("on"); 불러오기(시험가족.차트, 시험가족.정정, "시험 가족"); });
