@@ -1,0 +1,45 @@
+// 조건을 걸어 다시 세기 · 두 길 맞대기 · 손님용 사본 (node tests/설계/조건.js) — 12-16 실제 가족
+// 「이러면요?」에 같은 엔진으로 답합니다: 조건을 걸면 그 조건을 지키는 안만 전부 다시 세고, 풀이(요금·폰값·위약금)의 합은 언제나 합계와 같아야 합니다.
+const assert = require('assert'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
+const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
+(async () => {
+  const 차트 = JSON.parse(fs.readFileSync(path.join(R, '정답지/가족5/상담차트.json'), 'utf8')), 정정 = JSON.parse(fs.readFileSync(path.join(R, '정답지/가족5/정정.json'), 'utf8'));
+  const 참셈 = require(path.join(R, 'chamsem/load.js'))([path.join(R, 'chamsem/data/문진목록.js'), path.join(R, 'chamsem/상담차트읽기.js')]);
+  const 자료 = await require(path.join(R, 'tools/설계/오늘자료.js'))(참셈, '2026-12-18');
+  const 가족 = (await 돌리기(차트, '2026-12-18', 정정)).가족; 참셈.ctx.__가 = 가족;
+  const 돌 = (조, 더) => { 참셈.ctx.__옵 = Object.assign({}, 자료.옵션, {조건: 조}, 더 || {}); return 참셈.ctx.가족설계표(참셈.ctx.__가, 참셈.ctx.__옵); };
+  const 길 = (r, 이름) => r.길.find(g => g.이름 === 이름);
+  const 기본 = 돌({}), kt = 길(기본, '모두 KT로');
+  // ① 전부 셈 — 사람마다 6개로 줄였을 때(12-18)의 1등 11,349,743원보다 더 싼 안이 있었음
+  assert.strictEqual(kt.전부셈, true); assert.strictEqual(kt.총, 11316095);
+  const 줄인 = 길(돌({통신사: ['KT']}, {추림: 6}), '모두 KT로'); assert.strictEqual(줄인.총, 11349743, '줄여 세면 놓침'); assert.strictEqual(줄인.전부셈, false); assert(줄인.가정.some(x => /줄여 셌습니다/.test(x)));
+  // ② 풀이의 합 = 합계 (모든 길)
+  for(const g of 기본.길.filter(g => g.총 != null)){ assert(g.풀이, g.이름); assert.strictEqual(Object.values(g.풀이).reduce((a, b) => a + b, 0), g.총, g.이름 + ' 풀이 합'); }
+  assert.strictEqual(Object.values(기본.그대로.풀이).reduce((a, b) => a + b, 0), 257848 * 24);
+  // ③ 두 길 맞대기 — 줄의 차를 더하면 합계 차 · 알뜰은 요금이 싸고 폰값이 비쌈
+  const m = 참셈.ctx.설계표_맞대기(기본, '모두 KT로', '자급제 + 알뜰폰');
+  assert.strictEqual(m.차, 12375315 - 11316095); assert.strictEqual(m.줄.reduce((s, x) => s + x.차, 0), m.차);
+  const 항 = k => m.줄.find(x => x.키 === k);
+  assert(항('휴대폰요금').차 < 0 && 항('폰값').차 > 0); assert.strictEqual(항('폰값').B, 3191200 + 1235100 * 3); assert.strictEqual(항('위약금').차, 0);
+  assert.strictEqual(참셈.ctx.설계표_맞대기(기본, '모두 KT로', 'LG에 남아 기기변경'), null, '못 센 길과는 맞대지 않음');
+  assert.strictEqual(참셈.ctx.설계표_맞대기(기본, '그대로', '모두 KT로').차, 11316095 - 257848 * 24);
+  // ④ 조건
+  const 무 = 길(돌({무제한만: true}), '모두 KT로'); assert.strictEqual(무.총, kt.무제한일등.총); assert(무.일등.고른.every(c => c.무제한 !== false)); assert(무.총 > kt.총);
+  const 안내 = 길(돌({내리지않음: true}), '모두 KT로'); assert(안내.일등.고른.every(c => !/개월째/.test(c.표시)), '내리는 안이 섞임'); assert(안내.총 > 무.총);
+  const 남 = 길(돌({인터넷: '그대로'}), '모두 KT로'); assert(남.총 > kt.총); assert.strictEqual(남.풀이.인터넷요금, 55000 * 24); assert(남.가정.some(x => /그대로 두는 것으로/.test(x)));
+  const 레 = 길(돌({채널: '레드'}), '모두 KT로'); assert.strictEqual(레.채널, '레드'); assert.strictEqual(레.총, kt.채널비교.find(c => c.채널 === '레드').총);
+  const 선 = 길(돌({방식: {'*': '선약'}}), '모두 KT로'); assert(선.일등.고른.every(c => c.방식 === '선약')); assert(선.총 > kt.총);
+  const 한 = 길(돌({방식: {엄마: '선약'}}), '모두 KT로'); assert.strictEqual(한.일등.고른.find(c => c.이름 === '엄마').방식, '선약'); assert(한.총 >= kt.총);
+  const 빼 = 돌({새폰: {아들2: false}}); assert.strictEqual(길(빼, '그대로 두고 자급제로 사기').총, 257848 * 24 + 3191200 + 1235100 * 2); assert(길(빼, '모두 KT로').일등.고른.find(c => c.이름 === '아들2').표시.startsWith('쓰던 폰'));
+  assert.strictEqual(길(빼, 'LG에 남아 기기변경').상태, '어림', '정가를 모르는 사람이 폰을 안 바꾸면 LG 남는 길이 어림으로 나옴');
+  const 만 = 돌({통신사: ['KT']}); assert(!길(만, '모두 SK로') && 길(만, '모두 KT로').총 === kt.총);
+  const 셋 = 돌({기간: 36}); assert.strictEqual(셋.기간, 36); assert.strictEqual(셋.그대로.총, 257848 * 36);
+  const 결 = 길(돌({결합: '없음'}), '모두 KT로'); assert.strictEqual(결.일등.결합, null); assert(결.총 > kt.총);
+  // ⑤ 손님용 사본 — 마진·RB·남는 지원금·몰아주기 내역이 없음 (값으로도 없음)
+  const 손 = 참셈.ctx.설계표_손님용(기본), 글 = JSON.stringify(손);
+  assert(!/순마진|RB|여유|마진|받음|"줌"|정함/.test(글), '금지 키');
+  const 숨길 = new Set(); kt.일등.고른.forEach(c => { if(c.기기 && c.기기.RB합 != null){ 숨길.add(c.기기.RB합); 숨길.add(c.기기.순마진); } });
+  for(const n of 숨길) if(n > 1000) assert(!new RegExp('[^0-9]' + n + '[^0-9]').test(글) || [...글.matchAll(/"(지원금|폰값|총|월|출고가|공통|원금)":(\d+)/g)].some(x => +x[2] === n), '숨길 값이 보임: ' + n);
+  assert.strictEqual(손.길.find(g => g.이름 === '모두 KT로').일등.고른[0].폰값, kt.일등.고른[0].최종원금);
+  console.log(`✔ 조건·맞대기 — 전부 셈(1등 ${kt.총.toLocaleString()}원 · 줄여 세면 ${줄인.총.toLocaleString()}원으로 놓침) · 풀이 합 = 합계 · 조건 10가지(무제한만 ${무.총.toLocaleString()} · 안 내림 ${안내.총.toLocaleString()} · 인터넷 그대로 ${남.총.toLocaleString()} · 레드 ${레.총.toLocaleString()}) · 손님용 사본에 마진·RB 없음`);
+})().catch(e => { console.error('✘', e.stack || e.message); process.exit(1); });
