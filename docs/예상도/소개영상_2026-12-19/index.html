@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>참셈 소개 영상 — 말로 시키는 통신비 계산</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* ── 2편: 자비스형 ── */
+#top{position:absolute;inset:0;opacity:0;pointer-events:none}
+#top .mark{position:absolute;left:96px;top:46px;font-family:var(--serif);font-weight:900;font-size:30px;letter-spacing:.06em;color:#F6EFE1}
+#top .mark i{font-style:normal;display:inline-block;width:10px;height:10px;background:var(--seal);border-radius:2px;margin-left:10px;transform:translateY(-3px)}
+#top .mark small{font-family:var(--sans);font-weight:400;font-size:17px;color:var(--dim2);letter-spacing:.14em;margin-left:18px}
+#pill{position:absolute;right:96px;top:44px;height:40px;padding:0 20px 0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,250,240,.04);display:flex;align-items:center;gap:10px;font-size:19px;color:#DCD3C2;letter-spacing:.06em}
+#pill i{width:9px;height:9px;border-radius:50%;background:var(--brass);box-shadow:0 0 12px var(--brass)}
+#pill.l i{background:var(--jade);box-shadow:0 0 12px var(--jade)}
+.eyebrow{font-size:22px}
+.hd2{position:absolute;left:96px;top:118px}
+.hd2 h1{font-size:50px;margin-top:14px}
+.note{position:absolute;right:96px;bottom:22px;font-size:15px;color:#5F5A50;letter-spacing:.02em}
+
+/* 대화 띠 */
+#strip{position:absolute;left:0;right:0;top:892px;height:150px;opacity:0}
+#strip .ln{position:absolute;left:96px;right:96px;top:0;height:1px;background:linear-gradient(90deg,var(--line),rgba(233,220,196,.04))}
+#who{position:absolute;left:262px;top:26px;font-size:18px;letter-spacing:.16em;padding:5px 12px;border-radius:6px;font-weight:600}
+#who.a{color:#1B1915;background:var(--brass2)}
+#who.c{color:#DFF3EC;background:rgba(87,183,156,.22);border:1px solid rgba(87,183,156,.6)}
+#who.g{color:#F3ECDD;background:rgba(255,255,255,.08);border:1px solid rgba(233,220,196,.35)}
+#heard{position:absolute;left:356px;top:31px;font-size:16px;color:var(--dim2);letter-spacing:.08em}
+#say{position:absolute;left:262px;top:68px;right:96px;font-size:40px;line-height:1.3;font-weight:500;color:#F6EFE1;white-space:nowrap;letter-spacing:-.005em}
+#say.a{font-family:var(--serif);font-weight:700}
+#say b{color:var(--brass2);font-weight:inherit}
+#say .cur{display:inline-block;width:3px;height:38px;background:var(--jade);margin-left:6px;transform:translateY(6px)}
+#orbw{position:absolute;left:0;top:0;width:600px;height:600px;margin:-300px 0 0 -300px;transform-origin:center}
+#orb{width:600px;height:600px;display:block}
+
+/* 머리 장면 */
+#s0 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:150px}
+#s0 .big{font-size:150px;margin-top:0}
+#s0 .small{margin-bottom:6px}
+#s0 .line{font-size:36px}
+
+/* A 진맥 */
+.caps{position:absolute;left:96px;top:296px;width:700px}
+.cap{position:absolute;width:100px;height:160px;border-radius:14px;background:linear-gradient(170deg,#1F2A27,#131A18);border:1.5px solid rgba(233,220,196,.16);padding:16px 12px;overflow:hidden}
+.cap u{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.09);margin-bottom:9px;text-decoration:none}
+.cap u.n{height:14px;width:70%;background:rgba(255,255,255,.2);margin:6px 0 14px}
+.cap .ok{position:absolute;inset:0;border:2px solid var(--brass2);border-radius:13px;box-shadow:inset 0 0 26px rgba(241,214,153,.22);opacity:0}
+.cap .ok:after{content:"";position:absolute;right:9px;bottom:9px;width:16px;height:16px;border-radius:50%;background:var(--brass2)}
+.cap .fl{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(255,240,200,.75),transparent);opacity:0}
+.capn{position:absolute;left:96px;top:824px;font-size:20px;color:var(--dim);letter-spacing:.04em}
+.capn b{color:var(--brass2);font-size:26px;font-weight:700;margin-right:4px}
+#roster{top:118px;padding:24px 34px 22px}
+.r{height:70px}.r .nm{font-size:25px}.r .am{font-size:28px}.r .pl{font-size:21px}
+.tot{padding-top:18px}.tot .v{font-size:66px}
+.chips{margin-top:16px}
+.chip{font-size:19px;padding:9px 16px}
+
+/* B1 계산 */
+#counter{top:104px}
+#counter .n{font-size:118px}
+.factors{top:286px}
+.fc{font-size:20px;padding:10px 16px}
+#dots{top:384px;height:470px}
+.beam{top:376px;height:486px}
+.blk{font-size:17px}
+
+/* B2 순위 + 답 */
+.rank{left:96px;right:auto;width:1100px;top:272px}
+.rk{height:96px;position:relative}
+.rk .no{width:52px;font-size:32px}
+.rk .nm{width:330px;font-size:28px}
+.rk .nm small{font-size:16px}
+.rk .bw{height:22px}.rk .bar{height:22px}
+.rk .ex{font-size:17px;line-height:22px;top:0}
+.rk .v{width:280px;font-size:33px}
+.rk.win .v{font-size:40px}
+.rk.q .v{font-size:23px}
+.rkw{overflow:hidden}
+.rk.mid .nm{color:#F6EFE1}.rk.mid .bar{background:linear-gradient(90deg,rgba(87,183,156,.35),rgba(87,183,156,.75))}.rk.mid .v{color:#BFE6DA}
+.rk .pick{position:absolute;left:-20px;right:-16px;top:6px;bottom:6px;border:1.5px solid var(--brass2);border-radius:12px;box-shadow:0 0 30px rgba(217,179,106,.25),inset 0 0 30px rgba(217,179,106,.08);opacity:0}
+.bline2{position:absolute;left:96px;top:228px;font-size:19px;color:var(--dim)}
+.bline2 b{color:#E6DECE;font-weight:600;margin:0 4px}
+.answ{position:absolute;left:1236px;top:150px;width:588px;height:716px}
+.ans2{position:absolute;inset:0;padding:32px 34px;opacity:0}
+.ans2 .k{font-size:19px;color:var(--brass);letter-spacing:.14em}
+.ans2 .t{font-family:var(--serif);font-size:38px;font-weight:700;color:#F6EFE1;margin-top:10px;line-height:1.25}
+.ans2 .big{font-family:var(--serif);font-size:64px;font-weight:900;color:var(--brass2);margin-top:14px;line-height:1.1;white-space:nowrap}
+.ans2 .big small{font-family:var(--sans);font-size:24px;color:#DCD3C2;font-weight:400;margin-left:6px}
+.ans2 .ln{display:flex;justify-content:space-between;font-size:22px;padding:14px 0;border-top:1px solid var(--line);color:#DCD3C2}
+.ans2 .ln b{font-weight:600;color:#F6EFE1}
+.ans2 .ln.w b{color:var(--brass2)}
+.ans2 .lst{margin-top:22px}
+.cmp2{margin-top:22px}
+.cmp2 .h{display:flex;justify-content:space-between;align-items:baseline;font-size:21px;color:var(--dim)}
+.cmp2 .h b{font-size:19px;font-weight:600;padding:4px 10px;border-radius:6px}
+.cmp2 .h b.j{color:#BFE6DA;background:rgba(87,183,156,.16)}
+.cmp2 .h b.g{color:#1B1915;background:var(--brass2)}
+.cmp2 .rw{display:flex;align-items:center;gap:12px;margin-top:9px;font-size:19px;color:#DCD3C2}
+.cmp2 .rw span{width:64px;color:var(--dim)}
+.cmp2 .rw i{display:block;height:16px;border-radius:3px;background:rgba(233,220,196,.3);transform-origin:left center}
+.cmp2 .rw.k i{background:linear-gradient(90deg,#B98D3C,#F1D699)}
+.cmp2 .rw em{font-style:normal;font-weight:600;color:#F6EFE1}
+.res{margin-top:26px;padding-top:20px;border-top:1px solid rgba(241,214,153,.4)}
+.res .a{font-size:21px;color:var(--dim)}
+.res .b{font-family:var(--serif);font-size:54px;font-weight:900;color:var(--brass2);line-height:1.15;white-space:nowrap}
+.res .b small{font-family:var(--sans);font-size:23px;font-weight:400;color:#DCD3C2;margin-left:6px}
+
+/* E 처방 */
+.rxw{top:104px}
+.rxseal{top:50px;right:52px}
+.why{top:292px;width:660px}.why .w{padding:17px 0}
+.rx{padding:34px 46px 30px}
+.rx h2{font-size:56px;margin-top:12px}
+.rx td{padding:11px 0}
+.noti2{position:absolute;left:96px;top:612px;width:640px;padding:24px 28px;border-radius:22px;background:rgba(244,238,226,.96);color:#1B1915;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.noti2 .h{display:flex;align-items:center;gap:12px;font-size:17px;color:#6C5F49}
+.noti2 .h i{width:26px;height:26px;border-radius:6px;background:var(--seal);display:inline-block}
+.noti2 .h span{margin-left:auto}
+.noti2 .m{font-size:27px;font-weight:700;margin-top:10px}
+.noti2 .b{font-size:21px;color:#3B3122;margin-top:4px;line-height:1.45}
+.tl2{position:absolute;left:96px;top:818px;width:640px;display:flex;align-items:center;font-size:20px;color:var(--dim)}
+.tl2 b{color:#F6EFE1;font-weight:600}
+.tl2 s{flex:1;height:1px;background:linear-gradient(90deg,var(--brass),rgba(217,179,106,.3));margin:0 16px;text-decoration:none}
+.tl2 em{font-style:normal;color:var(--brass2);font-weight:700}
+
+/* F 끝 */
+#sF .c{position:absolute;left:0;right:0;top:520px;display:flex;flex-direction:column;align-items:center}
+#sF .g{font-family:var(--serif);font-size:62px;color:#F3ECDD;font-weight:700;letter-spacing:-.01em}
+#sF .g b{color:var(--brass2)}
+#sF .w{font-family:var(--serif);font-weight:900;font-size:150px;line-height:1.15;color:#F7F0E2;letter-spacing:.04em;margin-top:18px;text-shadow:0 0 90px rgba(217,179,106,.25)}
+#sF .e{display:flex;align-items:center;gap:18px;font-size:21px;color:var(--dim);letter-spacing:.14em;margin-top:26px}
+#sF .sealbox{width:64px;height:64px;font-size:21px;line-height:25px;padding:7px;border-radius:7px}
+#sF .f{position:absolute;left:0;right:0;top:1010px;text-align:center;font-size:16px;color:#5F5A50}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"><div class="base"></div><div class="glow a" id="ga"></div><div class="glow b" id="gb"></div><div class="grid"></div></div>
+
+  <!-- 머리 -->
+  <section class="scene" id="s0"><div class="c">
+    <div class="small" id="t0a">호 갱 약 방</div>
+    <div class="big" id="t0b">참셈</div>
+    <div class="rule" id="t0c"></div>
+    <div class="line" id="t0d">말로 시키면, <b>갈 수 있는 길을 전부</b> 계산합니다</div>
+  </div></section>
+
+  <!-- A 진맥 -->
+  <section class="scene" id="sA">
+    <div class="hd2"><div class="eyebrow" id="a1"><b></b>진맥</div><h1 id="a2">묻지 않고, <em>읽습니다</em></h1></div>
+    <div class="caps" id="caps"></div>
+    <div class="capn" id="capn"><b id="capc">0</b>장 읽음 · 통신사 앱 화면</div>
+    <div class="panel" id="roster">
+      <div class="hd"><span>가족 5명 · 인터넷 1</span><span>지금 한 달에 내는 돈</span></div>
+      <div class="r"><div class="av">엄</div><div class="nm">엄마</div><span class="cp">LG</span><span class="pl">플러스플랜130</span><span class="am num" data-v="72498">0<small>원</small></span></div>
+      <div class="r"><div class="av">아</div><div class="nm">아빠</div><span class="cp">LG</span><span class="pl">플러스플랜130</span><span class="am num" data-v="73590">0<small>원</small></span></div>
+      <div class="r"><div class="av">1</div><div class="nm">아들1</div><span class="cp">LG</span><span class="pl">5G 프리미어 에센셜</span><span class="am num" data-v="25730">0<small>원</small></span></div>
+      <div class="r"><div class="av">2</div><div class="nm">아들2</div><span class="cp">LG</span><span class="pl">LTE 프리미어 에센셜(청소년)</span><span class="am num" data-v="2030">0<small>원</small></span></div>
+      <div class="r"><div class="av">딸</div><div class="nm">딸</div><span class="cp">LG</span><span class="pl">5G 키즈 29</span><span class="am num" data-v="29000">0<small>원</small></span></div>
+      <div class="r"><div class="av">집</div><div class="nm">인터넷·TV</div><span class="cp">LG</span><span class="pl">1000M · TV 2대</span><span class="am num" data-v="55000">0<small>원</small></span></div>
+      <div class="tot" id="tot"><span class="k">한 달 합계</span><span class="v num" id="totv">0<small>원</small></span></div>
+      <div class="chips"><span class="chip" id="c1">지금 해지하면 <b class="num">690,815원</b></span><span class="chip" id="c2">새 폰 4대 · <b>아이폰 듀오 1 · 갤럭시 S26 3</b></span></div>
+    </div>
+  </section>
+
+  <!-- B1 계산 -->
+  <section class="scene" id="sB">
+    <div class="hd2"><div class="eyebrow" id="b1"><b></b>계산</div><h1 id="b2">갈 수 있는 길을 <em>전부</em> 만들고, 전부 값을 매깁니다</h1></div>
+    <div id="counter"><div class="n num"><span id="cnv">0</span><small>가지</small></div>
+      <div class="st"><span id="st1">길을 만드는 중</span><span id="st2">값을 매기는 중</span><span id="st3">순위를 매겼습니다 · 0.5초</span></div></div>
+    <div class="factors" id="fac">
+      <div class="fc"><small>어디로</small>3사 · 알뜰 · 그대로</div><span class="x">×</span>
+      <div class="fc"><small>지원 방식</small>공통지원금 / 선택약정</div><span class="x">×</span>
+      <div class="fc"><small>처음 요금제</small>단가표 구간마다</div><span class="x">×</span>
+      <div class="fc"><small>내릴 요금제</small>쓰는 양에 맞게</div><span class="x">×</span>
+      <div class="fc"><small>결합</small>누구를 중심으로</div><span class="x">×</span>
+      <div class="fc"><small>파는 방식</small>채널마다</div><span class="x">×</span>
+      <div class="fc"><small>가족</small>5명 한꺼번에</div>
+    </div>
+    <canvas id="dots" width="1728" height="470"></canvas>
+    <div class="beam" id="beam"></div>
+    <div class="blk" id="bk1" style="top:390px">모두 KT로 · <b>21,168</b>가지</div>
+    <div class="blk" id="bk2" style="top:726px">모두 SK로 · <b>8,232</b>가지</div>
+    <div class="call" id="call"><div class="a">29,402가지 중 1등</div><div class="b">모두 KT로</div></div>
+  </section>
+
+  <!-- B2 순위 + 답 -->
+  <section class="scene" id="sC">
+    <div class="hd2"><div class="eyebrow" id="d1"><b></b>계산 · 결과</div><h1 id="d2" style="font-size:44px">길마다 <em>가장 싼 안</em></h1></div>
+    <div class="bline2" id="d3">막대 = 새 폰 4대를 사며 「지금 그대로」(2년 <b class="num">6,188,352원</b>)보다 더 드는 돈</div>
+    <div class="rank">
+      <div class="rkw"><div class="rk win" id="r1"><div class="pick" id="pk1"></div><div class="no">1</div><div class="nm">모두 KT로<small>21,168가지 중 가장 싼 안</small></div><div class="bw"><div class="bar" data-w="74.84"></div><div class="ex" data-w="74.84">+5,161,391</div></div><div class="v num">11,349,743<small>원</small></div></div></div>
+      <div class="rkw" id="rxw2"><div class="rk mid" id="rm"><div class="no" style="font-size:20px;color:var(--jade)">만약</div><div class="nm">모두 KT로 · 전부 무제한<small>요금제를 내리지 않을 때</small></div><div class="bw"><div class="bar" data-w="82.11"></div><div class="ex" data-w="82.11">+5,662,475</div></div><div class="v num">11,850,827<small>원</small></div></div></div>
+      <div class="rkw"><div class="rk" id="r2"><div class="pick" id="pk2"></div><div class="no">2</div><div class="nm">자급제 + 알뜰폰</div><div class="bw"><div class="bar" data-w="89.71"></div><div class="ex" data-w="89.71">+6,186,963</div></div><div class="v num">12,375,315<small>원</small></div></div></div>
+      <div class="rkw"><div class="rk" id="r3"><div class="no">3</div><div class="nm">모두 SK로<small>8,232가지 중 가장 싼 안</small></div><div class="bw"><div class="bar" data-w="90.38"></div><div class="ex" data-w="90.38">+6,233,183</div></div><div class="v num">12,421,535<small>원</small></div></div></div>
+      <div class="rkw"><div class="rk" id="r4"><div class="no">4</div><div class="nm">쓰던 곳 그대로 + 자급제</div><div class="bw"><div class="bar" data-w="100"></div><div class="ex" data-w="100" style="left:auto;right:0;padding-right:10px;color:#1B1915;font-weight:600">+6,896,500</div></div><div class="v num">13,084,852<small>원</small></div></div></div>
+      <div class="rkw"><div class="rk q" id="r5"><div class="no">–</div><div class="nm">LG에 남아 기기변경</div><div class="bw"><div class="bar" data-w="46"></div><div class="ex" data-w="46">요금제 정가 1건이 비어 있음</div></div><div class="v">확인 필요</div></div></div>
+    </div>
+    <div class="answ">
+      <div class="panel ans2" id="p1"><div class="k">29,402가지 중 1등</div><div class="t">모두 KT로 옮기는 길</div>
+        <div class="big num"><span id="p1v">0</span><small>원</small></div>
+        <div class="lst"><div class="ln w"><span>둘째 길과 차이</span><b class="num">−1,025,572원</b></div><div class="ln"><span>한 달 · 1~6개월</span><b class="num">431,090원</b></div><div class="ln"><span>한 달 · 7~24개월</span><b class="num">303,590원</b></div><div class="ln"><span>못 센 길</span><b>1개 · 숨기지 않음</b></div></div></div>
+      <div class="panel ans2" id="p2"><div class="k">손님 질문 · 알뜰폰이 제일 싸지 않나요?</div><div class="t">자급제 + 알뜰폰과 맞대면</div>
+        <div class="cmp2" id="q1"><div class="h"><span>2년 요금</span><b class="j num">알뜰폰이 3,263,160원 쌈</b></div>
+          <div class="rw k"><span>KT</span><i style="width:300px"></i><em class="num">8,051,160</em></div><div class="rw"><span>알뜰</span><i style="width:178px"></i><em class="num">4,788,000</em></div></div>
+        <div class="cmp2" id="q2"><div class="h"><span>폰 4대 값</span><b class="g num">KT가 4,288,732원 쌈</b></div>
+          <div class="rw k"><span>KT</span><i style="width:113px"></i><em class="num">2,607,768</em></div><div class="rw"><span>자급제</span><i style="width:300px"></i><em class="num">6,896,500</em></div></div>
+        <div class="res" id="q3"><div class="a">그래서 이 댁은 알뜰폰 길이</div><div class="b num">+<span id="q3v">0</span><small>원 더 듭니다</small></div></div></div>
+      <div class="panel ans2" id="p3"><div class="k">손님 질문 · 계속 무제한으로 쓰면요?</div><div class="t">요금제를 내리지 않으면</div>
+        <div class="big num">+<span id="p3v">0</span><small>원</small></div>
+        <div class="lst"><div class="ln"><span>전부 무제한 · 2년 합계</span><b class="num">11,850,827원</b></div><div class="ln w" id="p3b"><span>그래도 알뜰폰 길보다</span><b class="num">524,488원 쌈</b></div><div class="ln" id="p3c"><span>7개월째 내리면</span><b class="num">11,349,743원</b></div></div></div>
+    </div>
+  </section>
+
+  <!-- E 처방 -->
+  <section class="scene" id="sE">
+    <div class="hd2"><div class="eyebrow" id="e1"><b></b>처방</div><h1 id="e2">결국, <em>최선의 하나</em></h1></div>
+    <div class="why"><div class="w"><i>一</i><p>둘째로 싼 길보다 <b>1,025,572원</b> 덜 듭니다.</p></div><div class="w"><i>二</i><p>7개월째 요금제를 내려 한 달 <b>127,500원</b>을 줄입니다.</p></div><div class="w"><i>三</i><p>같은 KT 안에서도 <b>523,248원</b> 싼 쪽으로 셌습니다.</p></div></div>
+    <div class="noti2" id="noti"><div class="h"><i></i>호갱약방<span>7개월째 되는 날</span></div><div class="m">오늘부터 요금제를 내릴 수 있습니다</div><div class="b">네 회선 · 한 달 127,500원이 줄어듭니다. 눌러서 바로 바꾸기</div></div>
+    <div class="tl2" id="tl2"><b>오늘 개통</b><s></s><em>7개월째 요금제 내리기</em><s></s><b>25개월째 다시 진맥</b></div>
+    <div class="rxw" id="rxw"><div class="rx">
+      <div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · 2026-12-18 자료 · 2년 기준</span></div>
+      <h2>모두 <span>KT</span>로 옮기세요</h2>
+      <div class="big"><div class="a">2년 합계<b class="num">11,349,743원</b></div><div class="s num">쓰던 곳에서 자급제로 살 때보다 −1,735,109원</div></div>
+      <table>
+        <tr><td class="n">엄마</td><td class="p">아이폰 듀오</td><td>초이스110 → 7개월째 베이직50GB</td><td class="m num">93,390<i>→</i><b>35,390</b></td></tr>
+        <tr><td class="n">아빠</td><td class="p">갤럭시 S26</td><td>초이스110 → 7개월째 베이직80</td><td class="m num">82,500<i>→</i><b>60,000</b></td></tr>
+        <tr><td class="n">아들1</td><td class="p">갤럭시 S26</td><td>초이스 더블 → 7개월째 베이직30GB</td><td class="m num">84,500<i>→</i><b>61,000</b></td></tr>
+        <tr><td class="n">아들2</td><td class="p">갤럭시 S26</td><td>초이스 더블 → 7개월째 베이직30GB</td><td class="m num">84,500<i>→</i><b>61,000</b></td></tr>
+        <tr><td class="n">딸</td><td class="p">쓰던 폰</td><td>선택약정 · 베이직80</td><td class="m num">34,500</td></tr>
+      </table>
+      <div class="mon" id="mon"><span>한 달 (인터넷·TV 포함)</span><span class="num">1~6개월 <b>431,090원</b><i>→</i>7~24개월 <b>303,590원</b></span></div>
+      <div class="keep" id="keep"><span>7개월째 요금제 내리기</span><span>가족결합 유지</span><span class="q">확인 필요 · 인터넷 지원금은 아직 안 뺌 — 받으면 더 쌉니다</span></div>
+    </div><div class="rxseal" id="rxs"><div class="sealbox" style="transform:rotate(-6deg)"><span>호</span><span>갱</span><span>약</span><span>방</span></div></div></div>
+  </section>
+
+  <!-- F 끝 -->
+  <section class="scene" id="sF"><div class="c">
+    <div class="g" id="h1">속임 없이, <b>끝까지</b> 셉니다.</div>
+    <div class="w" id="h2">참셈</div>
+    <div class="e" id="h3"><div class="sealbox"><span>호</span><span>갱</span><span>약</span><span>방</span></div>호갱약방 · 가족 통신비, 갈 수 있는 길을 전부 계산합니다</div>
+  </div><div class="f" id="h4">숫자는 2026-12-18 실제 가족 상담 한 건을 엔진이 계산한 값입니다 (이름 없음). 음성 대화와 화면은 앞으로 만들 모습입니다.</div></section>
+
+  <div id="top"><div class="mark">참셈<i></i><small>호갱약방</small></div><div id="pill"><i></i><span id="pillt">대기</span></div>
+    <div class="note">숫자 · 2026-12-18 실제 가족 상담 한 건의 계산값 (이름 없음)</div></div>
+  <div id="strip"><div class="ln"></div><div id="who" class="a">참셈</div><div id="heard"></div><div id="say"></div></div>
+  <div id="orbw"><canvas id="orb" width="600" height="600"></canvas></div>
+  <div class="bg" style="pointer-events:none"><div class="grain"></div><div class="vig"></div></div>
+</div>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const EXPO='cubic-bezier(.16,1,.3,1)', OUTQ='cubic-bezier(.5,0,.8,.4)';
+const anims=[], TL=[]; const DUR=92;
+function reg(a){a.pause();anims.push(a);return a}
+const FX={
+ up:[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'translateY(0)'}],
+ down:[{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'translateY(0)'}],
+ fade:[{opacity:0},{opacity:1}],
+ left:[{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'translateX(0)'}],
+ right:[{opacity:0,transform:'translateX(60px)'},{opacity:1,transform:'translateX(0)'}],
+ pop:[{opacity:0,transform:'scale(.84)'},{opacity:1,transform:'scale(1)'}],
+ blur:[{opacity:0,filter:'blur(18px)',transform:'translateY(20px) scale(1.04)'},{opacity:1,filter:'blur(0px)',transform:'translateY(0) scale(1)'}],
+ stamp:[{opacity:0,transform:'scale(2.4) rotate(-20deg)'},{opacity:1,transform:'scale(1) rotate(-7deg)'}],
+ sx:[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+ rise:[{opacity:0,transform:'translateY(120px) rotate(2.5deg)'},{opacity:1,transform:'translateY(0) rotate(0deg)'}],
+};
+function inn(el,t,o={}){ if(typeof el==='string')el=$(el); return reg(el.animate(FX[o.fx||'up'],{delay:t*1000,duration:(o.d||0.9)*1000,fill:'both',easing:o.ease||EXPO})) }
+function stag(sel,t,gap,o){ $$(sel).forEach((el,i)=>inn(el,t+i*gap,o)) }
+function scene(id,t0,t1){ const el=$(id), tot=t1+0.6-t0;
+  reg(el.animate([{opacity:0,transform:'scale(1)',filter:'blur(0px)',offset:0},{opacity:1,offset:.35/tot},{opacity:1,transform:'scale(1)',filter:'blur(0px)',offset:(t1-t0)/tot,easing:OUTQ},{opacity:0,transform:'scale(1.03)',filter:'blur(10px)',offset:1}],{delay:t0*1000,duration:tot*1000,fill:'both'})) }
+function span(el,t0,t1,o={}){ if(typeof el==='string')el=$(el); const d=o.d||.5, tot=t1+d-t0, mx=o.max||1, mn=o.min||0;
+  reg(el.animate([{opacity:mn,offset:0},{opacity:mx,offset:d/tot},{opacity:mx,offset:(t1-t0)/tot},{opacity:mn,offset:1}],{delay:t0*1000,duration:tot*1000,fill:'both'})) }
+const ease3=x=>1-Math.pow(1-x,3), clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,u)=>a+(b-a)*u, smooth=u=>u*u*(3-2*u);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+function count(el,to,t0,d,from=0){ if(typeof el==='string')el=$(el); const node=el.firstChild; TL.push(t=>{ node.nodeValue=fmt(from+(to-from)*ease3(clamp((t-t0)/d))) }) }
+
+reg($('#ga').animate([{transform:'translate(0,0)'},{transform:'translate(520px,260px)'}],{duration:DUR*1000,fill:'both',easing:'ease-in-out'}));
+reg($('#gb').animate([{transform:'translate(0,0)'},{transform:'translate(-620px,-300px)'}],{duration:DUR*1000,fill:'both',easing:'ease-in-out'}));
+
+/* ── 시간표 (목소리 시작 시각은 data.js) ── */
+const S=DATA.starts;   // 12줄
+const T={s0:[0,3.5],sA:[4.0,24.0],sB:[24.5,36.3],sC:[36.8,70.3],sE:[70.8,84.2],sF:[84.8,91.2]};
+for(const k in T) scene('#'+k,T[k][0],T[k][1]);
+span('#top',3.6,84.2,{d:.7}); span('#strip',3.4,84.0,{d:.5});
+
+/* 머리 */
+inn('#t0a',.5,{fx:'fade',d:1.1}); inn('#t0b',.7,{fx:'blur',d:1.4}); inn('#t0c',1.4,{fx:'sx',d:1.1}); inn('#t0d',1.7,{fx:'up',d:1});
+
+/* A 진맥 */
+let t=T.sA[0];
+inn('#a1',t+.2,{fx:'left'}); inn('#a2',t+.35,{fx:'blur',d:1.1});
+(function(){ const box=$('#caps'); for(let i=0;i<18;i++){ const c=document.createElement('div'); c.className='cap'; c.style.left=(i%6)*116+'px'; c.style.top=Math.floor(i/6)*174+'px';
+    c.innerHTML='<u style="width:46%"></u><u class="n"></u><u style="width:'+(60+(i*37)%35)+'%"></u><u style="width:'+(45+(i*53)%45)+'%"></u><u style="width:'+(55+(i*29)%40)+'%"></u><u style="width:'+(40+(i*17)%50)+'%"></u><div class="fl"></div><div class="ok"></div>'; box.appendChild(c);
+    inn(c,t+.5+i*.045,{fx:'up',d:.7});
+    const rt=6.45+i*.105;
+    reg(c.querySelector('.fl').animate([{opacity:0,transform:'translateY(-100%)'},{opacity:1,offset:.4},{opacity:0,transform:'translateY(100%)'}],{delay:rt*1000,duration:320,fill:'both'}));
+    reg(c.querySelector('.ok').animate([{opacity:0},{opacity:1}],{delay:(rt+.16)*1000,duration:200,fill:'both'}));
+  }
+  inn('#capn',t+1.4,{fx:'fade'}); const n=$('#capc').firstChild; TL.push(tt=>{ n.nodeValue=Math.round(clamp((tt-6.5)/(17*.105+.2))*18) });
+})();
+inn('#roster',t+.7,{fx:'right',d:1.1});
+$$('#roster .r').forEach((el,i)=>{ const rt=8.7+i*.62; inn(el,rt,{fx:'left',d:.75}); count(el.querySelector('.am'),+el.querySelector('.am').dataset.v,rt+.05,.8) });
+inn('#tot',13.3,{fx:'up'}); count('#totv',257848,13.5,1.3);
+inn('#c1',18.5,{fx:'up',d:.7}); inn('#c2',22.4,{fx:'up',d:.7});
+
+/* B 계산 */
+t=T.sB[0];
+inn('#b1',t+.2,{fx:'left'}); inn('#b2',t+.35,{fx:'blur',d:1.1});
+$$('#fac>*').forEach((el,i)=>inn(el,t+.6+i*.1,{fx:'up',d:.6}));
+inn('#counter',25.5,{fx:'fade',d:.6});
+span('#st1',25.6,28.5,{d:.3}); span('#st2',28.9,31.5,{d:.3}); span('#st3',31.9,T.sB[1]+1,{d:.3});
+inn('#bk1',26.2,{fx:'fade'}); inn('#bk2',27.3,{fx:'fade'});
+reg($('#beam').animate([{opacity:0,transform:'translateX(-190px)',offset:0},{opacity:1,offset:.06},{opacity:1,offset:.94},{opacity:0,transform:'translateX(1728px)',offset:1}],{delay:28600,duration:3000,fill:'both',easing:'linear'}));
+inn('#call',34.0,{fx:'pop',d:.8});
+count('#cnv',29402,25.7,4.9);
+(function(){
+  const cv=$('#dots'), g=cv.getContext('2d'), W=294,H=100, px=1728/W, py=4.5, gap=14;
+  const N=W*H, ta=new Float32Array(N), tp=new Float32Array(N), val=new Float32Array(N), X=new Float32Array(N), Y=new Float32Array(N);
+  let seed=7; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0; return seed/4294967296};
+  const best={c:214,r:27};
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){ const i=r*W+c, u=c/W, isSK=r>=72;
+    X[i]=c*px+px/2; Y[i]=r*py+(isSK?gap:0)+3;
+    ta[i]=25.7+(isSK?.9:0)+2.4*(u*.8+rnd()*.2);
+    tp[i]=28.6+3.0*((c*px+60)/1918)+rnd()*.05;
+    let v=.5+.28*Math.sin(c*.071+r*.19)+.22*Math.cos(r*.33-c*.027)+.18*Math.sin(c*.31)*Math.cos(r*.9)+(rnd()-.5)*.5;
+    if(isSK) v-=.22; const dx=(c-best.c)/26, dy=(r-best.r)/14; v+= .55*Math.exp(-(dx*dx+dy*dy)); val[i]=clamp(v); }
+  const bi=best.r*W+best.c; val[bi]=1;
+  const cut=[...val].sort((a,b)=>b-a)[60];
+  const pal=[]; for(let k=0;k<=40;k++){ const e=(k/40)*(k/40); pal.push([Math.round(70+185*e),Math.round(58+158*e),Math.round(44+92*e*e)]) }
+  TL.push(t=>{ g.clearRect(0,0,1728,470); if(t<25.6||t>T.sB[1]+.7) return;
+    const dim=clamp((t-33.0)/1.0), s=2.9;
+    for(let i=0;i<N;i++){ const a=clamp((t-ta[i])/.3); if(a<=0) continue;
+      const p=clamp((t-tp[i])/.45); let R=150,G=142,B=128,al=.34*a;
+      if(p>0){ const c=pal[Math.round(val[i]*40)], fl=p<.35?1-p/.35:0; R=c[0]+(255-c[0])*fl; G=c[1]+(250-c[1])*fl; B=c[2]+(230-c[2])*fl; al=(.42+.58*val[i]*val[i])*(1-fl)+fl;
+        if(dim>0 && val[i]<cut) al*=1-dim*.86 }
+      g.fillStyle='rgba('+(R|0)+','+(G|0)+','+(B|0)+','+al.toFixed(3)+')'; g.fillRect(X[i]-s/2,Y[i]-s/2,s,s); }
+    const b=clamp((t-33.4)/.7); if(b>0){ const x=X[bi],y=Y[bi];
+      for(let k=0;k<3;k++){ const ph=((t-33.4)*.7+k/3)%1; g.beginPath(); g.arc(x,y,6+ph*70,0,7); g.strokeStyle='rgba(241,214,153,'+(.7*(1-ph)*b).toFixed(3)+')'; g.lineWidth=2; g.stroke() }
+      const gr=g.createRadialGradient(x,y,0,x,y,46); gr.addColorStop(0,'rgba(255,240,200,'+(.95*b)+')'); gr.addColorStop(.25,'rgba(241,214,153,'+(.5*b)+')'); gr.addColorStop(1,'rgba(241,214,153,0)'); g.fillStyle=gr; g.beginPath(); g.arc(x,y,46,0,7); g.fill();
+      g.fillStyle='#fff'; g.beginPath(); g.arc(x,y,5*b,0,7); g.fill(); }
+  });
+  const c=$('#call'); c.style.left=(96+X[bi]+44)+'px'; c.style.top=(384+Y[bi]-34)+'px';
+})();
+
+/* C 순위 + 답 */
+t=T.sC[0];
+inn('#d1',t+.15,{fx:'left'}); inn('#d2',t+.25,{fx:'blur',d:1}); inn('#d3',t+.8,{fx:'fade'});
+['#r1','#r2','#r3','#r4','#r5'].forEach((id,i)=>{ const el=$(id), tt=t+.3+i*.28; inn(el,tt,{fx:'up',d:.7});
+  const bar=el.querySelector('.bar'), ex=el.querySelector('.ex'), w=bar.dataset.w; bar.style.width=w+'%'; if(!ex.style.right) ex.style.left=w+'%';
+  inn(bar,tt+.2,{fx:'sx',d:1.1}); inn(ex,tt+.9,{fx:'fade',d:.5}) });
+(function(){ const el=$('#rm'), bar=el.querySelector('.bar'), ex=el.querySelector('.ex'); bar.style.width=bar.dataset.w+'%'; ex.style.left=bar.dataset.w+'%';
+  reg($('#rxw2').animate([{height:'0px',opacity:0},{height:'96px',opacity:1}],{delay:59900,duration:800,fill:'both',easing:EXPO}));
+  inn(bar,60.2,{fx:'sx',d:1}); inn(ex,60.9,{fx:'fade',d:.5}) })();
+/* 답 판 세 장 */
+span('#p1',37.0,44.3,{d:.5}); count('#p1v',11349743,37.1,1.5); stag('#p1 .ln',38.2,.25,{fx:'up',d:.6});
+span('#p2',44.6,58.9,{d:.5}); inn('#q1',45.0,{fx:'up',d:.7}); stag('#q1 .rw i',45.3,.15,{fx:'sx',d:.9}); inn('#q2',48.0,{fx:'up',d:.7}); stag('#q2 .rw i',48.3,.15,{fx:'sx',d:.9}); inn('#q3',51.2,{fx:'up',d:.7}); count('#q3v',1025572,51.3,1.2);
+span('#p3',59.7,70.6,{d:.5}); count('#p3v',501084,60.0,1.0); inn('#p3 .ln',60.6,{fx:'up',d:.6}); inn('#p3b',62.0,{fx:'up',d:.6}); inn('#p3c',66.6,{fx:'up',d:.6});
+/* 줄 강조 · 흐림 */
+span('#pk1',44.6,54.4,{d:.4}); span('#pk2',44.6,54.4,{d:.4,max:.55});
+['#r3','#r4','#r5'].forEach(id=>reg($(id).animate([{opacity:1},{opacity:.28,offset:.03},{opacity:.28,offset:.97},{opacity:1}],{delay:44600,duration:25400,fill:'none',composite:'replace'})));
+reg($('#pk1').animate([{opacity:0},{opacity:1}],{delay:66800,duration:500,fill:'forwards'}));
+reg($('#rm').animate([{opacity:1},{opacity:.4}],{delay:66800,duration:600,fill:'forwards'}));
+
+/* E 처방 */
+t=T.sE[0];
+inn('#e1',t+.2,{fx:'left'}); inn('#e2',t+.35,{fx:'blur',d:1.1});
+inn('#rxw',t+.1,{fx:'rise',d:1.3});
+stag('#sE .rx .top, #sE .rx h2',t+.8,.25,{fx:'up',d:.7}); inn('#sE .rx .big',73.1,{fx:'up',d:.7});
+stag('#sE .rx tr',74.2,.42,{fx:'left',d:.65});
+inn('#mon',76.6,{fx:'up',d:.7}); inn('#keep',77.4,{fx:'up',d:.7});
+inn('#rxs',78.72,{fx:'stamp',d:.4,ease:'cubic-bezier(.3,1.4,.5,1)'});
+stag('#sE .why .w',73.4,1.5,{fx:'left',d:.9});
+inn('#noti',79.7,{fx:'down',d:.8,ease:'cubic-bezier(.3,1.35,.5,1)'}); inn('#tl2',80.5,{fx:'up',d:.8});
+
+/* F 끝 */
+inn('#h1',85.15,{fx:'blur',d:1}); inn('#h2',87.75,{fx:'blur',d:1.1}); inn('#h3',88.6,{fx:'fade',d:.9}); inn('#h4',86.2,{fx:'fade',d:1});
+
+/* ── 참셈의 눈(orb): 목소리 크기에 맞춰 움직임 ── */
+const ORB=[[0,960,400,.62],[3.0,960,400,.62],[3.9,156,966,.3],[84.2,156,966,.3],[85.1,960,330,.5],[92,960,330,.5]];
+function orbPos(t){ for(let i=0;i<ORB.length-1;i++){ const a=ORB[i],b=ORB[i+1]; if(t<=b[0]){ const u=smooth(clamp((t-a[0])/(b[0]-a[0]))); return [lerp(a[1],b[1],u),lerp(a[2],b[2],u),lerp(a[3],b[3],u)] } } const z=ORB[ORB.length-1]; return [z[1],z[2],z[3]] }
+const E=DATA.env, ev=(k,t)=>{ const f=Math.max(0,Math.min(E[k].length-1,Math.round(t*30))); return ((E[k][f-1]||0)+E[k][f]+(E[k][f+1]||0))/297 };
+const COMP=[[6.3,8.4],[25.7,30.6],[43.6,44.8],[58.7,60.0],[70.3,71.6]];
+(function(){ const cv=$('#orb'), g=cv.getContext('2d'), w=$('#orbw'), NB=84;
+  TL.push(t=>{ const [x,y,s]=orbPos(t); w.style.transform='translate('+x+'px,'+y+'px) scale('+s+')'; w.style.opacity=clamp(t/.8)*clamp((91.4-t)/.5);
+    const a=ev('a',t), h=Math.max(ev('c',t),ev('g',t)), comp=COMP.some(c=>t>=c[0]&&t<=c[1]);
+    const listen=h>.04&&a<.04, amp=Math.max(a,h*.9), br=.5+.5*Math.sin(t*1.6);
+    const col=listen?[120,214,186]:[241,214,153];
+    g.clearRect(0,0,600,600); g.save(); g.translate(300,300);
+    let gr=g.createRadialGradient(0,0,40,0,0,290); gr.addColorStop(0,'rgba('+col+','+(.20+.28*amp+.05*br)+')'); gr.addColorStop(.45,'rgba('+col+','+(.07+.1*amp)+')'); gr.addColorStop(1,'rgba('+col+',0)'); g.fillStyle=gr; g.beginPath(); g.arc(0,0,290,0,7); g.fill();
+    for(let i=0;i<NB;i++){ const an=i/NB*Math.PI*2-Math.PI/2, n=.55+.45*Math.sin(i*2.3+t*11)*Math.cos(i*.7-t*7), L=6+(amp>0.02? (18+120*amp)*Math.abs(n):6+4*br);
+      g.strokeStyle='rgba('+col+','+(.35+.6*Math.min(1,amp*1.4+ .1)).toFixed(3)+')'; g.lineWidth=3.2; g.lineCap='round'; g.beginPath(); g.moveTo(Math.cos(an)*132,Math.sin(an)*132); g.lineTo(Math.cos(an)*(132+L),Math.sin(an)*(132+L)); g.stroke(); }
+    if(comp){ for(let k=0;k<2;k++){ const r=176+k*26, a0=t*(k?-3.1:2.4)+k; g.strokeStyle='rgba(241,214,153,'+(.75-.3*k)+')'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.arc(0,0,r,a0,a0+1.5); g.stroke(); g.beginPath(); g.arc(0,0,r,a0+Math.PI,a0+Math.PI+.8); g.stroke(); } }
+    g.strokeStyle='rgba('+col+',.55)'; g.lineWidth=2; g.beginPath(); g.arc(0,0,116,0,7); g.stroke();
+    gr=g.createRadialGradient(-26,-30,6,0,0,100); gr.addColorStop(0,listen?'#E9FFF8':'#FFF6DC'); gr.addColorStop(.35,listen?'#57B79C':'#E2BD72'); gr.addColorStop(1,listen?'#123A31':'#4A3512'); g.fillStyle=gr; g.beginPath(); g.arc(0,0,96+6*amp,0,7); g.fill();
+    g.fillStyle='rgba(11,16,15,.82)'; g.beginPath(); g.arc(0,0,58-10*amp,0,7); g.fill();
+    g.fillStyle='rgba('+col+','+(.5+.5*amp)+')'; g.beginPath(); g.arc(0,0,10+20*amp,0,7); g.fill(); g.restore(); });
+})();
+
+/* ── 대화 띠: 누가 무슨 말을 ── */
+const SUB=DATA.sub; const whoN={a:'참셈',c:'상담사',g:'손님'};
+(function(){ const who=$('#who'), say=$('#say'), heard=$('#heard'), pill=$('#pill'), pt=$('#pillt'); let last=-2, lastN=-1;
+  TL.push(t=>{ let k=-1; for(let i=0;i<SUB.length;i++){ if(t>=SUB[i].t0-.05 && t<SUB[i].t1+.45) k=i }
+    const comp=COMP.some(c=>t>=c[0]&&t<=c[1]);
+    if(k<0){ who.style.opacity=0; say.style.opacity=0; heard.style.opacity=0; last=-2;
+      pill.className=''; pt.textContent=comp?(t<9?'읽는 중':'계산 중'):'대기'; return }
+    const s=SUB[k], o=clamp((t-s.t0+.05)/.18)*clamp((s.t1+.45-t)/.25);
+    who.style.opacity=o; say.style.opacity=o;
+    if(k!==last){ who.className=s.w; who.textContent=whoN[s.w]; say.className=s.w; last=k; lastN=-1 }
+    if(s.w==='a'){ if(lastN!==0){ say.innerHTML=s.h; lastN=0 } heard.style.opacity=0; pill.className=''; pt.textContent='말하는 중' }
+    else { const n=Math.round(clamp((t-s.t0)/((s.t1-s.t0)*.92))*s.x.length); if(n!==lastN){ say.innerHTML=s.x.slice(0,n)+(n<s.x.length?'<span class="cur"></span>':''); lastN=n }
+      heard.style.opacity=o; heard.textContent='알아들은 말'; pill.className='l'; pt.textContent='듣는 중' }
+  });
+})();
+
+window.seek=function(sec){ const ms=sec*1000; for(const a of anims) a.currentTime=ms; for(const f of TL) f(sec) };
+window.DUR=DUR;
+if(location.hash==='#play'){ const s=performance.now(); (function loop(){ seek(((performance.now()-s)/1000)%DUR); requestAnimationFrame(loop) })() } else seek(0);
+</script>
+</body>
+</html>
