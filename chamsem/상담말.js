@@ -43,6 +43,10 @@ function 상담말_뜻(말, 가족, 기종들){
   // 아무도 폰을 안 바꿈 ("폰은 다 그대로 쓰면요?" · "아무도 폰 안 바꾸면요?")
   if(!누구 && /(폰|기기|휴대폰|핸드폰|단말)/.test(붙) && /(아무도|다|전부|모두|전원|다들)/.test(붙) && /(안바꾸|안바꿔|그대로쓰|안사|쓰던)/.test(붙) && !/자급제/.test(붙)){
     조.새폰 = {}; ((가족||{}).사람||[]).forEach(p=>조.새폰[p.이름] = false); 알.push("아무도 폰 안 바꿈"); }
+  // 요금제 못 박기: 사람 + 요금제 이름 ("엄마는 베이직80으로 하고 싶대요") — 이름은 3사 요금제 목록에서만 찾음
+  if(누구 && typeof 요금제DB!=="undefined" && /(으로|로)(하|쓰|해|고정|유지|가)|쓰고싶|쓸래|쓴대|쓰겠/.test(붙)){ const k = s=>String(s||"").replace(/[\s()]/g,"").toUpperCase(), B = k(붙); let 최 = null;
+    for(const T of ["SK","KT","LG"]) for(const x of ((요금제DB.통신사||{})[T]||[])){ const n = k(x.name); if(n.length>=4 && (/\d/.test(n) || n.length>=5) && B.includes(n) && (!최 || n.length>최.n.length)) 최 = {n, 이름:x.name}; }
+    if(최){ 조.요금제 = {}; 누구.forEach(n=>조.요금제[n] = 최.이름); 알.push(누구.join("·") + " 요금제 " + 최.이름); } }
   // 사람마다: 폰을 안 바꿈 / 바꿈 / 기종 / 지원 방식
   if(/(폰|기기|휴대폰|핸드폰|단말)/.test(붙) && /(안바꾸|안바꿔|빼고|빼면|그대로|말고|안사|안하)/.test(붙) && 누구){ 조.새폰 = {}; 누구.forEach(n=>조.새폰[n] = false); 알.push(누구.join("·") + " 폰 안 바꿈"); }
   else if(/(폰|기기|휴대폰|핸드폰|단말)/.test(붙) && /(도바꾸|도바꿔|새로|추가)/.test(붙) && 누구){ 조.새폰 = {}; 누구.forEach(n=>조.새폰[n] = true); 알.push(누구.join("·") + " 폰 바꿈"); }
@@ -97,6 +101,7 @@ function 상담말_조건이름(조){
   if(조.통신사) o.push({키:"통신사", 글:조.통신사.join("·") + "만"});
   { const e = Object.entries(조.새폰||{}); if(e.length>=3 && e.every(x=>x[1]===false)) o.push({키:"새폰", 안:"*", 글:"아무도 폰 안 바꿈"}); else for(const [n, v] of e) o.push({키:"새폰", 안:n, 글:n + (v ? " 폰 바꿈" : " 폰 안 바꿈")}); }
   for(const [n, v] of Object.entries(조.기종||{})) o.push({키:"기종", 안:n, 글:n + " → " + v});
+  for(const [n, v] of Object.entries(조.요금제||{})) o.push({키:"요금제", 안:n, 글:n + " " + v});
   for(const [n, v] of Object.entries(조.방식||{})) o.push({키:"방식", 안:n, 글:(n==="*"?"모두":n) + " " + (v==="선약"?"선택약정":"공통지원금")});
   return o;
 }

@@ -41,6 +41,10 @@ const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
   const 안바꿈 = {엄마: false, 아빠: false, 아들1: false, 아들2: false}, 무2 = 돌({새폰: 안바꿈}), 무3 = 돌({새폰: 안바꿈, 기간: 36});
   assert.strictEqual(무2.새폰수, 0); assert.strictEqual(순(무2)[0], '자급제 + 알뜰폰'); assert.strictEqual(길(무2, '자급제 + 알뜰폰').총, 5478815); assert(길(무2, '모두 KT로').총 > 무2.그대로.총, '2년: KT로 옮기면 지금 그대로보다 비쌈');
   assert.strictEqual(순(무3)[0], '모두 KT로'); assert.strictEqual(길(무3, '모두 KT로').총, 9145055); assert(길(무3, '자급제 + 알뜰폰').총 > 무3.그대로.총, '3년: 알뜰폰이 지금 그대로보다 비쌈');
+  // 요금제 못 박기: 엄마가 끝까지 베이직80을 쓰면 — KT는 그 조건으로 다시 세고(나머지 가족은 다시 최적), SK에는 그 요금제가 없으니 못 센다고 함
+  const 박 = 돌({요금제: {엄마: '베이직80'}}), 박k = 길(박, '모두 KT로'); assert.strictEqual(박k.총, 11365955); assert(/베이직80$/.test(박k.일등.고른.find(c => c.이름 === '엄마').표시)); assert(박k.검산.같음);
+  assert.strictEqual(길(박, '모두 SK로').상태, '못 셈'); assert(길(박, '모두 SK로').못.some(x => /SK에는 「베이직80」 요금제가 없습니다/.test(x)));
+  const 박2 = 길(돌({요금제: {엄마: '베이직80'}, 내리지않음: true}), '모두 KT로'); assert.strictEqual(박2.일등.고른.find(c => c.이름 === '엄마').표시.replace(/^.*· /, ''), '베이직80'); assert(박2.총 > 박k.총 && 박2.검산.같음);
   const 결 = 길(돌({결합: '없음'}), '모두 KT로'); assert.strictEqual(결.일등.결합, null); assert(결.총 > kt.총);
   // 검산: 조건마다 1등 안을 가족설계()로 한 달씩 다시 세어 원 단위로 같음 (가입안내서와 맞춘 함수)
   for(const 조 of [{}, {무제한만: true}, {내리지않음: true}, {인터넷: '그대로'}, {새폰: {아들2: false}}, {기간: 36}, {결합: '없음'}, {채널: '레드'}])
