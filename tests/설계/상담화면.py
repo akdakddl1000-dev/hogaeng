@@ -69,7 +69,8 @@ with sync_playwright() as p:
     확인('지금 그대로' in t and '권해 드릴 길이 없습니다' in t and '9,282,528' in t and '+422,687' in t, '처방전도 「지금 그대로」: ' + 답); pg.click('#e_back', timeout=5000)
     말('조건 없이 처음으로', True)
     답 = 말('처방전으로 정리해 줘'); t = pg.inner_text('#rx'); 본.append(t)
-    확인(pg.locator('#vE.on').count() == 1 and all(x in t for x in ['11,316,095', '초이스 더블', '438,590', '303,590', '7개월째 요금제 내리기', '2,380,000', '3년 합계', '14,164,175']), '처방전 (2년·3년 합계 함께)')
+    확인(pg.locator('#vE.on').count() == 1 and all(x in t for x in ['11,316,095', '초이스 더블', '438,590', '303,590', '7개월째 요금제 내리기', '2,380,000', '3년 합계', '14,164,175', '왜 이 길인가', '폰값이 4,367,380원 덜', '12-21까지 맞는 값', '기준선 · 지금 그대로(새 폰 없이) 2년 6,188,352원 · 3년 9,282,528원']), '처방전 (2년·3년 합계 · 기준선 · 이유 · 자료 날짜와 유효기간)')
+    확인(pg.evaluate("(()=>{const a=document.querySelector('#rx').getBoundingClientRect(), b=document.querySelector('#strip').getBoundingClientRect(); return a.bottom <= b.top + 2})()"), '처방전 카드가 아래 말 띠를 가리지 않음')
     # 손님과 같이 보는 화면 — 마진·RB 글자와 값이 어디에도 없음
     전 = '\n'.join(본)
     for 금 in ['마진', 'RB', '리베이트', '환수', '도매', '106,800', 'undefined', 'NaN', 'null']: 확인(금 not in 전, '화면에 나오면 안 되는 글자: ' + 금)

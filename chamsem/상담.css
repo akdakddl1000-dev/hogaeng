@@ -148,7 +148,7 @@ h1 em{font-style:normal;color:var(--brass2)}
 .rx .top b{font-family:var(--serif);font-size:26px;letter-spacing:.5em;color:#3B3122}
 .rx h2{font-family:var(--serif);font-weight:900;font-size:60px;margin-top:16px;letter-spacing:-.01em;color:#1B1915}
 .rx h2 span{color:var(--seal)}
-.rx .big{display:flex;flex-wrap:wrap;column-gap:36px;row-gap:6px;padding-right:150px;align-items:baseline;margin-top:8px;padding-bottom:18px;border-bottom:2px solid #2A241A}
+.rx .big{display:flex;flex-wrap:wrap;column-gap:36px;row-gap:6px;padding-right:150px;align-items:baseline;margin-top:8px}
 .rx .big .a{font-size:24px;color:#5B4F3B;white-space:nowrap}
 .rx .big .a b{font-family:var(--serif);font-size:42px;color:#1B1915;font-weight:700;margin-left:10px}
 .rx .big .s{font-size:22px;color:#fff;background:var(--seal);padding:4px 12px;border-radius:4px;font-weight:600;white-space:nowrap}
@@ -162,6 +162,11 @@ h1 em{font-style:normal;color:var(--brass2)}
 .rx .mon{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:23px;color:#3B3122}
 .rx .mon b{font-size:30px;color:#1B1915}
 .rx .mon i{font-style:normal;color:#8B7C62;margin:0 12px}
+.rx .rsn{margin-top:10px;font-size:19px;line-height:1.4;color:#3B3122}
+.rx .rsn b{display:inline-block;margin-right:12px;font-size:16px;letter-spacing:.08em;color:#8A4A2B}
+.rx .bdg{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0 12px;border-bottom:2px solid #2A241A}
+.rx .bdg span{font-size:19px;color:#fff;background:var(--seal);padding:3px 11px;border-radius:4px;font-weight:600;white-space:nowrap}
+.rx .bdg span.k{background:#5B4F3B}
 .rx .keep{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .rx .keep span{font-size:18px;padding:7px 13px;border:1px solid rgba(60,45,25,.45);border-radius:4px;color:#3B3122}
 .rx .keep span.q{border-style:dashed;color:#8A4A2B;border-color:#8A4A2B}
@@ -309,9 +314,9 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #vE .rx .keep span.q{white-space:normal;line-height:1.35}
 #vE .rx h2{font-size:46px;margin-top:6px}
 #vE .rx td{padding:6px 0;font-size:20px}
-#vE .rx .mon{margin-top:12px;font-size:21px}#vE .rx .mon b{font-size:26px}#vE .rx .keep{margin-top:12px}
-#vE .rx td.d{white-space:normal;line-height:1.35}
-#vE .rx .keep span{font-size:17px}
+#vE .rx .mon{margin-top:12px;font-size:21px}#vE .rx .mon b{font-size:26px}#vE .rx .keep{margin-top:10px;gap:8px}
+#vE .rx td.d{white-space:normal;line-height:1.35;padding-right:16px}
+#vE .rx .keep span{font-size:16px;padding:5px 11px}
 #vE .side{position:absolute;left:96px;top:238px;width:320px}
 #vE .side button{display:block;width:100%;margin-bottom:10px;height:52px;border-radius:12px;border:1px solid var(--line);background:rgba(255,250,240,.05);color:#F3ECDD;font-size:19px}
 #vE .rxseal{position:absolute;right:52px;top:46px}
