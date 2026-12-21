@@ -112,7 +112,7 @@
     센.forEach((g,i)=>{ const 더 = 기==null ? null : g.총-기, w = 더==null ? 0 : Math.max(2, Math.round(Math.max(0,더)/큰*1000)/10), 어 = g.상태==="어림" && 나.확정.length;
       줄.push(`<div class="rk ${i===0&&!기최?"win":""} ${어?"est":""} ${S.고른길===g.이름?"sel":""}" data-g="${esc(g.이름)}" style="animation-delay:${i*90}ms"><div class="no">${어?"어림":i+1}</div><div class="nm">${esc(g.이름)}<small>${어?"어림값 — 순위에 넣지 않음 · 확인 필요":g.안수>1?수(g.안수)+"가지 중 가장 싼 안":g.상태==="어림"?"어림값":""}${g.채널?" · "+esc(String(g.채널).replace(/^SK-/,""))+" 채널":""}</small></div>`
         + `<div class="bw"><div class="bar" style="width:${w}%;animation-delay:${i*90+150}ms"></div><div class="ex" style="${w>84?"right:"+(100-w)+"%;padding:0 10px 0 0;color:#1B1915;font-weight:600":"left:"+w+"%"}">${더==null?"":(더>=0?"+":"−")+수(Math.abs(더))}</div></div><div class="v num">${어?"약 ":""}${수(g.총)}<small>원</small>${r.곁 && g.곁총!=null ? `<em>${r.곁.기간/12}년 ${어?"약 ":""}${수(g.곁총)}${(r.곁.바뀐.find(x=>x.이름===g.이름)||{}).뒤 ? ` · <u>${r.곁.기간/12}년엔 ${r.곁.바뀐.find(x=>x.이름===g.이름).뒤}등</u>` : ""}</em>` : r.곁 ? `<em>${r.곁.기간/12}년 확인 필요</em>` : ""}</div></div>`); });
-    못.forEach(g=>줄.push(`<div class="rk q" data-g="${esc(g.이름)}"><div class="no">–</div><div class="nm">${esc(g.이름)}</div><div class="bw"><div class="bar" style="width:40%;background:none;border:1.5px dashed rgba(233,220,196,.4)"></div><div class="ex" style="left:40%">${esc(String((g.못||[])[0]||"").slice(0,44))}</div></div><div class="v">확인 필요</div></div>`));
+    못.forEach(g=>줄.push(`<div class="rk q" data-g="${esc(g.이름)}"><div class="no">–</div><div class="nm">${esc(g.이름)}</div><div class="bw"><div class="bar" style="width:40%;background:none;border:1.5px dashed rgba(233,220,196,.4)"></div><div class="ex" style="left:40%">${esc(String((g.못||[])[0]||"").slice(0,44))}</div></div><div class="v">확인 필요${센[0] && g.부분합!=null && g.부분합 < 센[0].총 ? `<em style="color:var(--brass2)">답이 바뀔 수 있음</em>` : ""}</div></div>`));
     $("#rank").innerHTML = 줄.join("");
     const 곁기최 = r.곁 && !r.새폰수 && r.곁.그대로!=null && 센.every(g=>g.곁총==null || g.곁총 >= r.곁.그대로);
     if(r.곁 && 기최!==곁기최) $("#bline").innerHTML += ` · <b style="color:var(--brass2)">${r.곁.기간/12}년으로 보면 ${곁기최 ? "지금 그대로가 가장 쌉니다" : "옮기는 길이 지금 그대로보다 쌉니다"}</b>`;
@@ -149,7 +149,8 @@
   function 답_견적(q){ $("#ans").innerHTML = `<div class="k">이 길은요? · 다른 곳 견적</div><div class="t">가져오신 견적과 맞대면</div><div class="big num">${q.차>=0?"+":"−"}${수(Math.abs(q.차))}<small>원 ${q.차>=0?"더 듭니다":"쌉니다"}</small></div><div class="lst">`
     + `<div class="ln"><span>가져오신 견적 (합계)</span><b class="num">${원(q.금액)}</b></div><div class="ln w"><span>참셈 1등 · ${esc(q.일등)}</span><b class="num">${원(q.일등총)}</b></div><div class="ln"><span>참셈 표에서</span><b>${q.등}등 자리</b></div></div>`
     + `<div class="nt ${q.차<0?"r":""}">${q.차<0 ? "· 참셈보다 싼 견적입니다. 기종·용량·요금제·기간·인터넷이 같은 조건인지 줄마다 확인해야 합니다. 같은 조건인데도 더 싸면 참셈이 놓친 길입니다 — 적어 두었습니다." : "· 합계끼리만 견줬습니다. 폰값·요금·위약금을 따로 알려 주시면 어디서 차이 나는지 줄마다 보여 드립니다."}</div>`; }
-  function 답_못센(g){ $("#ans").innerHTML = `<div class="k">아직 못 센 길</div><div class="t">${esc(g.이름)}</div><div class="nt r" style="font-size:19px">${(g.못||[]).slice(0,6).map(x=>"· "+esc(x)).join("<br>")}</div>${g.부분메모?`<div class="nt">${esc(g.부분메모)}</div>`:""}<div class="nt">비어 있는 값을 채우면 이 길도 같은 표에 올라옵니다.</div>`; }
+  function 답_못센(g){ const 일 = 센길(S.결과)[0], 뒤 = 일 && g.부분합!=null && g.부분합 < 일.총 ? `<div class="lst"><div class="ln"><span>값을 낸 사람만 더하면</span><b class="num">${원(g.부분합)}</b></div><div class="ln w"><span>1등(${esc(일.이름)})과 차이</span><b class="num">${원(일.총-g.부분합)}</b></div></div><div class="nt r">· 빠진 값이 ${원(일.총-g.부분합)}보다 작으면 이 길이 더 쌉니다 — <b>확인되면 답이 바뀔 수 있습니다.</b></div>` : "";
+    $("#ans").innerHTML = `<div class="k">아직 못 센 길</div><div class="t">${esc(g.이름)}</div>${뒤}<div class="nt r" style="font-size:19px">${(g.못||[]).slice(0,6).map(x=>"· "+esc(x)).join("<br>")}</div>${g.부분메모?`<div class="nt">${esc(g.부분메모)}</div>`:""}<div class="nt">비어 있는 값을 채우면 이 길도 같은 표에 올라옵니다.</div>`; }
 
   /* 처방전 */
   function 처방그림(){ const r = S.결과, g = 센길(r)[0], d = g.일등, 센 = 센길(r), 조 = 상담말_조건이름(S.조건).map(c=>c.글);
@@ -174,7 +175,7 @@
       + (d ? `<div class="mon"><span>한 달${g.유선&&g.유선.있음?" (인터넷·TV 포함)":""}</span><span class="num">${d.구간값.map(x=>`${x.부터}~${x.까지}개월 <b>${원(x.월)}</b>`).join("<i>→</i>")}</span></div>` : "")
       + 이유
       + `<div class="keep">${r.그대로.총!=null ? `<span>기준선 · 지금 그대로${r.새폰수?"(새 폰 없이)":""} ${r.기간/12}년 ${수(r.그대로.총)}원${r.곁 && r.곁.그대로!=null ? ` · ${r.곁.기간/12}년 ${수(r.곁.그대로)}원` : ""}</span>` : ""}${d && d.구간값.length>1 ? `<span>${d.구간값[1].부터}개월째 요금제 내리기</span>`:""}${d && d.결합 ? `<span>${esc(d.결합.replace(/^[A-Z]+_/,""))} 유지${d.베이스?" · 베이스 "+esc(d.베이스):""}</span>`:""}${조.map(x=>`<span>${esc(x)}</span>`).join("")}`
-      + (g.가정||[]).slice(0,2).map(x=>`<span class="q">확인 · ${esc(x.length>56?x.slice(0,56)+"…":x)}</span>`).join("") + ((g.가정||[]).length>2 ? `<span class="q">확인 ${(g.가정||[]).length-2}가지 더</span>` : "") + r.길.filter(x=>x.총==null).map(x=>`<span class="q">못 센 길 · ${esc(x.이름)}</span>`).join("") + `</div>`;
+      + (g.가정||[]).slice(0,2).map(x=>`<span class="q">확인 · ${esc(x.length>56?x.slice(0,56)+"…":x)}</span>`).join("") + ((g.가정||[]).length>2 ? `<span class="q">확인 ${(g.가정||[]).length-2}가지 더</span>` : "") + r.길.filter(x=>x.총==null).map(x=>`<span class="q">못 센 길 · ${esc(x.이름)}${x.부분합!=null && x.부분합 < g.총 ? ` — 빠진 값이 ${수(g.총-x.부분합)}원보다 작으면 답이 바뀜` : ""}</span>`).join("") + `</div>`;
     보기("E"); }
 
   /* 말 받기 */
