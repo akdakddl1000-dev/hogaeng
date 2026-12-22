@@ -14,24 +14,28 @@ const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..',
   const 글 = `/* 자동 생성 — node tools/설계/오늘자료_묶음.js ${날짜} · 손으로 고치지 않습니다. 단가표(RB 포함)가 들어 있어 손님 화면에 값을 그리지 않습니다 */
 const 오늘자료_묶음 = ${JSON.stringify(묶음)};
 /* 엔진에 끼우고, 가족설계표()에 넘길 옵션을 돌려줍니다. 오늘 = "YYYY-MM-DD" — 단가표가 7일을 넘기면 그 통신사는 「묵은 통신사」가 되어 새 폰 길을 세지 않습니다 (원칙 6) */
-function 오늘자료_끼우기(오늘){
+function 오늘자료_끼우기(오늘, 새){
   const M = 오늘자료_묶음; for(const k in M.단가표) if(!단가표들[k]) 단가표들[k] = M.단가표[k];   // 매장에서 넣은 같은 날 표가 있으면 그것을 씀
+  // 새 = {단가표: CRM 정책표에서 받은 것, 공개: CRM 공개 정보} (2026-12-22 · chamsem/정책표읽기.js) — 받은 것이 있으면 그것이 먼저 (묶어 둔 표는 CRM에 못 닿을 때의 예비)
+  const 받음 = 새 && 새.단가표 && typeof 정책표끼우기==="function" ? 정책표끼우기(새.단가표) : null;
+  const 새공개 = 새 && 새.공개 && typeof 정책표_공개==="function" ? 정책표_공개(새.공개) : null;
+  const 공 = 새공개 && 새공개.날짜 >= M.날짜 ? 새공개 : {날짜:M.날짜, 공개:M.공개};
   // 채널표(KT 레드·실버): 지금 쓰는 표와 같은 날 것만 — 매장에서 엑셀을 넣으며 보관한 것(localStorage 「참셈_채널표」)이 먼저, 없으면 이 묶음 것
   let 보관 = {}; try { 보관 = JSON.parse((typeof localStorage!=="undefined" && localStorage.getItem("참셈_채널표")) || "{}"); } catch(e){ 보관 = {}; }
   const 채널표 = {}; ["SK","KT","LG"].forEach(c=>{ const t = 단가표고르기(c), 날 = t ? t.표.취득일 : null; if(!날) return;
-    if(보관[c] && 보관[c].날짜===날) 채널표[c] = 보관[c].표; else if(M.채널표[c] && M.날짜===날) 채널표[c] = M.채널표[c]; });
+    if(받음 && 받음.채널표[c] && 받음.채널표[c].날짜===날) 채널표[c] = 받음.채널표[c].표; else if(보관[c] && 보관[c].날짜===날) 채널표[c] = 보관[c].표; else if(M.채널표[c] && M.날짜===날) 채널표[c] = M.채널표[c]; });
   const 묵은통신사 = ["SK","KT","LG"].filter(c=>{ const t = 단가표고르기(c); const 날 = t ? t.표.취득일 : null; return !날 || (new Date(오늘) - new Date(날))/864e5 > 7; });
   const 상한 = s => { const m = String(s||"").match(/([\\d.]+)만원/); return m ? Math.round(parseFloat(m[1])*10000) : null; };
   const 공통표 = (T, 기종, 유형, 정가) => {
-    if((new Date(오늘) - new Date(M.날짜))/864e5 > 3) return null;   // 공통지원금 3일
-    const 줄 = M.공개.filter(x=>x.통신사===T && x.기종===기종 && x.유형===(유형==="기변"?"기변":"번이"));
+    if((new Date(오늘) - new Date(공.날짜))/864e5 > 3) return null;   // 공통지원금 3일
+    const 줄 = 공.공개.filter(x=>x.통신사===T && x.기종===기종 && x.유형===(유형==="기변"?"기변":"번이"));
     if(!줄.length) return null;
     const 같 = 줄.find(x=>x.월===정가); if(같) return 같.값;
     const 위 = 줄.map(x=>[상한(x.구간), x]).filter(([b])=>b!=null && b>=정가).sort((a,b)=>a[0]-b[0])[0];
     return 위 ? 위[1].값 : 줄.slice().sort((a,b)=>(상한(b.구간)||0)-(상한(a.구간)||0))[0].값;
   };
   const 표날 = {}; ["SK","KT","LG"].forEach(c=>{ const t = 단가표고르기(c); 표날[c] = t ? t.표.취득일 : null; });
-  return {옵션:{공통표, 유선손님요금:M.유선손님요금, 채널표}, 묵은통신사, 날짜:M.날짜, 표날, 보고:M.보고};
+  return {옵션:{공통표, 유선손님요금:M.유선손님요금, 채널표}, 묵은통신사, 날짜:공.날짜, 표날, 보고:받음 ? 받음.보고 : M.보고, 받음:받음 ? {보고:받음.보고, 문제:받음.문제, 시각:받음.시각, 안쓴:받음.안쓴} : null};
 }
 if(typeof module!=="undefined") module.exports = {오늘자료_묶음, 오늘자료_끼우기};
 `;

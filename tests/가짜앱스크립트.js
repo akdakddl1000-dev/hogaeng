@@ -8,6 +8,7 @@ function 날짜글(d, fmt) {
 }
 class 범위 {
   constructor(sh, r, c, nr, nc) { Object.assign(this, { sh, r, c, nr, nc }); }
+  getDisplayValues() { return this.getValues().map(r => r.map(x => x instanceof Date ? 날짜글(x, 'yyyy-MM-dd HH:mm') : String(x == null ? '' : x))); }
   getValues() { const o = []; for (let i = 0; i < this.nr; i++) { const row = []; for (let j = 0; j < this.nc; j++) row.push(this.sh.칸(this.r + i, this.c + j)); o.push(row); } return o; }
   setValues(v) { v.forEach((row, i) => row.forEach((x, j) => this.sh.쓰기(this.r + i, this.c + j, x))); return this; }
   setValue(x) { this.sh.쓰기(this.r, this.c, x); return this; }
@@ -49,7 +50,8 @@ module.exports = function 만들기(옵션 = {}) {
     CacheService: { getScriptCache: () => ({ get: k => 캐시[k] ?? null, put: (k, v) => { 캐시[k] = String(v); } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: { formatDate: (d, tz, f) => 날짜글(d, f), getUuid: () => 'xxxxxxxx-xxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)), sleep() {},
-      base64Decode: s => Buffer.from(s, 'base64'), newBlob: () => ({}) },
+      base64Decode: s => Buffer.from(s, 'base64'), newBlob: () => ({}),
+      DigestAlgorithm: { MD5: 'md5' }, Charset: { UTF_8: 'utf8' }, computeDigest: (a, v) => [...require('crypto').createHash(a).update(String(v), 'utf8').digest()], base64Encode: b => Buffer.from(b).toString('base64') },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: t => ({ 글: t, setMimeType() { return this; }, getContent() { return this.글; } }) },
     HtmlService: { createHtmlOutputFromFile: n => ({ 파일: n, 제목: '', setTitle(t) { this.제목 = t; return this; }, addMetaTag() { return this; } }) },
     UrlFetchApp: { fetch: (url, o) => { 보낸.push({ url, o }); const r = 옵션.AI응답 ? 옵션.AI응답(url, o) : { code: 500, body: '{}' };

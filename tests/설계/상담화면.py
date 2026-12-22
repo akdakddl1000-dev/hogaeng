@@ -10,7 +10,8 @@ def 확인(조건, 글):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=크롬, args=['--no-sandbox']) if 크롬 else p.chromium.launch()
     pg = b.new_page(viewport={'width': 1920, 'height': 1080}); 오류 = []
-    pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('console', lambda m: 오류.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('console', lambda m: 오류.append(m.text) if m.type == 'error' and 'ERR_FAILED' not in m.text else None)
+    pg.route('https://script.google.com/**', lambda r: r.abort())   # 단가표 자동 받기가 바깥으로 나가지 않게 (CRM 연결을 넣은 뒤의 화면) — 받기는 tests/설계/단가표받기.py 가 따로 봄
     pg.goto(주소 + '?오늘=2026-12-18&가족=시험&목소리=끔'); pg.wait_for_timeout(700)
     본 = []
     def 글(): t = pg.inner_text('#stage'); 본.append(t); return t

@@ -17,6 +17,9 @@ function publicPut_(data) {
 
 function publicGet_() {
   const it = folder_().getFilesByName(PUBLIC_FILE);
-  if (!it.hasNext()) return { ok: true, data: null };
-  return { ok: true, data: JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) };
+  const data = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : null;
+  // 오늘 단가표(시트 「정책표」 — 실전업무처리 단가표 수집 키트가 채움)를 같이 얹음. 못 읽어도 공개 정보는 그대로 나감
+  let 단가표 = null;
+  try { 단가표 = priceGet_(); } catch (e) { 단가표 = { 오류: String(e && e.message || e) }; }
+  return { ok: true, data: data, 단가표: 단가표 };
 }

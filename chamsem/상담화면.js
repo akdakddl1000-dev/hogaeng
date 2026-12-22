@@ -13,12 +13,29 @@
   addEventListener("resize", 맞춤); 맞춤();
 
   /* 자료 */
-  try { 저장된단가표끼우기(window.localStorage); } catch(e){}   // 매장에서 ⓪ 「오늘 단가표」로 넣어 둔 표가 먼저
-  S.자료 = 오늘자료_끼우기(오늘);
-  const 날들 = ["SK","KT","LG"].map(c=>[c, S.자료.표날[c]]), 한날 = 날들.every(x=>x[1]===날들[0][1]);
-  $("#datechip").textContent = "단가표 " + (한날 ? (날들[0][1]||"없음").slice(5) : 날들.map(x=>x[0]+" "+(x[1]||"없음").slice(5)).join(" · "));
-  if(S.자료.묵은통신사.length){ $("#datechip").classList.add("warn"); $("#datechip").textContent += " · 단가표 기한 지남: " + S.자료.묵은통신사.join("·"); }
-  $("#datechip").title = "단가표 " + 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + " · 공통지원금 " + S.자료.날짜;
+  try { 저장된단가표끼우기(window.localStorage); } catch(e){}   // 매장에서 ⓪ 「오늘 단가표」로 넣어 둔 표
+  // 오늘 단가표·공통지원금: CRM(정책표 탭 · 공개 정보)에서 받은 것이 먼저, 못 받으면 이 컴퓨터에 보관한 마지막 것, 그것도 없으면 묶어 둔 표 (2026-12-22)
+  function 자료끼우기(){
+    const 받 = typeof 정책표_꺼내기==="function" ? 정책표_꺼내기() : null;
+    S.자료 = 오늘자료_끼우기(오늘, 받 ? {단가표:받.단가표, 공개:받.공개} : null); S.기준 = null;
+    const 날들 = ["SK","KT","LG"].map(c=>[c, S.자료.표날[c]]), 한날 = 날들.every(x=>x[1]===날들[0][1]), 칩 = $("#datechip"), 문 = S.자료.받음 ? S.자료.받음.문제 : [];
+    칩.textContent = "단가표 " + (한날 ? (날들[0][1]||"없음").slice(5) : 날들.map(x=>x[0]+" "+(x[1]||"없음").slice(5)).join(" · ")) + (S.자료.받음 ? " · 자동" : "");
+    칩.classList.toggle("warn", !!(S.자료.묵은통신사.length || 문.length));
+    if(S.자료.묵은통신사.length) 칩.textContent += " · 단가표 기한 지남: " + S.자료.묵은통신사.join("·");
+    if(문.length) 칩.textContent += " · 못 받은 표 " + 문.length;
+    칩.title = "단가표 " + 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + " · 공통지원금 " + S.자료.날짜 + (S.자료.받음 ? "\n" + S.자료.받음.보고.concat(문).join("\n") + (받 && 받.받은때 ? "\n받은 때 " + 받.받은때.slice(0,16).replace("T"," ") : "") : "\nCRM에서 받은 단가표 없음 — 묶어 둔 표");
+    document.body.dataset.단가표 = 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + (S.자료.받음 ? " · 자동" : "");
+  }
+  자료끼우기();
+  async function 자료받기(){
+    let c = {}; try { c = JSON.parse(localStorage.getItem("참셈_CRM")||"{}"); } catch(e){}
+    if(!/^https:\/\/script\.google\.com\//.test(c.url||"") || !c.token || typeof 정책표_보관!=="function") return;
+    try { const j = await (await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, action:"public_get"})})).json();
+      if(j && j.ok){ 정책표_보관(j); if(!S.바쁨){ 자료끼우기(); if(S.결과) 말("단가표를 새로 받았습니다. 다시 계산하려면 「전부 계산」이라고 하십시오.", "참셈"); } }
+    } catch(e){}
+    document.body.dataset.받기 = String((+document.body.dataset.받기||0)+1);
+  }
+  자료받기(); setInterval(자료받기, 30*60*1000);   // 열 때 한 번 · 30분마다
   $("#foot").textContent = "숫자는 전부 계산식이 센 값입니다" + (typeof 받은판!=="undefined" && 받은판 ? " · 판 " + 받은판 : "");
 
   /* 말하기(목소리) · 눈 */

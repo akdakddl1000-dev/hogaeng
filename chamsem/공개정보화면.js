@@ -20,7 +20,15 @@ function 공개_다시준비(){
   공개상태.준비 = 공개상태.묶음 ? 공개_준비({...공개상태.묶음, 추가값:공개_추가값()}, 공개_오늘()) : null;
   공개칸채우기(); 공개판그리기();
 }
+/* CRM 「정책표」 탭에서 받은 오늘 단가표를 엔진에 끼우고, ⓪ 엑셀 넣기와 똑같이 이 컴퓨터에 보관 · 화면 다시 그림 (2026-12-22) */
+function 공개_단가표반영(받){
+  const r = 정책표끼우기(받.단가표); r.받은때 = 받.받은때; 공개상태.단가표 = r;
+  Object.values(r.키||{}).forEach(k=>{ try{ 단가표저장(단가표들[k]); }catch(e){} });
+  try{ const d = JSON.parse(localStorage.getItem("참셈_채널표")||"{}"); Object.assign(d, r.채널표); localStorage.setItem("참셈_채널표", JSON.stringify(d)); }catch(e){}
+  try{ 단가표상태(); 폼다시그리기(true); 잠금그리기(); }catch(e){}
+}
 function 공개_불러두기(){
+  try{ const 받 = typeof 정책표_꺼내기==="function" ? 정책표_꺼내기() : null; if(받 && 받.단가표) 공개_단가표반영(받); }catch(e){}
   try{ const d = JSON.parse(localStorage.getItem(공개_저장키)||"null"); if(d){ 공개상태.묶음 = d.묶음; 공개상태.받은때 = d.받은때; } }catch(e){}
   공개_다시준비();
 }
@@ -28,6 +36,8 @@ async function 공개받기(조용히){
   공개상태.말 = "받는 중…"; 공개판그리기();
   try{
     const j = await CRM부르기({action:"public_get"});
+    // 같은 답에 오늘 단가표(CRM 「정책표」 탭)가 같이 옴 — 이 컴퓨터에 보관하고 엔진에 끼움 (chamsem/정책표읽기.js · 2026-12-22)
+    try{ if(typeof 정책표_보관==="function"){ const 받 = 정책표_보관(j); if(받.단가표) 공개_단가표반영(받); else if(받.오류) 공개상태.단가표 = {보고:[], 문제:["CRM이 정책표를 못 읽었습니다: " + 받.오류]}; } }catch(e){ 공개상태.단가표 = {보고:[], 문제:["단가표를 끼우다 멈췄습니다: " + e.message]}; }
     if(!j.data){ 공개상태.말 = "CRM에 아직 공개 정보가 없습니다 (깃허브 액션 첫 수집 전)"; }
     else {
       공개상태.묶음 = j.data; 공개상태.받은때 = new Date().toISOString();
@@ -94,6 +104,11 @@ function 공개판그리기(){
   const P = 공개상태.준비;
   let h = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="sm" onclick="공개받기()">공개 정보 새로 받기 (CRM)</button>
     <span class="note">${esc(공개상태.말||"")}</span></div>`;
+  const 단 = 공개상태.단가표;
+  h += 단 ? `<div class="${단.문제.length ? "warn-box" : "ok-box"}" id="자동단가표" style="margin-top:8px"><b>오늘 단가표 — CRM 「정책표」에서 자동으로 받음</b>${단.받은때 ? ` <span class="note">(받은 때 ${esc(String(단.받은때).slice(0,16).replace("T"," "))})</span>` : ""}
+      <ul class="tight">${단.보고.map(x=>`<li>${esc(x)}</li>`).join("")}${단.문제.map(x=>`<li class="g-stop">${esc(x)}</li>`).join("")}</ul>
+      <div class="note">단가표를 가져오는 일은 CRM의 「단가표 수집」이 매시간 합니다. 별도정책·유선·특별 채널은 아직 계산에 안 씁니다.</div></div>`
+    : `<p class="note" id="자동단가표">오늘 단가표(자동): 아직 받은 것이 없습니다 — CRM에 연결되면 「정책표」 탭의 최신 표를 받아 옵니다.</p>`;
   if(!P){ 칸.innerHTML = h + `<p class="note">아직 받은 공개 정보가 없습니다. 깃허브 액션이 매일 아침 모아 CRM에 올리면 여기서 받습니다.</p>`; return; }
   const 요 = 공개_요약(P.칸);
   h += `<p style="margin:8px 0 4px"><b>수집 ${공개_때(P.수집시각)}</b> ${P.지남?`<b class="g-stop">· ${P.지난일}일 지남 — 지난 값 안 씀 (확인 필요)</b>`:`<span class="g-ok">· 기한 안</span>`}</p>
