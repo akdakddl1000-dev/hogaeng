@@ -58,6 +58,8 @@ with sync_playwright() as p:
     cx, pg, 오류, 요청 = 새(응답, 연결 + 날짜)
     pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_function("document.getElementById('자동단가표') && /KT 단가표 2026-12-22/.test(document.getElementById('자동단가표').innerText)", timeout=30000)
     판 = pg.inner_text('#자동단가표'); 확인('SK 단가표 2026-12-22' in 판 and 'LG 단가표 2026-12-21 14:00' in 판 and '432칸' in 판, '상담사 화면 ⓪: ' + 판[:200].replace('\n', ' '))
+    화면 = pg.inner_text('body'); 확인('자동으로 받음 — LG 안성 카톡 사진을 읽은 표 (12-21 14:00)' in 화면 and '자동으로 받음 — 블랙문 엑셀 (12-22 00:00)' in 화면, '⓪ 표의 출처 문구 (LG는 카톡 사진 · SK·KT는 블랙문 엑셀)')
+    확인(pg.locator('#공시자동').count() == 1 and '2026-12-22 07:24' in pg.inner_text('#공시자동') and '37일 지남' not in pg.inner_text('#공시신선'), '공통지원금 안내가 자동 수집 날짜로: ' + pg.inner_text('#공시신선')[:120])
     날 = pg.evaluate("['SK','KT','LG'].map(c=>단가표고르기(c).표.취득일).join(' ')"); 확인(날 == '2026-12-22 2026-12-22 2026-12-21', '상담사 화면 엔진이 쓰는 표: ' + 날)
     확인(not 오류, '상담사 화면 오류: ' + ' / '.join(오류[:2])); cx.close(); b.close()
 print('✔ 오늘 단가표 자동으로 받기 — CRM 답(정책표 탭)을 상담 화면·상담사 화면이 받아 끼움: SK·KT 12-22 · LG 12-21 14:00 · 처방전 「2026-12-22 자료 · 12-25까지」 · 못 닿으면 보관한 것 · 7일 지나면 기한 지남 · 정책표를 못 읽으면 묶어 둔 표 · 마진·RB 글자 0 (브라우저)')
