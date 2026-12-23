@@ -1549,6 +1549,8 @@ for 이름, 명령 in [('상담차트 7장면 저장·다시 열기 (가짜 시�
                   ('오늘 단가표 자동으로 받기 — 상담 화면·상담사 화면이 CRM에서 받아 끼움 (브라우저 · 가짜 CRM)', [sys.executable, 'tests/설계/단가표받기.py']),
                   ('브라우저용 오늘 자료 묶음 = node 도구의 자료', ['node', 'tests/설계/묶음.js']),
                   ('참셈 상담 화면 — 시험 가족을 말로 시켜 봄 (브라우저)', [sys.executable, 'tests/설계/상담화면.py']),
+                  ('고르기만 하면 되는 상담 화면 — 글 없이 끝까지 · 말로 하기 한 번 누르기 (브라우저)', [sys.executable, 'tests/설계/고르기.py']),
+                  ('주소로 열기 — 이 컴퓨터 안 서버 · 설정 옮기기 (파워셸이 있으면 실제로 띄움)', [sys.executable, 'tests/설계/주소로열기.py']),
                   ('CRM 대기 손님에 상담차트 묶음 · 확정하면 빠짐 (CRM 완성본 + 참셈문진.gs 실제로 돌림)', ['node', 'tests/상담차트/CRM연결.js']),
                   ('참셈 화면: 대기 손님 → 불러오기 → 문진 확정 → 진단 (브라우저)', [sys.executable, 'tests/상담차트/참셈연결_브라우저.py'])]:
     rr = subprocess.run(명령, cwd=ROOT, capture_output=True, text=True, timeout=600)

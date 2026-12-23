@@ -15,7 +15,8 @@
       <span class="tb" id="famchip">가족 없음</span>
       <span class="tb" id="datechip">자료 —</span>
       <button class="tb" id="voicebtn">목소리 켬</button>
-      <button class="tb" id="loadbtn">가족 불러오기</button>
+      <button class="tb" id="loadbtn">다른 손님 고르기</button>
+      <a class="tb" id="backoffice" href="참셈.html" title="단가표 넣기 · 고객대장 연결 · 보스 보기 (예전 상담사 화면)">자료·설정</a>
       <span class="tb" id="pill"><i></i><span id="pillt">대기</span></span>
     </div>
     <div id="menu">
@@ -26,6 +27,15 @@
       <textarea id="m_json" placeholder='{"ver":"진맥 v1", ...}'></textarea>
     </div>
   </div>
+
+  <!-- 단계 줄: 지금 어디인지 · 누르면 그 단계로 (2026-12-23 — 고르기만 하면 되는 화면) -->
+  <div id="steps"><button data-v="S"><b>1</b>손님 고르기</button><i></i><button data-v="A"><b>2</b>지금 내는 돈</button><i></i><button data-v="B"><b>3</b>계산 결과</button><i></i><button data-v="E"><b>4</b>처방전</button></div>
+
+  <section class="scene" id="vS">
+    <div class="hd2"><div class="eyebrow"><b></b>시작</div><h1>오늘 <em>누구를</em> 상담하시나요?</h1></div>
+    <div id="s_note">상담차트에 적어 둔 손님이 여기에 뜹니다. 이름을 누르면 바로 시작합니다.</div>
+    <div id="s_list"></div>
+  </section>
 
   <section class="scene" id="vA">
     <div class="hd2"><div class="eyebrow"><b></b>진맥</div><h1>지금 <em>이렇게</em> 내고 계십니다</h1></div>
@@ -43,6 +53,7 @@
     <div class="rank" id="rank"></div>
     <div id="busy"><b class="num" id="busyn">0</b><span id="busyt">갈 수 있는 길을 전부 만들어 값을 매기는 중</span></div>
     <div class="panel" id="ans"></div>
+    <div class="panel" id="pick"></div>
   </section>
 
   <section class="scene" id="vE">
@@ -55,21 +66,19 @@
     <canvas id="orb" width="360" height="360"></canvas>
     <div id="who" class="a">참셈</div><div id="say"></div>
     <div id="inrow">
-      <input id="txt" placeholder="말하거나 적으십시오 — 예: 알뜰폰은요?" autocomplete="off">
-      <button id="mic">누르고 말하기</button>
-      <button class="qk" data-q="소견 말해 줘">소견</button>
-      <button class="qk" data-q="갈 수 있는 길 전부 계산해 줘">전부 계산</button>
-      <button class="qk" data-q="왜 이 길이야?">왜?</button>
-      <button class="qk" data-q="알뜰폰이 제일 싸지 않나요?">알뜰폰은?</button>
-      <button class="qk" data-q="계속 무제한으로 쓰면요?">무제한이면?</button>
-      <button class="qk" data-q="인터넷은 그대로 두면요?">인터넷 그대로면?</button>
-      <button class="qk" data-q="조건 없이 처음으로">조건 지우기</button>
-      <button class="qk" data-q="처방전으로 정리해 줘">처방전</button>
+      <button id="mic" title="누르면 듣기 시작합니다. 말을 마치면 알아서 끝납니다.">🎤 말로 하기</button>
+      <input id="txt" placeholder="글로 물어도 됩니다 — 예: 알뜰폰은요?" autocomplete="off">
+      <button class="qk" data-q="소견 말해 줘">지금 새는 돈</button>
+      <button class="qk" data-q="왜 이 길이야?">왜 이 길?</button>
+      <button class="qk" data-q="조건 없이 처음으로">바꾼 것 되돌리기</button>
+      <button class="qk" data-q="처방전으로 정리해 줘" style="display:none">처방전</button>
+      <button id="next"></button>
     </div>
   </div>
   <div id="foot"></div>
   <div class="bg" style="pointer-events:none"><div class="grain"></div><div class="vig"></div></div>
 </div>
+<script src="옮기기.js"></script>
 <script src="판.js"></script>
 <script src="engine.js"></script>
 <script src="data/창고.js"></script>

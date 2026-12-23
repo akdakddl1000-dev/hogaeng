@@ -30,8 +30,53 @@ function Copy-Into([string]$srcDir) {
 
 
 # ── 「참셈 열기」 (베타 11-27): 바탕화면 아이콘 하나로 → 새 ZIP이 있으면 바꾸고(토큰이 있으면 GitHub에서 받고) → 크롬으로 참셈을 엶 ──
+# 2026-12-23: 파일(file://)로 열면 크롬이 마이크 허용을 기억하지 못해 「말로 하기」가 매번 묻습니다.
+#   그래서 이 컴퓨터 안에서만 여는 작은 서버(tools\serve.ps1)를 숨은 창으로 띄우고 http://localhost 주소로 엽니다.
+#   서버가 안 뜨면 예전처럼 파일로 엽니다 (그때는 말로 하기만 매번 묻고 나머지는 그대로).
+function Get-Text([string]$url, [string]$method) {
+  $wc = New-Object Net.WebClient
+  try { $wc.Proxy = $null; $wc.Encoding = [Text.Encoding]::UTF8; if ($method -eq 'POST') { return $wc.UploadString($url, '') } else { return $wc.DownloadString($url) } }
+  catch { return $null } finally { $wc.Dispose() }
+}
+function Start-Server {
+  try {
+    $serve = Join-Path $Folder 'tools\serve.ps1'
+    if (-not (Test-Path -LiteralPath $serve)) { return $null }
+    $port = 8787
+    $sd = Join-Path $env:APPDATA 'hogaeng'
+    New-Item -ItemType Directory -Force -Path $sd | Out-Null
+    $infoFile = Join-Path $sd 'serve.json'
+    $info = $null
+    if (Test-Path -LiteralPath $infoFile) { try { $info = Get-Content -LiteralPath $infoFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch {} }
+    $alive = Get-Text "http://localhost:$port/_alive" 'GET'
+    if ($alive -and -not $alive.StartsWith('hogaeng-chamsem')) { return $null }   # 다른 프로그램이 그 번호를 쓰고 있음 → 파일로 엶
+    if ($alive -and (($alive -split "`n")[1] -ne $Folder -or -not $info -or -not $info.key)) {
+      # 다른 폴더를 내주고 있는 예전 서버 → 끄고 다시 띄움 (열쇠를 모르면 끌 수 없으니 파일로 엶)
+      if (-not $info -or -not $info.key) { return $null }
+      [void](Get-Text ("http://localhost:$port/_stop?key=" + $info.key) 'POST')
+      Start-Sleep -Milliseconds 400
+      $alive = Get-Text "http://localhost:$port/_alive" 'GET'
+      if ($alive) { return $null }
+    }
+    if (-not $alive) {
+      $key = [guid]::NewGuid().ToString('N')
+      [IO.File]::WriteAllText($infoFile, (ConvertTo-Json @{ port = $port; key = $key; folder = $Folder }), (New-Object Text.UTF8Encoding($false)))
+      $args2 = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $serve + '" -Folder "' + $Folder + '" -Port ' + $port + ' -Key ' + $key + ' -StateDir "' + $sd + '"'
+      Start-Process -FilePath 'powershell' -ArgumentList $args2 -WindowStyle Hidden -WorkingDirectory $env:TEMP
+      $alive = $null
+      for ($i = 0; $i -lt 24 -and -not $alive; $i++) { Start-Sleep -Milliseconds 250; $alive = Get-Text "http://localhost:$port/_alive" 'GET' }
+      if (-not $alive -or -not $alive.StartsWith('hogaeng-chamsem')) { return $null }
+      $info = @{ port = $port; key = $key }
+    }
+    return @{ port = $port; key = [string]$info.key; moved = (Test-Path -LiteralPath (Join-Path $sd 'moved.txt')) }
+  } catch { return $null }
+}
 function Open-Chamsem {
   $page = Join-Path $Folder 'chamsem\참셈.html'
+  $srv = Start-Server
+  if ($srv -and $srv.moved) { $page = "http://localhost:$($srv.port)/상담.html" }
+  elseif ($srv) { $page = ([Uri](Join-Path $Folder 'chamsem\옮기기.html')).AbsoluteUri + "#$($srv.port).$($srv.key)" }   # 처음 한 번: 파일로 열던 때의 설정을 새 주소로 옮기고 넘어감
+  else { Write-Host '이 컴퓨터 안 주소로 열지 못해 예전처럼 파일로 엽니다 (말로 하기만 매번 허용을 묻습니다).' }
   $chromes = @((Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
                (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
                (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe'))

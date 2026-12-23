@@ -343,3 +343,48 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #busy b{font-family:var(--serif);font-size:84px;color:#F7F0E2}
 #busy span{font-size:22px;color:var(--brass);letter-spacing:.1em}
 @media print{ html,body{overflow:visible;background:#fff} #stage{transform:none!important;position:static;width:auto;height:auto;background:#fff} .bg,#top,#strip,#vA,#vB,#vE .side,#foot{display:none!important} #vE{display:block!important} #vE .rxw{position:static;margin:0 auto;transform:none} #vE .rx{box-shadow:none} }
+
+/* ── 2026-12-23: 고르기만 하면 되는 화면 — 단계 줄 · 손님 고르기 · 바꿔 보기 판 · 「다음」 단추 하나 ── */
+#steps{position:absolute;left:560px;top:40px;display:flex;align-items:center;gap:10px;z-index:21}
+#steps button{height:46px;padding:0 18px 0 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,250,240,.04);color:var(--dim);font-size:18px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+#steps button b{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:rgba(233,220,196,.14);font-size:16px;color:#DCD3C2}
+#steps button.done{color:#DCD3C2}#steps button.done b{background:rgba(87,183,156,.3);color:#DFF3EC}
+#steps button.on{border-color:var(--brass2);color:#fff;background:rgba(217,179,106,.14)}#steps button.on b{background:var(--brass2);color:#1B1915}
+#steps button:disabled{opacity:.38;cursor:default}
+#steps i{width:22px;height:1px;background:var(--line)}
+#vS #s_note{position:absolute;left:96px;top:262px;font-size:22px;color:var(--dim)}
+#s_list{position:absolute;left:96px;right:96px;top:316px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-height:540px;overflow:auto}
+#s_list .cu{min-height:128px;border-radius:16px;border:1px solid var(--line);background:rgba(255,250,240,.05);color:#F3ECDD;text-align:left;padding:22px 26px;font-family:inherit}
+#s_list button.cu{cursor:pointer}#s_list button.cu:hover{border-color:var(--brass2);background:rgba(217,179,106,.12)}
+#s_list .cu b{display:block;font-family:var(--serif);font-size:34px;font-weight:700}
+#s_list .cu small{display:block;margin-top:10px;font-size:18px;color:var(--dim)}
+#s_list .cu.test{border-style:dashed}#s_list .cu.test b{font-size:28px;color:#DCD3C2}
+#s_list .cu.wait{grid-column:span 2;font-size:21px;color:var(--dim);display:flex;align-items:center}#s_list .cu.wait.r{color:#F0A898}
+#ans{height:404px}
+#pick{position:absolute;left:1236px;top:566px;width:588px;height:300px;padding:16px 26px;overflow:hidden}
+#pick .k{font-size:17px;letter-spacing:.14em;color:var(--brass2);margin-bottom:6px}#pick .k small{letter-spacing:0;color:var(--dim);font-size:15px;margin-left:10px}
+#pick .pr2{display:flex;align-items:center;height:46px}
+#pick .pr2>span{width:78px;font-size:17px;color:var(--dim)}
+#pick .pr2>div{display:flex;gap:6px;flex-wrap:nowrap}
+#pick button{height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:rgba(255,250,240,.04);color:#DCD3C2;font-size:17px;font-family:inherit;white-space:nowrap;cursor:pointer}
+#pick button:hover{border-color:rgba(241,214,153,.6)}
+#pick button.on{background:var(--brass2);border-color:var(--brass2);color:#1B1915;font-weight:700}
+#pick .hint{font-size:14px;color:var(--dim);margin-left:78px}
+#vB #ans .big{font-size:52px}#vB #ans table td,#vB #ans table th{padding-top:6px;padding-bottom:6px}
+#inrow #mic{order:1}#inrow #txt{order:2;flex:0 0 330px}#inrow .qk{order:3;height:46px;font-size:17px;padding:0 16px}
+#next{order:9;margin-left:auto;height:60px;padding:0 34px;border-radius:14px;border:0;background:linear-gradient(180deg,#F1D699,#D9B36A);color:#1B1915;font-size:24px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 30px rgba(217,179,106,.35);white-space:nowrap}
+#next:hover{filter:brightness(1.06)}
+#strip.start #inrow{display:none}
+@media print{ #steps,#pick{display:none!important} }
+#steps{left:300px;top:42px;gap:6px}
+#steps button{height:42px;font-size:16px;padding:0 14px 0 7px;gap:7px}#steps button b{width:26px;height:26px;font-size:14px}#steps i{width:12px}
+#vB #ans{padding:18px 28px 14px}
+#vB #ans .k{font-size:16px}#vB #ans .t{font-size:27px;margin-top:3px}
+#vB #ans .big{font-size:44px;margin-top:2px}#vB #ans .big small{font-size:19px}
+#vB #ans .lst{margin-top:8px}#vB #ans .ln{font-size:17px;padding:6px 0}
+#vB #ans table{margin-top:6px}#vB #ans td{padding-top:5px;padding-bottom:5px;font-size:17px}#vB #ans th{padding:3px 0;font-size:14px}
+#vB #ans .res{margin-top:6px;display:flex;align-items:baseline;gap:14px}#vB #ans .res .b{font-size:30px;line-height:1.1}#vB #ans .res .b small{font-size:16px}
+#vB #ans .nt{font-size:14px;margin-top:6px;line-height:1.4}
+.rk.q .ex{max-width:420px;overflow:hidden;text-overflow:ellipsis}
+a.tb{text-decoration:none}a.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
+@media print{#backoffice{display:none}}
