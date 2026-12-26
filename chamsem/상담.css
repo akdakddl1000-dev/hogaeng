@@ -313,8 +313,8 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #vE .rx .sm{font-size:15px;color:#6C5F49}
 #vE .rx .keep span.q{white-space:normal;line-height:1.35}
 #vE .rx h2{font-size:46px;margin-top:6px}
-#vE .rx td{padding:6px 0;font-size:20px}
-#vE .rx .mon{margin-top:12px;font-size:21px}#vE .rx .mon b{font-size:26px}#vE .rx .keep{margin-top:10px;gap:8px}
+#vE .rx td{padding:4px 0;font-size:20px}
+#vE .rx .mon{margin-top:12px;font-size:21px}#vE .rx .mon b{font-size:24px}#vE .rx .mon span{white-space:nowrap}#vE .rx .keep{margin-top:10px;gap:8px}
 #vE .rx td.d{white-space:normal;line-height:1.35;padding-right:16px}
 #vE .rx .keep span{font-size:16px;padding:5px 11px}
 #vE .side{position:absolute;left:96px;top:238px;width:320px}
@@ -342,7 +342,7 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #busy.on{display:flex}
 #busy b{font-family:var(--serif);font-size:84px;color:#F7F0E2}
 #busy span{font-size:22px;color:var(--brass);letter-spacing:.1em}
-@media print{ html,body{overflow:visible;background:#fff} #stage{transform:none!important;position:static;width:auto;height:auto;background:#fff} .bg,#top,#strip,#vA,#vB,#vE .side,#foot{display:none!important} #vE{display:block!important} #vE .rxw{position:static;margin:0 auto;transform:none} #vE .rx{box-shadow:none} }
+@media print{ html,body{overflow:visible;background:#fff} #stage{transform:none!important;position:static;width:auto;height:auto;background:#fff} .bg,#top,#strip,#vA,#vB,#vE .side,#foot{display:none!important} #vE{display:block!important} #vE .rxw{position:static;margin:0 auto;transform:none!important} #vE .rx{box-shadow:none} }
 
 /* ── 2026-12-23: 고르기만 하면 되는 화면 — 단계 줄 · 손님 고르기 · 바꿔 보기 판 · 「다음」 단추 하나 ── */
 #steps{position:absolute;left:560px;top:40px;display:flex;align-items:center;gap:10px;z-index:21}
@@ -383,6 +383,7 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #vB #ans .big{font-size:44px;margin-top:2px}#vB #ans .big small{font-size:19px}
 #vB #ans .lst{margin-top:8px}#vB #ans .ln{font-size:17px;padding:6px 0}
 #vB #ans table{margin-top:6px}#vB #ans td{padding-top:5px;padding-bottom:5px;font-size:17px}#vB #ans th{padding:3px 0;font-size:14px}
+#vB #ans table.many td{padding-top:1px;padding-bottom:1px;font-size:16px;line-height:1.35}
 #vB #ans .res{margin-top:6px;display:flex;align-items:baseline;gap:14px}#vB #ans .res .b{font-size:30px;line-height:1.1}#vB #ans .res .b small{font-size:16px}
 #vB #ans .nt{font-size:14px;margin-top:6px;line-height:1.4}
 .rk.q .ex{max-width:420px;overflow:hidden;text-overflow:ellipsis}

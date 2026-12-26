@@ -50,6 +50,8 @@ function 키트읽기(격자){
   const csv = fs.readFileSync(path.join(폴, 'LG안성_2026-12-21_1400.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
   csv.forEach(r => 정책표.push(r.slice(0, 11).map((x, j) => j === 7 ? Number(x) : x)));
   정책표.push(['SKT', 'SK-본점', '공통지원금', '갤럭시 S26', 'S942N', 'P구간', 'MNP', 700000, '2026-12-22 10:00', 'sp', '특별_SK본점.csv'], ['KT', 'KT-레드', '유선', '인터넷 500M + TV', '', '', '신규', 350000, '2026-12-21 19:00', 'w', '유선_KT_2026-12-21_1900.csv']);
+  const 유선줄 = require(path.join(R, 'tools/설계/오늘자료.js')).CSV(fs.readFileSync(path.join(R, 'tests/정답지_단가표/유선유심/유선_SK_2026-12-21_0000.csv'), 'utf8')).slice(1).filter(r => r[0]);
+  유선줄.forEach(r => 정책표.push(r.slice(0, 11).map((x, j) => j === 7 ? Number(x) : x)));
   // CRM 내주기 — 실제 서버 코드
   const 서버 = {Utilities: {formatDate: (d) => d.toISOString().slice(0, 16).replace('T', ' ')}}; vm.createContext(서버);
   vm.runInContext(fs.readFileSync(path.join(R, 'crm/참셈단가표_서버.js'), 'utf8') + '\nthis.priceLatest_ = priceLatest_;', 서버);
@@ -80,16 +82,20 @@ function 키트읽기(격자){
     assert.strictEqual(포스트({token: 'x', action: 'public_get'}).ok, false, '토큰이 틀리면 안 내줌');
   }
   // 참셈 읽기
-  참.ctx.__응 = {판: 1, 표, 정책조건: 조건};
+  참.ctx.__응 = {판: 2, 표, 정책조건: 조건};
   const 끼 = JSON.parse(참.run('JSON.stringify(정책표끼우기(__응))'));
   assert.deepStrictEqual(끼.문제, [], '문제: ' + 끼.문제.join(' / '));
   assert.deepStrictEqual([끼.표날.SK, 끼.표날.KT, 끼.표날.LG], ['2026-12-22', '2026-12-22', '2026-12-21']);
   assert(끼.안쓴.SK['채널 SK-본점'] === 1 && 끼.안쓴.KT['유선'] === 1, '특별 채널·유선 줄은 세기만: ' + JSON.stringify(끼.안쓴));
+  // 인터넷 줄: TV 등급마다 한 줄도 안 빠지고 옴 (12-26 전에는 상품권이 같은 등급끼리 마지막 줄만 왔음) · 옛 판 CRM이면 새로 붙여야 한다고 알림
+  assert.strictEqual(['SK-T2', 'SK-T3', 'SK-T4'].reduce((s, c) => s + 끼.유선유심.SK.유선[c].줄.length, 0), 유선줄.length); assert.strictEqual(유선줄.length, 126);
+  assert(끼.보고.some(x => /^SK 인터넷 2026-12-21/.test(x)), 끼.보고.join('/')); assert(끼.유선유심.KT.조건.유심.length >= 10 && 끼.유선유심.SK.조건.유선.length === 4);
+  { const 옛판 = 새참셈(); 옛판.ctx.__응 = {판: 1, 표, 정책조건: 조건}; const b = JSON.parse(옛판.run('JSON.stringify(정책표끼우기(__응))')); assert(b.문제.length === 1 && /옛 판이라 인터넷/.test(b.문제[0])); }
   // 별도정책 추가·차감: 통신사·채널마다 그 채널 이름으로 붙음 · 조건을 못 받으면 문제로 알림
   const 붙음 = JSON.parse(참.run('JSON.stringify(["SK","KT","LG"].map(T=>{const p=단가표고르기(T).표.값.정책조건; return [T, p.채널, p.줄.length>10]}))'));
   assert.deepStrictEqual(붙음, [['SK', null, true], ['KT', 'KT-레드', true], ['LG', 'LG-안성', true]]);
   assert.strictEqual(끼.채널표.KT.표.실버.값.정책조건.채널, 'KT-실버');
-  { const 빈 = 새참셈(); 빈.ctx.__응 = {판: 1, 표, 정책조건: []}; const b = JSON.parse(빈.run('JSON.stringify(정책표끼우기(__응))')); assert(b.문제.length === 1 && /별도정책/.test(b.문제[0]) && b.표날.KT, '조건을 못 받으면 문제로 알리고 표는 끼움'); assert.strictEqual(빈.run('단가표고르기("KT").표.값.정책조건===undefined'), true); }
+  { const 빈 = 새참셈(); 빈.ctx.__응 = {판: 2, 표, 정책조건: []}; const b = JSON.parse(빈.run('JSON.stringify(정책표끼우기(__응))')); assert(b.문제.length === 1 && /별도정책/.test(b.문제[0]) && b.표날.KT, '조건을 못 받으면 문제로 알리고 표는 끼움'); assert.strictEqual(빈.run('단가표고르기("KT").표.값.정책조건===undefined'), true); }
   // ⓪ 엑셀 넣기로 직접 읽은 표와 칸마다 같음 (SK · KT · KT 채널마다)
   const 따 = 새참셈();
   for(const [T, x] of [['KT', kt], ['SK', sk]]){

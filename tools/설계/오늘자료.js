@@ -62,6 +62,14 @@ module.exports = async function 오늘자료(참셈, 날짜){
     return 위 ? 위[1].값 : 줄.sort((a, b) => (상한(b.구간) || 0) - (상한(a.구간) || 0))[0].값;
   };
   const 유선손님요금 = JSON.parse(fs.readFileSync(path.join(R, 'chamsem/창고/값/유선손님요금_레인보우_2026-08.json'), 'utf8')).값;
-  return {옵션: {공통표, 유선손님요금, 채널표}, 묵은통신사, 보고};
+  // 유선(인터넷·TV)·유심단독 단가표 — 유선유심/기간.json이 그날 살아 있던 파일을 정함. 브라우저가 CRM 「정책표」에서 받은 줄과 같은 함수(유선유심_묶기)로 묶음
+  const 유폴 = path.join(R, 'tests/정답지_단가표/유선유심'), 이름 = {SKT:'SK', KT:'KT', 'LG U+':'LG'}, 묶 = {};
+  for(const x of JSON.parse(fs.readFileSync(path.join(유폴, '기간.json'), 'utf8')).파일.filter(x => x.부터 <= 날짜 && (!x.까지 || 날짜 <= x.까지))){
+    CSV(fs.readFileSync(path.join(유폴, x.파일), 'utf8')).slice(1).forEach(r => { if(!r[0]) return; const T = 이름[r[0]], 채 = x.채널 || r[1], m = 묶[T] = 묶[T] || {통신사:T, 시각:{}, 줄:[]};
+      m.시각[채 + '|' + r[2]] = x.시각 || r[8]; m.줄.push([채, r[2], r[3], r[4], r[5], r[6], r[7] === '' ? null : +r[7]]); });
+    보고.push(`인터넷·유심 단가표: ${x.파일}${x.근거 ? ' — ' + x.근거 : ''}`);
+  }
+  참셈.ctx.__묶 = Object.values(묶); const 유선유심 = J('유선유심_묶기(__묶, 정책조건_지금)');
+  return {옵션: {공통표, 유선손님요금, 채널표, 유선유심}, 묵은통신사, 보고};
 };
 module.exports.CSV = CSV;

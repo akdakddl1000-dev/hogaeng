@@ -226,7 +226,7 @@
       + `<div class="ln"><span>못 센 길</span><b>${못 ? 못+"개 · 숨기지 않음" : "없음"}</b></div></div>`
       + (g.가정||[]).slice(0,2).map(x=>`<div class="nt">· ${esc(x)}</div>`).join("") + ((g.못||[]).length ? `<div class="nt r">· 빼거나 못 센 것 ${g.못.length}가지 — ${esc(g.못[0])}</div>` : ""); }
   function 답_맞대기(m, 머리){ if(!m) return 답_일등();
-    $("#ans").innerHTML = `<div class="k">${esc(머리||"두 길을 맞대면")}</div><div class="t">${esc(m.B)}</div><table><tr><th>어디서</th><th>${esc(m.A)}</th><th>${esc(m.B)}</th><th>차이</th></tr>`
+    $("#ans").innerHTML = `<div class="k">${esc(머리||"두 길을 맞대면")}</div><div class="t">${esc(m.B)}</div><table${m.줄.length>4?' class="many"':""}><tr><th>어디서</th><th>${esc(m.A)}</th><th>${esc(m.B)}</th><th>차이</th></tr>`
       + m.줄.map(x=>`<tr><td>${esc(x.항목)}</td><td class="num">${수(x.A)}</td><td class="num">${수(x.B)}</td><td class="num ${x.차>0?"p":x.차<0?"m":""}">${x.차===0?"같음":(x.차>0?"+":"−")+수(Math.abs(x.차))}</td></tr>`).join("")
       + `<tr><td><b>합계</b></td><td class="num">${수(m.A총)}</td><td class="num">${수(m.B총)}</td><td class="num p">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}</td></tr></table>`
       + `<div class="res"><div class="a">그래서 ${esc(m.B)}${/기$/.test(m.B)?"가":"이"}</div><div class="b num">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}<small>원 ${m.차>=0?"더 듭니다":"덜 듭니다"}</small></div></div>`
@@ -244,16 +244,20 @@
 
   /* 처방전 */
   function 처방그림(){ const r = S.결과, g = 센길(r)[0], d = g.일등, 센 = 센길(r), 조 = 상담말_조건이름(S.조건).map(c=>c.글);
-    const 줄 = d ? d.고른.map((c,i)=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}${c.기기&&c.기기.출고가?`<br><span class="sm">폰값 ${원(c.폰값)} = 출고가 ${원(c.기기.출고가)}${c.기기.공통?" − 공통지원금 "+원(c.기기.공통):""} − 매장 지원금 ${원(c.지원금)}</span>`:""}</td><td class="m num">${d.구간값.every(x=>x.사람[i]===d.구간값[0].사람[i]) ? 수(d.구간값[0].사람[i]) : d.구간값.map((x,k)=>k===d.구간값.length-1?`<b>${수(x.사람[i])}</b>`:수(x.사람[i])).join("<i>→</i>")}</td></tr>`).join("")
+    const 줄 = d ? d.고른.map((c,i)=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}${c.기기&&c.기기.출고가?`<br><span class="sm">폰값 ${원(c.폰값)} = 출고가 ${원(c.기기.출고가)}${c.기기.공통?" − 공통지원금 "+원(c.기기.공통):""} − 매장 지원금 ${원(c.지원금)}</span>`:""}${c.유심지원?`<br><span class="sm">유심 개통 지원금 ${원(c.유심지원)}을 드립니다</span>`:""}</td><td class="m num">${d.구간값.every(x=>x.사람[i]===d.구간값[0].사람[i]) ? 수(d.구간값[0].사람[i]) : d.구간값.map((x,k)=>k===d.구간값.length-1?`<b>${수(x.사람[i])}</b>`:수(x.사람[i])).join("<i>→</i>")}</td></tr>`).join("")
       : (g.고른||[]).map(c=>`<tr><td class="n">${esc(c.이름)}</td><td class="d">${esc(c.표시)}</td><td></td></tr>`).join("");
-    const 꼴 = 센[센.length-1], 아 = 아낌(r, g);
+    // 인터넷·TV 줄: 무엇으로 가입해 언제 무엇으로 내리는지 · 지원금 · 기본 상품으로 쓰는 길과의 차이 (12-08 보스 — 두 길을 같이 보여 줌)
+    const 유 = d && g.유선 && g.유선.옮김 && g.유선.이름 ? g.유선 : null, 유칸 = 유 ? d.구간값.map(x=>x.유선) : [];
+    const 유줄 = 유 ? `<tr><td class="n">인터넷</td><td class="d">${유.단계.map((x,k)=>(k ? ` → ${x.부터}개월째 ` : "")+esc(x.이름)).join("")}<br><span class="sm">${유.지원금 ? `인터넷 지원금 ${원(유.지원금)}을 드립니다` : "인터넷 지원금 없음"}${유.설치비 ? ` · 설치비 ${원(유.설치비)}` : ""}${유.기본 && 유.기본.차>0 ? ` · 처음부터 ${esc(유.기본.이름)}이면 ${원(유.기본.차)} 더` : ""}</span></td><td class="m num">${유칸.every(x=>x===유칸[0]) ? 수(유칸[0]) : 유칸.map((x,k)=>k===유칸.length-1?`<b>${수(x)}</b>`:수(x)).join("<i>→</i>")}</td></tr>` : "";
+    const 가정 = (g.가정||[]).filter(x=>!(유 && /^인터넷·TV도|^처음부터 끝까지/.test(x)) && !/^쓰던 폰으로 옮기는/.test(x));
+    const 아 = 아낌(r, g);
     if(그대로최선(r)){ const so = S.소견||[];
       $("#rx").innerHTML = `<div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · ${esc(S.자료.날짜)} 자료 · ${r.기간/12}년 기준</span></div><h2>지금 그대로</h2>`
         + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(r.그대로.총)}</b></div><div class="s">옮기는 길 ${수(r.안수)}가지가 모두 이보다 비쌉니다</div></div>`
         + `<table>${센.slice(0,4).map(x=>`<tr><td class="n" style="width:auto">${esc(x.이름)}</td><td class="d"></td><td class="m num">+${수(x.총-r.그대로.총)}</td></tr>`).join("")}</table>`
         + `<div class="mon"><span>한 달 (지금)</span><span class="num"><b>${원(r.그대로.월)}</b></span></div>`
         + `<div class="keep"><span>권해 드릴 길이 없습니다</span>${so.slice(0,4).map(x=>`<span class="q">소견 · ${esc(x.누구)} ${esc(String(x.글).split(". ")[0].slice(0,40))}${x.월?" (월 "+수(x.월)+"원 어림)":""}</span>`).join("")}</div>`;
-      엔.저장칸(); 보기("E"); return; }
+      엔.저장칸(); 보기("E"); 처방맞춤(); return; }
     // 가이드라인 「내놓는 것」 1(기준선)·4(이유)·9(자료 날짜와 유효기간)를 처방전에 — 유효기간은 원칙 6의 기한(단가표 7일 · 공통지원금 3일)을 날짜에 더하기만 함
     const 표날 = g.통신사 && S.자료.표날[g.통신사] || S.자료.날짜, 공통씀 = !!(d && d.고른.some(c=>/^공통지원금/.test(c.표시)));
     const 더한날 = (날, n) => { const t = new Date(날 + "T00:00:00Z"); if(isNaN(t)) return null; t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(5,10); };
@@ -261,12 +265,14 @@
     const 큰 = 맞 ? 맞.줄.filter(x=>x.차).sort((a,b)=>Math.abs(b.차)-Math.abs(a.차)) : [], 덜 = 큰.find(x=>x.차>0), 더 = 큰.find(x=>x.차<0);
     const 이유 = 맞 && 덜 ? `<div class="rsn"><b>왜 이 길인가</b>둘째 길(${esc(센[1].이름)})보다 ${더 ? `${esc(더.항목.replace(/ \(.*\)/,""))}은 <span class="num">${수(-더.차)}원</span> 더 들지만, ` : ""}${esc(덜.항목.replace(/ \(.*\)/,""))}이 <span class="num">${수(덜.차)}원</span> 덜 듭니다.</div>` : "";
     $("#rx").innerHTML = `<div class="top"><b>처방전</b><span style="margin-right:150px">호갱약방 참셈 · ${esc(표날)} 자료${까지 ? ` · ${까지}까지 맞는 값` : ""} · ${r.기간/12}년 기준</span></div><h2>${esc(g.이름)}</h2>`
-      + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(g.총)}</b></div>${r.곁 && g.곁총!=null ? `<div class="a">${r.곁.기간/12}년 합계<b class="num" style="font-size:32px">${원(g.곁총)}</b></div>` : ""}</div><div class="bdg">${아?`<span class="num">${아.글} −${원(아.원)}</span>`:""}${센[1]?`<span class="num k">둘째 길(${esc(센[1].이름)})보다 −${원(센[1].총-g.총)}</span>`:""}</div><table>${줄}</table>`
+      + `<div class="big"><div class="a">${r.기간/12}년 합계<b class="num">${원(g.총)}</b></div>${r.곁 && g.곁총!=null ? `<div class="a">${r.곁.기간/12}년 합계<b class="num" style="font-size:32px">${원(g.곁총)}</b></div>` : ""}</div><div class="bdg">${아?`<span class="num">${아.글} −${원(아.원)}</span>`:""}${센[1]?`<span class="num k">둘째 길(${esc(센[1].이름)})보다 −${원(센[1].총-g.총)}</span>`:""}</div><table>${줄}${유줄}</table>`
       + (d ? `<div class="mon"><span>한 달${g.유선&&g.유선.있음?" (인터넷·TV 포함)":""}</span><span class="num">${d.구간값.map(x=>`${x.부터}~${x.까지}개월 <b>${원(x.월)}</b>`).join("<i>→</i>")}</span></div>` : "")
       + 이유
       + `<div class="keep">${r.그대로.총!=null ? `<span>기준선 · 지금 그대로${r.새폰수?"(새 폰 없이)":""} ${r.기간/12}년 ${수(r.그대로.총)}원${r.곁 && r.곁.그대로!=null ? ` · ${r.곁.기간/12}년 ${수(r.곁.그대로)}원` : ""}</span>` : ""}${d && d.구간값.length>1 ? `<span>${d.구간값[1].부터}개월째 요금제 내리기</span>`:""}${d && d.결합 ? `<span>${esc(d.결합.replace(/^[A-Z]+_/,""))} 유지${d.베이스?" · 베이스 "+esc(d.베이스):""}</span>`:""}${조.map(x=>`<span>${esc(x)}</span>`).join("")}`
-      + (g.가정||[]).slice(0,2).map(x=>`<span class="q">확인 · ${esc(x.length>56?x.slice(0,56)+"…":x)}</span>`).join("") + ((g.가정||[]).length>2 ? `<span class="q">확인 ${(g.가정||[]).length-2}가지 더</span>` : "") + r.길.filter(x=>x.총==null).map(x=>`<span class="q">못 센 길 · ${esc(x.이름)}${x.부분합!=null && x.부분합 < g.총 ? ` — 빠진 값이 ${수(g.총-x.부분합)}원보다 작으면 답이 바뀜` : ""}</span>`).join("") + `</div>`;
-    엔.저장칸(); 보기("E"); }
+      + 가정.slice(0,2).map(x=>`<span class="q">확인 · ${esc(x.length>56?x.slice(0,56)+"…":x)}</span>`).join("") + (가정.length>2 ? `<span class="q">확인 ${가정.length-2}가지 더</span>` : "") + r.길.filter(x=>x.총==null).map(x=>`<span class="q">못 센 길 · ${esc(x.이름)}${x.부분합!=null && x.부분합 < g.총 ? ` — 빠진 값이 ${수(g.총-x.부분합)}원보다 작으면 답이 바뀜` : ""}</span>`).join("") + `</div>`;
+    엔.저장칸(); 보기("E"); 처방맞춤(); }
+  // 가족이 많아 처방전이 길어지면 아래 말 띠에 닿지 않을 만큼만 줄임 (인쇄는 줄이지 않음)
+  function 처방맞춤(){ const w = document.querySelector("#vE .rxw"), h = $("#rx").offsetHeight; w.style.transform = h*0.9 > 776 ? `scale(${(776/h).toFixed(3)})` : ""; }
 
   /* 말 받기 */
   function 못받음(글, AI뜻){ try { const a = JSON.parse(localStorage.getItem("참셈_못받은말")||"[]"); a.push({말:글, 때:new Date().toISOString(), AI:AI뜻||null}); localStorage.setItem("참셈_못받은말", JSON.stringify(a.slice(-200))); } catch(e){} }

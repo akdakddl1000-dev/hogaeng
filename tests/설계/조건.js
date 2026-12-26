@@ -10,28 +10,28 @@ const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
   const 돌 = (조, 더) => { 참셈.ctx.__옵 = Object.assign({}, 자료.옵션, {조건: 조}, 더 || {}); return 참셈.ctx.가족설계표(참셈.ctx.__가, 참셈.ctx.__옵); };
   const 길 = (r, 이름) => r.길.find(g => g.이름 === 이름);
   const 기본 = 돌({}), kt = 길(기본, '모두 KT로');
-  // ① 전부 셈 — 사람마다 6개로 줄였을 때(12-18)의 1등(지금 자료로는 11,347,547원)보다 더 싼 안이 있었음
-  assert.strictEqual(kt.전부셈, true); assert.strictEqual(kt.총, 11313923);
-  const 줄인 = 길(돌({통신사: ['KT']}, {추림: 6}), '모두 KT로'); assert.strictEqual(줄인.총, 11347547, '줄여 세면 놓침'); assert.strictEqual(줄인.전부셈, false); assert(줄인.가정.some(x => /줄여 셌습니다/.test(x)));
+  // ① 전부 셈 — 사람마다 6개로 줄였을 때(12-18)의 1등(지금 자료로는 10,742,347원)보다 더 싼 안이 있었음
+  assert.strictEqual(kt.전부셈, true); assert.strictEqual(kt.총, 10708723);
+  const 줄인 = 길(돌({통신사: ['KT']}, {추림: 6}), '모두 KT로'); assert.strictEqual(줄인.총, 10742347, '줄여 세면 놓침'); assert.strictEqual(줄인.전부셈, false); assert(줄인.가정.some(x => /줄여 셌습니다/.test(x)));
   // ② 풀이의 합 = 합계 (모든 길)
   for(const g of 기본.길.filter(g => g.총 != null)){ assert(g.풀이, g.이름); assert.strictEqual(Object.values(g.풀이).reduce((a, b) => a + b, 0), g.총, g.이름 + ' 풀이 합'); }
   assert.strictEqual(Object.values(기본.그대로.풀이).reduce((a, b) => a + b, 0), 257848 * 24);
   // ③ 두 길 맞대기 — 줄의 차를 더하면 합계 차 · 알뜰은 요금이 싸고 폰값이 비쌈
   const m = 참셈.ctx.설계표_맞대기(기본, '모두 KT로', '자급제 + 알뜰폰');
-  assert.strictEqual(m.차, 12375315 - 11313923); assert.strictEqual(m.줄.reduce((s, x) => s + x.차, 0), m.차);
+  assert.strictEqual(m.차, 12375315 - 10708723); assert.strictEqual(m.줄.reduce((s, x) => s + x.차, 0), m.차);
   const 항 = k => m.줄.find(x => x.키 === k);
   assert(항('휴대폰요금').차 < 0 && 항('폰값').차 > 0); assert.strictEqual(항('폰값').B, 3191200 + 1235100 * 3); assert.strictEqual(항('위약금').차, 0);
   // LG에 남아 기기변경 — 아들2 요금제 정가 85,000원(12-26에 LG 공식 안내로 찾음)이 들어가 어림으로 나옴 · KT 1등은 그대로. 정가를 모르면 예전처럼 못 센다고 하고 「답이 바뀔 수 있음」을 말함
   const lg = 길(기본, 'LG에 남아 기기변경'); assert.strictEqual(lg.상태, '어림'); assert.strictEqual(lg.총, 11645640); assert(lg.총 > kt.총);
-  { const 둘 = 참셈.ctx.__가.사람.find(p => p.이름 === '아들2'), 원 = 둘.요금제정가; assert.strictEqual(원, 85000); 둘.요금제정가 = null; const 모 = 돌({}); 둘.요금제정가 = 원;
+  { const 둘 = 참셈.ctx.__가.사람.find(p => p.이름 === '아들2'), 원 = 둘.요금제정가; assert.strictEqual(원, 85000); 둘.요금제정가 = null; const 모 = 돌({인터넷: '그대로'}); 둘.요금제정가 = 원;
     assert.strictEqual(길(모, 'LG에 남아 기기변경').상태, '못 셈'); assert.strictEqual(참셈.ctx.설계표_맞대기(모, '모두 KT로', 'LG에 남아 기기변경'), null, '못 센 길과는 맞대지 않음');
-    참셈.ctx.__모 = 모; require('vm').runInContext(fs.readFileSync(path.join(R, 'chamsem/상담말.js'), 'utf8'), 참셈.ctx); assert(/빠진 값이 58만 원보다 작으면/.test(참셈.run('상담말_답({종류:"계산"}, __모).한줄'))); }
+    참셈.ctx.__모 = 모; require('vm').runInContext(fs.readFileSync(path.join(R, 'chamsem/상담말.js'), 'utf8'), 참셈.ctx); assert(/빠진 값이 88만 원보다 작으면/.test(참셈.run('상담말_답({종류:"계산"}, __모).한줄'))); }
   // 메뚜기 (12-26 보스): 2년에는 옮길 일이 없어 길로 안 올림 · 3년은 어림(28,900 × 36 × 5) · 순위 1등은 확정 길 · 「젊고 통신에 밝은 분만」이 늘 붙음
   assert(!기본.길.some(g => g.메뚜기)); { const 삼 = 돌({기간: 36}), 메 = 삼.길.find(g => g.메뚜기), 알 = 길(삼, '자급제 + 알뜰폰');
     assert.strictEqual(메.상태, '어림'); assert.strictEqual(메.총, 28900 * 36 * 5 + 55000 * 36 + 690815 + 3191200 + 1235100 * 3); assert.strictEqual(알.총 - 메.총, (53900 - 28900) * 12 * 5); assert.strictEqual(메.이동, 5);
     assert(/젊고 통신에 밝은 분만/.test(메.가정[0]) && /어림/.test(메.가정[1])); 참셈.ctx.__삼 = 삼; const 답 = 참셈.run('상담말_답({종류:"맞대기", 대상:"알뜰폰 메뚜기"}, __삼).한줄'); assert(/어림값입니다/.test(답) && /약 150만 원 덜/.test(답) && /젊고 통신에 밝은 분만/.test(답));
     const 적 = 참셈.run('설계표_메뚜기(3, 24)'); assert(적.이동 === 3 && 적.할인달 === 7); assert.strictEqual(참셈.run('설계표_메뚜기(10, 24)').이동, 0); }
-  assert.strictEqual(참셈.ctx.설계표_맞대기(기본, '그대로', '모두 KT로').차, 11313923 - 257848 * 24);
+  assert.strictEqual(참셈.ctx.설계표_맞대기(기본, '그대로', '모두 KT로').차, 10708723 - 257848 * 24);
   // ④ 조건
   const 무 = 길(돌({무제한만: true}), '모두 KT로'); assert.strictEqual(무.총, kt.무제한일등.총); assert(무.일등.고른.every(c => c.무제한 !== false)); assert(무.총 > kt.총);
   const 안내 = 길(돌({내리지않음: true}), '모두 KT로'); assert(안내.일등.고른.every(c => !/개월째/.test(c.표시)), '내리는 안이 섞임'); assert(안내.총 > 무.총);
@@ -43,15 +43,15 @@ const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
   assert.strictEqual(길(빼, 'LG에 남아 기기변경').상태, '어림', '정가를 모르는 사람이 폰을 안 바꾸면 LG 남는 길이 어림으로 나옴');
   const 만 = 돌({통신사: ['KT']}); assert(!길(만, '모두 SK로') && 길(만, '모두 KT로').총 === kt.총);
   const 셋 = 돌({기간: 36}); assert.strictEqual(셋.기간, 36); assert.strictEqual(셋.그대로.총, 257848 * 36);
-  // 2년·3년 함께 (가이드라인): 3년으로 보면 순위가 뒤집힘 — 새 폰을 사면 알뜰폰 길이 3등 → 꼴찌, 아무도 폰을 안 바꾸면 1등이 알뜰폰 → KT
+  // 2년·3년 함께 (가이드라인): 3년으로 보면 순위가 뒤집힘 — 새 폰을 사면 알뜰폰 길이 3등 → 꼴찌. 아무도 폰을 안 바꿔도 유심·인터넷 지원금을 빼면 2년·3년 모두 KT (12-26 · 지원금을 안 넣던 때는 2년 1등이 알뜰폰이었음)
   const 순 = r => [...r.길].filter(g => g.총 != null && g.상태 !== '어림').sort((a, b) => a.총 - b.총).map(g => String(g.이름));
   assert.deepStrictEqual(순(기본).slice(0, 3), ['모두 KT로', '모두 SK로', '자급제 + 알뜰폰']); assert.deepStrictEqual(순(셋), ['모두 KT로', '모두 SK로', '그대로 두고 자급제로 사기', '자급제 + 알뜰폰']);
-  assert.strictEqual(길(셋, '모두 KT로').총, 14162003); assert.strictEqual(길(셋, '자급제 + 알뜰폰').총, 16269315); assert.strictEqual(기본.새폰수, 4);
+  assert.strictEqual(길(셋, '모두 KT로').총, 13609603); assert.strictEqual(길(셋, '자급제 + 알뜰폰').총, 16269315); assert.strictEqual(기본.새폰수, 4);
   const 안바꿈 = {엄마: false, 아빠: false, 아들1: false, 아들2: false}, 무2 = 돌({새폰: 안바꿈}), 무3 = 돌({새폰: 안바꿈, 기간: 36});
-  assert.strictEqual(무2.새폰수, 0); assert.strictEqual(순(무2)[0], '자급제 + 알뜰폰'); assert.strictEqual(길(무2, '자급제 + 알뜰폰').총, 5478815); assert(길(무2, '모두 KT로').총 > 무2.그대로.총, '2년: KT로 옮기면 지금 그대로보다 비쌈');
-  assert.strictEqual(순(무3)[0], '모두 KT로'); assert.strictEqual(길(무3, '모두 KT로').총, 9145055); assert(길(무3, '자급제 + 알뜰폰').총 > 무3.그대로.총, '3년: 알뜰폰이 지금 그대로보다 비쌈');
+  assert.strictEqual(무2.새폰수, 0); assert.strictEqual(순(무2)[0], '모두 KT로'); assert.strictEqual(길(무2, '모두 KT로').총, 5091435); assert.strictEqual(길(무2, '자급제 + 알뜰폰').총, 5478815); { const 뺀 = 길(돌({새폰: 안바꿈}, {유선유심: null}), '모두 KT로'); assert(뺀.총 > 무2.그대로.총 && 뺀.풀이.유심지원금 == null, '지원금을 안 넣으면 KT가 지금 그대로보다 비쌈'); assert(길(무2, '모두 KT로').풀이.유심지원금 < 0 && 길(무2, '모두 KT로').풀이.인터넷지원금 < 0); }
+  assert.strictEqual(순(무3)[0], '모두 KT로'); assert.strictEqual(길(무3, '모두 KT로').총, 7962315); assert(길(무3, '자급제 + 알뜰폰').총 > 무3.그대로.총, '3년: 알뜰폰이 지금 그대로보다 비쌈');
   // 요금제 못 박기: 엄마가 끝까지 베이직80을 쓰면 — KT는 그 조건으로 다시 세고(나머지 가족은 다시 최적), SK에는 그 요금제가 없으니 못 센다고 함
-  const 박 = 돌({요금제: {엄마: '베이직80'}}), 박k = 길(박, '모두 KT로'); assert.strictEqual(박k.총, 11334083); assert(/베이직80$/.test(박k.일등.고른.find(c => c.이름 === '엄마').표시)); assert(박k.검산.같음);
+  const 박 = 돌({요금제: {엄마: '베이직80'}}), 박k = 길(박, '모두 KT로'); assert.strictEqual(박k.총, 10755223); assert(/베이직80$/.test(박k.일등.고른.find(c => c.이름 === '엄마').표시)); assert(박k.검산.같음);
   assert.strictEqual(길(박, '모두 SK로').상태, '못 셈'); assert(길(박, '모두 SK로').못.some(x => /SK에는 「베이직80」 요금제가 없습니다/.test(x)));
   const 박2 = 길(돌({요금제: {엄마: '베이직80'}, 내리지않음: true}), '모두 KT로'); assert.strictEqual(박2.일등.고른.find(c => c.이름 === '엄마').표시.replace(/^.*· /, ''), '베이직80'); assert(박2.총 > 박k.총 && 박2.검산.같음);
   const 결 = 길(돌({결합: '없음'}), '모두 KT로'); assert.strictEqual(결.일등.결합, null); assert(결.총 > kt.총);
