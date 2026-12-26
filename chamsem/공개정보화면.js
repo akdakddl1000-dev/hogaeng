@@ -112,7 +112,7 @@ function 공개판그리기(){
   const 단 = 공개상태.단가표;
   h += 단 ? `<div class="${단.문제.length ? "warn-box" : "ok-box"}" id="자동단가표" style="margin-top:8px"><b>오늘 단가표 — CRM 「정책표」에서 자동으로 받음</b>${단.받은때 ? ` <span class="note">(받은 때 ${esc(String(단.받은때).slice(0,16).replace("T"," "))})</span>` : ""}
       <ul class="tight">${단.보고.map(x=>`<li>${esc(x)}</li>`).join("")}${단.문제.map(x=>`<li class="g-stop">${esc(x)}</li>`).join("")}</ul>
-      <div class="note">단가표를 가져오는 일은 CRM의 「단가표 수집」이 매시간 합니다. 별도정책·유선·특별 채널은 아직 계산에 안 씁니다.</div></div>`
+      <div class="note">단가표를 가져오는 일은 CRM의 「단가표 수집」이 매시간 합니다. 별도정책 추가·차감도 같이 받아 계산합니다. 유선·유심단독·특별 채널은 아직 계산에 안 씁니다.</div></div>`
     : `<p class="note" id="자동단가표">오늘 단가표(자동): 아직 받은 것이 없습니다 — CRM에 연결되면 「정책표」 탭의 최신 표를 받아 옵니다.</p>`;
   if(!P){ 칸.innerHTML = h + `<p class="note">아직 받은 공개 정보가 없습니다. 매일 아침 모은 것을 화면을 열 때 저절로 받습니다 — 인터넷 연결을 확인하고 위 단추를 눌러 보십시오.</p>`; return; }
   const 요 = 공개_요약(P.칸);

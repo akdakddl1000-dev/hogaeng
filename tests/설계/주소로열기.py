@@ -75,7 +75,7 @@ try:
         확인(pg.evaluate("isSecureContext") is True, '새 주소는 크롬이 마이크 허용을 기억하는 곳(secure context)')
         pg.goto(바탕 + '/' + urllib.request.quote('상담.html') + '?오늘=2026-12-18&목소리=끔'); pg.wait_for_function("document.body.dataset.손님목록==='1'", timeout=20000)
         pg.click('#s_sample'); pg.wait_for_timeout(400); n = pg.evaluate("document.body.dataset.세기||'0'"); pg.click('#next'); pg.wait_for_function("n=>(document.body.dataset.세기||'0')!==n", arg=n, timeout=90000); pg.wait_for_timeout(400)
-        확인('11,316,095' in pg.inner_text('.rk.win'), '새 주소에서 전부 계산 → 1등 11,316,095'); pg.click('#next'); pg.wait_for_timeout(500); 확인(pg.locator('#vE.on').count() == 1, '새 주소에서 처방전까지')
+        확인('11,313,923' in pg.inner_text('.rk.win'), '새 주소에서 전부 계산 → 1등 11,313,923'); pg.click('#next'); pg.wait_for_timeout(500); 확인(pg.locator('#vE.on').count() == 1, '새 주소에서 처방전까지')
         pg.click('#backoffice'); pg.wait_for_load_state('load'); pg.wait_for_timeout(800); 확인(pg.url.endswith(urllib.request.quote('참셈.html')) and pg.locator('text=참셈 상담 화면 열기').count() >= 1, '「자료·설정」 → 예전 상담사 화면도 새 주소에서 열림')
         확인(not 오류, '화면 오류: ' + ' / '.join(오류[:2])); b.close()
     확인(받기('/_stop?key=' + 열쇠, 'POST', b'')[0] == 200, '열쇠로 끔'); 서버.wait(timeout=10)
