@@ -24,7 +24,7 @@ const {돌리기, 글쓰기} = require(path.join(R, 'tools/설계/가족설계�
   process.argv.push('--보스값'); const 보 = await 돌리기(차트, '2026-12-18', 정정); process.argv.pop();
   const b = 보.표.길.find(x => x.이름 === '모두 KT로'), 무 = b.무제한일등;
   assert.strictEqual(무.결합, 'KT_프리미엄가족결합'); assert.strictEqual(무.베이스, '엄마');
-  ['아빠', '아들1', '아들2'].forEach(n => { const c = 무.고른.find(x => x.이름 === n); assert.strictEqual(c.표시, '공통지원금 · 초이스110 → 7개월째 베이직80', n + ' ' + c.표시); });
+  ['아빠', '아들1', '아들2'].forEach(n => { const c = 무.고른.find(x => x.이름 === n); assert.strictEqual(c.표시, '공통지원금 · 초이스110 (유튜브·폰케어 중 택1) → 7개월째 베이직80', n + ' ' + c.표시); });
   assert.strictEqual(무.고른.find(x => x.이름 === '딸').표시, '쓰던 폰 · 선택약정 · 베이직80');
   // 가입안내서 금액(정답지 기대)과 같은 달 요금: 아빠 82,500 → 60,000 · 아들 77,000 → 54,500 · 딸 34,500 · 인터넷 56,100 → 44,000
   const 달 = (m) => 무.구간값.find(g => g.부터 <= m && m <= g.까지);

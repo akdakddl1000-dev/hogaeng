@@ -511,8 +511,18 @@ function 기종목록값(통신사){
   }));
   return [...set];
 }
-/* 요금제 정가 → 구간 자동 추정 (하한이 있는 표만). 화면에서 항상 수동 변경 가능 */
-function 구간추정(통신사, 요금제정가){
+/* 요금제 → 단가표 구간. 통신사 구간표(요금제DB band ← tools/build_data.py)대로 — 정가로 짐작하면 SK 라이트 79·KT 초이스110 등이 틀립니다.
+   돌려주는 값: 구간 코드 · null(단가표 구간 밖: KT 37K미만 · SK 27,800원 미만 → 폰값 확인 필요) · undefined(구간표에 없는 요금제) */
+function 요금제구간(통신사, 이름, 정가){   // 정가를 주면 이름과 정가가 맞을 때만 (정가만 손으로 고친 경우)
+  const x = (요금제DB.통신사[통신사]||[]).find(p=>p.name===이름 && (정가==null || p.fee===정가));
+  return !x || x.band==="?" ? undefined : x.band;
+}
+/* 이름을 모르고 정가만 알 때: 그 정가의 요금제(성인 먼저)가 드는 구간 → 없으면 구간표의 금액 줄(SK) · 단가표 하한. 화면에서 항상 수동 변경 가능 */
+function 구간추정(통신사, 요금제정가, 이름){
+  const 아는 = 이름 ? 요금제구간(통신사, 이름, 요금제정가) : undefined; if(아는!==undefined) return 아는;
+  const 같은값 = (요금제DB.통신사[통신사]||[]).filter(p=>p.fee===요금제정가 && p.band!=="?"), 성인 = 같은값.filter(p=>/성인/.test(p.group||""));
+  const 구간들 = [...new Set((성인.length?성인:같은값).map(p=>p.band))]; if(구간들.length===1) return 구간들[0];
+  const 금액 = 요금제DB.구간금액[통신사]; if(금액){ const r = 금액.find(([하])=>요금제정가>=하); return r ? r[1] : null; }
   const G=구간목록(통신사).filter(g=>g.하한!=null);
   if(!G.length) return null;
   const g=G.slice().sort((a,b)=>b.하한-a.하한).find(x=>요금제정가>=x.하한);
@@ -652,11 +662,13 @@ function 정책조건_고르기(통신사, 표, c){   // c = {기종, 구간, �
   const 이름 = 정책조건_이름(통신사, c.기종), 구간 = 통신사==="SK" ? c.구간+"구간" : 통신사==="LG" ? (정책조건_LG구간[c.구간]||c.구간) : c.구간;
   const 요금제 = String(c.요금제이름||""), 요약 = 이름 + " " + 요금제 + " " + 요금제.replace(/ZEM플랜/,"ZEM");
   const 맞 = (식, 글) => !식 || new RegExp(식, "i").test(글);
+  const 군 = ((요금제DB.통신사[통신사]||[]).find(p=>p.name===요금제)||{}).gun;   // LG 「85군↑」: 데이터플랜MAX(85군)는 2그룹이라 구간 칸(115K|95K)만 보면 빠집니다
+  const 군이상 = r => { const m = /(\d+)군\s*↑/.exec(r.항목||""); return !!(m && 군 && 군>=+m[1]); };
   const out = {고정:[], 구간형:[], 가입형:[], 직접:[], 모름:[]};
   const 켜진짝 = P.줄.filter(r=>r.짝 && 켜진.includes(r.id)).map(r=>r.짝);
   P.줄.forEach(r=>{
     if((r.시작 && 날<r.시작) || (r.끝 && 날>r.끝)) return;
-    if(!맞(r.채널, 채널) || !맞(r.유형, c.유형==="010신규" ? "신규" : c.유형) || (r.약정 && r.약정!==c.개통방식) || !맞(r.기종, 이름) || !맞(r.구간, 구간)) return;
+    if(!맞(r.채널, 채널) || !맞(r.유형, c.유형==="010신규" ? "신규" : c.유형) || (r.약정 && r.약정!==c.개통방식) || !맞(r.기종, 이름) || !(맞(r.구간, 구간) || 군이상(r))) return;
     if(r.없어야 && new RegExp(r.없어야, "i").test(요약)) return;
     if(r.쓰임==="N"){ out.직접.push(r); return; }
     if(r.가입형){ out.가입형.push(r); if(!켜진.includes(r.id)) return; }
@@ -720,7 +732,7 @@ function 기기값계산(입력, 유형){
   const 구간=입력.구간, 채널=입력.채널;
   if((입력.묵은통신사||[]).includes(통신사)) return {확인필요:true, 왜:`오늘 ${통신사} 단가표가 없습니다 (기한 지남) — 새 폰 값은 확인 필요. ⓪에서 오늘 표를 넣으면 계산합니다`};
   if(!기종) return {확인필요:true, 왜:"① 넣기에서 바꾸고 싶은 기종을 고르시면 계산합니다"};
-  if(!구간) return {확인필요:true, 왜:"요금제 구간을 고르셔야 합니다 (① 넣기 → 구간)"};
+  if(!구간) return {확인필요:true, 왜:`이 요금제는 ${통신사} 단가표 구간 밖입니다(아주 싼 요금제는 기본 수수료만) — 구간을 직접 고르시거나 한 단계 위 요금제로 보십시오 (① 넣기 → 구간)`};
   const rb=RB찾기(통신사, 기종, 구간, 채널, 유형, 개통방식);
   if(rb.없음) return {확인필요:true, 왜:rb.없음};
 
