@@ -1051,7 +1051,7 @@ function crmFind_(q) {
   <section class="파일" id="f-munjin">
     <div class="파일머리">
       <div><span class="번호">2</span> <b class="앱이름">참셈문진</b> <span class="종류">스크립트 (.gs)</span>
-        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,279줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
+        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,280줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
       <button class="복사" data-for="t-munjin" type="button">📋 복사</button>
     </div>
     <details><summary>내용 보기 (고치지 마십시오)</summary>
@@ -2302,7 +2302,8 @@ function priceLatest_(rows) {
   const 칸 = {}, 순서 = [];
   rows.forEach(function (r) {
     const k = r[0] + '|' + r[1] + '|' + r[2]; if (!최신[k] || priceStamp_(r[8]) !== 최신[k]) return;
-    const c = k + '|' + r[3] + '|' + r[4] + '|' + r[5] + '|' + r[6];   // r[4] 모델코드 — 유선 줄은 TV 등급이 여기 있어, 빼면 마지막 등급만 남음 (12-26) if (!(c in 칸)) 순서.push(c); 칸[c] = r;
+    // 모델코드(r[4])까지 같아야 같은 칸 — 유선 줄은 TV 등급이 여기 있어, 빼면 등급마다 있던 줄이 마지막 것만 남음 (12-26)
+    const c = k + '|' + r[3] + '|' + r[4] + '|' + r[5] + '|' + r[6]; if (!(c in 칸)) 순서.push(c); 칸[c] = r;
   });
   const 이름 = { 'SKT': 'SK', 'SK': 'SK', 'KT': 'KT', 'LG U+': 'LG', 'LGU+': 'LG', 'LG': 'LG' }, 묶 = {};
   순서.forEach(function (c) {

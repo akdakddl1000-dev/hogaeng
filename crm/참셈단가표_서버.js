@@ -20,7 +20,8 @@ function priceLatest_(rows) {
   const 칸 = {}, 순서 = [];
   rows.forEach(function (r) {
     const k = r[0] + '|' + r[1] + '|' + r[2]; if (!최신[k] || priceStamp_(r[8]) !== 최신[k]) return;
-    const c = k + '|' + r[3] + '|' + r[4] + '|' + r[5] + '|' + r[6];   // r[4] 모델코드 — 유선 줄은 TV 등급이 여기 있어, 빼면 마지막 등급만 남음 (12-26) if (!(c in 칸)) 순서.push(c); 칸[c] = r;
+    // 모델코드(r[4])까지 같아야 같은 칸 — 유선 줄은 TV 등급이 여기 있어, 빼면 등급마다 있던 줄이 마지막 것만 남음 (12-26)
+    const c = k + '|' + r[3] + '|' + r[4] + '|' + r[5] + '|' + r[6]; if (!(c in 칸)) 순서.push(c); 칸[c] = r;
   });
   const 이름 = { 'SKT': 'SK', 'SK': 'SK', 'KT': 'KT', 'LG U+': 'LG', 'LGU+': 'LG', 'LG': 'LG' }, 묶 = {};
   순서.forEach(function (c) {
