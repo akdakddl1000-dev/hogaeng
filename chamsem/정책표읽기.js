@@ -85,15 +85,14 @@ function 정책표끼우기(응답){
 /* 공개 정보 묶음(public_get의 data) → 공통지원금 줄 + 날짜 (오늘자료 묶음의 「공개」와 같은 모양) */
 function 정책표_공개(data){
   if(data && Array.isArray(data.공개) && data.날짜) return data;   // 이미 줄인 것(이 컴퓨터에 보관한 사본)
-  if(!data || !Array.isArray(data.값) || !data.수집시각) return null;
-  return {날짜:String(data.수집시각).slice(0, 10),
-    공개:data.값.filter(x=>x.종류==="공통지원금" && x.값!=null).map(x=>({통신사:x.통신사, 기종:x.기종, 유형:x.유형, 구간:x.구간, 월:x.요금제 ? x.요금제.월 : null, 값:x.값}))};
+  const r = 공개_줄이기(data);   // chamsem/공개정보.js
+  return r && r.공개.length ? r : null;
 }
 
 /* 이 컴퓨터에 보관 — 참셈 상담사 화면(참셈.html)과 상담 화면(상담.html)이 같이 씀. CRM에 못 닿으면 마지막으로 받은 것으로 (기한은 단가표 날짜에서 그대로 셈) */
 const 정책표_보관키 = "참셈_받은자료";
 function 정책표_보관(답){   // 답 = public_get 답 {data, 단가표}
-  const 전 = 정책표_꺼내기() || {}, 새 = {받은때:new Date().toISOString(), 단가표:답.단가표 && !답.단가표.오류 && Array.isArray(답.단가표.표) ? 답.단가표 : (전.단가표||null), 공개:정책표_공개(답.data) || 전.공개 || null, 오류:답.단가표 && 답.단가표.오류 || null};
+  const 전 = 정책표_꺼내기() || {}, 공 = 정책표_공개(답.data), 새 = {받은때:new Date().toISOString(), 단가표:답.단가표 && !답.단가표.오류 && Array.isArray(답.단가표.표) ? 답.단가표 : (전.단가표||null), 공개:공 && !(전.공개 && 전.공개.날짜 > 공.날짜) ? 공 : (전.공개||null), 오류:답.단가표 && 답.단가표.오류 || null};
   try { localStorage.setItem(정책표_보관키, JSON.stringify(새)); } catch(e){ try { localStorage.setItem(정책표_보관키, JSON.stringify(Object.assign({}, 새, {공개:null}))); } catch(e2){} }
   return 새;
 }

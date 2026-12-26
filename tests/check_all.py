@@ -1141,6 +1141,7 @@ try:
              '값': [값(c, '갤럭시 S26', g, 유, 원) for c in ['SK', 'KT', 'LG'] for g, 원 in [('~11만원', 500000), ('~13.5만원', 600000)] for 유 in ['기변', '번이']]
                   + [값('LG', '갤럭시 S26', '~13.5만원', '번이', 650000, '공식')], '전날값': [값('SK', '갤럭시 S26', '~13.5만원', '번이', 450000)]}
         cx = b.new_context(viewport={'width': 1250, 'height': 1000}); cx.add_init_script(날짜고정('2026-11-20'))
+        cx.route('https://raw.githubusercontent.com/**', lambda r: r.abort())   # 진짜 오늘 수집본이 섞이지 않게
         cx.route('https://script.google.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'data': 묶} if 'public_get' in r.request.post_data else {'ok': True, 'rows': []}, ensure_ascii=False)))
         pg = cx.new_page(); 오류 = []; pg.on('pageerror', lambda e: 오류.append(str(e))); pg.on('dialog', lambda d: d.accept())
         pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_timeout(400)

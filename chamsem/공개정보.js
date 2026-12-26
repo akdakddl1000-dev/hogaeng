@@ -76,6 +76,7 @@ function 공개_이상표시(칸){
 function 공개_공통지원금(공개, 질문){
   const 결과 = {값:null, 판정:null, 출처들:[], 구간:null, 시각:null, 이유:null};
   if(!공개 || !공개.칸) { 결과.이유 = "공개 정보를 아직 못 받았습니다"; return 결과; }
+  if(공개.지난일 < 0){ 결과.이유 = "공개 정보를 모은 날이 이 컴퓨터의 오늘보다 뒤입니다 — 컴퓨터 날짜를 확인해 주십시오"; return 결과; }
   if(공개.지남){ 결과.이유 = `공개 정보가 ${공개.지난일}일 지났습니다 (기한 ${공개_기한일}일) — 지난 값은 쓰지 않습니다`; return 결과; }
   const 후보 = Object.values(공개.칸).filter(c=>c.종류==="공통지원금" && c.통신사===질문.통신사 && c.기종===질문.기종 && c.유형===질문.유형)
     .map(c=>({c, 윗선:공개_구간윗선(c.구간)})).filter(x=>x.윗선!=null).sort((a,b)=>a.윗선-b.윗선);
@@ -90,6 +91,34 @@ function 공개_공통지원금(공개, 질문){
   return 결과;
 }
 
+/* 매일 수집본을 화면이 직접 받기 (2026-12-26) — 깃허브 액션이 public-data 가지에 남긴 「최신.json」 (공개 페이지 값만 · 마진·RB 없음).
+   CRM을 거치는 길(public_put)은 저장소 비밀값이 없어 한 번도 안 올라갔습니다. 이 길은 비밀값도 CRM 고치기도 필요 없습니다.
+   저장소를 비공개로 바꾸면 이 주소가 막힙니다 → 그때는 CRM 길(비밀값 CRM_URL·CRM_TOKEN)이 필요합니다. */
+const 공개_주소 = "https://raw.githubusercontent.com/akdakddl1000-dev/hogaeng/public-data/" + encodeURIComponent("최신.json");
+async function 공개_직접받기(){
+  const 멈춤 = new AbortController(), t = setTimeout(()=>멈춤.abort(), 20000);
+  try{
+    const r = await fetch(공개_주소, {signal:멈춤.signal});
+    if(!r.ok) throw new Error("공개 정보 수집본을 못 받았습니다 (" + r.status + ")");
+    const d = await r.json();
+    if(!d || !d.수집시각 || !Array.isArray(d.값)) throw new Error("공개 정보 수집본의 모양이 다릅니다");
+    return {...d, 전날값:(d.전날값||[]).filter(v=>v && v.종류==="공통지원금")};
+  } finally { clearTimeout(t); }
+}
+/* 두 길로 받은 묶음 가운데 값이 있고 더 늦게 모은 것 (스마트초이스가 막힌 날은 값이 비어 있음 → 그 전 것을 두고 기한으로 판정) */
+function 공개_새것(가, 나){
+  const 됨 = d => d && d.수집시각 && Array.isArray(d.값) && d.값.some(v=>v && v.종류==="공통지원금" && v.값!=null);
+  if(!됨(가)) return 됨(나) ? 나 : null;
+  return 됨(나) && String(나.수집시각) > String(가.수집시각) ? 나 : 가;
+}
+/* 상담 화면(가족 설계표)용으로 줄이기 — 「이상」·「다름」 칸은 값 null로 남김 (빼 버리면 옆 구간 값이 대신 쓰임) */
+function 공개_줄이기(data){
+  if(!data || !Array.isArray(data.값) || !data.수집시각) return null;
+  const 칸 = 공개_이상표시(공개_대조(data.값, []));
+  return {날짜:String(data.수집시각).slice(0, 10),
+    공개:Object.values(칸).filter(c=>c.종류==="공통지원금").map(c=>({통신사:c.통신사, 기종:c.기종, 유형:c.유형, 구간:c.구간, 월:c.요금제 ? c.요금제.월 : null, 값:c.이상 ? null : c.값}))};
+}
+
 /* 받은 묶음 → 화면에서 쓸 꼴 (기한 판정 포함) */
 function 공개_준비(묶음, 오늘){
   if(!묶음 || !묶음.값) return null;
@@ -98,7 +127,8 @@ function 공개_준비(묶음, 오늘){
   const 추가 = 묶음.추가값 || [];      // 이 컴퓨터에서 더한 값 (제로노트 캡처 등)
   const 칸 = 공개_대조([...묶음.값, ...추가], 묶음.전날값||[]);
   공개_이상표시(칸);
-  return {원본:묶음, 수집시각:묶음.수집시각, 출처상태:묶음.출처상태||{}, 지난일, 지남: 지난일==null || 지난일 > 공개_기한일,
+  return {원본:묶음, 수집시각:묶음.수집시각, 출처상태:묶음.출처상태||{}, 지난일, 지남: 지난일==null || 지난일 < 0 || 지난일 > 공개_기한일,   // 수집한 날이 오늘보다 뒤면 이 컴퓨터 날짜가 틀린 것 — 안 씀
+   
     칸, 요금제비교:묶음.요금제비교||null};
 }
 
@@ -119,4 +149,4 @@ function 공개_요금제비교(수집요금제, 요금표){
 }
 
 if(typeof module!=="undefined" && module.exports)
-  module.exports = {공개_기한일, 공개_변동기준, 공개_키, 공개_대조, 공개_요약, 공개_구간윗선, 공개_이상표시, 공개_공통지원금, 공개_준비, 공개_요금제비교};
+  module.exports = {공개_기한일, 공개_변동기준, 공개_키, 공개_대조, 공개_요약, 공개_구간윗선, 공개_이상표시, 공개_공통지원금, 공개_준비, 공개_요금제비교, 공개_주소, 공개_직접받기, 공개_새것, 공개_줄이기};

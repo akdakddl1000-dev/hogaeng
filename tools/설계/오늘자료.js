@@ -52,12 +52,12 @@ module.exports = async function 오늘자료(참셈, 날짜){
   // 공개 공통지원금 (스마트초이스 매일 수집) — 요금제 구간 상한 이하에서 가장 가까운 칸
   let 공개 = [];
   const 공파 = fs.existsSync(폴더) ? fs.readdirSync(폴더).find(f => /^공개정보.*\.json$/.test(f)) : null;
-  if(공파){ 공개 = JSON.parse(fs.readFileSync(path.join(폴더, 공파), 'utf8')).값.filter(x => x.종류 === '공통지원금'); 보고.push(`공개 공통지원금 ${공개.length}칸 (${공파})`); }
+  if(공파){ 공개 = JSON.parse(fs.readFileSync(path.join(폴더, 공파), 'utf8')).값; 공개 = JSON.parse(JSON.stringify(참셈.ctx.공개_줄이기({수집시각:날짜, 값:공개}))).공개; 보고.push(`공개 공통지원금 ${공개.length}칸 (${공파})`); }
   const 상한 = s => { const m = String(s || '').match(/([\d.]+)만원/); return m ? Math.round(parseFloat(m[1]) * 10000) : null; };
   const 공통표 = (T, 기종, 유형, 정가) => {
-    const 줄 = 공개.filter(x => x.통신사 === T && x.기종 === 기종 && x.유형 === (유형 === '기변' ? '기변' : '번이') && x.값 != null);
+    const 줄 = 공개.filter(x => x.통신사 === T && x.기종 === 기종 && x.유형 === (유형 === '기변' ? '기변' : '번이'));
     if(!줄.length) return null;
-    const 같 = 줄.find(x => x.요금제 && x.요금제.월 === 정가); if(같) return 같.값;
+    const 같 = 줄.find(x => x.월 === 정가); if(같) return 같.값;
     const 위 = 줄.map(x => [상한(x.구간), x]).filter(([b]) => b != null && b >= 정가).sort((a, b) => a[0] - b[0])[0];
     return 위 ? 위[1].값 : 줄.sort((a, b) => (상한(b.구간) || 0) - (상한(a.구간) || 0))[0].값;
   };

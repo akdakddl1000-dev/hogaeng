@@ -121,7 +121,7 @@ async function 공식시도(ctx) {
   기록('출처', JSON.stringify(출처상태));
   기록('요약', JSON.stringify(묶음.요약), '· 요금제 비교', `같음 ${요금제비교.같음} · 가격 다름 ${요금제비교.가격다름.length} · 요금표에 없음 ${요금제비교.표에없음.length}`);
 
-  // 4) CRM에 올리기 (매장 화면은 CRM에서 받아 감)
+  // 4) CRM에도 올리기 (비밀값이 있을 때만 · 매장 화면은 public-data 가지를 직접 받으므로 없어도 됨 — chamsem/공개정보.js 공개_직접받기)
   if (process.env.CRM_URL && process.env.CRM_TOKEN) {
     try {
       const r = await fetch(process.env.CRM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
