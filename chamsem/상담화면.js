@@ -5,7 +5,8 @@
   const $ = s => document.querySelector(s), 원 = n => n==null ? "확인 필요" : Math.round(n).toLocaleString("ko-KR") + "원", 수 = n => Math.round(n).toLocaleString("ko-KR");
   const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const Q = new URLSearchParams(location.search);
-  const 오늘 = Q.get("오늘") || (d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
+  const 오늘날 = () => Q.get("오늘") || (d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
+  let 오늘 = 오늘날();   // 화면을 밤새 켜 두어도 자료를 받을 때마다 다시 봄
   const S = {오늘, 자료:null, 가족:null, 가족이름:"", 조건:{}, 기준:null, 결과:null, 보기:null, 고른길:null, 목소리:Q.get("목소리")!=="끔", 바쁨:false, 마지막:null};
 
   /* 크기 맞추기: 1920×1080 한 장을 창에 맞게 줄이거나 늘림 */
@@ -14,25 +15,34 @@
 
   /* 자료 */
   try { 저장된단가표끼우기(window.localStorage); } catch(e){}   // 매장에서 ⓪ 「오늘 단가표」로 넣어 둔 표
-  // 오늘 단가표·공통지원금: CRM(정책표 탭 · 공개 정보)에서 받은 것이 먼저, 못 받으면 이 컴퓨터에 보관한 마지막 것, 그것도 없으면 묶어 둔 표 (2026-12-22)
+  // 오늘 단가표는 CRM(정책표 탭) · 공통지원금은 매일 수집본(공개정보.js 공개_직접받기)에서 받은 것이 먼저, 못 받으면 이 컴퓨터에 보관한 마지막 것, 그것도 없으면 묶어 둔 표 (2026-12-22)
+  const 받은글 = 받 => 받 ? JSON.stringify([받.단가표, 받.공개]) : "";
   function 자료끼우기(){
     const 받 = typeof 정책표_꺼내기==="function" ? 정책표_꺼내기() : null;
-    S.자료 = 오늘자료_끼우기(오늘, 받 ? {단가표:받.단가표, 공개:받.공개} : null); S.기준 = null;
+    S.자료 = 오늘자료_끼우기(오늘, 받 ? {단가표:받.단가표, 공개:받.공개} : null); S.기준 = null; S.끼운것 = 받은글(받);
     const 날들 = ["SK","KT","LG"].map(c=>[c, S.자료.표날[c]]), 한날 = 날들.every(x=>x[1]===날들[0][1]), 칩 = $("#datechip"), 문 = S.자료.받음 ? S.자료.받음.문제 : [];
     칩.textContent = "단가표 " + (한날 ? (날들[0][1]||"없음").slice(5) : 날들.map(x=>x[0]+" "+(x[1]||"없음").slice(5)).join(" · ")) + (S.자료.받음 ? " · 자동" : "");
-    칩.classList.toggle("warn", !!(S.자료.묵은통신사.length || 문.length));
+    칩.classList.toggle("warn", !!(S.자료.묵은통신사.length || S.자료.공통묵음 || 문.length));
     if(S.자료.묵은통신사.length) 칩.textContent += " · 단가표 기한 지남: " + S.자료.묵은통신사.join("·");
+    if(S.자료.공통묵음) 칩.textContent += " · 공통지원금 기한 지남 (" + S.자료.날짜.slice(5) + ")";
     if(문.length) 칩.textContent += " · 못 받은 표 " + 문.length;
     칩.title = "단가표 " + 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + " · 공통지원금 " + S.자료.날짜 + (S.자료.받음 ? "\n" + S.자료.받음.보고.concat(문).join("\n") + (받 && 받.받은때 ? "\n받은 때 " + 받.받은때.slice(0,16).replace("T"," ") : "") : "\nCRM에서 받은 단가표 없음 — 묶어 둔 표");
+    document.body.dataset.공통지원금 = S.자료.날짜 + (S.자료.공통묵음 ? " · 기한 지남" : "");
     document.body.dataset.단가표 = 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + (S.자료.받음 ? " · 자동" : "");
   }
   자료끼우기();
-  async function 자료받기(){
+  async function CRM자료(){
     let c = {}; try { c = JSON.parse(localStorage.getItem("참셈_CRM")||"{}"); } catch(e){}
-    if(!/^https:\/\/script\.google\.com\//.test(c.url||"") || !c.token || typeof 정책표_보관!=="function") return;
-    try { const j = await (await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, action:"public_get"})})).json();
-      if(j && j.ok){ 정책표_보관(j); if(!S.바쁨){ 자료끼우기(); if(S.결과) 말("단가표를 새로 받았습니다. 다시 계산하려면 「전부 계산」이라고 하십시오.", "참셈"); } }
-    } catch(e){}
+    if(!/^https:\/\/script\.google\.com\//.test(c.url||"") || !c.token || typeof 정책표_보관!=="function") return null;
+    const j = await (await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, action:"public_get"})})).json();
+    return j && j.ok ? j : null;
+  }
+  async function 자료받기(){   // 두 길을 따로 받음 — 한쪽이 안 돼도 다른 쪽은 끼움
+    const [crm, 공개] = await Promise.all([CRM자료().catch(()=>null), 공개_직접받기().catch(()=>null)]);
+    const 새날 = 오늘날() !== 오늘;
+    if(crm || 공개) 정책표_보관({단가표:crm && crm.단가표, data:공개_새것(공개, crm && crm.data)});
+    const 바뀜 = 받은글(정책표_꺼내기()) !== S.끼운것;
+    if(!S.바쁨 && (바뀜 || 새날)){ 오늘 = S.오늘 = 오늘날(); 자료끼우기(); if(S.결과) 말("오늘 자료를 새로 받았습니다. 다시 계산하려면 「전부 계산」이라고 하십시오.", "참셈"); }
     document.body.dataset.받기 = String((+document.body.dataset.받기||0)+1);
   }
   자료받기(); setInterval(자료받기, 30*60*1000);   // 열 때 한 번 · 30분마다
