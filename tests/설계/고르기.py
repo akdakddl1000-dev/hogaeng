@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: 오류.append(str(e))); pg.add_init_script(가짜음성)
     pg.goto(주소 + '?오늘=2026-12-18&목소리=끔'); pg.wait_for_function("document.body.dataset.손님목록==='1'", timeout=20000)
     # ① 누르기만
-    확인(pg.locator('#vS.on').count() == 1 and pg.locator('#steps button.on').inner_text().endswith('손님 고르기') and not pg.locator('#inrow').is_visible(), '열면 손님 고르기 화면 (다른 단추는 안 보임)')
+    확인(pg.locator('#vS.on').count() == 1 and pg.locator('#steps button.on').inner_text().endswith('손님 고르기') and pg.locator('#mic').is_visible() and not pg.locator('#txt').is_visible() and not pg.locator('#next').is_visible(), '열면 손님 고르기 화면 (아래에는 말로 하기만)')
     확인(pg.locator('#steps button[data-v="B"]').is_disabled(), '손님을 고르기 전에는 뒤 단계가 잠겨 있음')
     pg.click('#s_sample', timeout=5000); pg.wait_for_timeout(500)
     확인(pg.locator('#vA.on').count() == 1 and '257,848' in pg.inner_text('#vA') and pg.inner_text('#next') == '전부 계산하기 →', '손님을 누르면 「지금 내는 돈」 · 다음 단추는 하나')

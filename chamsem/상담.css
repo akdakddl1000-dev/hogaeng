@@ -313,8 +313,8 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #vE .rx .sm{font-size:15px;color:#6C5F49}
 #vE .rx .keep span.q{white-space:normal;line-height:1.35}
 #vE .rx h2{font-size:46px;margin-top:6px}
-#vE .rx td{padding:6px 0;font-size:20px}
-#vE .rx .mon{margin-top:12px;font-size:21px}#vE .rx .mon b{font-size:26px}#vE .rx .keep{margin-top:10px;gap:8px}
+#vE .rx td{padding:4px 0;font-size:20px}
+#vE .rx .mon{margin-top:12px;font-size:21px}#vE .rx .mon b{font-size:24px}#vE .rx .mon span{white-space:nowrap}#vE .rx .keep{margin-top:10px;gap:8px}
 #vE .rx td.d{white-space:normal;line-height:1.35;padding-right:16px}
 #vE .rx .keep span{font-size:16px;padding:5px 11px}
 #vE .side{position:absolute;left:96px;top:238px;width:320px}
@@ -342,7 +342,7 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #busy.on{display:flex}
 #busy b{font-family:var(--serif);font-size:84px;color:#F7F0E2}
 #busy span{font-size:22px;color:var(--brass);letter-spacing:.1em}
-@media print{ html,body{overflow:visible;background:#fff} #stage{transform:none!important;position:static;width:auto;height:auto;background:#fff} .bg,#top,#strip,#vA,#vB,#vE .side,#foot{display:none!important} #vE{display:block!important} #vE .rxw{position:static;margin:0 auto;transform:none} #vE .rx{box-shadow:none} }
+@media print{ html,body{overflow:visible;background:#fff} #stage{transform:none!important;position:static;width:auto;height:auto;background:#fff} .bg,#top,#strip,#vA,#vB,#vE .side,#foot{display:none!important} #vE{display:block!important} #vE .rxw{position:static;margin:0 auto;transform:none!important} #vE .rx{box-shadow:none} }
 
 /* ── 2026-12-23: 고르기만 하면 되는 화면 — 단계 줄 · 손님 고르기 · 바꿔 보기 판 · 「다음」 단추 하나 ── */
 #steps{position:absolute;left:560px;top:40px;display:flex;align-items:center;gap:10px;z-index:21}
@@ -383,8 +383,63 @@ button.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 #vB #ans .big{font-size:44px;margin-top:2px}#vB #ans .big small{font-size:19px}
 #vB #ans .lst{margin-top:8px}#vB #ans .ln{font-size:17px;padding:6px 0}
 #vB #ans table{margin-top:6px}#vB #ans td{padding-top:5px;padding-bottom:5px;font-size:17px}#vB #ans th{padding:3px 0;font-size:14px}
+#vB #ans table.many td{padding-top:1px;padding-bottom:1px;font-size:16px;line-height:1.35}
 #vB #ans .res{margin-top:6px;display:flex;align-items:baseline;gap:14px}#vB #ans .res .b{font-size:30px;line-height:1.1}#vB #ans .res .b small{font-size:16px}
 #vB #ans .nt{font-size:14px;margin-top:6px;line-height:1.4}
 .rk.q .ex{max-width:420px;overflow:hidden;text-overflow:ellipsis}
 a.tb{text-decoration:none}a.tb:hover{border-color:rgba(241,214,153,.6);color:#fff}
 @media print{#backoffice{display:none}}
+
+/* ── 2026-12-26: 한곳에서 다 — 손님 적기 · 설정 · 고객대장 저장 ── */
+select,input{color-scheme:dark}
+#bar{gap:8px}
+#famchip{max-width:200px;display:block;line-height:38px;overflow:hidden;text-overflow:ellipsis}
+#datechip{max-width:250px;display:block;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-family:inherit}
+#bar .tb{padding:0 13px;font-size:16px}
+#strip.start #inrow{display:flex}#strip.start #inrow>*{display:none}#strip.start #mic{display:block}
+#menu,#fm{position:absolute;z-index:40;background:#121A18;border:1px solid rgba(241,214,153,.45);border-radius:20px;box-shadow:0 40px 120px rgba(0,0,0,.75);display:none}
+#menu{left:96px;right:96px;top:100px;width:auto;padding:26px 32px 30px}
+#fm{left:60px;right:60px;top:112px;height:756px;padding:24px 32px}
+#menu.on,#fm.on{display:block}
+.mh{display:flex;align-items:baseline;gap:20px;margin-bottom:16px}.mh b{font-family:var(--serif);font-size:32px;color:#F6EFE1}.mh small{font-size:18px;color:var(--dim)}
+#menu .mh button{margin:0 0 0 auto;width:auto}
+.mg{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:22px}.mb{border:1px solid var(--line);border-radius:16px;padding:22px 24px;min-height:360px}
+.mb>b,.mb div>b:first-child,.cn>b{font-size:23px;color:var(--brass2)}.mb p,.cn p{font-size:17px;line-height:1.55;color:var(--dim);margin:8px 0 12px}
+#menu button,.cn button,#fixbtn,#sv_go,.ft button{font-family:inherit;height:50px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:rgba(255,250,240,.06);color:#F3ECDD;font-size:18px;text-align:center;margin:8px 0 0;width:auto}
+#menu .mb>button{width:100%}
+#menu button:hover,.cn button:hover{border-color:var(--brass2)}
+#menu select,.cn input,#sv input,.ft input{width:100%;height:48px;border-radius:10px;border:1px solid rgba(233,220,196,.3);background:#0C1211;color:#F6EFE1;font-size:17px;padding:0 14px;font-family:inherit}
+.cn label,.ft label{display:block;font-size:16px;color:var(--dim);margin-bottom:10px}.cn label input{margin-top:5px}
+.cn .rw{display:flex;align-items:center;gap:14px}.cn button.go{background:var(--brass2);color:#1B1915;font-weight:700;border:0}
+.cn .st,#sv_st,#mc_st{font-size:17px;line-height:1.45;color:#DCD3C2}.st.r,#sv_st.r,#mc_st.r,.mb .r{color:#F0A898!important}.st.g,#sv_st.g,#mc_st.g,.mb .g{color:#8FD9C3!important}
+#mc_bar{height:16px;border-radius:8px;background:rgba(255,255,255,.08);margin:14px 0 10px;overflow:hidden}#mc_bar i{display:block;height:100%;width:0;background:var(--jade);transition:width .06s linear}
+#mc_st{min-height:76px}
+.ln3{display:flex;justify-content:space-between;font-size:18px;padding:11px 0;border-bottom:1px solid var(--line);color:#DCD3C2}.ln3 b{font-weight:600}
+#office{position:absolute;inset:0;z-index:60;background:#fff;display:none}#office.on{display:block}#office iframe{position:absolute;left:0;top:64px;width:1920px;height:1016px;border:0;background:#fff}
+.oh{height:64px;background:#121A18;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:21px;color:#F6EFE1}.oh small{color:#F0A898;font-size:17px;margin-left:16px}.oh button{height:44px;padding:0 22px;border-radius:10px;border:0;background:var(--brass2);color:#1B1915;font-size:18px;font-weight:700;font-family:inherit}
+/* 손님 고르기 */
+#s_list{align-items:stretch;padding-top:2px}
+#s_list .cuw{position:relative;display:flex}#s_list .cuw .cu{width:100%}
+#s_list .cx{position:absolute;right:10px;top:10px;height:34px;min-width:34px;padding:0 9px;border-radius:9px;border:0;background:rgba(255,255,255,.07);color:var(--dim);font-size:15px;font-family:inherit}#s_list .cx:hover{color:#F0A898}
+#s_list .cu.new{border-color:var(--brass2);background:rgba(217,179,106,.16)}#s_list .cu.new b{color:var(--brass2);font-size:30px}
+#s_list .cu.cnw{display:block;padding:20px 26px}#s_list .cn>b{font-size:23px;font-family:inherit;display:inline}
+.lk{background:none;border:0;border-bottom:1px solid;color:var(--brass2);font-size:20px;font-family:inherit;margin:0 6px;padding:2px}
+/* 손님 적기 */
+.fr{display:grid;grid-template-columns:118px 104px 292px 150px 96px 172px 150px 300px 92px 38px;gap:9px;align-items:center;margin-bottom:9px}
+.fr.h{font-size:17px;color:var(--dim);margin-bottom:6px}
+.fr>input,.fr>select,#fm_net select,#fm_net input{width:100%;height:58px;border-radius:10px;border:1px solid rgba(233,220,196,.26);background:#0C1211;color:#F6EFE1;font-size:19px;padding:0 11px;font-family:inherit;min-width:0;text-overflow:ellipsis}
+.fr>input:focus,.fr>select:focus,#fm_net select:focus,#fm_net input:focus{outline:2px solid var(--brass2);outline-offset:0}
+.fr .n,#fm_net .n{text-align:right}.fr .mt{border-color:rgba(241,214,153,.75);background:rgba(217,179,106,.11)}
+.fr input:disabled{opacity:.45}.fr .ck{font-size:16px;color:#DCD3C2;display:flex;gap:6px;align-items:center;white-space:nowrap}.fr .ck input{width:20px;height:20px}
+.fr .x{height:38px;border-radius:9px;border:0;background:rgba(255,255,255,.07);color:var(--dim);font-size:16px}
+#fm_add{height:48px;padding:0 22px;border-radius:12px;border:1px dashed rgba(241,214,153,.6);background:none;color:var(--brass2);font-size:19px;font-family:inherit}
+#fm_net{position:absolute;left:32px;right:32px;bottom:108px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:14px}#fm_net .l{font-size:20px;color:#DCD3C2;width:180px}#fm_net select,#fm_net input{width:200px;height:50px}
+.sg2{display:flex;gap:6px}.sg2 button{height:50px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:rgba(255,250,240,.04);color:#DCD3C2;font-size:19px;font-family:inherit}.sg2 button.on{background:var(--brass2);color:#1B1915;font-weight:700}
+.ft{position:absolute;left:32px;right:32px;bottom:20px;display:flex;gap:14px;align-items:flex-end}.ft label{width:300px;margin:0}.ft input{margin-top:4px}#fm_msg{flex:1;font-size:19px;color:#F0A898;padding-bottom:12px}
+.ft button{height:60px;font-size:20px}#fm_go{background:linear-gradient(180deg,#F1D699,#D9B36A);color:#1B1915;font-size:24px;font-weight:800;border:0;padding:0 34px}
+#fixbtn{position:absolute;left:880px;top:168px;width:276px;margin:0}#fixbtn.on{border-color:var(--brass2);color:var(--brass2);background:rgba(217,179,106,.14)}
+/* 저장 */
+#sv{border:1px solid rgba(241,214,153,.4);border-radius:14px;padding:16px;margin-top:16px}#sv b{font-size:19px;color:var(--brass2)}#sv input{margin-top:9px}#vE .side #sv_go{background:var(--brass2);color:#1B1915;font-weight:700;border:0;margin:10px 0 6px}
+#vE .rx .keep span.q{color:#8A4A2B!important;font-size:15px!important}
+.bline2{width:1110px;top:217px;font-size:16px;line-height:1.3}#conds{top:252px}
+@media print{#menu,#fm,#office{display:none!important}}

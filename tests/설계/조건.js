@@ -23,9 +23,9 @@ const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
   assert(항('휴대폰요금').차 < 0 && 항('폰값').차 > 0); assert.strictEqual(항('폰값').B, 3191200 + 1235100 * 3); assert.strictEqual(항('위약금').차, 0);
   // LG에 남아 기기변경 — 아들2 요금제 정가 85,000원(12-26에 LG 공식 안내로 찾음)이 들어가 어림으로 나옴 · KT 1등은 그대로. 정가를 모르면 예전처럼 못 센다고 하고 「답이 바뀔 수 있음」을 말함
   const lg = 길(기본, 'LG에 남아 기기변경'); assert.strictEqual(lg.상태, '어림'); assert.strictEqual(lg.총, 11645640); assert(lg.총 > kt.총);
-  { const 둘 = 참셈.ctx.__가.사람.find(p => p.이름 === '아들2'), 원 = 둘.요금제정가; assert.strictEqual(원, 85000); 둘.요금제정가 = null; const 모 = 돌({}); 둘.요금제정가 = 원;
+  { const 둘 = 참셈.ctx.__가.사람.find(p => p.이름 === '아들2'), 원 = 둘.요금제정가; assert.strictEqual(원, 85000); 둘.요금제정가 = null; const 모 = 돌({인터넷: '그대로'}); 둘.요금제정가 = 원;
     assert.strictEqual(길(모, 'LG에 남아 기기변경').상태, '못 셈'); assert.strictEqual(참셈.ctx.설계표_맞대기(모, '모두 KT로', 'LG에 남아 기기변경'), null, '못 센 길과는 맞대지 않음');
-    참셈.ctx.__모 = 모; require('vm').runInContext(fs.readFileSync(path.join(R, 'chamsem/상담말.js'), 'utf8'), 참셈.ctx); assert(/빠진 값이 58만 원보다 작으면/.test(참셈.run('상담말_답({종류:"계산"}, __모).한줄'))); }
+    참셈.ctx.__모 = 모; require('vm').runInContext(fs.readFileSync(path.join(R, 'chamsem/상담말.js'), 'utf8'), 참셈.ctx); assert(/빠진 값이 88만 원보다 작으면/.test(참셈.run('상담말_답({종류:"계산"}, __모).한줄'))); }
   // 메뚜기 (12-26 보스): 2년에는 옮길 일이 없어 길로 안 올림 · 3년은 어림(28,900 × 36 × 5) · 순위 1등은 확정 길 · 「젊고 통신에 밝은 분만」이 늘 붙음
   assert(!기본.길.some(g => g.메뚜기)); { const 삼 = 돌({기간: 36}), 메 = 삼.길.find(g => g.메뚜기), 알 = 길(삼, '자급제 + 알뜰폰');
     assert.strictEqual(메.상태, '어림'); assert.strictEqual(메.총, 28900 * 36 * 5 + 55000 * 36 + 690815 + 3191200 + 1235100 * 3); assert.strictEqual(알.총 - 메.총, (53900 - 28900) * 12 * 5); assert.strictEqual(메.이동, 5);
