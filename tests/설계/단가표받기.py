@@ -14,7 +14,7 @@ r = subprocess.run(['node', 'tests/설계/정책표.js', '--응답', 응답파�
 연결 = "localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/x/exec', token:'t'}));"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=크롬, args=['--no-sandbox']) if 크롬 else p.chromium.launch()
-    def 새(답, 초기=연결):
+    def 새(답, 초기=연결, 수집=None):   # 수집 = 깃허브 public-data 「최신.json」 (None = 안 닿음)
         cx = b.new_context(viewport={'width': 1920, 'height': 1080}); pg = cx.new_page(); 오류 = []
         pg.on('pageerror', lambda e: 오류.append(str(e)))
         요청 = []
@@ -22,6 +22,7 @@ with sync_playwright() as p:
             요청.append(json.loads(route.request.post_data or '{}'))
             if 답 is None: route.abort()
             else: route.fulfill(status=200, content_type='application/json', body=답)
+        cx.route('https://raw.githubusercontent.com/**', lambda r: r.abort() if 수집 is None else r.fulfill(status=200, content_type='text/plain', headers={'Access-Control-Allow-Origin': '*'}, body=수집))
         cx.route('https://script.google.com/**', 가짜); cx.add_init_script(초기)
         return cx, pg, 오류, 요청
     def 말(pg, t, 세기=False):
@@ -53,6 +54,24 @@ with sync_playwright() as p:
     cx, pg, 오류, 요청 = 새(json.dumps({'ok': True, 'data': None, '단가표': {'오류': '정책표 탭이 없습니다'}}))
     pg.goto(상담 + '?오늘=2026-12-22&가족=시험&목소리=끔'); pg.wait_for_function("document.body.dataset.받기==='1'", timeout=30000)
     확인(pg.evaluate("document.body.dataset.단가표") == 'SK 2026-12-18 · KT 2026-12-18 · LG 2026-12-18', '못 받으면 묶어 둔 표: ' + pg.evaluate("document.body.dataset.단가표")); cx.close()
+    # ③-2 매장의 실제 모습(12-26): CRM에는 공개 정보가 없고(data 없음) 매일 수집본만 있음 → 상담 화면이 수집본을 직접 받아 씀
+    공개22 = open(os.path.join(ROOT, 'tests/정답지_단가표/2026-12-22/공개정보_2026-12-22.json'), encoding='utf-8').read(); 원 = json.loads(공개22)
+    빈CRM = json.dumps({**json.loads(응답), 'data': None}, ensure_ascii=False)
+    cx, pg, 오류, 요청 = 새(빈CRM, 수집=공개22)
+    pg.goto(상담 + '?오늘=2026-12-22&가족=시험&목소리=끔'); pg.wait_for_function("document.body.dataset.받기==='1'", timeout=30000)
+    확인(pg.evaluate("document.body.dataset.공통지원금") == '2026-12-22' and '기한 지남' not in pg.inner_text('#datechip'), 'CRM에 공개 정보가 없어도 수집본을 직접: ' + pg.evaluate("document.body.dataset.공통지원금"))
+    칸 = [v for v in 원['값'] if v['종류'] == '공통지원금']
+    본 = pg.evaluate("칸=>{ const f = 오늘자료_끼우기('2026-12-22', 정책표_꺼내기()).옵션.공통표; return 칸.map(v=>f(v.통신사, v.기종, v.유형==='기변'?'기변':'MNP', v.요금제.월)); }", 칸)
+    다름 = [(v, x) for v, x in zip(칸, 본) if x != v['값']]
+    확인(len(칸) == 1264 and len(다름) == 18 and all(x is None and v['통신사'] == 'SK' and v['값'] == 0 for v, x in 다름), f'수집본 {len(칸)}칸과 대조 — 다른 것은 SK 최고 구간 0원(이상) 18칸만 「모름」이어야 함: {len(다름)}')
+    보관2 = pg.evaluate("localStorage.getItem('참셈_받은자료')"); 확인(not 오류, '화면 오류: ' + ' / '.join(오류[:2])); cx.close()
+    # ③-3 CRM 연결이 없는 컴퓨터도 공통지원금은 받음 · 수집본이 막히고 3일이 지나면 조용히 넘어가지 않고 위 칩에 표시
+    cx, pg, 오류, 요청 = 새(None, '', 공개22)
+    pg.goto(상담 + '?오늘=2026-12-22&목소리=끔'); pg.wait_for_function("document.body.dataset.받기==='1'", timeout=30000)
+    확인(not 요청 and pg.evaluate("document.body.dataset.공통지원금") == '2026-12-22', 'CRM 연결이 없어도 공통지원금'); cx.close()
+    cx, pg, 오류, 요청 = 새(None, 연결 + "localStorage.setItem('참셈_받은자료', " + json.dumps(보관2) + ");")
+    pg.goto(상담 + '?오늘=2026-12-26&목소리=끔'); pg.wait_for_function("document.body.dataset.받기==='1'", timeout=30000)
+    확인('공통지원금 기한 지남 (12-22)' in pg.inner_text('#datechip'), '3일 지남 표시: ' + pg.inner_text('#datechip')); cx.close()
     # ④ 상담사 화면(참셈.html): 같은 답을 받아 ⓪에 「자동으로 받음」 · 엔진이 12-22 표를 씀
     날짜 = "const __D=Date; Date=class extends __D{constructor(...a){ if(a.length) super(...a); else super('2026-12-22T12:00:00+09:00'); } static now(){ return new __D('2026-12-22T12:00:00+09:00').getTime(); }};"
     cx, pg, 오류, 요청 = 새(응답, 연결 + 날짜)
@@ -61,6 +80,10 @@ with sync_playwright() as p:
     화면 = pg.inner_text('body'); 확인('자동으로 받음 — LG 안성 카톡 사진을 읽은 표 (12-21 14:00)' in 화면 and '자동으로 받음 — 블랙문 엑셀 (12-22 00:00)' in 화면, '⓪ 표의 출처 문구 (LG는 카톡 사진 · SK·KT는 블랙문 엑셀)')
     확인(pg.locator('#공시자동').count() == 1 and '2026-12-22 07:24' in pg.inner_text('#공시자동') and '37일 지남' not in pg.inner_text('#공시신선'), '공통지원금 안내가 자동 수집 날짜로: ' + pg.inner_text('#공시신선')[:120])
     날 = pg.evaluate("['SK','KT','LG'].map(c=>단가표고르기(c).표.취득일).join(' ')"); 확인(날 == '2026-12-22 2026-12-22 2026-12-21', '상담사 화면 엔진이 쓰는 표: ' + 날)
-    확인(not 오류, '상담사 화면 오류: ' + ' / '.join(오류[:2])); cx.close(); b.close()
-print('✔ 오늘 단가표 자동으로 받기 — CRM 답(정책표 탭)을 상담 화면·상담사 화면이 받아 끼움: SK·KT 12-22 · LG 12-21 14:00 · 처방전 「2026-12-22 자료 · 12-25까지」 · 못 닿으면 보관한 것 · 7일 지나면 기한 지남 · 정책표를 못 읽으면 묶어 둔 표 · 마진·RB 글자 0 (브라우저)')
+    확인(not 오류, '상담사 화면 오류: ' + ' / '.join(오류[:2])); cx.close()
+    # ⑤ 상담사 화면도: CRM 연결 없이 열면 주소를 묻는 창 없이 수집본을 받음
+    cx, pg, 오류, 요청 = 새(None, 날짜, 공개22); 창 = []; pg.on('dialog', lambda d: (창.append(d.message), d.dismiss()))
+    pg.goto('file://' + os.path.join(ROOT, 'chamsem', '참셈.html').replace('\\', '/')); pg.wait_for_selector('#공시자동', timeout=30000)
+    확인(not 창 and not 요청 and '2026-12-22 07:24' in pg.inner_text('#공시자동') and not 오류, '상담사 화면이 수집본을 직접: ' + str(창 + 오류)); cx.close(); b.close()
+print('✔ 오늘 단가표 자동으로 받기 — CRM 답(정책표 탭)을 상담 화면·상담사 화면이 받아 끼움: SK·KT 12-22 · LG 12-21 14:00 · 처방전 「2026-12-22 자료 · 12-25까지」 · 못 닿으면 보관한 것 · 7일 지나면 기한 지남 · 정책표를 못 읽으면 묶어 둔 표 · 공통지원금은 매일 수집본을 직접(1,264칸 대조 · 0원 이상 18칸은 모름) · 3일 지나면 표시 · 마진·RB 글자 0 (브라우저)')
 print('   12-22 단가표로 본 시험 가족 1등: ' + 일등[:120])

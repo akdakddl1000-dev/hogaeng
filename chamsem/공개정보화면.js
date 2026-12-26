@@ -1,7 +1,7 @@
 "use strict";
 /* ============================================================
    상담사 화면 — 통신사 공개 정보 (매일 아침 자동 수집 · 2026-11-27)
-   · CRM(public_get)에서 받아 이 컴퓨터에 보관 → chamsem/공개정보.js로 팩트체크·기한 판정
+   · 매일 수집본(깃허브 public-data 가지)을 직접 받고, CRM(public_get)에 더 새것이 있으면 그것을 씀 (2026-12-26) · 이 컴퓨터에 보관 → chamsem/공개정보.js로 팩트체크·기한 판정
    · 공통지원금 칸(기기변경 · 번호이동 SK/KT/LG)을 자동값으로 채워 둡니다. 사람이 고치면 「사람이 고침」으로 남깁니다.
    · 출처끼리 「다름」이면 칸을 비워 둡니다 → 그 갈래는 「확인 필요」로 멈춤. 수집 실패·3일 지남도 비워 둠.
    · 카톡 단가표 사진의 이통사지원금 칸 · 제로노트 캡처(사진 읽기)로 읽은 값은 이 컴퓨터에만 더해 대조합니다(추가값).
@@ -35,17 +35,21 @@ function 공개_불러두기(){
 }
 async function 공개받기(조용히){
   공개상태.말 = "받는 중…"; 공개판그리기();
-  try{
-    const j = await CRM부르기({action:"public_get"});
+  const 직접 = 공개_직접받기().catch(e=>({오류:e.message}));
+  let 말 = "", CRM것 = null, 연결 = false;
+  try{ 연결 = !!JSON.parse(localStorage.getItem("참셈_CRM")||"{}").url; }catch(e){}
+  if(연결 || !조용히) try{   // 열 때 저절로 받는 것이면 CRM 주소를 묻지 않음
+    const j = await CRM부르기({action:"public_get"}); CRM것 = j.data;
     // 같은 답에 오늘 단가표(CRM 「정책표」 탭)가 같이 옴 — 이 컴퓨터에 보관하고 엔진에 끼움 (chamsem/정책표읽기.js · 2026-12-22)
     try{ if(typeof 정책표_보관==="function"){ const 받 = 정책표_보관(j); if(받.단가표) 공개_단가표반영(받); else if(받.오류) 공개상태.단가표 = {보고:[], 문제:["CRM이 정책표를 못 읽었습니다: " + 받.오류]}; } }catch(e){ 공개상태.단가표 = {보고:[], 문제:["단가표를 끼우다 멈췄습니다: " + e.message]}; }
-    if(!j.data){ 공개상태.말 = "CRM에 아직 공개 정보가 없습니다 (깃허브 액션 첫 수집 전)"; }
-    else {
-      공개상태.묶음 = j.data; 공개상태.받은때 = new Date().toISOString();
-      try{ localStorage.setItem(공개_저장키, JSON.stringify({묶음:j.data, 받은때:공개상태.받은때})); }catch(e){}
-      공개상태.말 = "";
-    }
-  }catch(e){ 공개상태.말 = (조용히 ? "" : "CRM에 닿지 못했습니다: ") + e.message; }
+  }catch(e){ 말 = "CRM에 닿지 못했습니다: " + e.message; }
+  const 받 = await 직접, 새 = 공개_새것(받, CRM것), 전 = 공개상태.묶음;
+  if(!새) 말 = [말, "공개 정보를 새로 받지 못했습니다" + (받.오류 ? ": " + 받.오류 : "")].filter(Boolean).join(" · ");
+  else if(공개_새것(새, 전)===새){
+    공개상태.묶음 = 새; 공개상태.받은때 = new Date().toISOString();
+    try{ localStorage.setItem(공개_저장키, JSON.stringify({묶음:새, 받은때:공개상태.받은때})); }catch(e){}
+  }
+  공개상태.말 = 말;
   공개_다시준비();
 }
 
@@ -110,9 +114,9 @@ function 공개판그리기(){
       <ul class="tight">${단.보고.map(x=>`<li>${esc(x)}</li>`).join("")}${단.문제.map(x=>`<li class="g-stop">${esc(x)}</li>`).join("")}</ul>
       <div class="note">단가표를 가져오는 일은 CRM의 「단가표 수집」이 매시간 합니다. 별도정책·유선·특별 채널은 아직 계산에 안 씁니다.</div></div>`
     : `<p class="note" id="자동단가표">오늘 단가표(자동): 아직 받은 것이 없습니다 — CRM에 연결되면 「정책표」 탭의 최신 표를 받아 옵니다.</p>`;
-  if(!P){ 칸.innerHTML = h + `<p class="note">아직 받은 공개 정보가 없습니다. 깃허브 액션이 매일 아침 모아 CRM에 올리면 여기서 받습니다.</p>`; return; }
+  if(!P){ 칸.innerHTML = h + `<p class="note">아직 받은 공개 정보가 없습니다. 매일 아침 모은 것을 화면을 열 때 저절로 받습니다 — 인터넷 연결을 확인하고 위 단추를 눌러 보십시오.</p>`; return; }
   const 요 = 공개_요약(P.칸);
-  h += `<p style="margin:8px 0 4px"><b>수집 ${공개_때(P.수집시각)}</b> ${P.지남?`<b class="g-stop">· ${P.지난일}일 지남 — 지난 값 안 씀 (확인 필요)</b>`:`<span class="g-ok">· 기한 안</span>`}</p>
+  h += `<p style="margin:8px 0 4px"><b>수집 ${공개_때(P.수집시각)}</b> ${P.지남?`<b class="g-stop">· ${P.지난일<0 ? "이 컴퓨터 날짜가 틀림" : P.지난일+"일 지남"} — 지난 값 안 씀 (확인 필요)</b>`:`<span class="g-ok">· 기한 안</span>`}</p>
     <table><tr><th style="text-align:left">출처</th><th style="text-align:left">상태</th></tr>` +
     Object.entries(P.출처상태).map(([k,v])=>`<tr><td style="text-align:left">${esc(k)}</td><td style="text-align:left" class="${v.상태==="됨"?"g-ok":v.상태==="캡처로"?"":"g-warn"}">${esc(v.상태)} — ${esc(v.말||"")}</td></tr>`).join("") +
     [...new Set(공개_추가값().map(v=>v.출처))].map(출=>`<tr><td style="text-align:left">${esc(출)} · 이 컴퓨터</td><td style="text-align:left" class="g-ok">오늘 ${공개_추가값().filter(v=>v.출처===출).length}칸</td></tr>`).join("") +
