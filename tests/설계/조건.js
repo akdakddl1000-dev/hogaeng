@@ -21,7 +21,16 @@ const {돌리기} = require(path.join(R, 'tools/설계/가족설계표.js'));
   assert.strictEqual(m.차, 12375315 - 11313923); assert.strictEqual(m.줄.reduce((s, x) => s + x.차, 0), m.차);
   const 항 = k => m.줄.find(x => x.키 === k);
   assert(항('휴대폰요금').차 < 0 && 항('폰값').차 > 0); assert.strictEqual(항('폰값').B, 3191200 + 1235100 * 3); assert.strictEqual(항('위약금').차, 0);
-  assert.strictEqual(참셈.ctx.설계표_맞대기(기본, '모두 KT로', 'LG에 남아 기기변경'), null, '못 센 길과는 맞대지 않음');
+  // LG에 남아 기기변경 — 아들2 요금제 정가 85,000원(12-26에 LG 공식 안내로 찾음)이 들어가 어림으로 나옴 · KT 1등은 그대로. 정가를 모르면 예전처럼 못 센다고 하고 「답이 바뀔 수 있음」을 말함
+  const lg = 길(기본, 'LG에 남아 기기변경'); assert.strictEqual(lg.상태, '어림'); assert.strictEqual(lg.총, 11645640); assert(lg.총 > kt.총);
+  { const 둘 = 참셈.ctx.__가.사람.find(p => p.이름 === '아들2'), 원 = 둘.요금제정가; assert.strictEqual(원, 85000); 둘.요금제정가 = null; const 모 = 돌({}); 둘.요금제정가 = 원;
+    assert.strictEqual(길(모, 'LG에 남아 기기변경').상태, '못 셈'); assert.strictEqual(참셈.ctx.설계표_맞대기(모, '모두 KT로', 'LG에 남아 기기변경'), null, '못 센 길과는 맞대지 않음');
+    참셈.ctx.__모 = 모; require('vm').runInContext(fs.readFileSync(path.join(R, 'chamsem/상담말.js'), 'utf8'), 참셈.ctx); assert(/빠진 값이 58만 원보다 작으면/.test(참셈.run('상담말_답({종류:"계산"}, __모).한줄'))); }
+  // 메뚜기 (12-26 보스): 2년에는 옮길 일이 없어 길로 안 올림 · 3년은 어림(28,900 × 36 × 5) · 순위 1등은 확정 길 · 「젊고 통신에 밝은 분만」이 늘 붙음
+  assert(!기본.길.some(g => g.메뚜기)); { const 삼 = 돌({기간: 36}), 메 = 삼.길.find(g => g.메뚜기), 알 = 길(삼, '자급제 + 알뜰폰');
+    assert.strictEqual(메.상태, '어림'); assert.strictEqual(메.총, 28900 * 36 * 5 + 55000 * 36 + 690815 + 3191200 + 1235100 * 3); assert.strictEqual(알.총 - 메.총, (53900 - 28900) * 12 * 5); assert.strictEqual(메.이동, 5);
+    assert(/젊고 통신에 밝은 분만/.test(메.가정[0]) && /어림/.test(메.가정[1])); 참셈.ctx.__삼 = 삼; const 답 = 참셈.run('상담말_답({종류:"맞대기", 대상:"알뜰폰 메뚜기"}, __삼).한줄'); assert(/어림값입니다/.test(답) && /약 150만 원 덜/.test(답) && /젊고 통신에 밝은 분만/.test(답));
+    const 적 = 참셈.run('설계표_메뚜기(3, 24)'); assert(적.이동 === 3 && 적.할인달 === 7); assert.strictEqual(참셈.run('설계표_메뚜기(10, 24)').이동, 0); }
   assert.strictEqual(참셈.ctx.설계표_맞대기(기본, '그대로', '모두 KT로').차, 11313923 - 257848 * 24);
   // ④ 조건
   const 무 = 길(돌({무제한만: true}), '모두 KT로'); assert.strictEqual(무.총, kt.무제한일등.총); assert(무.일등.고른.every(c => c.무제한 !== false)); assert(무.총 > kt.총);

@@ -95,6 +95,11 @@ function 차트_기종넓게(글, 기종들){
   if(용){ const x = 시.filter(([,k])=>k===몸+용); if(x.length) return (x.find(([n])=>/\(/.test(n)) || x[0])[0]; }
   return "";
 }
+/* 가입이 끝나 지금 요금제 목록(242개)에는 없지만 쓰고 있는 손님이 있는 요금제의 정가 — 통신사 공식 안내로 확인한 것만 적습니다.
+   LTE 프리미어 에센셜 85,000원: LG U+ 「일부 LTE 요금제 종료 안내」(2025-02-10 종료) https://www.lguplus.com/support/service/notice/2000036009
+   「(청소년)」이 붙은 것도 85,000원: 공식 표에 따로 적힌 것은 못 찾았고, 12-16 가족의 앱 위약금 164,434원을 거꾸로 풀면 약 85,000원 (같은 날 엄마 130,000원 회선으로 식 확인) */
+const 차트_종료요금제 = {LG:[{이름:"LTE 프리미어 에센셜", 정가:85000}]};
+function 차트_종료정가(사, 이름){ const k = s=>String(s||"").replace(/\(청소년\)/,"").replace(/\s/g,"").toUpperCase(); return (차트_종료요금제[사]||[]).find(x=>k(x.이름)===k(이름)) || null; }
 function 상담차트_가족(d, 오늘, 목록, 기종들){
   if(!d || d.ver!==차트_판) return null;
   const 메모 = [];
@@ -102,7 +107,7 @@ function 상담차트_가족(d, 오늘, 목록, 기종들){
     const 이름 = p.name || ("가족 " + (i+1)), 사 = 차트_통신사(p.carrier) || null;
     if(!사) 메모.push(`${이름}: 지금 통신사 칸이 비어 있습니다`);
     const 요금제이름 = 차트_빈(p.plan) ? null : String(p.plan).split(" · ")[0].trim();
-    const 찾 = 요금제이름 && 사 && 목록 && 목록.요금제 && 목록.요금제[사] ? 목록.요금제[사].find(x=>x.이름===요금제이름) : null;
+    const 찾 = 요금제이름 && 사 && 목록 && 목록.요금제 && 목록.요금제[사] ? 목록.요금제[사].find(x=>x.이름===요금제이름) || 차트_종료정가(사, 요금제이름) : null;
     const 약 = 차트_약정(p.end, 오늘), 선약중 = p.contract==="선택약정" && !(약 && 약.남은개월===0);
     const 약정없음 = !p.contract || /없음/.test(p.contract) || !!(약 && 약.남은개월===0);
     const 위 = 차트_없음(p.fee) ? 0 : 차트_모름(p.fee) ? null : 차트_빈(p.fee) ? (약정없음 ? 0 : null) : 차트_금액(p.fee);

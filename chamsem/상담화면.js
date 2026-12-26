@@ -86,15 +86,15 @@
   let 시작번호 = 0;
   async function 시작화면(){ 엔.닫기(); 보기("S"); const box = $("#s_list"), 번 = ++시작번호, 연결됨 = !!엔.연결();
     const 새 = `<button class="cu new" id="s_new"><b>＋ 새 손님 적기</b><small>통신사 · 요금제 · 새 폰을 고르기만</small></button>`, 시험 = `<button class="cu test" id="s_sample"><b>시험 가족</b><small>연습용 · 12-16 실제 가족(이름 없음)</small></button>`;
-    const 그림 = (가운데, 줄) => { const 내 = 엔.내손님(), 고친 = new Map(내.map(x=>[x.id, x])), 있는 = new Set((줄||[]).map(x=>x.id));
+    const 그림 = (가운데, 줄, 못받음) => { const 내 = 엔.내손님(), 고친 = new Map(내.map(x=>[x.id, x])), 있는 = new Set((줄||[]).map(x=>x.id));
       // 고객대장 손님을 여기서 고쳐 두었으면 고친 것으로 엶
-      S.줄 = (줄||[]).map(x=>고친.has(x.id) ? Object.assign({}, x, {차트:고친.get(x.id).차트, 고침:true, 문제:null}) : x).concat(내.filter(x=>!있는.has(x.id)).map(x=>({id:x.id, 종류:"이 컴퓨터", 이름:x.이름, 때:x.때, 차트:x.차트, 명:(x.차트.people||[]).length, 내것:true})));
+      S.줄 = (줄||[]).map(x=>고친.has(x.id) ? Object.assign({}, x, {차트:고친.get(x.id).차트, 고침:true, 문제:null}) : x).concat(내.filter(x=>!있는.has(x.id) && (줄 || 못받음 || /^N/.test(x.id))).map(x=>({id:x.id, 종류:"이 컴퓨터", 이름:x.이름, 때:x.때, 차트:x.차트, 명:(x.차트.people||[]).length, 내것:true})));
       box.innerHTML = 새 + S.줄.map((x,i)=>`<div class="cuw"><button class="cu" data-i="${i}"><b>${esc(/네$|손님$/.test(x.이름) ? x.이름 : x.이름+"네")}</b><small>${esc(x.종류)}${x.명 ? " · "+x.명+"명" : ""}${x.내것 ? "" : " · "+esc(x.때.slice(5,16))}${x.고침 ? " · 고쳐 둠" : ""}${x.문제 ? " · "+esc(x.문제) : ""}</small></button>${x.내것 ? `<button class="cx" data-del="${esc(x.id)}" title="이 컴퓨터에서 지우기">✕</button>` : ""}</div>`).join("") + 가운데 + 시험; };
     그림(연결됨 ? `<div class="cu wait">고객대장에서 손님 목록을 불러오는 중…</div>` : `<div class="cu wait cnw">${엔.연결칸("시작")}</div>`);
     말("상담할 손님을 골라 주십시오.", "참셈");
     if(연결됨) try { const j = await 엔.부르기({action:"munjin_list"}), 줄 = 손님줄(j.rows, 오늘); if(번!==시작번호) return;
       그림(줄.length ? "" : `<div class="cu wait">고객대장에 기다리는 손님이 없습니다. 「새 손님 적기」로 바로 시작하실 수 있습니다.</div>`, 줄);
-    } catch(e){ if(번!==시작번호) return; 그림(`<div class="cu wait r"><span>${esc(e.message)}. <button class="lk" id="s_cfg">설정 열기</button> <button class="lk" id="s_again">다시 불러오기</button></span></div>`); }
+    } catch(e){ if(번!==시작번호) return; 그림(`<div class="cu wait r"><span>${esc(e.message)}. <button class="lk" id="s_cfg">설정 열기</button> <button class="lk" id="s_again">다시 불러오기</button></span></div>`, null, true); }
     document.body.dataset.손님목록 = String((+document.body.dataset.손님목록||0)+1); }
   function 줄열기(x){ if(!x.차트){ 말(x.문제 || "이 손님은 열 수 없습니다.", "참셈"); return; } 불러오기(x.차트, null, /네$|손님$/.test(x.이름) ? x.이름 : x.이름+"네", x.id); }
   $("#s_list").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return;
@@ -172,6 +172,7 @@
     if(곁){ const 일 = x => { const 나 = 상담말_나눔(x); return (나.확정[0] || 나.어림[0] || {}).이름 || null; }, 안글 = g => g && g.일등 ? g.일등.고른.map(c=>c.이름+":"+c.표시).join("|") : null;
       const 줄 = x => { const 나 = 상담말_나눔(x); return 나.확정.map(g=>g.이름); }, 주줄 = 줄(주), 곁줄 = 줄(곁);
       주.곁 = {기간:곁기간, 그대로:곁.그대로.총, 일등:일(곁), 뒤집힘: 일(곁)!==일(주), 순위:곁줄, 바뀐: 주줄.filter((n,i)=>곁줄.indexOf(n)>=0 && 곁줄.indexOf(n)!==i).map(n=>({이름:n, 앞:주줄.indexOf(n)+1, 뒤:곁줄.indexOf(n)+1}))};
+      const 메 = 곁.길.find(g=>g.메뚜기), 알 = 곁.길.find(g=>g.이름==="자급제 + 알뜰폰"); 주.곁.메뚜기 = 메 && 알 && 알.총!=null ? {총:메.총, 덜:알.총-메.총} : null;
       주.길.forEach(g=>{ const o = 곁.길.find(x=>x.이름===g.이름); g.곁총 = o && o.총!=null ? o.총 : null; g.곁안다름 = !!(o && o.일등 && g.일등 && 안글(o)!==안글(g)); g.곁검산 = o && o.검산 ? o.검산.같음 : null; }); }
     return 주; }
   function 계산(조건, 뒤){
@@ -197,8 +198,8 @@
     const 줄 = [], 기최 = 그대로최선(r);
     if(기최) 줄.push(`<div class="rk win" data-g="그대로"><div class="no">★</div><div class="nm">지금 그대로<small>기준선 — 옮기는 길이 모두 이보다 비쌉니다</small></div><div class="bw"><div class="bar" style="width:2%"></div><div class="ex" style="left:2%">권해 드릴 길이 없습니다</div></div><div class="v num">${수(기)}<small>원</small>${r.곁 && r.곁.그대로!=null ? `<em>${r.곁.기간/12}년 ${수(r.곁.그대로)}</em>` : ""}</div></div>`);
     센.forEach((g,i)=>{ const 더 = 기==null ? null : g.총-기, w = 더==null ? 0 : Math.max(2, Math.round(Math.max(0,더)/큰*1000)/10), 어 = g.상태==="어림" && 나.확정.length;
-      줄.push(`<div class="rk ${i===0&&!기최?"win":""} ${어?"est":""} ${S.고른길===g.이름?"sel":""}" data-g="${esc(g.이름)}" style="animation-delay:${i*90}ms"><div class="no">${어?"어림":i+1}</div><div class="nm">${esc(g.이름)}<small>${어?"어림값 — 순위에 넣지 않음 · 확인 필요":g.안수>1?수(g.안수)+"가지 중 가장 싼 안":g.상태==="어림"?"어림값":""}${g.채널?" · "+esc(String(g.채널).replace(/^SK-/,""))+" 채널":""}</small></div>`
-        + `<div class="bw"><div class="bar" style="width:${w}%;animation-delay:${i*90+150}ms"></div><div class="ex" style="${w>84?"right:"+(100-w)+"%;padding:0 10px 0 0;color:"+(i?"#F6EFE1":"#1B1915")+";font-weight:600":"left:"+w+"%"}">${더==null?"":(더>=0?"+":"−")+수(Math.abs(더))}</div></div><div class="v num">${어?"약 ":""}${수(g.총)}<small>원</small>${r.곁 && g.곁총!=null ? `<em>${r.곁.기간/12}년 ${어?"약 ":""}${수(g.곁총)}${(r.곁.바뀐.find(x=>x.이름===g.이름)||{}).뒤 ? ` · <u>${r.곁.기간/12}년엔 ${r.곁.바뀐.find(x=>x.이름===g.이름).뒤}등</u>` : ""}</em>` : r.곁 ? `<em>${r.곁.기간/12}년 확인 필요</em>` : ""}</div></div>`); });
+      줄.push(`<div class="rk ${i===0&&!기최?"win":""} ${어?"est":""} ${S.고른길===g.이름?"sel":""}" data-g="${esc(g.이름)}" style="animation-delay:${i*90}ms"><div class="no">${어?"어림":i+1}</div><div class="nm">${esc(g.이름)}<small>${어?(g.메뚜기?"어림 · 젊고 통신에 밝은 분만":"어림값 — 순위에 넣지 않음 · 확인 필요"):g.안수>1?수(g.안수)+"가지 중 가장 싼 안":g.상태==="어림"?"어림값":""}${g.채널?" · "+esc(String(g.채널).replace(/^SK-/,""))+" 채널":""}</small></div>`
+        + `<div class="bw"><div class="bar" style="width:${w}%;animation-delay:${i*90+150}ms"></div><div class="ex" style="${w>84?"right:"+(100-w)+"%;padding:0 10px 0 0;color:"+(i?"#F6EFE1":"#1B1915")+";font-weight:600":"left:"+w+"%"}">${더==null?"":(더>=0?"+":"−")+수(Math.abs(더))}</div></div><div class="v num">${어?"약 ":""}${수(g.총)}<small>원</small>${r.곁 && g.곁총!=null ? `<em>${r.곁.기간/12}년 ${어?"약 ":""}${수(g.곁총)}${(r.곁.바뀐.find(x=>x.이름===g.이름)||{}).뒤 ? ` · <u>${r.곁.기간/12}년엔 ${r.곁.바뀐.find(x=>x.이름===g.이름).뒤}등</u>` : ""}</em>` : r.곁 ? `<em>${g.메뚜기 ? `${r.곁.기간/12}년엔 옮길 일 없음` : `${r.곁.기간/12}년 확인 필요`}</em>` : ""}</div></div>`); });
     못.forEach(g=>줄.push(`<div class="rk q" data-g="${esc(g.이름)}"><div class="no">–</div><div class="nm">${esc(g.이름)}</div><div class="bw"><div class="bar" style="width:40%;background:none;border:1.5px dashed rgba(233,220,196,.4)"></div><div class="ex" style="left:40%">${esc(String((g.못||[])[0]||"").slice(0,44))}</div></div><div class="v">확인 필요${센[0] && g.부분합!=null && g.부분합 < 센[0].총 ? `<em style="color:var(--brass2)">답이 바뀔 수 있음</em>` : ""}</div></div>`));
     $("#rank").innerHTML = 줄.join("");
     const 곁기최 = r.곁 && !r.새폰수 && r.곁.그대로!=null && 센.every(g=>g.곁총==null || g.곁총 >= r.곁.그대로);
@@ -228,7 +229,8 @@
     $("#ans").innerHTML = `<div class="k">${esc(머리||"두 길을 맞대면")}</div><div class="t">${esc(m.B)}</div><table><tr><th>어디서</th><th>${esc(m.A)}</th><th>${esc(m.B)}</th><th>차이</th></tr>`
       + m.줄.map(x=>`<tr><td>${esc(x.항목)}</td><td class="num">${수(x.A)}</td><td class="num">${수(x.B)}</td><td class="num ${x.차>0?"p":x.차<0?"m":""}">${x.차===0?"같음":(x.차>0?"+":"−")+수(Math.abs(x.차))}</td></tr>`).join("")
       + `<tr><td><b>합계</b></td><td class="num">${수(m.A총)}</td><td class="num">${수(m.B총)}</td><td class="num p">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}</td></tr></table>`
-      + `<div class="res"><div class="a">그래서 ${esc(m.B)}이</div><div class="b num">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}<small>원 ${m.차>=0?"더 듭니다":"덜 듭니다"}</small></div></div>`; }
+      + `<div class="res"><div class="a">그래서 ${esc(m.B)}${/기$/.test(m.B)?"가":"이"}</div><div class="b num">${m.차>=0?"+":"−"}${수(Math.abs(m.차))}<small>원 ${m.차>=0?"더 듭니다":"덜 듭니다"}</small></div></div>`
+      + ((S.결과.길.find(g=>g.메뚜기 && g.이름===m.B)||{}).가정||[]).slice(1).map(x=>`<div class="nt r" style="margin-top:3px;font-size:14px;line-height:1.3">· ${esc(x)}</div>`).join(""); }
   function 답_조건(a){ if(그대로최선(S.결과)) return 답_일등(); const r = S.결과, g = 센길(r)[0], 이름 = 상담말_조건이름(S.조건).map(c=>c.글).join(" · "), d = g.일등;
     $("#ans").innerHTML = `<div class="k">이러면요? · ${esc(이름)}</div><div class="t">${esc(g.이름)}</div><div class="big num">${수(g.총)}<small>원</small></div><div class="lst">`
       + (a.기준총!=null && S.기준.기간===r.기간 ? `<div class="ln"><span>조건 없을 때 1등 (${esc(a.기준이름)})</span><b class="num">${원(a.기준총)}</b></div><div class="ln ${a.차>0?"w":"j"}"><span>차이</span><b class="num">${a.차===0?"같음":(a.차>0?"+":"−")+원(Math.abs(a.차))}</b></div>` : "")

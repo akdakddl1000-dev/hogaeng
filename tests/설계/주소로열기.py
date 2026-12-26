@@ -69,7 +69,7 @@ try:
         pg.goto(옛 + '/옮기기.html#0.zz'); pg.wait_for_timeout(300); 확인('옮기지 못했습니다' in pg.inner_text('#m'), '쪽지: 주소가 이상하면 예전 화면으로 가는 길을 보여 줌')
         pg.evaluate("""()=>{ localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/TEST/exec', token:'시험'})); localStorage.setItem('참셈_AI키', '시험키'); localStorage.setItem('브리핑_목소리', '끔'); localStorage.setItem('딴것', '안옮김'); }""")
         pg.goto('about:blank'); pg.goto(옛 + f'/옮기기.html#{포트}.{열쇠}'); pg.wait_for_url(바탕 + '/**', timeout=15000); pg.wait_for_function("document.body && document.body.dataset.손님목록==='1'", timeout=20000)
-        확인(pg.evaluate("document.documentElement.dataset.옮김") == '3' and pg.evaluate("JSON.parse(localStorage.getItem('참셈_CRM')).token") == '시험' and pg.evaluate("localStorage.getItem('딴것')") is None, '파일로 열던 때의 설정 3개가 새 주소로 넘어옴 (참셈 것만)')
+        확인(pg.evaluate("document.documentElement.dataset.옮김") == '3' and pg.evaluate("JSON.parse(localStorage.getItem('참셈_CRM')).token") == '시험' and pg.evaluate("localStorage.getItem('딴것')") is None, '파일로 열던 때의 설정 3개가 새 주소로 넘어옴 (참셈 것만): ' + str(pg.evaluate("[document.documentElement.dataset.옮김, Object.keys(localStorage).join()]")))
         확인(pg.url == 바탕 + '/' + urllib.request.quote('상담.html') and os.path.exists(os.path.join(상태, 'moved.txt')), '옮긴 뒤 주소가 깨끗해짐 · 옮겼다는 표시를 남김')
         확인(받기('/_move')[1] == b'{}' and 받기('/_move?key=' + 열쇠, 'POST', b'{"x":"x"}')[0] == 403, '한 번 넘긴 뒤에는 다시 안 줌 · 다시 받지도 않음')
         확인(pg.evaluate("isSecureContext") is True, '새 주소는 크롬이 마이크 허용을 기억하는 곳(secure context)')

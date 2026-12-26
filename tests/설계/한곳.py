@@ -29,6 +29,8 @@ with sync_playwright() as p:
         route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(r))
     cx.route('https://script.google.com/**', 대장); cx.route('https://raw.githubusercontent.com/**', lambda r: r.abort()); cx.add_init_script(가짜)
     pg = cx.new_page(); pg.on('pageerror', lambda e: 오류.append(str(e))); pg.goto(주소); pg.wait_for_selector('form.cn[data-cn="시작"]')
+    def 목록으로():
+        n = pg.evaluate("document.body.dataset.손님목록||'0'"); pg.click('#loadbtn'); pg.wait_for_function("n=>document.body.dataset.손님목록!==n", arg=n)
     # ① 연결 — 첫 화면에서 바로
     pg.fill('form.cn [name=url]', 'http://example.com'); pg.fill('form.cn [name=token]', 'bad'); pg.click('form.cn .go'); 확인('/exec' in pg.inner_text('form.cn .st'), '주소가 이상하면 보내지 않고 알려 줌'); 확인(not 온것, '이상한 주소로는 안 보냄')
     pg.fill('form.cn [name=url]', 'https://script.google.com/macros/s/abc_1/exec'); pg.click('form.cn .go'); pg.wait_for_function("document.querySelector('form.cn .st').textContent.includes('토큰이 맞지')"); 확인(pg.evaluate("localStorage.getItem('참셈_CRM')") is None, '틀린 토큰은 저장 안 함')
@@ -54,9 +56,9 @@ with sync_playwright() as p:
     # ⑤ 알아듣기 후보 여럿 중 아는 말을 고름
     pg.evaluate("__들.답=[['외 이 기리야','왜 이 길이야']]"); pg.click('#mic'); pg.wait_for_function("(document.body.dataset.뜻||'')==='왜'", timeout=5000)
     # ⑥ 고친 손님은 이 컴퓨터에 남음 · 새 손님 적기 · 지우기
-    pg.click('#loadbtn'); pg.wait_for_selector('#s_list button.cu[data-i]'); 확인('고쳐 둠' in pg.inner_text('#s_list'), '고친 손님 표시'); pg.click('#s_new'); pg.click('#fm_go'); 확인('통신사만은' in pg.inner_text('#fm_msg'), '통신사가 없으면 알려 줌')
+    목록으로(); 확인('고쳐 둠' in pg.inner_text('#s_list'), '고친 손님 표시'); pg.click('#s_new'); pg.click('#fm_go'); 확인('통신사만은' in pg.inner_text('#fm_msg'), '통신사가 없으면 알려 줌')
     pg.fill('.fr[data-i="0"] [data-k=name]', '최민수'); pg.keyboard.press('Space'); 확인(pg.evaluate("__들.시작") == 2, '적는 중에 띄어쓰기를 쳐도 마이크가 안 켜짐'); pg.select_option('.fr[data-i="0"] [data-k=carrier]', 'LG U+'); pg.click('#fm_go'); pg.wait_for_timeout(300); 확인('최민수네' in pg.inner_text('#famchip'), '새 손님으로 시작')
-    pg.click('#loadbtn'); pg.wait_for_selector('#s_list .cx'); pg.click('#s_list .cx'); 확인(pg.inner_text('#s_list .cx') == '지울까요?', '한 번 더 물음'); pg.click('#s_list .cx'); pg.wait_for_function("!document.querySelector('#s_list').textContent.includes('최민수')")
+    목록으로(); pg.click('#s_list .cx'); 확인(pg.inner_text('#s_list .cx') == '지울까요?', '한 번 더 물음'); pg.click('#s_list .cx'); pg.wait_for_function("!document.querySelector('#s_list').textContent.includes('최민수')")
     # ⑦ 마이크 시험 — 소리가 들어오는지 · 고른 마이크로 듣기
     pg.click('#cfg'); pg.click('#mc_go'); pg.wait_for_function("document.body.dataset.마이크시험==='소리'", timeout=15000); 확인(pg.locator('#mc_dev option').count() >= 2, '마이크 목록')
     pg.select_option('#mc_dev', index=1); pg.wait_for_timeout(500); 확인(pg.evaluate("localStorage.getItem('참셈_마이크장치')"), '고른 마이크를 기억'); pg.click('#cf_x'); pg.evaluate("__들.답=[['박철수 님']]"); pg.click('#mic'); pg.wait_for_function("document.querySelector('#famchip').textContent.includes('박철수')", timeout=8000); 확인(pg.evaluate("__들.길") == 'audio', '고른 마이크 소리로 알아들음')
