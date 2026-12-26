@@ -1,10 +1,11 @@
 ﻿# 호갱약방 참셈 — 최신판 받기
 # 「최신판으로_바꾸기.bat」을 더블클릭하면 이 파일이 돕니다.
-#  1) 처음 한 번만 GitHub 읽기 토큰을 묻고, 이 컴퓨터(%APPDATA%\hogaeng)에만 저장합니다 (저장소에 안 들어감)
+#  1) 저장소가 공개라 토큰 없이 받습니다 (2026-12-26). 저장소를 비공개로 바꾸면 그때만 읽기 토큰을 묻고, 이 컴퓨터(%APPDATA%\hogaeng)에만 저장합니다
 #  2) GitHub에서 main 최신판 zip을 받아 이 폴더에 덮어씁니다
 #  3) 매장 데이터(브라우저에 저장한 단가표, 「호갱약방 단가표」 폴더)는 건드리지 않습니다
-param([string]$Folder, [string]$Zip, [switch]$Open)
+param([string]$Folder, [string]$Zip, [switch]$Open, [switch]$NoAsk)
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'   # 진행 막대를 그리면 윈도우 파워셸 5.1에서 받기가 몇 배 느려짐
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $repo = 'akdakddl1000-dev/hogaeng'
 $Folder = (Resolve-Path -LiteralPath $Folder).Path
@@ -29,7 +30,7 @@ function Copy-Into([string]$srcDir) {
 }
 
 
-# ── 「참셈 열기」 (베타 11-27): 바탕화면 아이콘 하나로 → 새 ZIP이 있으면 바꾸고(토큰이 있으면 GitHub에서 받고) → 크롬으로 참셈을 엶 ──
+# ── 「참셈 열기」 (베타 11-27): 바탕화면 아이콘 하나로 → GitHub에서 최신판을 받고(12-26: 토큰·ZIP 없이) → 크롬으로 참셈을 엶. 못 받으면 내려받은 새 ZIP, 그것도 없으면 지금 판으로 ──
 # 2026-12-23: 파일(file://)로 열면 크롬이 마이크 허용을 기억하지 못해 「말로 하기」가 매번 묻습니다.
 #   그래서 이 컴퓨터 안에서만 여는 작은 서버(tools\serve.ps1)를 숨은 창으로 띄우고 http://localhost 주소로 엽니다.
 #   서버가 안 뜨면 예전처럼 파일로 엽니다 (그때는 말로 하기만 매번 묻고 나머지는 그대로).
@@ -105,6 +106,12 @@ if ($Open) {
   $stateDir = Join-Path $env:APPDATA 'hogaeng'
   New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
   $applied = Join-Path $stateDir 'zip_applied.txt'
+  $fresh = $false
+  try {
+    Write-Host 'GitHub에서 최신판 확인 중…'
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Folder $Folder -NoAsk | Out-Host
+    $fresh = ($LASTEXITCODE -eq 0)
+  } catch { Write-Host ('GitHub에서 받지 못했습니다: ' + $_.Exception.Message) }
   try {
     $cands = @()
     foreach ($d in @((Join-Path $env:USERPROFILE 'Downloads'), [Environment]::GetFolderPath('Desktop'))) {
@@ -112,7 +119,9 @@ if ($Open) {
     }
     $z = $cands | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     $last = if (Test-Path -LiteralPath $applied) { (Get-Content -LiteralPath $applied -Raw).Trim() } else { '' }
-    if ($z -and ("$($z.Name)|$($z.LastWriteTime.Ticks)" -ne $last)) {
+    # GitHub에서 받았으면 예전에 내려받은 ZIP은 쓴 것으로 적어 둠 (다음에 인터넷이 안 될 때 옛 ZIP으로 되돌아가지 않게)
+    if ($fresh -and $z) { Set-Content -LiteralPath $applied -Value "$($z.Name)|$($z.LastWriteTime.Ticks)" -Encoding ASCII }
+    if (-not $fresh -and $z -and ("$($z.Name)|$($z.LastWriteTime.Ticks)" -ne $last)) {
       Write-Host ('새 ZIP으로 바꾸는 중… ' + $z.Name)
       $tmp = Join-Path $env:TEMP ('hogaeng_' + [guid]::NewGuid().ToString('N'))
       New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -125,9 +134,6 @@ if ($Open) {
         [IO.File]::WriteAllText((Join-Path $Folder 'chamsem\판.js'), $ver, (New-Object Text.UTF8Encoding($false)))
         Set-Content -LiteralPath $applied -Value "$($z.Name)|$($z.LastWriteTime.Ticks)" -Encoding ASCII
       } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
-    } elseif (Test-Path -LiteralPath (Join-Path $stateDir 'github_token.txt')) {
-      Write-Host 'GitHub에서 최신판 확인 중…'
-      & powershell -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Folder $Folder | Out-Host
     }
   } catch { Write-Host ('최신판 받기를 건너뜁니다 (지금 판으로 엽니다): ' + $_.Exception.Message) }
   Open-Chamsem
@@ -159,29 +165,35 @@ if ($Zip) {
 
 $tokenDir = Join-Path $env:APPDATA 'hogaeng'
 $tokenFile = Join-Path $tokenDir 'github_token.txt'
-if (-not (Test-Path -LiteralPath $tokenFile)) {
-  Write-Host '처음 한 번만: GitHub 읽기 토큰을 붙여넣고 Enter를 누르십시오.'
-  Write-Host '(GitHub → Settings → Developer settings → Fine-grained tokens · 저장소 hogaeng만 · Contents 읽기만)'
-  $t = Read-Host '토큰'
-  if (-not $t.Trim()) { Done '✘ 토큰이 비어 있어 멈춥니다.' 1 }
-  New-Item -ItemType Directory -Force -Path $tokenDir | Out-Null
-  Set-Content -LiteralPath $tokenFile -Value $t.Trim() -Encoding ASCII
-}
-$token = (Get-Content -LiteralPath $tokenFile -Raw).Trim()
-
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$h = @{ Authorization = "Bearer $token"; 'User-Agent' = 'hogaeng-updater'; Accept = 'application/vnd.github+json' }
+function Get-Headers([string]$tok) {
+  $x = @{ 'User-Agent' = 'hogaeng-updater'; Accept = 'application/vnd.github+json' }
+  if ($tok) { $x['Authorization'] = "Bearer $tok" }
+  return $x
+}
+$token = ''
+if (Test-Path -LiteralPath $tokenFile) { $token = ([string](Get-Content -LiteralPath $tokenFile -Raw)).Trim() }
 
 Write-Host '최신판 확인 중…'
-try {
-  $c = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/main" -Headers $h -UseBasicParsing
-} catch {
-  $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}
-  if ($code -eq 401 -or $code -eq 403 -or $code -eq 404) {
-    Remove-Item -LiteralPath $tokenFile -Force -ErrorAction SilentlyContinue
-    Done "✘ GitHub 토큰이 맞지 않거나 기한이 지났습니다 ($code). 다시 더블클릭하면 새 토큰을 묻습니다." 1
-  }
-  Done ('✘ 인터넷 연결을 확인해 주십시오: ' + $_.Exception.Message) 1
+$c = $null
+$code = 0
+foreach ($try in @($token, '') | Select-Object -Unique) {
+  # 넣어 둔 토큰이 기한이 지났어도 토큰 없이 한 번 더 (공개 저장소)
+  try { $c = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/main" -Headers (Get-Headers $try) -UseBasicParsing -TimeoutSec 15; $token = $try; break }
+  catch { $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}; $why = $_.Exception.Message }
+}
+if (-not $c) {
+  if ($code -eq 403 -or $code -eq 429) { Done '✘ GitHub가 잠깐 막았습니다. 한 시간쯤 뒤에 다시 해 주십시오.' 1 }
+  if ($code -ne 401 -and $code -ne 404) { Done ('✘ 인터넷 연결을 확인해 주십시오: ' + $why) 1 }
+  if ($NoAsk) { Done "✘ GitHub에서 받을 수 없습니다 ($code)." 1 }
+  Write-Host '저장소가 비공개입니다. GitHub 읽기 토큰을 붙여넣고 Enter를 누르십시오.'
+  Write-Host '(GitHub → Settings → Developer settings → Fine-grained tokens · 저장소 hogaeng만 · Contents 읽기만)'
+  $token = ([string](Read-Host '토큰')).Trim()
+  if (-not $token) { Done '✘ 토큰이 비어 있어 멈춥니다.' 1 }
+  try { $c = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/main" -Headers (Get-Headers $token) -UseBasicParsing -TimeoutSec 15 }
+  catch { Done '✘ GitHub 토큰이 맞지 않거나 기한이 지났습니다. 다시 더블클릭하면 새 토큰을 묻습니다.' 1 }
+  New-Item -ItemType Directory -Force -Path $tokenDir | Out-Null
+  Set-Content -LiteralPath $tokenFile -Value $token -Encoding ASCII
 }
 $sha = $c.sha.Substring(0, 7)
 $when = ([datetime]$c.commit.committer.date).ToLocalTime().ToString('yyyy-MM-dd HH:mm')
@@ -198,7 +210,8 @@ New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
   Write-Host "받는 중… ($when · $sha)"
   $zip = Join-Path $tmp 'main.zip'
-  Invoke-WebRequest -Uri "https://api.github.com/repos/$repo/zipball/main" -Headers $h -OutFile $zip -UseBasicParsing
+  $from = if ($token) { "https://api.github.com/repos/$repo/zipball/$($c.sha)" } else { "https://codeload.github.com/$repo/zip/$($c.sha)" }
+  Invoke-WebRequest -Uri $from -Headers (Get-Headers $token) -OutFile $zip -UseBasicParsing
   Expand-Utf8 $zip $tmp
   $src = Get-ChildItem -LiteralPath $tmp -Directory | Select-Object -First 1
   Copy-Into $src.FullName

@@ -14,6 +14,9 @@ div{max-width:620px;padding:32px;line-height:1.7;font-size:19px}b{color:#E9CD8B}
   if(!(port > 1023 && port < 65536) || !/^[0-9a-f]{16,64}$/.test(key)) return 옛화면("주소가 맞지 않음");
   var 짐 = {}, n = 0;
   try { for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^(참셈|브리핑_)/.test(k)){ 짐[k] = localStorage.getItem(k); n++; } } } catch(e){}
+  // 컴퓨터가 바쁠 때 막 켠 크롬은 저장된 설정을 「없음」으로 읽는 때가 있습니다(새로 고치면 보임). 비었으면 세 번까지 다시 읽고 나서 넘깁니다 — 빈 채로 넘기면 연결이 사라집니다 (2026-12-26)
+  var 번 = +h[2] || 0;
+  if(!n && 번 < 3){ setTimeout(function(){ location.hash = port + "." + key + "." + (번 + 1); location.reload(); }, 400); return; }
   var 새 = "http://localhost:" + port + "/상담.html?moved=1";   // 옮길 것이 없어도 한 번은 넘겨야 다음부터 이 쪽지를 거치지 않습니다
   fetch("http://localhost:" + port + "/_move?key=" + key, {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(짐)})
     .then(function(r){ if(r.status !== 204) throw new Error("서버 답 " + r.status); location.replace(새); })
