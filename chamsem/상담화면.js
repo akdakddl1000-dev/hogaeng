@@ -7,7 +7,8 @@
   const Q = new URLSearchParams(location.search);
   const 오늘날 = () => Q.get("오늘") || (d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
   let 오늘 = 오늘날();   // 화면을 밤새 켜 두어도 자료를 받을 때마다 다시 봄
-  const S = {오늘, 자료:null, 가족:null, 가족이름:"", 조건:{}, 기준:null, 결과:null, 보기:null, 고른길:null, 목소리:Q.get("목소리")!=="끔", 바쁨:false, 마지막:null};
+  const 엔 = 한곳;   // 손님 적기 · 고객대장 연결 · 설정 · 저장 (상담한곳.js)
+  const S = {차트:null, 정정:null, 손님id:null, 줄:[], 오늘, 자료:null, 가족:null, 가족이름:"", 조건:{}, 기준:null, 결과:null, 보기:null, 고른길:null, 목소리:Q.get("목소리")!=="끔", 바쁨:false, 마지막:null};
 
   /* 크기 맞추기: 1920×1080 한 장을 창에 맞게 줄이거나 늘림 */
   function 맞춤(){ const k = Math.min(innerWidth/1920, innerHeight/1080), st = $("#stage"); st.style.transform = "scale("+k+")"; st.style.left = ((innerWidth-1920*k)/2)+"px"; st.style.top = ((innerHeight-1080*k)/2)+"px"; }
@@ -26,14 +27,14 @@
     if(S.자료.묵은통신사.length) 칩.textContent += " · 단가표 기한 지남: " + S.자료.묵은통신사.join("·");
     if(S.자료.공통묵음) 칩.textContent += " · 공통지원금 기한 지남 (" + S.자료.날짜.slice(5) + ")";
     if(문.length) 칩.textContent += " · 못 받은 표 " + 문.length;
+    if(S.자료.묵은통신사.length || S.자료.공통묵음) 칩.textContent = (S.자료.묵은통신사.length ? "단가표 기한 지남: " + S.자료.묵은통신사.join("·") : "공통지원금 기한 지남") + " · " + 칩.textContent;   // 좁은 자리라 급한 말을 앞에
     칩.title = "단가표 " + 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + " · 공통지원금 " + S.자료.날짜 + (S.자료.받음 ? "\n" + S.자료.받음.보고.concat(문).join("\n") + (받 && 받.받은때 ? "\n받은 때 " + 받.받은때.slice(0,16).replace("T"," ") : "") : "\nCRM에서 받은 단가표 없음 — 묶어 둔 표");
     document.body.dataset.공통지원금 = S.자료.날짜 + (S.자료.공통묵음 ? " · 기한 지남" : "");
     document.body.dataset.단가표 = 날들.map(x=>x[0]+" "+(x[1]||"없음")).join(" · ") + (S.자료.받음 ? " · 자동" : "");
   }
   자료끼우기();
   async function CRM자료(){
-    let c = {}; try { c = JSON.parse(localStorage.getItem("참셈_CRM")||"{}"); } catch(e){}
-    if(!/^https:\/\/script\.google\.com\//.test(c.url||"") || !c.token || typeof 정책표_보관!=="function") return null;
+    const c = 엔.연결(); if(!c || typeof 정책표_보관!=="function") return null;
     const j = await (await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, action:"public_get"})})).json();
     return j && j.ok ? j : null;
   }
@@ -82,21 +83,32 @@
     if(v==="E") return S.결과 ? 말받기("처방전으로 정리해 줘", "상담사") : 말받기("갈 수 있는 길을 전부 계산해 줘", "상담사"); }
 
   /* 손님 고르기 — 열면 고객대장의 상담차트 손님이 바로 뜹니다. 누르면 시작 */
-  async function 대기목록(){ let c = {}; try { c = JSON.parse(localStorage.getItem("참셈_CRM")||"{}"); } catch(e){}
-    if(!/^https:\/\/script\.google\.com\//.test(c.url||"") || !c.token) throw new Error("이 컴퓨터에 고객대장 연결이 없습니다 — 참셈(상담사 화면) 「대기 손님 새로 고침」으로 먼저 연결해 주십시오");
-    const j = await (await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, action:"munjin_list"})})).json();
-    if(!j.ok) throw new Error(j.error || "고객대장이 거절했습니다");
-    const 본 = new Map(); (j.rows||[]).filter(x=>x.종류==="상담차트").forEach(x=>{ const id = String(x.receipt_id).split("#")[0]; if(!본.has(id)) 본.set(id, x); });
-    return [...본.values()].sort((a,b)=>String(b.접수일시).localeCompare(String(a.접수일시))); }
-  async function 시작화면(){ 보기("S"); const box = $("#s_list");
-    const 시험 = `<button class="cu test" id="s_sample"><b>시험 가족</b><small>연습용 · 12-16 실제 가족(이름 없음)</small></button>`;
-    box.innerHTML = `<div class="cu wait">손님 목록을 불러오는 중…</div>` + 시험; const 걸기 = ()=>{ const t = $("#s_sample"); if(t) t.addEventListener("click", ()=>불러오기(시험가족.차트, 시험가족.정정, "시험 가족")); }; 걸기();
+  let 시작번호 = 0;
+  async function 시작화면(){ 엔.닫기(); 보기("S"); const box = $("#s_list"), 번 = ++시작번호, 연결됨 = !!엔.연결();
+    const 새 = `<button class="cu new" id="s_new"><b>＋ 새 손님 적기</b><small>통신사 · 요금제 · 새 폰을 고르기만</small></button>`, 시험 = `<button class="cu test" id="s_sample"><b>시험 가족</b><small>연습용 · 12-16 실제 가족(이름 없음)</small></button>`;
+    const 그림 = (가운데, 줄) => { const 내 = 엔.내손님(), 고친 = new Map(내.map(x=>[x.id, x])), 있는 = new Set((줄||[]).map(x=>x.id));
+      // 고객대장 손님을 여기서 고쳐 두었으면 고친 것으로 엶
+      S.줄 = (줄||[]).map(x=>고친.has(x.id) ? Object.assign({}, x, {차트:고친.get(x.id).차트, 고침:true, 문제:null}) : x).concat(내.filter(x=>!있는.has(x.id)).map(x=>({id:x.id, 종류:"이 컴퓨터", 이름:x.이름, 때:x.때, 차트:x.차트, 명:(x.차트.people||[]).length, 내것:true})));
+      box.innerHTML = 새 + S.줄.map((x,i)=>`<div class="cuw"><button class="cu" data-i="${i}"><b>${esc(/네$|손님$/.test(x.이름) ? x.이름 : x.이름+"네")}</b><small>${esc(x.종류)}${x.명 ? " · "+x.명+"명" : ""}${x.내것 ? "" : " · "+esc(x.때.slice(5,16))}${x.고침 ? " · 고쳐 둠" : ""}${x.문제 ? " · "+esc(x.문제) : ""}</small></button>${x.내것 ? `<button class="cx" data-del="${esc(x.id)}" title="이 컴퓨터에서 지우기">✕</button>` : ""}</div>`).join("") + 가운데 + 시험; };
+    그림(연결됨 ? `<div class="cu wait">고객대장에서 손님 목록을 불러오는 중…</div>` : `<div class="cu wait cnw">${엔.연결칸("시작")}</div>`);
     말("상담할 손님을 골라 주십시오.", "참셈");
-    try { const 줄 = await 대기목록();
-      box.innerHTML = (줄.length ? 줄.map((x,i)=>`<button class="cu" data-i="${i}"><b>${esc(x.고객명||"이름 없음")}네</b><small>${esc(String(x.접수일시||"").slice(5,16))}${x.가족차트 ? " · " + ((x.가족차트.people||[]).length||"?") + "명" : " · 고객대장을 새 판으로 바꿔야 열립니다"}</small></button>`).join("") : `<div class="cu wait">오늘 적어 둔 상담차트가 없습니다. 상담차트에서 손님을 먼저 적어 주십시오.</div>`) + 시험;
-      box.querySelectorAll("button.cu[data-i]").forEach(b=>b.addEventListener("click", ()=>{ const x = 줄[+b.dataset.i]; if(!x.가족차트){ 말("고객대장 서버를 새 판으로 바꿔야 가족 전체를 불러올 수 있습니다.", "참셈"); return; } 불러오기(x.가족차트, null, (x.고객명||"손님") + "네"); }));
-    } catch(e){ box.innerHTML = `<div class="cu wait r">${esc(e.message)}</div>` + 시험; }
-    걸기(); document.body.dataset.손님목록 = String((+document.body.dataset.손님목록||0)+1); }
+    if(연결됨) try { const j = await 엔.부르기({action:"munjin_list"}), 줄 = 손님줄(j.rows, 오늘); if(번!==시작번호) return;
+      그림(줄.length ? "" : `<div class="cu wait">고객대장에 기다리는 손님이 없습니다. 「새 손님 적기」로 바로 시작하실 수 있습니다.</div>`, 줄);
+    } catch(e){ if(번!==시작번호) return; 그림(`<div class="cu wait r"><span>${esc(e.message)}. <button class="lk" id="s_cfg">설정 열기</button> <button class="lk" id="s_again">다시 불러오기</button></span></div>`); }
+    document.body.dataset.손님목록 = String((+document.body.dataset.손님목록||0)+1); }
+  function 줄열기(x){ if(!x.차트){ 말(x.문제 || "이 손님은 열 수 없습니다.", "참셈"); return; } 불러오기(x.차트, null, /네$|손님$/.test(x.이름) ? x.이름 : x.이름+"네", x.id); }
+  $("#s_list").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return;
+    if(b.id==="s_new") return 엔.적기(); if(b.id==="s_sample") return 불러오기(시험가족.차트, 시험가족.정정, "시험 가족");
+    if(b.id==="s_cfg") return 엔.설정(); if(b.id==="s_again") return 시작화면();
+    if(b.dataset.del){ if(b.dataset.한번){ 엔.지우기(b.dataset.del); return 시작화면(); } b.dataset.한번 = "1"; b.textContent = "지울까요?"; return; }
+    if(b.dataset.i!=null) 줄열기(S.줄[+b.dataset.i]); });
+  /* 첫 화면에서 한 말 — 이름을 부르면 그 손님을 엶 */
+  function 시작말(글들){ const 깎 = t => String(t).replace(/\s|님|씨/g, ""); for(const 글 of 글들){ const g = 깎(글);
+      const 맞 = S.줄.filter(x=>{ const n = 깎(x.이름).replace(/네$/,""); return n.length>=2 && g.includes(n); });
+      if(맞.length===1) return 줄열기(맞[0]); if(맞.length>1) return 말("같은 이름이 " + 맞.length + "명 있습니다. 눌러서 골라 주십시오.", "참셈");
+      if(/새손님|새로|처음|적기/.test(g)){ 엔.적기(); return 말("손님 내용을 골라 주십시오.", "참셈"); }
+      if(/시험|연습/.test(g)) return 불러오기(시험가족.차트, 시험가족.정정, "시험 가족"); }
+    말("「" + 글들[0] + "」 손님은 목록에 없습니다. 눌러서 고르시거나 「새 손님」이라고 하십시오.", "참셈"); }
 
   /* 바꿔 보기 — 손님이 「이러면요?」 할 때 치지 않고 누르기만. 누르면 그 조건으로 전부 다시 셉니다 */
   function 조건으로(조){ 계산(조, ()=>{ const a = 상담말_답({종류:Object.keys(조).length?"조건":"조건지움"}, S.결과, S.기준); if(Object.keys(조).length) 답_조건(a); else 답_일등(); 말(a.한줄, "참셈"); }); }
@@ -119,17 +131,18 @@
 
 
   /* 가족 불러오기 */
-  function 불러오기(차트, 정정, 이름){
+  function 불러오기(차트, 정정, 이름, id){
     const 가족 = 상담차트_가족(차트, 오늘, 문진목록, 공통기종목록());
     if(!가족){ 말("상담차트 내용을 읽지 못했습니다. 「진맥 v1」 상담차트가 맞는지 봐 주십시오.", "참셈"); return false; }
     if(정정){ for(const [n, v] of Object.entries(정정.사람||{})){ const p = 가족.사람.find(x=>x.이름===n); if(p) Object.assign(p, v); }
       if(정정.유선) Object.assign(가족.유선 || (가족.유선 = {}), 정정.유선); if(정정.자급제가) 가족.자급제가 = 정정.자급제가; }
     가족.묵은통신사 = S.자료.묵은통신사;
+    엔.닫기(); S.차트 = 차트; S.정정 = 정정||null; S.손님id = id||null;
     S.가족 = 가족; S.가족이름 = 이름 || "가족"; S.조건 = {}; S.기준 = S.결과 = null; S.고른길 = null; S.새폰이름 = 가족.사람.filter(p=>p.새폰).map(p=>p.이름);
     $("#famchip").textContent = S.가족이름 + " · " + 가족.사람.length + "명" + (가족.유선 && 가족.유선.있음 ? " + 인터넷" : "");
     진맥그림(); 보기("A");
     const 합 = 가족.사람.every(p=>p.요금!=null) && (!가족.유선 || !가족.유선.있음 || 가족.유선.요금!=null) ? 가족.사람.reduce((s,p)=>s+p.요금,0) + (가족.유선&&가족.유선.있음?가족.유선.요금:0) : null;
-    말((합==null ? `${가족.사람.length}분의 상담차트를 읽었습니다. 요금을 모르는 칸이 있어 한 달 합계는 아직 못 냅니다.` : `가족 ${가족.사람.length}명${가족.유선&&가족.유선.있음?"과 인터넷까지":""}, 지금 한 달에 ${수(합)}원을 내고 계십니다.`) + (S.소견.length ? ` 소견이 ${S.소견.length}가지 있습니다.` : ""), "참셈");
+    말((합==null ? `${가족.사람.length}분의 내용을 읽었습니다. 요금을 모르는 칸이 있어 한 달 합계는 아직 못 냅니다.` : `가족 ${가족.사람.length}명${가족.유선&&가족.유선.있음?"과 인터넷까지":""}, 지금 한 달에 ${수(합)}원을 내고 계십니다.`) + (S.소견.length ? ` 소견이 ${S.소견.length}가지 있습니다.` : ""), "참셈");
     return true;
   }
   function 진맥그림(){
@@ -144,6 +157,7 @@
     const 위 = 가.사람.every(p=>p.앱위약금!=null) ? 가.사람.reduce((s,p)=>s+p.앱위약금,0) : null, 새 = 가.사람.filter(p=>p.새폰).length;
     $("#tots").innerHTML = `지금 모두 해지하면 <b class="num">${위==null?"확인 필요":원(위)}</b> · 새 폰 <b>${새}대</b>`;
     $("#memo").innerHTML = (가.메모||[]).map(esc).join("<br>");
+    const 빈 = 빈칸들(가), fx = $("#fixbtn"); fx.style.display = S.정정 ? "none" : ""; fx.textContent = 빈.length ? `빈칸 ${빈.length}개 채우기` : "내용 고치기"; fx.classList.toggle("on", !!빈.length);
     S.소견 = 설계표_소견(가); const 샘 = S.소견.reduce((s,x)=>s+(x.월||0),0);
     $("#sogyeon").innerHTML = S.소견.length ? `<div class="sh"><b>소견</b> 옮기기 전에, 지금 새고 있는 돈${샘?` · 한 달 최대 약 <em class="num">${수(샘)}원</em> (어림)`:""}</div>` + S.소견.slice(0,4).map(x=>`<div class="sg"><i>${esc(x.누구)}</i><b class="num">${x.월?"월 "+수(x.월)+"원":"확인"}</b><span>${esc(x.글)}</span></div>`).join("") + (S.소견.length>4?`<div class="sg"><span>그 밖에 ${S.소견.length-4}가지</span></div>`:"") : `<div class="sh"><b>소견</b> 지금 요금에서 새는 돈은 찾지 못했습니다 (약정 할인 · 요금제 크기 · 결합을 봤습니다)</div>`;
   }
@@ -237,7 +251,7 @@
         + `<table>${센.slice(0,4).map(x=>`<tr><td class="n" style="width:auto">${esc(x.이름)}</td><td class="d"></td><td class="m num">+${수(x.총-r.그대로.총)}</td></tr>`).join("")}</table>`
         + `<div class="mon"><span>한 달 (지금)</span><span class="num"><b>${원(r.그대로.월)}</b></span></div>`
         + `<div class="keep"><span>권해 드릴 길이 없습니다</span>${so.slice(0,4).map(x=>`<span class="q">소견 · ${esc(x.누구)} ${esc(String(x.글).split(". ")[0].slice(0,40))}${x.월?" (월 "+수(x.월)+"원 어림)":""}</span>`).join("")}</div>`;
-      보기("E"); return; }
+      엔.저장칸(); 보기("E"); return; }
     // 가이드라인 「내놓는 것」 1(기준선)·4(이유)·9(자료 날짜와 유효기간)를 처방전에 — 유효기간은 원칙 6의 기한(단가표 7일 · 공통지원금 3일)을 날짜에 더하기만 함
     const 표날 = g.통신사 && S.자료.표날[g.통신사] || S.자료.날짜, 공통씀 = !!(d && d.고른.some(c=>/^공통지원금/.test(c.표시)));
     const 더한날 = (날, n) => { const t = new Date(날 + "T00:00:00Z"); if(isNaN(t)) return null; t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(5,10); };
@@ -250,7 +264,7 @@
       + 이유
       + `<div class="keep">${r.그대로.총!=null ? `<span>기준선 · 지금 그대로${r.새폰수?"(새 폰 없이)":""} ${r.기간/12}년 ${수(r.그대로.총)}원${r.곁 && r.곁.그대로!=null ? ` · ${r.곁.기간/12}년 ${수(r.곁.그대로)}원` : ""}</span>` : ""}${d && d.구간값.length>1 ? `<span>${d.구간값[1].부터}개월째 요금제 내리기</span>`:""}${d && d.결합 ? `<span>${esc(d.결합.replace(/^[A-Z]+_/,""))} 유지${d.베이스?" · 베이스 "+esc(d.베이스):""}</span>`:""}${조.map(x=>`<span>${esc(x)}</span>`).join("")}`
       + (g.가정||[]).slice(0,2).map(x=>`<span class="q">확인 · ${esc(x.length>56?x.slice(0,56)+"…":x)}</span>`).join("") + ((g.가정||[]).length>2 ? `<span class="q">확인 ${(g.가정||[]).length-2}가지 더</span>` : "") + r.길.filter(x=>x.총==null).map(x=>`<span class="q">못 센 길 · ${esc(x.이름)}${x.부분합!=null && x.부분합 < g.총 ? ` — 빠진 값이 ${수(g.총-x.부분합)}원보다 작으면 답이 바뀜` : ""}</span>`).join("") + `</div>`;
-    보기("E"); }
+    엔.저장칸(); 보기("E"); }
 
   /* 말 받기 */
   function 못받음(글, AI뜻){ try { const a = JSON.parse(localStorage.getItem("참셈_못받은말")||"[]"); a.push({말:글, 때:new Date().toISOString(), AI:AI뜻||null}); localStorage.setItem("참셈_못받은말", JSON.stringify(a.slice(-200))); } catch(e){} }
@@ -267,7 +281,7 @@
       else if(뜻.종류==="처방"){ 처방그림(); } else if(a.못센){ 보기("B"); 답_못센(a.못센); } else if(a.맞대기){ 보기("B"); 답_맞대기(a.맞대기, 뜻.종류==="왜" ? "왜 이 길인가 · 둘째 길과 맞대면" : "이 길은요? · 1등과 맞대면"); }
       else if(뜻.종류==="조건" && Object.keys(S.조건).length){ 보기("B"); 답_조건(a); } else if(뜻.종류==="진맥"){ 보기("A"); } else { 보기("B"); 답_일등(); }
       setTimeout(()=>말(a.한줄, "참셈"), 350); document.body.dataset.답 = a.한줄; };
-    if(!S.가족){ setTimeout(()=>말("먼저 「가족 불러오기」로 가족을 불러와 주십시오.", "참셈"), 300); return; }
+    if(!S.가족){ setTimeout(()=>말("먼저 손님을 골라 주십시오.", "참셈"), 300); return; }
     if(뜻.종류==="모름"){
       const 모름 = () => { 못받음(글); 상태("대기"); setTimeout(()=>말("그 말은 아직 못 알아듣습니다. 적어 두었습니다. 다른 말로 한 번 더 해 주십시오.", "참셈"), 200); document.body.dataset.답 = "모름"; };
       // 처음 듣는 말만 AI에게 — 말을 뜻으로 옮기기만 하고(금액 없음), 검사를 통과한 뜻만 씁니다
@@ -295,20 +309,6 @@
   $("#steps").addEventListener("click", e=>{ const b = e.target.closest("button[data-v]"); if(b && !b.disabled && !S.바쁨) 단계로(b.dataset.v); });
   $("#next").addEventListener("click", ()=>{ if(!S.바쁨) 다음(); });
   $("#loadbtn").addEventListener("click", ()=>시작화면());
-  $("#m_sample").addEventListener("click", ()=>{ $("#menu").classList.remove("on"); 불러오기(시험가족.차트, 시험가족.정정, "시험 가족"); });
-  $("#m_paste").addEventListener("click", ()=>{ let d = null; try { d = JSON.parse($("#m_json").value); } catch(e){} if(!d){ 말("붙여넣은 내용이 상담차트 모양이 아닙니다.", "참셈"); return; } $("#menu").classList.remove("on"); 불러오기(d, null, ((d.people||[])[0]||{}).name ? "상담차트 가족" : "가족"); });
-  /* 대기 손님 — 고객대장(CRM)의 상담차트. 주소·토큰은 참셈(상담사 화면)에서 연결해 둔 것을 같이 씁니다 */
-  $("#m_wait").addEventListener("click", async ()=>{ const box = $("#m_list"); box.innerHTML = '<div class="nt">불러오는 중…</div>';
-    try { let c = {}; try { c = JSON.parse(localStorage.getItem("참셈_CRM")||"{}"); } catch(e){}
-      if(!/^https:\/\/script\.google\.com\//.test(c.url||"") || !c.token) throw new Error("이 컴퓨터에 고객대장 연결이 없습니다 — 참셈(상담사 화면) 「대기 손님 새로 고침」으로 먼저 연결해 주십시오");
-      const j = await (await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({token:c.token, action:"munjin_list"})})).json();
-      if(!j.ok) throw new Error(j.error || "고객대장이 거절했습니다");
-      const 본 = new Map(); (j.rows||[]).filter(x=>x.종류==="상담차트").forEach(x=>{ const id = String(x.receipt_id).split("#")[0]; if(!본.has(id)) 본.set(id, x); });
-      const 줄 = [...본.values()].sort((a,b)=>String(b.접수일시).localeCompare(String(a.접수일시)));
-      if(!줄.length){ box.innerHTML = '<div class="nt">대기 중인 상담차트가 없습니다.</div>'; return; }
-      box.innerHTML = 줄.map((x,i)=>`<button data-i="${i}">${esc(x.고객명||"이름 없음")}네<small>${esc(x.접수일시||"")}${x.가족차트?"":" · 고객대장 서버가 옛 판이라 가족 전체가 안 넘어옵니다"}</small></button>`).join("");
-      box.querySelectorAll("button").forEach(b=>b.addEventListener("click", ()=>{ const x = 줄[+b.dataset.i]; if(!x.가족차트){ 말("고객대장 서버를 새 판으로 바꿔야 가족 전체를 불러올 수 있습니다.", "참셈"); return; } $("#menu").classList.remove("on"); 불러오기(x.가족차트, null, (x.고객명||"손님") + "네"); }));
-    } catch(e){ box.innerHTML = '<div class="nt r">' + esc(e.message) + '</div>'; } });
   $("#voicebtn").textContent = S.목소리 ? "목소리 켬" : "목소리 끔";
   $("#voicebtn").addEventListener("click", ()=>{ S.목소리 = !S.목소리; $("#voicebtn").textContent = S.목소리 ? "목소리 켬" : "목소리 끔"; if(!S.목소리 && window.speechSynthesis) speechSynthesis.cancel(); });
   $("#e_print").addEventListener("click", ()=>print()); $("#e_back").addEventListener("click", ()=>{ 보기("B"); });
@@ -322,21 +322,30 @@
       "audio-capture":"이 컴퓨터에서 마이크를 찾지 못했습니다. 마이크가 꽂혀 있는지, 윈도우 소리 설정에서 켜져 있는지 봐 주십시오.", "network":"음성 인식은 인터넷이 있어야 합니다. 인터넷 연결을 봐 주십시오.", "no-speech":"아무 말도 듣지 못했습니다. 🎤 단추를 누르고 바로 말씀해 주십시오.", "aborted":""};
     const 적기 = (무엇, 값) => { document.body.dataset.마이크 = 무엇 + (값 ? ":" + 값 : ""); try { const a = JSON.parse(localStorage.getItem("참셈_마이크")||"[]"); a.push({때:new Date().toISOString(), 무엇, 값:값||null, 주소:location.protocol}); localStorage.setItem("참셈_마이크", JSON.stringify(a.slice(-50))); } catch(e){} };
     if(!SR){ b.disabled = true; b.textContent = "🎤 말로 하기 (이 브라우저는 안 됨)"; b.title = "크롬에서 열면 말로 시킬 수 있습니다. 지금은 단추와 글로 쓰시면 됩니다."; 적기("없음"); return; }
-    let rec = null, 글 = "", 오류 = "";
+    let rec = null, 글들 = [], 오류 = "", 흐름 = null, 지킴 = 0, 준비 = false;
+    const 보이기 = 글 => { $("#who").style.opacity = 1; $("#who").className = "c"; $("#who").textContent = "듣는 중"; $("#say").className = ""; $("#say").textContent = 글; };   // 듣는 동안에는 소리 내어 말하지 않음 — 스피커 소리가 마이크로 들어가 참셈이 자기 말을 받아 적었음 (12-26)
+    const 놓기 = () => { clearTimeout(지킴); if(흐름){ 흐름.getTracks().forEach(t=>t.stop()); 흐름 = null; } };
     const 끝 = () => { if(rec) try { rec.stop(); } catch(e){} };
-    const 시작 = () => { if(rec) return 끝(); 글 = ""; 오류 = ""; rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      rec.onstart = () => { 듣는중 = true; b.classList.add("on"); b.textContent = "🎤 듣는 중… (다시 누르면 끝)"; 상태("듣는 중", true); 말("말씀하십시오.", "참셈"); 적기("듣는중"); };
-      rec.onresult = e => { 글 = [...e.results].map(r=>r[0].transcript).join(" "); 말(글, "알아들은 말"); };
+    async function 시작(){ if(rec) return 끝(); if(준비 || S.바쁨) return; 준비 = true; 글들 = []; 오류 = ""; 엔.시험끝(); 말끝 = 0; if(window.speechSynthesis) try { speechSynthesis.cancel(); } catch(e){}
+      // 설정에서 고른 마이크가 있으면 그 마이크로, 없으면 윈도우 기본 마이크로
+      const 고 = 엔.고른마이크(); if(고) try { 흐름 = await 엔.마이크열기(고); } catch(e){ 흐름 = null; }
+      준비 = false; rec = new SR(); const 나 = rec; rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 3;
+      rec.onstart = () => { clearTimeout(지킴); 듣는중 = true; b.classList.add("on"); b.textContent = "🎤 듣는 중… (다시 누르면 끝)"; 상태("듣는 중", true); 보이기(S.보기==="S" ? "손님 이름을 말씀하십시오." : "말씀하십시오."); 적기("듣는중"); };
+      rec.onresult = e => { const 줄 = [...e.results], 몇 = Math.max(1, ...줄.map(r=>r.length||1)); 글들 = []; for(let i=0;i<Math.min(3,몇);i++) 글들.push(줄.map(r=>(r[i]||r[0]).transcript).join(" ").trim()); 말(글들[0], "알아들은 말"); };
       rec.onerror = e => { 오류 = e.error || "모름"; 적기("오류", 오류); };
-      rec.onend = () => { rec = null; 듣는중 = false; b.classList.remove("on"); b.textContent = "🎤 말로 하기"; 상태("대기");
-        if(글.trim()){ 적기("들음"); return 말받기(글.trim()); }
+      rec.onend = () => { if(rec!==나) return; rec = null; 놓기(); 듣는중 = false; b.classList.remove("on"); b.textContent = "🎤 말로 하기"; 상태("대기");
+        글들 = 글들.filter(Boolean); if(글들.length){ 적기("들음"); if(S.보기==="S") return 시작말(글들); return 말받기(글들.find(g=>S.가족 && 상담말_뜻(g, S.가족, 공통기종목록()).종류!=="모름") || 글들[0]); }
         const m = 오류 in 까닭말 ? 까닭말[오류] : 오류 ? "음성 인식이 멈췄습니다 (" + 오류 + "). 단추나 글로 계속하실 수 있습니다." : 까닭말["no-speech"];
-        if(m) 말(m + (location.protocol==="file:" && /not-allowed/.test(오류) ? " 이 화면은 파일로 열려 있어 크롬이 누를 때마다 허용을 묻습니다. 바탕화면 「참셈 열기」로 열면 한 번만 허용하면 됩니다." : ""), "참셈"); };
-      try { if(window.speechSynthesis) speechSynthesis.cancel(); rec.start(); } catch(e){ rec = null; 적기("오류", "start:" + e.message); 말("음성 인식을 시작하지 못했습니다. 단추나 글로 계속하실 수 있습니다.", "참셈"); } };
+        if(m) 말(m + (location.protocol==="file:" && /not-allowed/.test(오류) ? " 이 화면은 파일로 열려 있어 크롬이 누를 때마다 허용을 묻습니다. 바탕화면 「참셈 열기」로 열면 한 번만 허용하면 됩니다." : /no-speech|audio-capture/.test(오류) || !오류 ? " 「설정」의 「마이크 시험」에서 소리가 들어오는지 볼 수 있습니다." : ""), "참셈"); };
+      const 안됨 = e => { rec = null; 놓기(); 적기("오류", "start:" + e.message); 말("음성 인식을 시작하지 못했습니다. 단추나 글로 계속하실 수 있습니다.", "참셈"); };
+      try { const 길 = 흐름 && 흐름.getAudioTracks()[0]; if(길) try { rec.start(길); } catch(e){ rec.start(); } else rec.start(); } catch(e){ return 안됨(e); }
+      지킴 = setTimeout(()=>{ if(rec===나 && !듣는중) 보이기("화면 위에 마이크를 묻는 창이 떠 있으면 「허용」을 눌러 주십시오."); }, 1500); }
     b.addEventListener("click", e=>{ e.preventDefault(); 시작(); });
-    addEventListener("keydown", e=>{ if(e.code==="Space" && document.activeElement!==$("#txt") && !e.repeat){ e.preventDefault(); 시작(); } });
+    addEventListener("keydown", e=>{ if(e.code==="Space" && !e.repeat && !/^(INPUT|SELECT|TEXTAREA|BUTTON|IFRAME)$/.test((document.activeElement||{}).tagName) && !$("#fm").classList.contains("on") && !$("#office").classList.contains("on")){ e.preventDefault(); 시작(); } });
   })();
 
-  window.상담 = {S, 말받기, 불러오기, 계산};
+  window.상담 = {S, 말받기, 불러오기, 계산, 시작화면, 자료받기, 자료다시(){ try { 저장된단가표끼우기(window.localStorage); } catch(e){} 자료끼우기(); },
+    저장할것: 손 => 가족저장내용(S.결과, 센길(S.결과)[0], 그대로최선(S.결과), 손, S.차트, {오늘, 날짜:S.자료.날짜, 표날:S.자료.표날})};
+  엔.걸기();
   if(Q.get("가족")==="시험") 불러오기(시험가족.차트, 시험가족.정정, "시험 가족"); else 시작화면();
 })();

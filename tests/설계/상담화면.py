@@ -80,8 +80,8 @@ with sync_playwright() as p:
     pg.evaluate("""()=>{ localStorage.setItem('참셈_CRM', JSON.stringify({url:'https://script.google.com/macros/s/x/exec', token:'t'}));
       window.fetch = async (u, o) => ({json: async () => ({ok:true, rows:[{receipt_id:'S1#LG', 종류:'상담차트', 접수일시:'2026-12-16 15:00', 고객명:'시험', 가족차트:시험가족.차트}, {receipt_id:'S1#?', 종류:'상담차트', 접수일시:'2026-12-16 15:00', 고객명:'시험', 가족차트:시험가족.차트}, {receipt_id:'S0#KT', 종류:'상담차트', 접수일시:'2026-12-15 11:00', 고객명:'옛판'}, {receipt_id:'M1', 종류:'셀프', 고객명:'셀프'}]})}); }""")
     pg.click('#loadbtn', timeout=5000); pg.wait_for_selector('#s_list button.cu[data-i]')   # 「다른 손님 고르기」 → 손님 고르기 화면에 목록이 바로 뜸 (진짜 마우스로 누름 — 다른 층에 가려 안 눌리면 여기서 걸림)
-    확인(pg.locator('#s_list button.cu[data-i]').count() == 2 and '새 판으로 바꿔야' in pg.inner_text('#s_list') and pg.locator('#vS.on').count() == 1, '손님 고르기: 상담차트만 · 한 건 한 줄 · 옛 판 표시')
-    pg.click('#s_list button.cu[data-i] >> nth=0', timeout=5000); pg.wait_for_timeout(500); t = 글()
+    확인(pg.locator('#s_list button.cu[data-i]').count() == 3 and '새 판으로 바꿔야' in pg.inner_text('#s_list') and pg.locator('#vS.on').count() == 1, '손님 고르기: 상담차트는 한 건 한 줄 · 셀프 문진도 같이 · 못 여는 줄은 까닭 표시')
+    pg.click('#s_list button.cu[data-i] >> text=5명', timeout=5000); pg.wait_for_timeout(500); t = 글()
     확인('시험네 · 5명 + 인터넷' in pg.inner_text('#famchip') and '통신사 칸이 비어' in t, '대기 손님 가족 불러오기')
     # 매장에서 엑셀을 넣으며 보관한 채널표(같은 날)가 묶음 것보다 먼저
     pg.evaluate("()=>localStorage.setItem('참셈_채널표', JSON.stringify({KT:{날짜:'2026-12-18', 표:{레드:오늘자료_묶음.채널표.KT.레드, 실버:오늘자료_묶음.채널표.KT.레드}}}))")
