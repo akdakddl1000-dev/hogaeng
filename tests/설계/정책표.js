@@ -4,6 +4,7 @@
 // 같은 엑셀을 ⓪ 「엑셀 넣기」로 직접 읽은 표와 칸 하나까지 같은지 봅니다.
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm'), R = path.join(__dirname, '..', '..');
 const 폴 = path.join(R, 'tests/정답지_단가표/2026-12-22'), 옛 = path.join(R, 'tests/정답지_단가표/2026-12-18/엑셀');
+const 조건 = require(path.join(R, 'tools/설계/오늘자료.js')).CSV(fs.readFileSync(path.join(R, 'tests/정답지_단가표/정책조건/정책조건_2026-12-24_1945.csv'), 'utf8'));
 const 새참셈 = () => require(path.join(R, 'chamsem/load.js'))([path.join(R, 'chamsem/정책표읽기.js')]);
 
 // 키트 dangaParse_ 를 격자에 그대로 옮긴 것: 「모델명」 줄 · 위 4줄 안의 제목에서 지원방식·시각 · 채널/구간/유형 머리 3줄 · 만 원 → 원
@@ -65,12 +66,12 @@ function 키트읽기(격자){
     let j = 포스트({token: 'tok', action: 'public_get'}); assert(j.ok && j.단가표 === null, '정책표 탭이 없으면 단가표 null (공개 정보는 그대로): ' + JSON.stringify(j).slice(0, 200));
     const sh = 앱.ss.insertSheet('정책표'); sh.appendRow(['통신사', '채널', '지원방식', '모델', '모델코드', '구간', '유형', '금액', '단가표', '파일ID', '파일명']);
     정책표.forEach((r, i) => { sh.행[i + 1] = r.slice(); });
-    const rs = 앱.ss.insertSheet('정책조건'); rs.appendRow(['사용', '통신사', '채널', '구분', '항목', '금액']); rs.appendRow(['Y', 'KT', '', '무선', '시험 조건', '50000']);
+    const rs = 앱.ss.insertSheet('정책조건'); 조건.forEach((r, i) => { rs.행[i] = r.slice(); });
     j = 포스트({token: 'tok', action: 'public_get'});
     assert(j.ok && j.단가표 && !j.단가표.오류, 'public_get 단가표: ' + JSON.stringify(j.단가표).slice(0, 300));
     { const A = j.단가표.표, B = 표; const 다 = []; A.forEach((m, i) => { const n = B[i] || {}; if(m.통신사 !== n.통신사) 다.push('통신사 ' + m.통신사 + '/' + n.통신사); if(JSON.stringify(m.시각) !== JSON.stringify(n.시각)) 다.push(m.통신사 + ' 시각'); if(JSON.stringify(m.파일) !== JSON.stringify(n.파일)) 다.push(m.통신사 + ' 파일 ' + JSON.stringify(m.파일).slice(0,160) + ' / ' + JSON.stringify(n.파일).slice(0,160)); if(m.줄.length !== (n.줄 || []).length) 다.push(m.통신사 + ' 줄 수 ' + m.줄.length + '/' + (n.줄 || []).length); else m.줄.some((r, k) => JSON.stringify(r) !== JSON.stringify(n.줄[k]) && 다.push(m.통신사 + ' 줄 ' + k + ': ' + JSON.stringify(r) + ' / ' + JSON.stringify(n.줄[k]))); });
       assert.strictEqual(다.length, 0, 'CRM 전체로 받은 표 ≠ priceLatest_ 결과: ' + 다.slice(0, 4).join(' | ')); }
-    assert.strictEqual(j.단가표.정책조건.length, 2); const 만든 = j.단가표.만든때;
+    assert.deepStrictEqual(j.단가표.정책조건.map(r => r.slice(0, 17)), 조건.map(r => r.slice(0, 17)), '정책조건 탭이 그대로 나감'); const 만든 = j.단가표.만든때;
     assert(앱.파일들.some(f => f.이름 === '참셈_단가표.json'), '드라이브 사본을 만들어 둠');
     앱.파일들.find(f => f.이름 === '참셈_단가표.json').글 = JSON.stringify(Object.assign({}, j.단가표, {만든때: '사본'}));
     assert.strictEqual(포스트({token: 'tok', action: 'public_get'}).단가표.만든때, '사본', '탭이 그대로면 사본을 그대로 내줌');
@@ -79,11 +80,16 @@ function 키트읽기(격자){
     assert.strictEqual(포스트({token: 'x', action: 'public_get'}).ok, false, '토큰이 틀리면 안 내줌');
   }
   // 참셈 읽기
-  참.ctx.__응 = {판: 1, 표};
+  참.ctx.__응 = {판: 1, 표, 정책조건: 조건};
   const 끼 = JSON.parse(참.run('JSON.stringify(정책표끼우기(__응))'));
   assert.deepStrictEqual(끼.문제, [], '문제: ' + 끼.문제.join(' / '));
   assert.deepStrictEqual([끼.표날.SK, 끼.표날.KT, 끼.표날.LG], ['2026-12-22', '2026-12-22', '2026-12-21']);
   assert(끼.안쓴.SK['채널 SK-본점'] === 1 && 끼.안쓴.KT['유선'] === 1, '특별 채널·유선 줄은 세기만: ' + JSON.stringify(끼.안쓴));
+  // 별도정책 추가·차감: 통신사·채널마다 그 채널 이름으로 붙음 · 조건을 못 받으면 문제로 알림
+  const 붙음 = JSON.parse(참.run('JSON.stringify(["SK","KT","LG"].map(T=>{const p=단가표고르기(T).표.값.정책조건; return [T, p.채널, p.줄.length>10]}))'));
+  assert.deepStrictEqual(붙음, [['SK', null, true], ['KT', 'KT-레드', true], ['LG', 'LG-안성', true]]);
+  assert.strictEqual(끼.채널표.KT.표.실버.값.정책조건.채널, 'KT-실버');
+  { const 빈 = 새참셈(); 빈.ctx.__응 = {판: 1, 표, 정책조건: []}; const b = JSON.parse(빈.run('JSON.stringify(정책표끼우기(__응))')); assert(b.문제.length === 1 && /별도정책/.test(b.문제[0]) && b.표날.KT, '조건을 못 받으면 문제로 알리고 표는 끼움'); assert.strictEqual(빈.run('단가표고르기("KT").표.값.정책조건===undefined'), true); }
   // ⓪ 엑셀 넣기로 직접 읽은 표와 칸마다 같음 (SK · KT · KT 채널마다)
   const 따 = 새참셈();
   for(const [T, x] of [['KT', kt], ['SK', sk]]){
@@ -104,6 +110,6 @@ function 키트읽기(격자){
   console.log(`✔ 정책표 → 참셈 단가표 — 12-22 실제 파일: KT ${직접.KT.채움}칸 · SK ${직접.SK.채움}칸이 ⓪ 엑셀 넣기와 칸마다 같음 · KT 레드·실버 채널표 같음 · 지난 표(12-18) 줄은 안 씀 · CRM 완성본에서 public_get으로 받은 표도 같음(탭 그대로면 사본 · 토큰 틀리면 거절) · LG 안성 432칸(12-21 14:00) · 특별 채널·유선 줄은 세기만`);
   // 브라우저 검사용: CRM public_get 답 그대로 (오늘 공개 정보 + 단가표) — node tests/설계/정책표.js --응답 <파일>
   const 어디 = process.argv.indexOf('--응답');
-  if(어디 > 0) fs.writeFileSync(process.argv[어디 + 1], JSON.stringify({ok: true, data: JSON.parse(fs.readFileSync(path.join(폴, '공개정보_2026-12-22.json'), 'utf8')), 단가표: {판: 1, 만든때: '2026-12-22T11:00:00+09:00', 표, 정책조건: [], 수집상태: '시험'}}));
+  if(어디 > 0) fs.writeFileSync(process.argv[어디 + 1], JSON.stringify({ok: true, data: JSON.parse(fs.readFileSync(path.join(폴, '공개정보_2026-12-22.json'), 'utf8')), 단가표: {판: 1, 만든때: '2026-12-22T11:00:00+09:00', 표, 정책조건: 조건, 수집상태: '시험'}}));
   if(process.argv.includes('--보고')) console.log(끼.보고.join('\n'), '\n', JSON.stringify(끼.안쓴), '\n', JSON.stringify(lg));
 })().catch(e => { console.log('✘ ' + (e.message || e)); process.exit(1); });
