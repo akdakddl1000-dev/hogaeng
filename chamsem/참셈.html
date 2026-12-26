@@ -1147,7 +1147,7 @@ function drawWhy(입력, R){
       </table>
       <p class="note" style="margin-top:8px">매장지원금은 호갱약방이 손님께 드리는 지원금입니다. 참셈은 매장 수익을 갈래 순위에 반영하지 않습니다.</p>
       ${K.공통주의?`<p class="g-warn">${K.공통주의}</p>`:""}
-      ${K.내역.length?`<h3>오늘 정책으로 더하고 뺀 것</h3><table>${K.내역.map(c=>`<tr><td>${esc(c.이름)}</td><td class="mono ${c.금액<0?"g-stop":"g-ok"}">${c.금액<0?"−":"+"}${won(Math.abs(c.금액))}</td><td class="note" style="text-align:left">${esc(c.메모||"")}</td></tr>`).join("")}</table>`:""}
+      ${K.내역.length?`<div class="bossonly"><h3>오늘 정책으로 더하고 뺀 것</h3><table>${K.내역.map(c=>`<tr><td>${esc(c.이름)}</td><td class="mono ${c.금액<0?"g-stop":"g-ok"}">${c.금액<0?"−":"+"}${won(Math.abs(c.금액))}</td><td class="note" style="text-align:left">${esc(c.메모||"")}</td></tr>`).join("")}</table></div>`:""}
       <p class="note">${esc(K.경로)} ${신선도배지(K.취득일, 창고.신선도.단가표, "단가표")}</p>
       <div class="stop-box">★이 금액은 <b>검산필요</b> 등급입니다. <b>통신사별 실물 개통과 대조하기 전까지 확정으로 말하지 않습니다.</b></div>
       <div class="bossonly"><b>보스 전용</b> — 도매RB ${won(K.RB)} · 순마진 <b class="${K.마진경고?"g-stop":""}">${won(K.마진)}</b>${K.마진경고?" ⚠ 0원 아래":""}${K.여유?` · <b>기기값 0원 만들고 남는 돈 ${won(K.여유)}</b> (현금 사은품 여력)`:""}

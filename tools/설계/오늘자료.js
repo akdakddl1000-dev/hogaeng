@@ -1,9 +1,22 @@
 // 오늘 자료를 엔진에 끼우기 — 단가표(KT 엑셀 · LG 사진 판독) · 공개 공통지원금 · 유선 손님 요금표 (node 전용 도구)
 // 쓰는 법: const 자료 = await require('./오늘자료.js')(참셈, '2026-12-18');  → {옵션, 묵은통신사, 보고}
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
+// 따옴표로 묶인 칸("" = 따옴표)을 읽는 CSV
+function CSV(글){
+  const 줄 = []; let 칸 = [], 값 = '', 안 = false; 글 = 글.replace(/^\uFEFF/, '');
+  for(let i = 0; i < 글.length; i++){ const c = 글[i];
+    if(안){ if(c !== '"') 값 += c; else if(글[i + 1] === '"'){ 값 += '"'; i++; } else 안 = false; }
+    else if(c === '"') 안 = true; else if(c === ','){ 칸.push(값); 값 = ''; } else if(c === '\n'){ 칸.push(값.replace(/\r$/, '')); 줄.push(칸); 칸 = []; 값 = ''; } else 값 += c; }
+  if(값 || 칸.length){ 칸.push(값); 줄.push(칸); }
+  return 줄;
+}
 module.exports = async function 오늘자료(참셈, 날짜){
   const 폴더 = path.join(R, 'tests/정답지_단가표', 날짜), 보고 = [], 채널표 = {};
   const J = c => JSON.parse(참셈.run(`JSON.stringify(${c})`));
+  // 별도정책 추가·차감 (CRM 「정책조건」 탭에 들어간 CSV 원본 · 줄마다 적용 기간이 있어 가장 최신 파일 하나만 씀) — 엑셀로단가표()가 표마다 붙임
+  const 조폴 = path.join(R, 'tests/정답지_단가표/정책조건'), 조파 = fs.readdirSync(조폴).filter(f => /^정책조건_.*\.csv$/.test(f)).sort().pop();
+  참셈.ctx.__조 = CSV(fs.readFileSync(path.join(조폴, 조파), 'utf8')); 참셈.run('정책조건_지금 = __조');
+  보고.push(`별도정책 추가·차감: ${조파}`);
   // KT · SK 엑셀
   const 엑폴 = path.join(폴더, '엑셀');
   for(const f of (fs.existsSync(엑폴) ? fs.readdirSync(엑폴) : []).filter(f => /\.xlsx$/.test(f))){
@@ -28,6 +41,7 @@ module.exports = async function 오늘자료(참셈, 날짜){
       표.취득일 = __lg.취득일; v.기준일 = __lg.취득일; 표.출처 = __lg.출처; 표.메모 = __lg.판독; 표.확인등급 = "확인 필요(한 번 읽음)";
       v.RB.유통망 = {}; v.출고가 = {}; v.이통사지원금115군 = {}; v.별칭 = Object.assign({}, v.별칭||{}, __lg.별칭||{});
       for(const [기종, 줄] of Object.entries(__lg.줄)){ v.RB.유통망[기종] = 줄.RB; v.출고가[기종] = 줄.출고가; v.이통사지원금115군[기종] = 줄.이통사지원금115군; }
+      delete v.정책조건; 정책조건_붙이기(표, 정책조건_지금, "LG-안성");
       단가표들[단가표키(표)] = 표; return {반영:true, 줄:Object.keys(__lg.줄).length};
     })()`);
     보고.push(r.반영 ? `LG 단가표: 사진 판독 ${r.줄}기종 반영 (한 번 읽음 — 확인 필요 등급)` : `LG 사진 판독 반영 안 함 — ${r.이유}`);
@@ -50,3 +64,4 @@ module.exports = async function 오늘자료(참셈, 날짜){
   const 유선손님요금 = JSON.parse(fs.readFileSync(path.join(R, 'chamsem/창고/값/유선손님요금_레인보우_2026-08.json'), 'utf8')).값;
   return {옵션: {공통표, 유선손님요금, 채널표}, 묵은통신사, 보고};
 };
+module.exports.CSV = CSV;
