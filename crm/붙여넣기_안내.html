@@ -1051,7 +1051,7 @@ function crmFind_(q) {
   <section class="파일" id="f-munjin">
     <div class="파일머리">
       <div><span class="번호">2</span> <b class="앱이름">참셈문진</b> <span class="종류">스크립트 (.gs)</span>
-        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,274줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
+        <div class="작게">없으면 새로 만들기 · 있으면 전체 바꾸기 · 1,279줄 · 붙여넣은 뒤 맨 끝 줄이 <code>}</code> 이면 다 들어간 것</div></div>
       <button class="복사" data-for="t-munjin" type="button">📋 복사</button>
     </div>
     <details><summary>내용 보기 (고치지 마십시오)</summary>
@@ -1946,6 +1946,11 @@ function 차트_기종넓게(글, 기종들){
   if(용){ const x = 시.filter(([,k])=&gt;k===몸+용); if(x.length) return (x.find(([n])=&gt;/\(/.test(n)) || x[0])[0]; }
   return "";
 }
+/* 가입이 끝나 지금 요금제 목록(242개)에는 없지만 쓰고 있는 손님이 있는 요금제의 정가 — 통신사 공식 안내로 확인한 것만 적습니다.
+   LTE 프리미어 에센셜 85,000원: LG U+ 「일부 LTE 요금제 종료 안내」(2025-02-10 종료) https://www.lguplus.com/support/service/notice/2000036009
+   「(청소년)」이 붙은 것도 85,000원: 공식 표에 따로 적힌 것은 못 찾았고, 12-16 가족의 앱 위약금 164,434원을 거꾸로 풀면 약 85,000원 (같은 날 엄마 130,000원 회선으로 식 확인) */
+const 차트_종료요금제 = {LG:[{이름:"LTE 프리미어 에센셜", 정가:85000}]};
+function 차트_종료정가(사, 이름){ const k = s=&gt;String(s||"").replace(/\(청소년\)/,"").replace(/\s/g,"").toUpperCase(); return (차트_종료요금제[사]||[]).find(x=&gt;k(x.이름)===k(이름)) || null; }
 function 상담차트_가족(d, 오늘, 목록, 기종들){
   if(!d || d.ver!==차트_판) return null;
   const 메모 = [];
@@ -1953,7 +1958,7 @@ function 상담차트_가족(d, 오늘, 목록, 기종들){
     const 이름 = p.name || ("가족 " + (i+1)), 사 = 차트_통신사(p.carrier) || null;
     if(!사) 메모.push(`${이름}: 지금 통신사 칸이 비어 있습니다`);
     const 요금제이름 = 차트_빈(p.plan) ? null : String(p.plan).split(" · ")[0].trim();
-    const 찾 = 요금제이름 &amp;&amp; 사 &amp;&amp; 목록 &amp;&amp; 목록.요금제 &amp;&amp; 목록.요금제[사] ? 목록.요금제[사].find(x=&gt;x.이름===요금제이름) : null;
+    const 찾 = 요금제이름 &amp;&amp; 사 &amp;&amp; 목록 &amp;&amp; 목록.요금제 &amp;&amp; 목록.요금제[사] ? 목록.요금제[사].find(x=&gt;x.이름===요금제이름) || 차트_종료정가(사, 요금제이름) : null;
     const 약 = 차트_약정(p.end, 오늘), 선약중 = p.contract==="선택약정" &amp;&amp; !(약 &amp;&amp; 약.남은개월===0);
     const 약정없음 = !p.contract || /없음/.test(p.contract) || !!(약 &amp;&amp; 약.남은개월===0);
     const 위 = 차트_없음(p.fee) ? 0 : 차트_모름(p.fee) ? null : 차트_빈(p.fee) ? (약정없음 ? 0 : null) : 차트_금액(p.fee);
