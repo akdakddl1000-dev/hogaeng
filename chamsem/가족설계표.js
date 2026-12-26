@@ -34,13 +34,16 @@ function 설계표_하향후보(T, p){
   }
   return o;
 }
-// 시작 요금제 후보: 단가표 구간마다, 그 구간에서 (쓰는 양을 채우는) 가장 싼 요금제
+// 시작 요금제 후보: 단가표 구간마다, 그 구간에 드는 (쓰는 양을 채우는) 가장 싼 요금제. 구간은 통신사 구간표대로(요금제DB band) — 정가로 나누지 않음
+function 설계표_시작안(x, 구간){   // 요금제 = 별도정책 조건에 넘기는 원래 이름(붙인 안내 글의 「폰케어」가 조건에 걸리면 안 됨). 고르는 혜택에 따라 구간이 달라지는 요금제(KT 초이스110)는 무엇을 골라야 하는지 이름에 붙임
+  const 골라 = x.band!==구간 && (x.bandOpt||{})[구간];
+  return {구간, 정가:x.fee, 이름:x.name + (골라 ? ` (${골라.map(s=>s.replace(/ 프리미엄$/,"")).join("·")} 중 택1)` : ""), 무제한:!!x.unlimited, 요금제:x.name};
+}
 function 설계표_시작후보(T, p, 무제한만){
-  const G = 구간목록(T).filter(g=>g.하한!=null).slice().sort((a,b)=>b.하한-a.하한), P = 설계표_요금제들(T, p), o = [];
-  G.forEach((g,i)=>{
-    const 위 = i>0 ? G[i-1].하한 : Infinity;
-    const x = P.filter(x=>x.fee>=g.하한 && x.fee<위 && (!무제한만 || x.unlimited) && (x.unlimited || p.사용GB==null || (x.gb!=null && x.gb>=p.사용GB))).sort((a,b)=>a.fee-b.fee)[0];
-    if(x) o.push({구간:g.코드, 정가:x.fee, 이름:x.name, 무제한:!!x.unlimited});
+  const P = 설계표_요금제들(T, p), o = [];
+  구간목록(T).forEach(g=>{
+    const x = P.filter(x=>(x.band===g.코드 || (x.bandOpt||{})[g.코드]) && (!무제한만 || x.unlimited) && (x.unlimited || p.사용GB==null || (x.gb!=null && x.gb>=p.사용GB))).sort((a,b)=>a.fee-b.fee)[0];
+    if(x) o.push(설계표_시작안(x, g.코드));
   });
   return o;
 }
@@ -50,10 +53,10 @@ function 설계표_사람안(가족, p, T, 옵션, 못, 채널고정){
   const 조 = (옵션&&옵션.조건) || {}, 방조 = (조.방식||{})[p.이름] || (조.방식||{})["*"] || null;
   let 하향들 = 설계표_하향후보(T, p).filter(h=>!조.무제한만 || h.무제한);
   // 요금제 못 박기 (「엄마는 베이직80으로」): 그 사람이 끝까지 쓰는 요금제를 이름으로 정함 — 이 통신사에 그 요금제가 없으면 이 길에서는 못 지킴
-  const 못박 = (조.요금제||{})[p.이름] || null; let 박 = null;
+  const 못박 = (조.요금제||{})[p.이름] || null; let 박 = null, 맞는요금제 = null;
   if(못박){ const k = s=>String(s||"").replace(/[\s()]/g,"").toUpperCase(), 맞 = 설계표_요금제들(T, p).filter(x=>k(x.name)===k(못박)).concat(설계표_요금제들(T, p).filter(x=>k(x.name)!==k(못박) && k(x.name).includes(k(못박)))).filter(x=>!조.무제한만 || x.unlimited);
     if(!맞.length){ 못.push(`${p.이름}: ${T}에는 「${못박}」 요금제가 없습니다 — 이 길에서는 그 조건을 지킬 수 없습니다`); return 안; }
-    박 = {정가:맞[0].fee, 이름:맞[0].name, 무제한:!!맞[0].unlimited}; 하향들 = [박]; }
+    맞는요금제 = 맞[0]; 박 = {정가:맞[0].fee, 이름:맞[0].name, 무제한:!!맞[0].unlimited}; 하향들 = [박]; }
   if(!하향들.length){ 못.push(`${p.이름}: ${T} 요금제 후보가 없습니다`); return 안; }
   const 옮김 = 유형==="MNP" ? (p.앱위약금==null ? null : p.앱위약금) : 0;
   if(유형==="MNP" && p.앱위약금==null) 못.push(`${p.이름}: 지금 통신사에 내는 위약금을 몰라 0원으로 두지 않고 「확인 필요」 — 합계에서 빠져 있습니다`);
@@ -68,8 +71,8 @@ function 설계표_사람안(가족, p, T, 옵션, 못, 채널고정){
   if(!표기종){ 못.push(`${p.이름}: ${p.기종}이 오늘 ${T} 단가표에 없습니다`); return 안; }
   const 채널들 = 채널고정!==undefined ? [채널고정] : (채널목록(T).length ? 채널목록(T) : [null]);
   let 시작들 = 설계표_시작후보(T, p, !!조.무제한만);
-  if(박){ const g = 구간목록(T).filter(g=>g.하한!=null).slice().sort((a,b)=>b.하한-a.하한).find(g=>박.정가>=g.하한);   // 못 박은 요금제보다 싼 요금제로는 시작하지 않음 · 그 요금제로 바로 시작하는 안을 넣음
-    시작들 = 시작들.filter(s=>s.정가>박.정가).concat(g ? [{구간:g.코드, 정가:박.정가, 이름:박.이름, 무제한:박.무제한}] : []);
+  if(박){ const x = 맞는요금제, 구간들 = x.band==null || x.band==="?" ? [] : [x.band, ...Object.keys(x.bandOpt||{})].filter(k=>구간목록(T).some(g=>g.코드===k));   // 못 박은 요금제보다 싼 요금제로는 시작하지 않음 · 그 요금제로 바로 시작하는 안을 넣음
+    시작들 = 시작들.filter(s=>s.정가>박.정가).concat(구간들.map(k=>설계표_시작안(x, k)));
     if(조.내리지않음) 시작들 = 시작들.filter(s=>s.정가===박.정가);
     if(!시작들.length){ 못.push(`${p.이름}: 「${박.이름}」(${won(박.정가)})이 ${T} 단가표의 어느 구간에도 들지 않아 폰값을 못 냅니다`); return 안; } }
   for(const 방식 of (방조 ? [방조] : ["공통", "선약"])) for(const s of 시작들){
@@ -81,7 +84,7 @@ function 설계표_사람안(가족, p, T, 옵션, 못, 채널고정){
     let 값 = null;
     for(const 채널 of 채널들){
       const r = 기기값계산({통신사:T, 기종:표기종, 개통방식:방식==="공통"?"공통지원금":"선택약정", 구간:s.구간, 채널, 공통지원금입력:공통입력, 출고가입력:((옵션.출고가||{})[T]||{})[p.기종]||null,
-        묵은통신사:가족.묵은통신사||[], 켜진정책:[], 요금제이름:s.이름, 개통일:가족.오늘||null, 마진설정:옵션.마진설정||null, 매장지원금조정:(()=>{ const m=(옵션.매장지원금||{})[p.이름]; return m && (!m.구간 || m.구간.includes(s.구간)) && (!m.통신사 || m.통신사===T) ? m.금액 : undefined; })()}, 유형);
+        묵은통신사:가족.묵은통신사||[], 켜진정책:[], 요금제이름:s.요금제||s.이름, 개통일:가족.오늘||null, 마진설정:옵션.마진설정||null, 매장지원금조정:(()=>{ const m=(옵션.매장지원금||{})[p.이름]; return m && (!m.구간 || m.구간.includes(s.구간)) && (!m.통신사 || m.통신사===T) ? m.금액 : undefined; })()}, 유형);
       if(r.확인필요){ if(!값) 값 = {없음:r.왜}; continue; }
       if(!값 || 값.없음 || r.기기값 < 값.기기값) 값 = r;
     }
@@ -96,7 +99,7 @@ function 설계표_사람안(가족, p, T, 옵션, 못, 채널고정){
     }
   }
   // 같은 (방식·시작·하향)은 하나만
-  const 본 = new Set(); return 안.filter(a=>{ const k = a.방식+"|"+a.시작.정가+"|"+a.하향.정가; if(본.has(k)) return false; 본.add(k); return true; });
+  const 본 = new Set(); return 안.filter(a=>{ const k = a.방식+"|"+(a.시작.구간||"")+"|"+a.시작.정가+"|"+a.하향.정가; if(본.has(k)) return false; 본.add(k); return true; });
 }
 // 인터넷·TV를 T로 옮길 때의 손님 요금 (창고 「유선 손님 요금표」 — 같은 속도 · 가장 기본 TV · TV 대수만큼). 지원금은 아직 안 뺍니다
 function 설계표_유선(가족, T, 못, 옵션){

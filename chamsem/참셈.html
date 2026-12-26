@@ -467,9 +467,11 @@ function 폼다시그리기(구간유지){
     ms.map(m=>`<option${m===기존기종?" selected":""}>${esc(m)}</option>`).join("");
 
   const gs = 구간목록(c);
-  const 자동 = 상태.사람.length ? 구간추정(c, Math.max(...상태.사람.map(p=>p.요금제정가))) : null;
-  const 고를구간 = (구간유지 && gs.some(g=>g.코드===기존구간)) ? 기존구간 : (자동 || (gs[0]&&gs[0].코드) || "");
-  $("band").innerHTML = gs.map(g=>`<option value="${g.코드}"${g.코드===고를구간?" selected":""}>${esc(g.이름)}${g.하한!=null?` (${(g.하한/10000)}만원↑)`:""}${g.등급==="추정"?" ·추정":""}${g.등급==="□"?" ·경계미확보":""}</option>`).join("")
+  const 큰 = 상태.사람.length ? 상태.사람.reduce((a,b)=>(+b.요금제정가||0)>(+a.요금제정가||0)?b:a) : null;
+  const 자동 = 큰 && 큰.요금제정가!=null ? 구간추정(c, +큰.요금제정가, 큰.요금제이름) : undefined;   // null = 단가표 구간 밖(기본 수수료만)
+  const 고를구간 = (구간유지 && gs.some(g=>g.코드===기존구간)) ? 기존구간 : 자동===null ? "" : (자동 || (gs[0]&&gs[0].코드) || "");
+  const 구간바닥 = g => { const m = 요금제DB.구간금액[c]; return m ? (m.find(x=>x[1]===g.코드)||[null])[0] : g.하한; };
+  $("band").innerHTML = (자동===null ? `<option value=""${고를구간===""?" selected":""}>구간 밖 (기본 수수료만) — 확인 필요</option>` : "") + gs.map(g=>`<option value="${g.코드}"${g.코드===고를구간?" selected":""}>${esc(g.이름)}${구간바닥(g)!=null?` (${(구간바닥(g)/10000)}만원↑)`:""}${g.등급==="추정"?" ·추정":""}${g.등급==="□"?" ·경계미확보":""}</option>`).join("")
     || `<option value="">구간 없음</option>`;
 
   const chs = 채널목록("SK");   // SK 기변 · SK로 번호이동 둘 다 SK 채널이 필요합니다
