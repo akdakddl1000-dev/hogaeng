@@ -38,7 +38,7 @@ def 구간금액(표):   # SK만 구간표에 「108,000 이상 → P구간」 �
 
 
 def 구간찾기(표, T, 이름):
-    """{band, gun, bandOpt} — 구간표에 없는 요금제는 band 키를 '?'로 (0이나 짐작으로 채우지 않음)"""
+    """{band, gun, bandOpt, raw} — 구간표에 없는 요금제는 band 키를 '?'로 (0이나 짐작으로 채우지 않음)"""
     고 = lambda s: re.sub(r'[\s()]', '', s).upper()
     def 찾(글):
         q = 고(글)
@@ -46,8 +46,9 @@ def 구간찾기(표, T, 이름):
     줄 = 찾(구간별명.get((T, 이름), 이름)) or 찾(re.sub(r'\s*\([^)]*\)$', '', 이름))   # 「(청년)」처럼 나이만 다른 이름은 본 요금제 줄로
     if not 줄:
         return {'band': '?'}
-    코드 = {}
+    코드, 원 = {}, {}
     for n, 구, _ in 줄:
+        원.setdefault(구간바꿈[T][구], set()).add(구)
         코드.setdefault(구간바꿈[T][구], []).append(n)
     out = {}
     if len(코드) == 1:
@@ -58,6 +59,8 @@ def 구간찾기(표, T, 이름):
         본 = re.sub(r'\s*\([^)]*\)$', '', 이름)
         out['band'] = 순[0]
         out['bandOpt'] = {k: [n.replace(본, '').strip() for n in 코드[k]] for k in 순[1:]}
+    if T == 'KT' and 원[out['band']] != {out['band']} and out['band']:   # 유심단독 표에는 90K·69K·55K 칸이 따로 있어 구간표에 적힌 구간도 남김 (여럿이면 낮은 쪽)
+        out['raw'] = min(원[out['band']], key=lambda s: int(s[:-1]))
     군 = [g for _, _, g in 줄 if g]
     if 군:
         out['gun'] = min(군)

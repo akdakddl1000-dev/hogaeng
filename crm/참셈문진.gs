@@ -1245,7 +1245,7 @@ function priceLatest_(rows) {
   const 칸 = {}, 순서 = [];
   rows.forEach(function (r) {
     const k = r[0] + '|' + r[1] + '|' + r[2]; if (!최신[k] || priceStamp_(r[8]) !== 최신[k]) return;
-    const c = k + '|' + r[3] + '|' + r[5] + '|' + r[6]; if (!(c in 칸)) 순서.push(c); 칸[c] = r;
+    const c = k + '|' + r[3] + '|' + r[4] + '|' + r[5] + '|' + r[6];   // r[4] 모델코드 — 유선 줄은 TV 등급이 여기 있어, 빼면 마지막 등급만 남음 (12-26) if (!(c in 칸)) 순서.push(c); 칸[c] = r;
   });
   const 이름 = { 'SKT': 'SK', 'SK': 'SK', 'KT': 'KT', 'LG U+': 'LG', 'LGU+': 'LG', 'LG': 'LG' }, 묶 = {};
   순서.forEach(function (c) {
@@ -1266,12 +1266,12 @@ function priceGet_() {
   if (!sh || sh.getLastRow() < 2) return null;
   const rs = ss.getSheetByName('정책조건');
   const 조건 = rs && rs.getLastRow() > 1 ? rs.getRange(1, 1, rs.getLastRow(), Math.min(rs.getLastColumn(), 18)).getDisplayValues() : [];
-  const 지문 = sh.getLastRow() + '|' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(조건), Utilities.Charset.UTF_8));
+  const 지문 = '판2|' + sh.getLastRow() + '|' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(조건), Utilities.Charset.UTF_8));
   const folder = folder_(), it = folder.getFilesByName(PRICE_FILE);
   const file = it.hasNext() ? it.next() : null;
   if (file && p.getProperty('PRICE_KEY') === 지문) { try { return JSON.parse(file.getBlob().getDataAsString('UTF-8')); } catch (e) {} }
   const 표 = priceLatest_(sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues());
-  const out = { 판: 1, 만든때: Utilities.formatDate(new Date(), 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ssXXX"), 표: 표, 정책조건: 조건, 수집상태: p.getProperty('BCRM_LAST') || '' };
+  const out = { 판: 2, 만든때: Utilities.formatDate(new Date(), 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ssXXX"), 표: 표, 정책조건: 조건, 수집상태: p.getProperty('BCRM_LAST') || '' };
   const text = JSON.stringify(out);
   if (file) file.setContent(text); else folder.createFile(PRICE_FILE, text, 'application/json');
   p.setProperty('PRICE_KEY', 지문);
